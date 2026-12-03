@@ -93,3 +93,22 @@ test("the readout is gone when a new instance starts, and shows the new counters
   act(() => stub.calls.created[1].ctx.reportStats({ swaps: 3 }));
   expect(await screen.findByText("swaps")).toBeInTheDocument();
 });
+
+test("the counters' labels are static: the same header cells stay while only the values change", async () => {
+  const stub = makeStub();
+  const view = render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} />);
+  await screen.findByRole("heading", { name: "Settings" });
+  await firstInstance(stub);
+  const ctx = stub.calls.created[0].ctx;
+  act(() => ctx.reportStats({ bass: "0.10", mid: "0.20", framesPerSecond: 86 }));
+  const table = view.container.querySelector(".viewer-status table.stats");
+  const headers = [...table.querySelectorAll("thead th")];
+  expect(headers.map((h) => h.textContent)).toEqual(["bass", "mid", "frames per second"]);
+  act(() => {
+    for (let i = 0; i < 60; i++) ctx.reportStats({ bass: (i / 100).toFixed(2), mid: "0.20", framesPerSecond: 80 + (i % 9) });
+  });
+  const after = [...table.querySelectorAll("thead th")];
+  after.forEach((h, i) => expect(h).toBe(headers[i]));
+  expect([...table.querySelectorAll("tbody td")].map((td) => td.textContent)).toEqual(["0.59", "0.20", "85"]);
+});
+

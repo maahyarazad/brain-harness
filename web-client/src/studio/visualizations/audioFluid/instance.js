@@ -12,7 +12,7 @@ import { VIVID_PALETTES } from "../../core/palettes.js";
 import { downloadBlob, fileStamp, slugify } from "../../core/exportFile.js";
 
 export const DEMO_STRENGTH = 0.4;
-const READOUT_EVERY = 15; // renders between readouts: about 4 a second at 60 fps
+const READOUT_EVERY = 30; // renders between readouts: about twice a second at 60 fps, slow enough to read
 const DROP_NOTICE_MS = 10000;
 export const NO_SOURCE = "off — press Microphone and speak";
 export const SOURCE_TITLE = "Microphone";

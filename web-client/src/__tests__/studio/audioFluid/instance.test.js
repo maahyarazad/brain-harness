@@ -198,12 +198,12 @@ describe("the microphone", () => {
     expect(fluid.destroy).toHaveBeenCalled();
   });
 
-  test("the status line is updated about 4 times a second with the levels (the source has its own panel)", () => {
+  test("the status line is updated about twice a second with the levels (the source has its own panel)", () => {
     const { inst, ctx } = setup();
     inst.action("mic");
     ctx.reportStats.mockClear();
     for (let i = 0; i < 60; i++) frame(inst);
-    expect(ctx.reportStats).toHaveBeenCalledTimes(4);
+    expect(ctx.reportStats).toHaveBeenCalledTimes(2);
     const stats = ctx.reportStats.mock.calls.at(-1)[0];
     expect(Object.keys(stats)).toEqual(["bass", "mid", "treble", "framesPerSecond"]);
     expect(stats).toMatchObject({ framesPerSecond: 86 });
@@ -216,7 +216,7 @@ describe("the microphone", () => {
       stats: { connection: "not connected", requestsSent: null, responsesReceived: null, waiting: null, waitingMs: null, dropped: null },
     });
     inst.action("mic");
-    for (let i = 0; i < 15; i++) frame(inst);
+    for (let i = 0; i < 30; i++) frame(inst);
     expect(controlsPanel(ctx)).toEqual({ source: "Microphone", latencyMs: 80 });
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toEqual({
       connection: "open",
@@ -235,7 +235,7 @@ describe("the microphone", () => {
   test("latency is a dash until the first response arrives", () => {
     const { inst, ctx } = setup({ requests: { sent: 4, received: 0, waiting: 4, dropped: 0 } });
     inst.action("mic");
-    for (let i = 0; i < 15; i++) frame(inst);
+    for (let i = 0; i < 30; i++) frame(inst);
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toMatchObject({ connection: "open", requestsSent: 4, responsesReceived: 0 });
     expect(controlsPanel(ctx)).toEqual({ source: "Microphone", latencyMs: null });
   });
