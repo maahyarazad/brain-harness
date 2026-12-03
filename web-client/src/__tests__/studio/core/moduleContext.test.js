@@ -95,3 +95,23 @@ describe("module context: requestPlay (specs/006-sync-audio-visual contracts/aud
     expect(onPlayRequest).not.toHaveBeenCalled();
   });
 });
+
+describe("module context: reportDetails (specs/006-sync-audio-visual)", () => {
+  test("hands the shell a flat { title, ...stats }, and null hides it", () => {
+    const onDetails = vi.fn();
+    const { ctx } = createModuleContext({ onDetails });
+    ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 3, responsesReceived: 2 } });
+    expect(onDetails).toHaveBeenLastCalledWith({ title: "WebSocket /fft (PCM)", requestsSent: 3, responsesReceived: 2 });
+    ctx.reportDetails(null);
+    expect(onDetails).toHaveBeenLastCalledWith(null);
+  });
+
+  test("is a no-op by default and after dispose", () => {
+    expect(() => createModuleContext().ctx.reportDetails({ title: "x", stats: {} })).not.toThrow();
+    const onDetails = vi.fn();
+    const handle = createModuleContext({ onDetails });
+    handle.dispose();
+    handle.ctx.reportDetails({ title: "x", stats: {} });
+    expect(onDetails).not.toHaveBeenCalled();
+  });
+});

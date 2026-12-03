@@ -357,3 +357,26 @@ describe("failures before anything plays", () => {
     expect(env.deps.AudioContext.instances).toHaveLength(2);
   });
 });
+
+// ---- request and response counts (the readout under the picture) ----
+
+describe("requests and responses on /fft", () => {
+  test("counts chunks sent, spectra received, what is still waiting, and what was dropped", async () => {
+    const { env, session } = await playingMic();
+    expect(session.requests).toEqual({ sent: 0, received: 0, waiting: 0, dropped: 0 });
+    capture(env, 10); // 48 kHz → 9 chunks of 512 at 44.1 kHz
+    expect(session.requests).toMatchObject({ sent: 9, received: 0, waiting: 9 });
+    for (let i = 0; i < 6; i++) env.socket.deliverBinary(raw());
+    expect(session.requests).toEqual({ sent: 9, received: 6, waiting: 3, dropped: 0 });
+    env.socket.bufferedAmount = 1e6; // backed up: the next chunks are dropped here, not sent
+    capture(env, 3, 10 * 512);
+    expect(session.requests.sent).toBe(9);
+    expect(session.requests.dropped).toBeGreaterThan(0);
+    env.socket.bufferedAmount = 0;
+    const droppedHere = session.requests.dropped;
+    env.socket.deliverText({ type: "drop", where: "input", bytes: 2048 }); // the server dropped one chunk
+    env.socket.deliverText({ type: "drop", where: "output", frames: 2 }); // and skipped two spectra
+    expect(session.requests.dropped).toBe(droppedHere + 3);
+    expect(session.requests.waiting).toBe(0); // 9 sent = 6 received + 3 dropped by the server
+  });
+});

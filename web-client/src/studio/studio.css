@@ -529,6 +529,21 @@ a.btn {
   font-family: var(--mono);
 }
 
+/* A module's extra details (ctx.reportDetails), below the status line */
+.viewer-details {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.viewer-details h3 {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .viewer-side {
   display: flex;
   flex-direction: column;

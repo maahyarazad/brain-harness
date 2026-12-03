@@ -27,6 +27,9 @@ export const FLUID_VALUES = { curl: 25, velocityDissipation: 0.6, densityDissipa
 /** The config the fluid sees: the fixed fluid values plus the studio's (palette, …). */
 export const withFluidValues = (config) => ({ ...config, values: { ...FLUID_VALUES, ...config.values } });
 const ACTIVE = new Set(["preparing", "connecting", "playing", "paused"]);
+export const DETAILS_TITLE = "WebSocket /fft (PCM)";
+const HOP_MS = (512 / 44100) * 1000; // one chunk of audio: 11.6 ms
+const CONNECTION = { preparing: "connecting", connecting: "connecting", playing: "open", paused: "open (paused)", failed: "failed", stopped: "closed" };
 const round2 = (x) => Math.round(x * 100) / 100;
 
 /**
@@ -54,6 +57,8 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
   const mapping = createMapping();
   let session = null;
   let lastStore = null;
+  let lastRequests = null; // the last session's counts, kept on screen after Stop
+  let lastConnection = "not connected";
   let demoStep = 0;
   let pulled = false;
   let renders = 0;
@@ -63,7 +68,32 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
 
   const active = () => session && ACTIVE.has(session.state);
 
+  /**
+   * The WebSocket panel below the status line: how many audio chunks went to /fft and how many spectra came back
+   * (one per chunk). Each waiting chunk is 11.6 ms of audio, so "waiting ≈ ms" is roughly the round trip.
+   */
+  function reportDetails() {
+    if (session) {
+      lastConnection = CONNECTION[session.state] ?? session.state;
+      lastRequests = session.requests ?? lastRequests;
+    }
+    const r = lastRequests ?? { sent: 0, received: 0, waiting: 0, dropped: 0 };
+    ctx.reportDetails?.({
+      title: DETAILS_TITLE,
+      stats: {
+        connection: lastConnection,
+        latencyMs: session ? Math.round(session.latencyMs) : 0,
+        requestsSent: r.sent,
+        responsesReceived: r.received,
+        waiting: r.waiting,
+        waitingMs: Math.round(r.waiting * HOP_MS),
+        dropped: r.dropped,
+      },
+    });
+  }
+
   function report() {
+    reportDetails();
     if (!active()) {
       ctx.reportStats({ source: NO_SOURCE });
       return;
@@ -71,7 +101,6 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     const lv = mapping.levels;
     const state = session.state === "playing" ? "" : ` (${session.state})`;
     const stats = { source: `${session.label}${state}` };
-    stats.latencyMs = Math.round(session.latencyMs);
     stats.bass = round2(lv.bass);
     stats.mid = round2(lv.mid);
     stats.treble = round2(lv.treble);
@@ -129,6 +158,8 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
   function stopSession() {
     if (!session) return;
     lastStore = session.store ?? lastStore;
+    lastRequests = session.requests ?? lastRequests;
+    lastConnection = "closed";
     const s = session;
     session = null;
     s.stop();

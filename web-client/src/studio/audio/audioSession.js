@@ -81,6 +81,11 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
   let lostAt = null;
   let lastDelay = undefined;
   let framesReceived = 0;
+  // Request/response counts for the readout: one chunk (one hop, 512 samples) sent gives one spectrum back.
+  let chunksSent = 0;
+  let chunksDroppedHere = 0; // not sent: the socket was backed up
+  let chunksDroppedByServer = 0; // sent, but the server dropped them before the analysis (drop notices)
+  let spectraSkippedByServer = 0; // analysed, but the server skipped sending them (drop notices)
   let store = null; // the session's stored feature dataset (created with the first connection)
   const queue = [];
   const timers = new Set();
@@ -164,8 +169,13 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
 
   function onDropMessage(msg) {
     if (!clock) return;
-    if (msg.where === "input") clock.noteDropped({ samples: Math.floor((msg.bytes ?? 0) / 4), where: "server" });
-    else if (msg.where === "output") clock.noteDropped({ frames: msg.frames ?? 0 });
+    if (msg.where === "input") {
+      clock.noteDropped({ samples: Math.floor((msg.bytes ?? 0) / 4), where: "server" });
+      chunksDroppedByServer += Math.round((msg.bytes ?? 0) / 4 / (config?.hopSize ?? 512));
+    } else if (msg.where === "output") {
+      clock.noteDropped({ frames: msg.frames ?? 0 });
+      spectraSkippedByServer += msg.frames ?? 0;
+    }
     onDrop(msg);
   }
 
@@ -203,7 +213,11 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
       if (chunkFill === hop) {
         const ok = client.send(chunk);
         clock.noteSent(hop);
-        if (!ok) clock.noteDropped({ samples: hop });
+        if (ok) chunksSent++;
+        else {
+          chunksDroppedHere++;
+          clock.noteDropped({ samples: hop });
+        }
         chunk = new Float32Array(hop); // the socket may still hold the last one
         chunkFill = 0;
       }
@@ -457,6 +471,20 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
     },
     get framesReceived() {
       return framesReceived;
+    },
+    /**
+     * Requests and responses on /fft for this session: `sent` chunks (512 samples, 11.6 ms each), `received`
+     * spectra, `dropped` (here or by the server), and `waiting`: sent but not answered yet. Each chunk gives one
+     * spectrum, so `waiting` × 11.6 ms is roughly how far behind the answers are (the round trip).
+     */
+    get requests() {
+      const droppedByServer = chunksDroppedByServer + spectraSkippedByServer;
+      return {
+        sent: chunksSent,
+        received: framesReceived,
+        waiting: Math.max(0, chunksSent - droppedByServer - framesReceived),
+        dropped: chunksDroppedHere + droppedByServer,
+      };
     },
     /** Every feature frame of this session (kept after stop, for "Download data"). */
     get store() {

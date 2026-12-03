@@ -7,6 +7,11 @@ import { memo, useSyncExternalStore } from "react";
 function StatsReadout({ store }) {
   const stats = useSyncExternalStore(store.subscribe, store.get);
   if (!stats) return null;
+  return <StatsList stats={stats} />;
+}
+
+/** Name/value pairs as a definition list ("generation 12", "requests sent 120"). */
+export function StatsList({ stats }) {
   return (
     <dl className="stats">
       {Object.entries(stats).map(([k, v]) => (

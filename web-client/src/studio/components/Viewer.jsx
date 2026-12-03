@@ -12,6 +12,7 @@ import { createQualityGovernor } from "../core/qualityGovernor.js";
 import KnobPanel from "./KnobPanel.jsx";
 import ActionBar from "./ActionBar.jsx";
 import StatsReadout from "./StatsReadout.jsx";
+import DetailsReadout from "./DetailsReadout.jsx";
 import { createStatsStore } from "../core/statsStore.js";
 import SeedKnob from "./knobs/SeedKnob.jsx";
 import PresetMenu from "./PresetMenu.jsx";
@@ -86,6 +87,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   // Per-frame counters live outside React state: a running animation redraws only the readout, not the
   // viewer and every knob (specs/005 research R8).
   const statsStore = useMemo(() => createStatsStore(), []);
+  // A module's extra details panel (ctx.reportDetails), kept the same way.
+  const detailsStore = useMemo(() => createStatsStore(), []);
 
   const canvasRef = useRef(null);
   const forceProcessorRef = useRef(false); // once a restart asked for it, this viewer stays on the processor path
@@ -212,6 +215,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       if (!m || !canvas) return;
       teardown();
       statsStore.clear();
+      detailsStore.clear();
       setMessage(null);
       setUnsupported(false);
       // Auto starts at Medium (never above it). A fixed choice is used as it is.
@@ -228,6 +232,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         onProgress,
         onNotice: setNotice,
         onStats: statsStore.set,
+        onDetails: detailsStore.set,
         onMessage: setMessage,
         onRestart: ({ forceProcessor } = {}) => {
           if (forceProcessor) forceProcessorRef.current = true;
@@ -295,7 +300,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         else setPlaying(false);
       }
     },
-    [module, teardown, onProgress, onOpenViz, setConfig, startGovernor, statsStore]
+    [module, teardown, onProgress, onOpenViz, setConfig, startGovernor, statsStore, detailsStore]
   );
   createInstanceRef.current = createInstance;
 
@@ -793,6 +798,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
             {notice && <p className="studio-notice">{notice}</p>}
             <StatsReadout store={statsStore} />
           </div>
+          <DetailsReadout store={detailsStore} />
         </div>
 
         <aside className="viewer-side">

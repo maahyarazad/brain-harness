@@ -484,3 +484,33 @@ describe("audio playback hooks (specs/006-sync-audio-visual contracts/audio-flui
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
   });
 });
+
+describe("a module's details panel (ctx.reportDetails, specs/006-sync-audio-visual)", () => {
+  test("shows below the status line with its title and values, updates, and goes away with null", async () => {
+    const stub = makeStub();
+    const view = await mount(stub);
+    expect(view.container.querySelector(".viewer-details")).toBeNull();
+    const { ctx } = stub.calls.created.at(-1);
+    act(() => ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 120, responsesReceived: 114, waiting: 6 } }));
+    const panel = screen.getByRole("region", { name: "WebSocket /fft (PCM)" });
+    expect(within(panel).getByRole("heading", { name: "WebSocket /fft (PCM)" })).toBeInTheDocument();
+    expect(within(panel).getByText("requests sent").nextSibling).toHaveTextContent("120");
+    expect(within(panel).getByText("responses received").nextSibling).toHaveTextContent("114");
+    // It comes right after the status line.
+    expect(view.container.querySelector(".viewer-status").nextElementSibling).toBe(panel);
+    act(() => ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 121, responsesReceived: 115, waiting: 6 } }));
+    expect(within(panel).getByText("requests sent").nextSibling).toHaveTextContent("121");
+    act(() => ctx.reportDetails(null));
+    expect(view.container.querySelector(".viewer-details")).toBeNull();
+  });
+
+  test("a new instance starts without the old one's details", async () => {
+    const stub = makeStub();
+    const view = await mount(stub);
+    act(() => stub.calls.created.at(-1).ctx.reportDetails({ title: "T", stats: { a: 1 } }));
+    expect(view.container.querySelector(".viewer-details")).not.toBeNull();
+    act(() => stub.calls.created.at(-1).ctx.requestRestart({}));
+    await waitFor(() => expect(stub.calls.created.length).toBe(2));
+    expect(view.container.querySelector(".viewer-details")).toBeNull();
+  });
+});

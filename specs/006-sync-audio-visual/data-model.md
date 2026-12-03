@@ -222,7 +222,7 @@ Output per step: `Splat[]` (at most 12) in the fluid's existing splat shape `{ x
 
 ### 3.5 Readout (`ctx.reportStats`)
 
-`{ source, syncDelayMs | latencyMs, bass, mid, treble, framesPerSecond }`. Values are rounded to 2 decimals, and reports are throttled to 4 per second.
+`{ source, bass, mid, treble, framesPerSecond }`. Below the status line, a separate **WebSocket /fft (PCM)** panel (`ctx.reportDetails`, always shown) has `{ connection, latencyMs, requestsSent, responsesReceived, waiting, waitingMs, dropped }`: `connection` is not connected, connecting, open, open (paused), failed or closed (the last counts stay after Stop); `waitingMs` = `waiting` × 11.6 ms. `requestsSent` counts audio chunks sent to `/fft` (512 samples, 11.6 ms each), `responsesReceived` the spectra back (one per chunk), `waiting` = sent − received − dropped by the server (so `waiting` × 11.6 ms ≈ the round trip), and `dropped` the chunks dropped in the browser (socket backed up) or reported dropped or skipped by the server. Values are rounded to 2 decimals, and reports are throttled to 4 per second.
 
 ---
 
