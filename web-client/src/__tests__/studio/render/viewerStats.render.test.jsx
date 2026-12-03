@@ -18,6 +18,12 @@ installCanvasStub();
 /** Lets everything the viewer does just after it mounts finish, so a count starts from a quiet page (slower machines settle later). */
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 80)); });
 
+/**
+ * The instance is created in an effect after the module has loaded, which can land just after the Settings heading
+ * appears (slow or busy machines, CI). Wait for it before using its ctx, as knobPanel.render.test.jsx does.
+ */
+const firstInstance = (stub) => waitFor(() => expect(stub.calls.created.length).toBeGreaterThan(0));
+
 let probes = [];
 beforeEach(() => {
   localStorage.clear();
@@ -36,6 +42,7 @@ test("60 stats updates while playing redraw only the readout", async () => {
   const stub = makeStub();
   render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} />);
   await screen.findByRole("heading", { name: "Settings" });
+  await firstInstance(stub);
   const ctx = stub.calls.created[0].ctx;
   await settle();
   probes.forEach((p) => p.reset());
@@ -61,6 +68,7 @@ test("an unchanged report redraws nothing at all", async () => {
   const stub = makeStub();
   render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} />);
   await screen.findByRole("heading", { name: "Settings" });
+  await firstInstance(stub);
   const ctx = stub.calls.created[0].ctx;
   act(() => ctx.reportStats({ steps: 5 }));
   await settle();
@@ -75,6 +83,7 @@ test("the readout is gone when a new instance starts, and shows the new counters
   const stub = makeStub();
   render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} />);
   await screen.findByRole("heading", { name: "Settings" });
+  await firstInstance(stub);
   act(() => stub.calls.created[0].ctx.reportStats({ comparisons: 12 }));
   expect(await screen.findByText("comparisons")).toBeInTheDocument();
   act(() => stub.calls.created[0].ctx.requestRestart({}));
