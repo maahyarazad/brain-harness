@@ -48,8 +48,13 @@ test("the root page is the client's page with the loading screen put in", async 
   assert.match(html, /<title>Site<\/title>/);
   assert.match(html, /<body>\s*<div id="boot-loader"/); // the loading screen comes first in <body>
   assert.ok(html.indexOf('id="boot-loader"') < html.indexOf('id="root"'));
-  assert.match(html, /#boot-anim \{\s*width: 100px;\s*height: 100px;\s*max-width: 100px;\s*max-height: 100px;/);
+  assert.doesNotMatch(html, /lottie|boot-anim/i); // no animation: just the percentage
   assert.match(html, /id="boot-percent">Loading assets 0%</);
+  // The spinner sits right before the percentage, in the same row: an indeterminate <progress> (no value).
+  assert.match(html, /<div id="boot-status">\s*<progress aria-label="Loading" class="loading-spinner"><\/progress>\s*<span id="boot-percent">/);
+  assert.match(html, /@keyframes progress-spin/);
+  assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{\s*\/\*[^*]*\*\/\s*progress\.loading-spinner:indeterminate \{\s*--_used-spinner-duration: 6s;/);
+  assert.match(html, /@media \(forced-colors: active\)/);
   // scripts: the asset list, then the loading screen, then the app
   const list = html.indexOf("window.__BOOT_ASSETS__=");
   const boot = html.indexOf('src="/boot/index.js"');
@@ -78,14 +83,16 @@ test("HEAD works for pages", async () => {
   assert.equal(res.statusCode, 200);
 });
 
-test("the loading screen's scripts are served by the server (the animation files are gone)", async () => {
+test("the loading screen's scripts are served by the server, and nothing in them asks for the old animation", async () => {
   for (const f of ["index.js", "loader.js", "progress.js"]) {
     const res = await get(`/boot/${f}`);
     assert.equal(res.statusCode, 200, f);
     assert.match(res.headers["content-type"], /javascript/);
+    assert.doesNotMatch(res.body, /lottie/i, f); // a leftover import of the player gave a 404 on every page
   }
-  assert.equal((await get("/tetris-loop.lottie")).statusCode, 404);
-  assert.equal((await get("/boot/dotlottie-player.wasm")).statusCode, 404);
+  for (const gone of ["/tetris-loop.lottie", "/boot/dotlottie-wc.js", "/boot/dotlottie-player.wasm"]) {
+    assert.equal((await get(gone)).statusCode, 404, gone);
+  }
 });
 
 test("the client's files are served, and fingerprinted ones are cached for good", async () => {

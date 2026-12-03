@@ -1,6 +1,6 @@
 // The website itself: the built web client, the loading screen's files, and the HTML pages.
 //
-// Files (scripts, styles, pictures, /tetris-loop.lottie, /boot/…) come from public/ and from
+// Files (scripts, styles, pictures, /boot/…) come from public/ and from
 // the client's build folder (WEB_ROOT). Pages are never sent as plain files: every page the
 // browser asks for (/, /studio, /studio/julia, /playground…) is the client's page with the
 // loading screen put in (src/site/page.js). Like the nginx rule this replaces, a page with its
