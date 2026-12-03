@@ -27,14 +27,18 @@ async function startServer(audio = {}) {
   return { app, url: `ws://127.0.0.1:${app.server.address().port}` };
 }
 
-function open(url) {
+/** `keepFrames: false` only counts spectra, so a long run does not fill the test's own memory with them. */
+function open(url, { keepFrames = true } = {}) {
   const ws = new WebSocket(url);
   ws.binaryType = "arraybuffer";
-  const rec = { ws, texts: [], frames: [] };
+  const rec = { ws, texts: [], frames: [], frameCount: 0 };
   rec.closed = new Promise((r) => (ws.onclose = (ev) => r({ code: ev.code, reason: ev.reason })));
   ws.onmessage = (ev) => {
     if (typeof ev.data === "string") rec.texts.push(JSON.parse(ev.data));
-    else rec.frames.push(new Float32Array(ev.data));
+    else {
+      rec.frameCount++;
+      if (keepFrames) rec.frames.push(new Float32Array(ev.data));
+    }
   };
   rec.opened = new Promise((r, j) => {
     ws.onopen = r;
@@ -142,7 +146,9 @@ test("6: killing the fft process mid-stream closes the socket with 1011; the ser
 test("memory stays flat while a client sends 10× faster than real time (the drop path)", { skip, timeout: 180000 }, async () => {
   const seconds = Number(process.env.SOAK_SECONDS ?? 60);
   const { url } = await startServer();
-  const c = open(`${url}/fft?format=pcm`);
+  // This process is both the server and the client: the client must not keep what it receives, or its own
+  // memory grows with every spectrum (real FFTW keeps up at 10×, so about 860 come back each second).
+  const c = open(`${url}/fft?format=pcm`, { keepFrames: false });
   await c.opened;
   const chunk = sine(1000, 512 / 44100);
   const end = performance.now() + seconds * 1000;
@@ -164,5 +170,6 @@ test("memory stays flat while a client sends 10× faster than real time (the dro
   await c.closed;
   // With real FFTW the analysis may well keep up at 10× (then nothing is dropped); either way memory must stay
   // flat. The drop path itself is tested deterministically in fft.protocol.test.js (--stall).
-  assert.ok(final <= baseline * 1.1, `rss grew from ${baseline} to ${final} after sending ${sent} chunks (${dropped} bytes dropped)`);
+  assert.ok(c.frameCount > 0, "spectra came back");
+  assert.ok(final <= baseline * 1.1, `rss grew from ${baseline} to ${final} after sending ${sent} chunks (${dropped} bytes dropped, ${c.frameCount} spectra received)`);
 });
