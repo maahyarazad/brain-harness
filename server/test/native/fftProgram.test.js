@@ -64,7 +64,15 @@ test("input in 1-, 3-, 7- and 4096-byte writes with pauses gives the same output
   }
   const chunked = await run(pieces, { pauseEvery: 4 });
   assert.equal(chunked.code, 0);
-  assert.ok(chunked.out.equals(one.out));
+  // Same frames, same values. Not byte for byte: fft.c plans with FFTW_MEASURE, which may pick a different
+  // algorithm in each process, so the last bits of the floats can differ between two runs.
+  assert.equal(chunked.out.length, one.out.length);
+  const a = framesOf(one.out, FRAME_BYTES);
+  const b = framesOf(chunked.out, FRAME_BYTES);
+  for (let f = 0; f < a.length; f++) {
+    const peak = Math.max(...a[f]);
+    for (let k = 0; k < BINS; k++) assert.ok(Math.abs(a[f][k] - b[f][k]) <= 1e-4 * peak + 1e-4, `frame ${f}, bin ${k}: ${a[f][k]} vs ${b[f][k]}`);
+  }
 });
 
 test("each frame is flushed at once: after 512 samples, one frame is readable with stdin still open", { skip }, async () => {
