@@ -9,7 +9,7 @@ set -euo pipefail
 APP_DIR=/var/www/brain-harness
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-echo "==> Installing Node.js 22, nginx and rsync"
+echo "==> Installing Node.js 22, nginx, rsync and ffmpeg"
 if ! command -v node >/dev/null || ! node -e 'process.exit(+process.versions.node.split(".")[0] >= 22 ? 0 : 1)'; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
   sudo apt-get install -y nodejs
@@ -18,11 +18,12 @@ if systemctl is-active --quiet apache2; then
   echo "Apache is running on port 80. Stop it first (sudo systemctl disable --now apache2), then re-run." >&2
   exit 1
 fi
-sudo apt-get install -y nginx rsync
+sudo apt-get install -y nginx rsync ffmpeg
 node -v
 
 echo "==> Creating $APP_DIR"
-sudo mkdir -p "$APP_DIR/server" "$APP_DIR/web-client"
+# fft/ holds the FFTW program, installed only by the "Deploy FFT" workflow (specs/006-sync-audio-visual).
+sudo mkdir -p "$APP_DIR/server" "$APP_DIR/web-client" "$APP_DIR/fft"
 sudo chown -R ubuntu:ubuntu "$APP_DIR"
 
 echo "==> Installing the systemd service"
@@ -41,4 +42,4 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx || sudo systemctl restart nginx
 
-echo "==> Done. Now run both GitHub deploy workflows."
+echo "==> Done. Now run the Deploy FFT, Deploy server and Deploy web client workflows."

@@ -145,3 +145,10 @@ test("a missing or broken asset list still gives a working page", async () => {
   assert.match(res.body, /src="\/boot\/index.js"/);
   await writeFile(path.join(dir, "boot-assets.json"), JSON.stringify(ASSETS));
 });
+
+test("/fft is not a page: a plain GET (no WebSocket upgrade) is not answered with the HTML page", async () => {
+  assert.equal(pageFileFor("/fft"), null);
+  const res = await get("/fft");
+  assert.notEqual(res.statusCode, 200);
+  assert.doesNotMatch(String(res.headers["content-type"] ?? ""), /text\/html/);
+});

@@ -2,7 +2,7 @@
 
 Brain Harness is an MCP (Model Context Protocol) server built on Fastify, with a small web **playground** for trying it out at `/playground` (it isn't linked from the site's pages). In the playground you can type or speak a prompt, watch Claude decide which of the server's tools to call, and run any tool or prompt template directly.
 
-The web client's home page is the **Visualization Playground by Maahyar Azad** (`/` opens `/studio`; in the code it's still "the studio"): 23 generative and algorithmic visualizations (Mandelbrot and Julia sets, L-systems, the Game of Life, reaction–diffusion, boids, sorting and maze algorithms, and more). The catalog cards show a sample picture of each one. Each one has knobs to tune it, presets (including an "Animated sweep" that slowly moves a setting so the picture morphs, where you choose which settings it moves), and play/pause controls, and you can view any picture full screen, save your own versions, share them as links, or download them as images or videos. The Mandelbrot and Julia sets zoom with the mouse wheel, a pinch (touch screen or trackpad), or on-screen zoom buttons. A Tetris loading screen with a percentage shows while the site loads (the Node server serves the site and builds that page). It runs entirely in the browser and doesn't need the server. See [`specs/003-visualization-studio/quickstart.md`](specs/003-visualization-studio/quickstart.md), [`specs/004-studio-home-sweep/quickstart.md`](specs/004-studio-home-sweep/quickstart.md) and [`docs/adding-a-visualization.md`](docs/adding-a-visualization.md).
+The web client's home page is the **Visualization Playground by Maahyar Azad** (`/` opens `/studio`; in the code it's still "the studio"): 25 generative and algorithmic visualizations (Mandelbrot and Julia sets, L-systems, the Game of Life, reaction–diffusion, boids, sorting and maze algorithms, and more). The catalog cards show a sample picture of each one. Each one has knobs to tune it, presets (including an "Animated sweep" that slowly moves a setting so the picture morphs, where you choose which settings it moves), and play/pause controls, and you can view any picture full screen, save your own versions, share them as links, or download them as images or videos. The Mandelbrot and Julia sets zoom with the mouse wheel, a pinch (touch screen or trackpad), or on-screen zoom buttons. A Tetris loading screen with a percentage shows while the site loads (the Node server serves the site and builds that page). It runs entirely in the browser and doesn't need the server, except for the **Sync Audio Visual** section, which lists first: its audio-reactive fluid streams a song or the microphone to the server, where `fft.c` (FFTW) turns it into spectra that move the fluid simulation in sync with the sound ([`specs/006-sync-audio-visual/quickstart.md`](specs/006-sync-audio-visual/quickstart.md)). See [`specs/003-visualization-studio/quickstart.md`](specs/003-visualization-studio/quickstart.md), [`specs/004-studio-home-sweep/quickstart.md`](specs/004-studio-home-sweep/quickstart.md) and [`docs/adding-a-visualization.md`](docs/adding-a-visualization.md).
 
 Links to the site and to each visualization show a preview (title, summary and picture) in Slack, X, iMessage and the like. The build writes Open Graph tags into the HTML that nginx serves, because link previews don't run JavaScript; see `web-client/build/openGraph.js`. The Node server chooses the right page for each address (`server/src/routes/site.js`).
 
@@ -21,13 +21,14 @@ The longer-term goal is a versatile MCP server that connects to services like Sl
 
 ## Run it
 
-You need Node.js 22.9+ and an Anthropic API key. Use Chrome or Edge for voice input.
+You need Node.js 22.9+ and an Anthropic API key. Use Chrome or Edge for voice input. For the Sync Audio Visual section you also need a C compiler, FFTW and ffmpeg (`sudo apt-get install -y build-essential libfftw3-dev ffmpeg`, or `brew install fftw ffmpeg`).
 
 ```bash
 # Terminal 1: server
 cd server
 npm install
 cp .env.example .env      # then set ANTHROPIC_API_KEY=... in .env
+npm run build:fft         # compiles ../fft.c (FFTW) to ../fft, used by /fft (audio analysis)
 npm run dev               # http://127.0.0.1:3000
 
 # Terminal 2: playground
@@ -52,15 +53,17 @@ The server also serves the built client from `web-client/dist` (or `WEB_ROOT`): 
 | `POST /mcp` | External MCP clients (Claude Desktop, Cursor, …): stateless Streamable HTTP |
 | `GET /health` | Health check |
 | `/api/*` | The playground: chat, list and run tools and prompts. See [the contract](specs/001-brain-harness-test-ui/contracts/http-api.md) |
+| `GET /fft` (WebSocket) | Live audio in, FFTW spectra out (the Sync Audio Visual section). See [the contract](specs/006-sync-audio-visual/contracts/fft-websocket.md) |
 
 ## Deploy
 
-Pushing to `main` deploys to EC2 through two GitHub Actions workflows. One-time setup and the required secrets are in [`docs/deploy.md`](docs/deploy.md).
+Pushing to `main` deploys to EC2 through GitHub Actions workflows. The FFTW program `fft.c` (at the repository root) has its own workflow, **Deploy FFT**, which is the only thing that compiles it on the server. One-time setup and the required secrets are in [`docs/deploy.md`](docs/deploy.md).
 
 ## Tests
 
 ```bash
-cd server && npm test        # uses a fake Claude client, so no API calls
+cd server && npm test        # uses a fake Claude client, so no API calls; the /fft tests that need the
+                             # compiled fft.c or ffmpeg skip when they are missing (REQUIRE_NATIVE=1 makes them required)
 cd web-client && npm test            # the jsdom suite: no browser needed
 cd web-client && npm run test:gpu    # real shaders in headless Chromium (software WebGL2); run `npx playwright install chromium` once
 cd web-client && npm run test:all    # both

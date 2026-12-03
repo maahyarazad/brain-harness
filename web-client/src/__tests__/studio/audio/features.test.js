@@ -1,0 +1,129 @@
+// specs/006-sync-audio-visual/contracts/feature-dataset.md § Known answers (task T009)
+import { describe, expect, test } from "vitest";
+import { createFeatureExtractor, scaleFactors, spectrumBands, fixedScale } from "../../../studio/audio/features.js";
+
+const CFG = { sampleRate: 44100, fftSize: 1024, hopSize: 512 };
+const BINS = 513;
+const BIN_HZ = 44100 / 1024;
+const FULL = 1023 / 4; // raw magnitude of a full-scale sine at a bin centre (255.75)
+
+/** Raw magnitudes with the given scaled values (m = 1 is a full-scale sine). */
+function raw(entries) {
+  const r = new Float32Array(BINS);
+  for (const [k, m] of entries) r[k] = (m * (k === 0 || k === 512 ? 1023 / 2 : 1023 / 4));
+  return r;
+}
+
+describe("scaling", () => {
+  test("raw magnitudes are scaled by 4/1023, and by 2/1023 at the first and last bin", () => {
+    const f = scaleFactors(1024);
+    expect(f).toHaveLength(BINS);
+    expect(f[1]).toBeCloseTo(4 / 1023, 9);
+    expect(f[256]).toBeCloseTo(4 / 1023, 9);
+    expect(f[0]).toBeCloseTo(2 / 1023, 9);
+    expect(f[512]).toBeCloseTo(2 / 1023, 9);
+    expect(FULL * f[23]).toBeCloseTo(1, 6);
+  });
+
+  test("the fixed scale maps 0 dBFS to 1 and −60 dBFS to 0", () => {
+    expect(fixedScale(0)).toBe(1);
+    expect(fixedScale(-60)).toBe(0);
+    expect(fixedScale(-90)).toBe(0);
+    expect(fixedScale(-30)).toBeCloseTo(0.5, 9);
+  });
+});
+
+describe("known answers (44.1 kHz, FFT 1024)", () => {
+  test("all zeros: every level 0, centroid 0, no onset", () => {
+    const fr = createFeatureExtractor(CFG)(new Float32Array(BINS), 0);
+    expect(fr).toMatchObject({ bass: 0, mid: 0, treble: 0, power: 0, centroid: 0, onset: false, timestamp: 0 });
+    expect(fr.spectrum).toHaveLength(32);
+    expect(fr.spectrum.every((v) => v === 0)).toBe(true);
+  });
+
+  test("a full-scale sine at bin 23 (1 kHz): mid = 1, bass = treble = 0, centroid ≈ 990.5 Hz", () => {
+    const r = new Float32Array(BINS);
+    r[23] = FULL;
+    const fr = createFeatureExtractor(CFG)(r, 0);
+    expect(fr.mid).toBeCloseTo(1, 6);
+    expect(fr.bass).toBe(0);
+    expect(fr.treble).toBe(0);
+    expect(fr.power).toBeCloseTo(1, 6);
+    expect(fr.centroid).toBeCloseTo(23 * BIN_HZ, 6);
+    expect(fr.centroid).toBeCloseTo(990.5, 1);
+  });
+
+  test("m = 0.001 at bin 2 (86 Hz) gives bass 0; m = 0.1 gives bass ≈ 0.667", () => {
+    expect(createFeatureExtractor(CFG)(raw([[2, 0.001]]), 0).bass).toBeCloseTo(0, 6);
+    expect(createFeatureExtractor(CFG)(raw([[2, 0.1]]), 0).bass).toBeCloseTo(2 / 3, 6);
+  });
+
+  test("equal magnitude in bins 23 and 46 puts the centroid midway", () => {
+    const fr = createFeatureExtractor(CFG)(raw([[23, 0.5], [46, 0.5]]), 0);
+    expect(fr.centroid).toBeCloseTo(((23 + 46) / 2) * BIN_HZ, 6);
+  });
+
+  test("treble picks up a tone at 8 kHz", () => {
+    const k = Math.round(8000 / BIN_HZ);
+    const fr = createFeatureExtractor(CFG)(raw([[k, 1]]), 0);
+    expect(fr.treble).toBeCloseTo(1, 6);
+    expect(fr.mid).toBe(0);
+  });
+
+  test("the centroid is 0 below −70 dBFS", () => {
+    expect(createFeatureExtractor(CFG)(raw([[23, 0.0002]]), 0).centroid).toBe(0);
+  });
+
+  test("throws on the wrong number of bins", () => {
+    expect(() => createFeatureExtractor(CFG)(new Float32Array(1025), 0)).toThrow(/513/);
+  });
+});
+
+describe("32-band spectrum", () => {
+  test("edges are log-spaced from 20 Hz to 20 kHz; every band has at least one bin", () => {
+    const bands = spectrumBands(44100, 1024);
+    expect(bands).toHaveLength(32);
+    for (const b of bands) expect(b.length).toBeGreaterThanOrEqual(1);
+    // The top band ends at 20 kHz: bin 464 (19.98 kHz) is in it, bin 465 (20.02 kHz) is not.
+    expect(bands[31]).toContain(464);
+    expect(bands.flat()).not.toContain(465);
+  });
+
+  test("a tone lands in the band that contains its frequency", () => {
+    const fr = createFeatureExtractor(CFG)(raw([[23, 1]]), 0);
+    const bands = spectrumBands(44100, 1024);
+    const i = bands.findIndex((b) => b.includes(23));
+    expect(fr.spectrum[i]).toBeCloseTo(1, 6);
+    expect(fr.spectrum.filter((v) => v > 0.01).length).toBeLessThanOrEqual(2); // empty low bands may borrow bin 23
+  });
+});
+
+describe("bass onsets", () => {
+  const level = (db) => raw([[3, 10 ** (db / 20)]]); // bin 3 ≈ 129 Hz
+
+  test("a step from −40 dB to −10 dB after 1 s of steady −40 dB is one onset, then none for 120 ms", () => {
+    const x = createFeatureExtractor(CFG);
+    const onsets = [];
+    for (let i = 0; i < 86; i++) onsets.push(x(level(-40), 0).onset);
+    expect(onsets.some(Boolean)).toBe(true); // the very first frame (from silence) counts as a rise
+    expect(onsets.slice(1).some(Boolean)).toBe(false);
+    expect(x(level(-10), 0).onset).toBe(true);
+    const after = [];
+    for (let i = 0; i < 11; i++) after.push(x(level(i % 2 ? -10 : -25), 0).onset); // rises of 15 dB, but within 120 ms
+    expect(after.some(Boolean)).toBe(false);
+  });
+
+  test("small rises (≤ 3 dB) are not onsets", () => {
+    const x = createFeatureExtractor(CFG);
+    x(level(-20), 0);
+    for (let i = 0; i < 40; i++) expect(x(level(i % 2 ? -20 : -22.5), 0).onset).toBe(false);
+  });
+
+  test("reset() forgets the onset history", () => {
+    const x = createFeatureExtractor(CFG);
+    x(level(-10), 0);
+    x(level(-10), 0);
+    x.reset();
+    expect(x(level(-10), 0).onset).toBe(true);
+  });
+});

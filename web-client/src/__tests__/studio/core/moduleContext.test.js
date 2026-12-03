@@ -77,3 +77,21 @@ describe("module context: message, restart and GPU switch (specs/005 contracts/m
     await ctx.idle();
   });
 });
+
+describe("module context: requestPlay (specs/006-sync-audio-visual contracts/audio-fluid-module.md §7)", () => {
+  test("requestPlay asks the shell to play", () => {
+    const onPlayRequest = vi.fn();
+    const { ctx } = createModuleContext({ onPlayRequest });
+    ctx.requestPlay();
+    expect(onPlayRequest).toHaveBeenCalledTimes(1);
+  });
+
+  test("it is a no-op by default and after dispose", () => {
+    expect(() => createModuleContext().ctx.requestPlay()).not.toThrow();
+    const onPlayRequest = vi.fn();
+    const handle = createModuleContext({ onPlayRequest });
+    handle.dispose();
+    handle.ctx.requestPlay();
+    expect(onPlayRequest).not.toHaveBeenCalled();
+  });
+});

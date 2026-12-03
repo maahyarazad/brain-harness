@@ -78,6 +78,18 @@ video button; nothing is needed in the module for that.
 
 See [`contracts/visualization-module.md`](../specs/003-visualization-studio/contracts/visualization-module.md).
 
+### Sound and other things that follow Play and Pause
+
+A module that plays something the visitor hears (the audio-reactive fluid) can follow the studio's
+playback with two optional hooks (`specs/006-sync-audio-visual/contracts/audio-fluid-module.md` §7):
+
+- `instance.setPlaying(playing)`: called when the visitor presses Play or Pause (or Space). It is **not**
+  called when the loop pauses because the tab is hidden, so music keeps playing in the background.
+- `ctx.requestPlay()`: starts the loop if it is paused. Call it when the visitor deliberately starts
+  something that moves, such as an audio source, even under "Reduce motion (start paused)".
+
+Modules that don't need them simply leave them out.
+
 ### Animated sweep
 
 Every visualization has an "Animated sweep" preset that slowly moves one or two settings so the

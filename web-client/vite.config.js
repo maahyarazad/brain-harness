@@ -64,10 +64,17 @@ function thumbnailWriter() {
 
 export default defineConfig({
   plugins: [react(), thumbnailWriter(), bootAssets(), openGraph()],
+  build: {
+    // The audio capture worklet (src/studio/audio/capture.worklet.js) must stay a real file: audioWorklet.addModule()
+    // is not reliable with the data: URL Vite would otherwise inline a small file as.
+    assetsInlineLimit: (file) => (file.endsWith(".worklet.js") ? false : undefined),
+  },
   server: {
     proxy: {
       "/api": SERVER,
       "/health": SERVER,
+      // The audio analysis WebSocket (specs/006-sync-audio-visual/contracts/fft-websocket.md)
+      "/fft": { target: SERVER.replace(/^http/, "ws"), ws: true },
     },
   },
   test: {

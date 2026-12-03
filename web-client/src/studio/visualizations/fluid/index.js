@@ -14,7 +14,7 @@ export const UNSUPPORTED_TEXT =
  * What a module that could not start looks like to the shell: it answers every call as a no-op, paints the
  * studio's background so the canvas is not a transparent hole, and tells the visitor why (FR-016).
  */
-function createUnsupported(canvas, ctx) {
+export function createUnsupported(canvas, ctx) {
   const g = canvas.getContext("2d");
   const paint = () => {
     if (g) clear(g, BG);

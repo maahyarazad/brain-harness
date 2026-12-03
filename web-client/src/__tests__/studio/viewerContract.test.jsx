@@ -414,3 +414,73 @@ describe("quality", () => {
     expect(screen.queryByText(/Lowered quality/)).toBeNull();
   });
 });
+
+describe("audio playback hooks (specs/006-sync-audio-visual contracts/audio-fluid-module.md §7)", () => {
+  function withSetPlaying() {
+    const setPlaying = vi.fn();
+    const stub = makeStub({ onCreate: (record, inst) => (inst.setPlaying = setPlaying) });
+    return { stub, setPlaying };
+  }
+
+  test("the visitor's Pause and Play call setPlaying(false) and setPlaying(true) once each", async () => {
+    const { stub, setPlaying } = withSetPlaying();
+    const { user } = await mount(stub);
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect(setPlaying.mock.calls).toEqual([[false]]);
+    await user.click(screen.getByRole("button", { name: "Play" }));
+    expect(setPlaying.mock.calls).toEqual([[false], [true]]);
+  });
+
+  test("Space on the canvas goes through the same Play and Pause", async () => {
+    const { stub, setPlaying } = withSetPlaying();
+    const { canvas } = await mount(stub);
+    fireEvent.keyDown(canvas(), { key: " " });
+    expect(setPlaying.mock.calls).toEqual([[false]]);
+    fireEvent.keyDown(canvas(), { key: " " });
+    expect(setPlaying.mock.calls).toEqual([[false], [true]]);
+  });
+
+  test("hiding the tab pauses the loop but does not call setPlaying, so a playing track keeps playing", async () => {
+    const { stub, setPlaying } = withSetPlaying();
+    await mount(stub);
+    const original = Object.getOwnPropertyDescriptor(Document.prototype, "visibilityState");
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    delete document.visibilityState;
+    if (original) Object.defineProperty(Document.prototype, "visibilityState", original);
+    expect(setPlaying).not.toHaveBeenCalled();
+  });
+
+  test("ctx.requestPlay() starts a loop paused by reduced motion and calls setPlaying(true); a second call does nothing", async () => {
+    stubReducedMotion(true);
+    const { stub, setPlaying } = withSetPlaying();
+    await mount(stub, { motionPref: "on" });
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    const { ctx } = stub.calls.created.at(-1);
+    act(() => ctx.requestPlay());
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    expect(setPlaying.mock.calls).toEqual([[true]]);
+    act(() => ctx.requestPlay());
+    expect(setPlaying).toHaveBeenCalledTimes(1);
+  });
+
+  test("after the viewer is left, ctx.requestPlay() does nothing", async () => {
+    const { stub, setPlaying } = withSetPlaying();
+    const view = await mount(stub, { motionPref: "on" });
+    const { ctx } = stub.calls.created.at(-1);
+    view.unmount();
+    expect(() => ctx.requestPlay()).not.toThrow();
+    expect(setPlaying).not.toHaveBeenCalled();
+  });
+
+  test("a module without setPlaying plays and pauses as before", async () => {
+    const stub = makeStub();
+    const { user } = await mount(stub);
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    await user.click(screen.getByRole("button", { name: "Play" }));
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+  });
+});

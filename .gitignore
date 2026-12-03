@@ -16,3 +16,6 @@ julia-20261111-164309.mp4
 mandelbrot-20261112-094654.mp4
 # web-client/build/ holds the Vite plugins (openGraph.js, bootAssets.js), not build output
 !web-client/build/
+# The FFTW program built locally from fft.c (npm run build:fft in server/). The server's copy is
+# built and installed only by .github/workflows/deploy-fft.yml; fft.c itself stays tracked.
+/fft

@@ -37,8 +37,14 @@ jobs:
       - name: Install and test
         working-directory: server
         run: |
+          # FFTW and ffmpeg for the /fft route tests (specs/006-sync-audio-visual). The program is built here
+          # only as a throwaway copy for the tests: it is never uploaded. The server's copy is built and
+          # installed only by the Deploy FFT workflow.
+          sudo apt-get update
+          sudo apt-get install -y libfftw3-dev ffmpeg
+          cc -O2 -Wall -Wextra -o "$RUNNER_TEMP/fft" ../fft.c -lfftw3f -lm
           npm ci
-          npm test
+          FFT_BIN="$RUNNER_TEMP/fft" REQUIRE_NATIVE=1 npm test
 
       - name: Set up SSH
         env:
@@ -75,6 +81,7 @@ jobs:
             "PORT=3000" \
             "HOST=127.0.0.1" \
             "WEB_ROOT=$WEB_ROOT" \
+            "FFT_BIN=/var/www/brain-harness/fft/fft" \
           | ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "umask 077 && cat > $APP_DIR/.env"
 
       - name: Install the systemd unit
@@ -93,6 +100,9 @@ jobs:
         run: |
           ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "
             set -e
+            # ffmpeg decodes ?format=encoded audio for /fft. The FFTW program itself is installed by the
+            # Deploy FFT workflow in /var/www/brain-harness/fft, which this workflow never touches.
+            dpkg -s ffmpeg >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
             cd $APP_DIR
             npm ci --omit=dev
             sudo systemctl restart brain-harness

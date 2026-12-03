@@ -233,6 +233,13 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
           if (forceProcessor) forceProcessorRef.current = true;
           setCanvasEpoch((n) => n + 1);
         },
+        // A deliberate start (an audio source) plays a paused loop, even under "reduce motion: start paused".
+        onPlayRequest: () => {
+          const loop = loopRef.current;
+          if (!loop || loop.isPlaying()) return;
+          loop.play();
+          instRef.current?.setPlaying?.(true);
+        },
         onView: (view) => setConfig({ ...configRef.current, view, presetId: configRef.current.presetId }),
         onInput: (input) => setConfig({ ...configRef.current, input, presetId: null }),
         onValues: (vals) => setConfig({ ...configRef.current, values: { ...configRef.current.values, ...vals }, presetId: null }),
@@ -466,8 +473,16 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const onSeed = useCallback((seed) => restartWith({ ...configRef.current, seed }), [restartWith]);
   const onRandomSeed = useCallback(() => onSeed(randomSeed()), [onSeed]);
 
-  const onPlay = useCallback(() => loopRef.current?.play(), []);
-  const onPause = useCallback(() => loopRef.current?.pause(), []);
+  // The visitor's own Play and Pause also reach the module (setPlaying), so a module with sound can follow
+  // them (specs/006 contracts/audio-fluid-module.md §7). The loop's own pause for a hidden tab does not.
+  const onPlay = useCallback(() => {
+    loopRef.current?.play();
+    instRef.current?.setPlaying?.(true);
+  }, []);
+  const onPause = useCallback(() => {
+    loopRef.current?.pause();
+    instRef.current?.setPlaying?.(false);
+  }, []);
   const onStep = useCallback(() => loopRef.current?.stepOnce(), []);
   const onSpeed = useCallback((s) => {
     speedRef.current = s;
@@ -634,7 +649,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
     if (!loopRef.current || (!module.animated && !configRef.current.values.sweep)) return;
     if (e.key === " ") {
       e.preventDefault();
-      loopRef.current?.isPlaying() ? loopRef.current.pause() : loopRef.current?.play();
+      loopRef.current?.isPlaying() ? onPause() : onPlay();
     } else if (e.key === ".") {
       loopRef.current?.stepOnce();
     } else if (e.key === "r" || e.key === "R") {

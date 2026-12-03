@@ -11,7 +11,7 @@ import path from "node:path";
 import fastifyStatic from "@fastify/static";
 import { renderPage } from "../site/page.js";
 
-const NOT_PAGES = /^\/(api(\/|$)|health$|mcp$)/;
+const NOT_PAGES = /^\/(api(\/|$)|health$|mcp$|fft$)/;
 const PAGE_PATH = /^\/[A-Za-z0-9_\-/]*$/; // no dots: a path with a file extension is a file, not a page
 
 /** The page file for a URL path, or null when the path isn't a page. */

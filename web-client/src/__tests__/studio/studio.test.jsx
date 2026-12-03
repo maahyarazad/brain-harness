@@ -38,13 +38,25 @@ async function openViz(id, heading) {
 
 // ---- US1: catalog and viewer ----
 
-test("the catalog lists 24 visualizations in 5 categories", async () => {
+test("the catalog lists 25 visualizations in 6 categories", async () => {
   await openStudio();
-  for (const name of ["Number patterns", "Fractals", "Simulation and emergence", "Geometry and dynamics", "Algorithm visualizations"]) {
+  for (const name of ["Sync Audio Visual", "Number patterns", "Fractals", "Simulation and emergence", "Geometry and dynamics", "Algorithm visualizations"]) {
     expect(await screen.findByRole("heading", { name })).toBeInTheDocument();
   }
   const cards = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/studio/"));
-  expect(cards).toHaveLength(24);
+  expect(cards).toHaveLength(25);
+});
+
+test("Sync Audio Visual is the first section and the first category filter, above Simulation and emergence (specs/006 FR-013)", async () => {
+  await openStudio();
+  await screen.findByRole("heading", { name: "Sync Audio Visual" });
+  const headings = [...document.querySelectorAll(".catalog-section h2")].map((h) => h.textContent);
+  expect(headings[0]).toBe("Sync Audio Visual");
+  expect(headings.indexOf("Sync Audio Visual")).toBeLessThan(headings.indexOf("Simulation and emergence"));
+  const chips = within(screen.getByRole("group", { name: "Category" })).getAllByRole("button").map((b) => b.textContent);
+  expect(chips.slice(0, 3)).toEqual(["All", "Sync Audio Visual", "Simulation and emergence"]);
+  const section = screen.getByRole("heading", { name: "Sync Audio Visual" }).closest("section");
+  expect(within(section).getByText("Audio-reactive fluid")).toBeInTheDocument();
 });
 
 test("search filters by name and summary", async () => {
@@ -381,7 +393,7 @@ test("every card shows its visualization's picture over its symbol", async () =>
   expect(img).toHaveAttribute("height", "240");
   expect(img).toHaveAttribute("loading", "lazy");
   expect(img).toHaveAttribute("decoding", "async");
-  expect(document.querySelectorAll(".card-thumb img")).toHaveLength(24);
+  expect(document.querySelectorAll(".card-thumb img")).toHaveLength(25);
 });
 
 test("a picture that fails to load leaves the symbol showing", async () => {

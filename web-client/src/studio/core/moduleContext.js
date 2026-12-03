@@ -16,6 +16,7 @@ export function createModuleContext({
   onOpen = () => {},
   onMessage = () => {},
   onRestart = () => {},
+  onPlayRequest = () => {},
   gpuForced = "auto",
 } = {}) {
   const tasks = new Set();
@@ -56,6 +57,11 @@ export function createModuleContext({
     clearMessage: () => !disposed && onMessage(null),
     /** Ask the shell to mount a fresh canvas and create the instance again. */
     requestRestart: (options = {}) => !disposed && onRestart({ ...options }),
+    /**
+     * Ask the shell to start playing if it is paused (specs/006 contracts/audio-fluid-module.md §7):
+     * a module calls it when the visitor deliberately starts something that moves, such as an audio source.
+     */
+    requestPlay: () => !disposed && onPlayRequest(),
     /** Resolves when no kernel or progressive task is pending. */
     async idle() {
       while (tasks.size) {

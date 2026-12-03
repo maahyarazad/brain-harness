@@ -14,7 +14,11 @@ const MAX_PENDING = 512; // a paused fluid still draws, but a runaway stroke can
 export const RESET_NOTICE = "The graphics card was reset, so the picture restarted.";
 export const LOST_TEXT = "The graphics card stopped responding. Press Restart to start the fluid again.";
 
-export function createFluidInstance(canvas, gpu, config, ctx) {
+/**
+ * `opening: false` starts (and resets to) an empty fluid instead of the opening scene; the audio-reactive
+ * fluid (specs/006-sync-audio-visual) uses it and adds its own splashes with `inject()`.
+ */
+export function createFluidInstance(canvas, gpu, config, ctx, { opening = true } = {}) {
   let cfg = config;
   let level = effectiveLevel(cfg.values);
   let u = stepUniforms(cfg.values);
@@ -87,6 +91,7 @@ export function createFluidInstance(canvas, gpu, config, ctx) {
   }
 
   function queueOpening() {
+    if (!opening) return;
     // A fresh generator from the seed, not ctx.rng: reset() does not recreate ctx, and the opening
     // scene must come back identically (FR-005, FR-007).
     queue(...initialSplats(createRng(cfg.seed), OPENING_SPLATS, colorAt));
@@ -242,6 +247,15 @@ export function createFluidInstance(canvas, gpu, config, ctx) {
     step,
     render,
     reset,
+    /**
+     * Queues splats ({ x, y, dx, dy, color, gain?, radiusScale? }, x and y in 0..1 with y up). They are applied
+     * at the start of the next step() or render(), through the same path and limits as a drag. It does not
+     * draw on its own: a caller that injects outside the loop calls render() itself.
+     */
+    inject(splats) {
+      if (destroyed || !splats?.length) return;
+      queue(...splats);
+    },
     resize() {
       rebuild();
       scheduleRender();

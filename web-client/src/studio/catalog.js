@@ -3,6 +3,8 @@ import { withSweep } from "./core/sweep.js";
 import { withQuality } from "./core/quality.js";
 
 export const CATEGORIES = [
+  // First, above "Simulation and emergence" (specs/006-sync-audio-visual FR-013).
+  { id: "sync-audio-visual", name: "Sync Audio Visual" },
   { id: "simulation", name: "Simulation and emergence" },
   { id: "number-patterns", name: "Number patterns" },
   { id: "fractals", name: "Fractals" },
@@ -19,6 +21,7 @@ const e = (id, name, category, glyph, summary, load) => ({
 });
 
 export const CATALOG = [
+  e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", "Play a song or use your microphone: the server analyses the sound with FFTW and the fluid moves to the bass, mid and treble.", () => import("./visualizations/audioFluid/index.js")),
   e("collatz-coral", "Collatz coral", "number-patterns", "⟲", "Trace each number's Collatz path back from 1, bending one way on even steps and the other on odd steps.", () => import("./visualizations/collatz/index.js")),
   e("ulam-spiral", "Ulam spiral", "number-patterns", "▦", "Write the integers in a spiral and mark the primes. Unexplained diagonal lines appear.", () => import("./visualizations/ulam/index.js")),
   e("recaman", "Recamán's sequence", "number-patterns", "◠", "Go back n if you can, otherwise forward n. Drawn as arcs it looks like nested rainbows.", () => import("./visualizations/recaman/index.js")),
