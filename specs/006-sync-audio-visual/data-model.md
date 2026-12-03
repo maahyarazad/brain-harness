@@ -129,6 +129,9 @@ idle ──start(file|mic)──▶ preparing ──graph+permission ok──▶
 | Field | Type | Range | Meaning |
 |---|---|---|---|
 | `timestamp` | number | ≥ 0 s | centre of the frame's window, from the start of the source (corrected for drops). The first frame is 0. |
+| `voice` | number | 0–1 | 80 Hz–4 kHz energy, fixed scale |
+| `voiceActive` | boolean | — | voice detected (debounced: on after 4 voice-like frames, off 15 frames after the last) |
+| `voiceOnset` | boolean | — | a syllable starting while there is voice (not stored in the download) |
 | `spectrum` | number[32] | 0–1 | log-spaced bands, 20 Hz to min(20 kHz, Nyquist), fixed scale |
 | `bass` | number | 0–1 | 20–250 Hz energy, fixed scale |
 | `mid` | number | 0–1 | 250–4,000 Hz energy, fixed scale |
@@ -158,7 +161,9 @@ Operations: `append(frame)`, `latestAtOrBefore(t)` (binary search by timestamp),
 
 ### 3.1 Knobs
 
-All `live` (applied immediately). Fluid knobs keep the fluid simulation's keys, ranges and meanings.
+**Revised after testing:** the visualization offers only the palette. The table below is the original design; the mapping now uses its defaults (bass push, mid swirl and treble sparkle 1, Sensitivity Auto, Smoothing 0.5, Color from brightness, noise gate −45 dBFS) and the fluid gets fixed values (`FLUID_VALUES` in `instance.js`: Curl 25, Velocity dissipation 0.6, Density dissipation 1.2, Splat radius 0.25). Shown: `palette` (default `magma`), offering ten vivid five-colour palettes first (Electric Neon, Tropical Paradise, Sunset Explosion, Cyberpunk, Candy Pop, Mediterranean, Acid & Lime, Vibrant Luxury, Fresh & Organic, Digital Future; `VIVID_PALETTE_OPTIONS` in `core/palettes.js`, used across their whole range) and then the studio's usual six. Hidden: `demo` (toggle, off; only the catalog picture's recipe turns it on). No Quality, no seed (`random: false`).
+
+Original table (all `live`; fluid knobs keep the fluid simulation's keys, ranges and meanings):
 
 | Key | Label | Type | Range / choices | Default |
 |---|---|---|---|---|
@@ -167,18 +172,22 @@ All `live` (applied immediately). Fluid knobs keep the fluid simulation's keys, 
 | `trebleSparkle` | Treble sparkle | range | 0–2, step 0.05 | 1 |
 | `sensitivity` | Sensitivity | choice | `auto`, `low`, `medium`, `high` | `auto` |
 | `smoothing` | Smoothing | range | 0–0.95, step 0.05 | 0.5 |
+| `noiseGate` | Noise gate (dB) | range | −70 to −20 dBFS, step 1 | −45 |
 | `colorFrom` | Color from | choice | `brightness`, `cycle` | `brightness` |
 | `curl` | Curl | range | 0–50, step 1 | 25 |
 | `velocityDissipation` | Velocity dissipation | range | 0–4, step 0.01 | 0.6 |
 | `densityDissipation` | Density dissipation | range | 0.1–4, step 0.01 | 1.2 |
 | `splatRadius` | Splat radius | range | 0.05–1, step 0.01 | 0.25 |
 | `palette` | Palette | palette | studio palettes | `magma` |
+| `demo` | (hidden) | toggle | — | off; only the catalog picture's recipe turns it on |
 | `quality` | Quality | added by `withQuality` | Auto, Low, Medium, High | Auto |
 | `pressureIterations`, `pressure`, `splatForce` | — | not shown | fixed at the fluid's defaults (20, 0.8, 6000) | — |
 
 Fixed Sensitivity levels set the gain against the fixed scale: Low ×0.6, Medium ×1, High ×1.8. Auto uses the running-peak normalization ([research R13](./research.md#r13-mapping-the-sound-to-the-fluid)).
 
 ### 3.2 Presets
+
+**Revised after testing:** none (no Animated sweep either). The original presets were:
 
 | id | Name | Values |
 |---|---|---|
@@ -194,7 +203,6 @@ Plus the studio's automatic "Animated sweep" (sweep targets: `curl` wave 10–45
 | id | Label | Key | Effect |
 |---|---|---|---|
 | `mic` | Microphone | `m` | start a microphone session (stops any other) |
-| `file` | Audio file… | `f` | open the file picker; start a file session with the chosen file |
 | `stop` | Stop | `s` | stop the active session; the demonstration pulse returns |
 | `download` | Download data | `d` | export the `FeatureStore` as JSON, or note "No data yet" |
 

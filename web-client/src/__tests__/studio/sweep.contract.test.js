@@ -60,7 +60,11 @@ const isClear = (e, w, h) =>
   (e.op === "fillRect" || e.op === "clearRect") && e.args[0] === 0 && e.args[1] === 0 && e.args[2] >= w && e.args[3] >= h;
 const isPicture = (e) => e.op === "drawImage" || e.op === "putImageData";
 
-describe.each(CATALOG.map((e) => [e.id, e]))("%s", (id, entry) => {
+// The audio-reactive fluid has no settings but the palette and no presets at all, so no Animated sweep: the user
+// asked for exactly that (specs/006-sync-audio-visual). Its config.test.js checks that it has none.
+const NO_SWEEP = new Set(["audio-fluid"]);
+
+describe.each(CATALOG.filter((e) => !NO_SWEEP.has(e.id)).map((e) => [e.id, e]))("%s", (id, entry) => {
   let module;
   beforeAll(async () => {
     module = (await entry.load()).default;

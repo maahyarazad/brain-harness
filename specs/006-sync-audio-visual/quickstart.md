@@ -70,7 +70,7 @@ Open http://localhost:5173 with headphones on.
 | # | Do | Expect |
 |---|---|---|
 | 1 | Load the catalog | **Sync Audio Visual** is the first chip and the first section, above "Simulation and emergence", with the "Audio-reactive fluid" card and its picture |
-| 2 | Open it | The demonstration pulse moves the fluid. The readout says `source: none — choose Microphone or Audio file`. |
+| 2 | Open it | The fluid is still and empty. The readout says `source: none — choose Microphone or Audio file`. |
 | 3 | **Audio file…** → pick a music file | It plays. The fluid reacts within 1 s: surges on kicks, a turning swirl with the mid range, sparks with cymbals. The readout shows the sync delay and the levels. |
 | 4 | Pause, wait, Play | Music and fluid stop together and resume together |
 | 5 | Switch to another tab for 20 s, then come back | The music kept playing. The fluid continues from the current point in the music. |
@@ -78,8 +78,8 @@ Open http://localhost:5173 with headphones on.
 | 7 | Move Bass push, Mid swirl and Treble sparkle to 0 one at a time | Each part of the motion disappears in turn. Nothing restarts. |
 | 8 | Try the presets Club, Ambient, Voice and Sparkle | Each looks clearly different |
 | 9 | **Download data** | A JSON file with `sampleRate`, `fftSize`, `hopSize` and `frames[{timestamp, spectrum[32], bass, mid, treble, power, centroid, onset}]` ([feature-dataset.md](./contracts/feature-dataset.md)) |
-| 10 | **Stop** | The music stops. The server log shows the session closed. `pgrep -a fft` is empty. The demonstration pulse returns. |
-| 11 | **Microphone** → Allow → clap | A surge right away. The readout's latency is under 200 ms. Speaking, whistling and tapping a glass each look different. |
+| 10 | **Stop** | The music stops. The server log shows the session closed. `pgrep -a fft` is empty. The fluid settles and empties. |
+| 11 | **Microphone** → Allow → clap | A surge right away. The readout's latency is under 200 ms. Speaking, whistling and tapping a glass each look different. Stay quiet for 5 s: the fluid is still and empty (raise the Noise gate if the room is noisy). |
 | 12 | Leave the visualization | The browser's microphone indicator turns off. `pgrep -a fft` is empty. |
 | 13 | Share link, then open it in a new tab | Same settings. No audio is playing until a source is chosen. |
 

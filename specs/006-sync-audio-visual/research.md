@@ -246,7 +246,9 @@ Everything else uses what already exists: `actions` for the source buttons, `ctx
 
 **Alternatives considered**: A custom React panel API for modules (a larger contract change for one module). A separate page outside the studio (loses full screen, recording, presets, share links, and the catalog section the request asks for).
 
-## R16. The demonstration pulse with no source
+## R16. The demonstration pulse with no source (superseded for visitors)
+
+**Update (after testing with a microphone and songs):** visitors asked for the fluid to be still and empty when it is quiet. With no source, nothing is added now, and a noise gate (default −45 dBFS) makes quiet rooms and pauses in music add nothing either. The pulse below remains only for the catalog picture, through a hidden `demo` setting that the `thumbnail` recipe turns on. The original decision follows.
 
 **Decision**: `demo.js` (pure) generates seed-determined feature frames: a bass onset every 0.75 s, a slowly rising and falling mid, faint treble, and a centroid that drifts across the palette. The module feeds them through the mapping at 40% strength while no source is active. A source replaces them, and they come back after Stop. The readout says "source: none — choose Microphone or Audio file".
 

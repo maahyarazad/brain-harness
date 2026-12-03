@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { PALETTE_OPTIONS, paletteColor } from "../../core/palettes.js";
+import { paletteColor, paletteOptionsFor } from "../../core/palettes.js";
 import { knobId } from "./format.js";
 
 function gradient(name) {
@@ -15,7 +15,7 @@ function PaletteKnob({ knob, value, onChange }) {
       <div className="palette-row">
         <span className="palette-swatch" style={{ background: gradient(value) }} aria-hidden="true" />
         <select id={id} value={value} onChange={(e) => onChange(knob.key, e.target.value)}>
-          {PALETTE_OPTIONS.map((o) => (
+          {paletteOptionsFor(knob).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>

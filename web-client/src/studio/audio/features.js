@@ -15,7 +15,25 @@ const ONSET_SD = 1.5;
 const ONSET_HISTORY_S = 0.5;
 const ONSET_REFRACTORY_S = 0.12;
 
+// ---- voice detection ----
+// The visualization reacts to voice only. A frame counts as voice-like when, in the voice range (80 Hz to 4 kHz):
+//   - the level is over −45 dBFS and at least 9 dB above an adaptive noise floor (steady fans and hum set the
+//     floor, so they never count);
+//   - most of the energy is in the voice range (hum below and hiss above do not count);
+//   - the spectrum is not flat (broadband noise and hiss are flat; a voice has formants and harmonics).
+// Voice starts after 4 voice-like frames in a row (about 46 ms, so claps and taps do not count) and lasts until
+// 15 frames in a row (about 170 ms) are not, so speech is not chopped between words.
+export const VOICE_BAND = [80, 4000];
+const VOICE_GATE_DB = -45;
+const VOICE_ABOVE_FLOOR_DB = 9;
+const VOICE_MIN_RATIO = 0.5;
+const VOICE_MAX_FLATNESS = 0.4;
+const VOICE_OPEN_FRAMES = 4;
+const VOICE_HOLD_FRAMES = 15;
+const FLOOR_RISE_DB_PER_S = 0.5;
+
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const SILENT_DB_INIT = 10 * Math.log10(1e-12);
 export const dB = (power) => 10 * Math.log10(power + EPS);
 /** The fixed scale every stored level uses: 0 dBFS → 1, −60 dBFS or quieter → 0. */
 export const fixedScale = (db) => clamp01((db - FLOOR_DB) / -FLOOR_DB);
@@ -63,6 +81,8 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
   const scale = scaleFactors(fftSize);
   const bandBins = Object.fromEntries(Object.entries(BANDS).map(([k, [lo, hi]]) => [k, binsIn(lo, hi, binHz, bins)]));
   const audible = binsIn(SPECTRUM_MIN_HZ, Infinity, binHz, bins);
+  const voiceBins = binsIn(VOICE_BAND[0], VOICE_BAND[1], binHz, bins);
+  const floorRise = (FLOOR_RISE_DB_PER_S * hopSize) / sampleRate;
   const spectrum = spectrumBands(sampleRate, fftSize);
   const historyLen = Math.max(1, Math.round((ONSET_HISTORY_S * sampleRate) / hopSize));
   const refractory = Math.ceil((ONSET_REFRACTORY_S * sampleRate) / hopSize);
@@ -75,6 +95,14 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
   let history = [];
   let frameIndex = 0;
   let lastOnset = -Infinity;
+  let floorDb = null;
+  let voiceRun = 0;
+  let voiceHold = 0;
+  let voiceActive = false;
+  let prevVoiceDb = SILENT_DB_INIT;
+  let voiceHistory = [];
+  let lastVoiceOnset = -Infinity;
+  let pendingVoiceOnset = 0;
 
   const sumPower = (list) => {
     let s = 0;
@@ -118,6 +146,52 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
     prevBassDb = bassDb;
     frameIndex++;
 
+    // Voice detection (see the constants above).
+    const voiceP = sumPower(voiceBins);
+    const voiceDb = dB(voiceP);
+    const totalP = sumPower(audible);
+    let logSum = 0;
+    let powSum = 0;
+    for (const k of voiceBins) {
+      logSum += Math.log(power[k] + 1e-20);
+      powSum += power[k];
+    }
+    const arith = powSum / voiceBins.length;
+    const flatness = arith > 0 ? Math.exp(logSum / voiceBins.length) / arith : 1; // geometric / arithmetic mean
+    if (floorDb === null) floorDb = voiceDb;
+    const voiceLike =
+      voiceDb >= VOICE_GATE_DB && voiceDb >= floorDb + VOICE_ABOVE_FLOOR_DB && totalP > 0 && voiceP / totalP >= VOICE_MIN_RATIO && flatness <= VOICE_MAX_FLATNESS;
+    floorDb = voiceDb < floorDb ? floorDb + (voiceDb - floorDb) * 0.5 : floorDb + floorRise;
+    if (voiceLike) {
+      voiceRun++;
+      voiceHold = VOICE_HOLD_FRAMES;
+      if (voiceRun >= VOICE_OPEN_FRAMES) voiceActive = true;
+    } else {
+      voiceRun = 0;
+      if (voiceActive && --voiceHold <= 0) voiceActive = false;
+    }
+    // A voice onset (a syllable starting): the same adaptive rule as the bass onset, on the voice range.
+    const vFlux = Math.max(0, voiceDb - prevVoiceDb);
+    let vMean = 0;
+    let vSd = 0;
+    if (voiceHistory.length) {
+      vMean = voiceHistory.reduce((a, b) => a + b, 0) / voiceHistory.length;
+      vSd = Math.sqrt(voiceHistory.reduce((a, b) => a + (b - vMean) ** 2, 0) / voiceHistory.length);
+    }
+    // A rise is remembered for a few frames: the voice only counts as voice 4 frames after it starts, and its
+    // first syllable's rise must not be lost to that wait.
+    if (vFlux > ONSET_MIN_DB && vFlux > vMean + ONSET_SD * vSd && frameIndex - 1 - lastVoiceOnset >= refractory) {
+      pendingVoiceOnset = VOICE_OPEN_FRAMES + 1;
+    }
+    const voiceOnset = voiceActive && pendingVoiceOnset > 0;
+    if (voiceOnset) {
+      lastVoiceOnset = frameIndex - 1;
+      pendingVoiceOnset = 0;
+    } else if (pendingVoiceOnset > 0) pendingVoiceOnset--;
+    voiceHistory.push(vFlux);
+    if (voiceHistory.length > historyLen) voiceHistory.shift();
+    prevVoiceDb = voiceDb;
+
     return {
       timestamp,
       spectrum: spectrum.map((list) => fixedScale(dB(sumPower(list)))),
@@ -127,10 +201,21 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
       power: fixedScale(totalDb),
       centroid,
       onset,
+      voice: fixedScale(voiceDb),
+      voiceActive,
+      voiceOnset,
     };
   }
 
   extract.reset = () => {
+    floorDb = null;
+    voiceRun = 0;
+    voiceHold = 0;
+    voiceActive = false;
+    prevVoiceDb = SILENT_DB_INIT;
+    voiceHistory = [];
+    lastVoiceOnset = -Infinity;
+    pendingVoiceOnset = 0;
     prevBassDb = SILENT_DB;
     history = [];
     frameIndex = 0;

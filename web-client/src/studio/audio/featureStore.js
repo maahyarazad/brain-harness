@@ -5,7 +5,7 @@
 import { BANDS, SPECTRUM_BANDS, SPECTRUM_MIN_HZ, SPECTRUM_MAX_HZ, FLOOR_DB } from "./features.js";
 
 export const DEFAULT_CAPACITY = 103360; // 20 min × 60 s × 44100 / 512
-const SCALARS = ["timestamp", "bass", "mid", "treble", "power", "centroid", "onset"];
+const SCALARS = ["timestamp", "bass", "mid", "treble", "power", "centroid", "onset", "voice", "voiceActive"];
 
 const sig4 = (x) => (x === 0 ? 0 : Number(x.toPrecision(4)));
 const round = (x, step) => Math.round(x / step) * step;
@@ -58,6 +58,8 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
     cols.power[slot] = frame.power;
     cols.centroid[slot] = frame.centroid;
     cols.onset[slot] = frame.onset ? 1 : 0;
+    cols.voice[slot] = frame.voice ?? 0;
+    cols.voiceActive[slot] = frame.voiceActive ? 1 : 0;
     spectrum.set(frame.spectrum.slice(0, SPECTRUM_BANDS), slot * SPECTRUM_BANDS);
   }
 
@@ -72,6 +74,8 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
       power: sig4(cols.power[s]),
       centroid: tidy(round(cols.centroid[s], 0.1), 1),
       onset: cols.onset[s] === 1,
+      voice: sig4(cols.voice[s]),
+      voiceActive: cols.voiceActive[s] === 1,
     };
   }
 

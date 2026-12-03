@@ -1,6 +1,6 @@
 // specs/006-sync-audio-visual/contracts/audio-fluid-module.md §5 (task T041)
 import { describe, expect, test } from "vitest";
-import { createMapping, centroidPosition, MAX_SPLATS, SURGE, ORBIT } from "../../../studio/visualizations/audioFluid/mapping.js";
+import { createMapping, centroidPosition, MAX_SPLATS, SURGE, ORBIT, DEFAULT_NOISE_GATE_DB } from "../../../studio/visualizations/audioFluid/mapping.js";
 import { createRng } from "../../../studio/core/rng.js";
 
 const VALUES = { bassPush: 1, midSwirl: 1, trebleSparkle: 1, sensitivity: "medium", smoothing: 0.5, colorFrom: "brightness" };
@@ -50,12 +50,13 @@ describe("createMapping", () => {
     expect(Math.max(...all.map((s) => s.length))).toBe(MAX_SPLATS);
   });
 
-  test("Auto sensitivity: a copy 30 dB quieter gives the same splats after 2 s", () => {
+  test("Auto sensitivity: a copy 10 dB quieter gives the same splats", () => {
     const level = (i, k) => 0.75 + 0.2 * Math.sin(i / (7 + k));
     const loud = (i) => frame({ bass: level(i, 0), mid: level(i, 1), treble: level(i, 2), power: level(i, 3), onset: i % 30 === 0, centroid: 1500 });
     const quiet = (i) => {
       const f = loud(i);
-      return { ...f, bass: f.bass - 0.5, mid: f.mid - 0.5, treble: f.treble - 0.5, power: f.power - 0.5 }; // −30 dB on the fixed scale
+      const d = 10 / 60; // −10 dB on the fixed scale
+      return { ...f, bass: f.bass - d, mid: f.mid - d, treble: f.treble - d, power: f.power - d };
     };
     const auto = { ...VALUES, sensitivity: "auto" };
     const a = run(loud, 120, auto);
@@ -104,5 +105,73 @@ describe("createMapping", () => {
     m.reset();
     expect(m.levels).toEqual({ bass: 0, mid: 0, treble: 0, power: 0 });
     expect(m.step([], VALUES, rng, opts())).toEqual([]);
+  });
+
+  // ---- quiet: still and empty ----
+  const db = (x) => (x + 60) / 60; // dBFS → the fixed scale
+  const noise = (level) => () => frame({ bass: db(level), mid: db(level), treble: db(level), power: db(level), centroid: 3000 });
+
+  test(`room noise under the noise gate (default ${DEFAULT_NOISE_GATE_DB} dBFS) moves nothing, however long it lasts (Auto)`, () => {
+    const steps = run(noise(-55), 1200, { ...VALUES, sensitivity: "auto" });
+    expect(steps.flat()).toEqual([]);
+  });
+
+  test("the gate is a setting: −60 lets the same noise through, −35 holds back sound at −40 dBFS", () => {
+    expect(run(noise(-55), 60, { ...VALUES, noiseGate: -60 }).flat().length).toBeGreaterThan(0);
+    expect(run(noise(-40), 60, { ...VALUES, noiseGate: -35 }).flat()).toEqual([]);
+    expect(run(noise(-40), 60, { ...VALUES, noiseGate: -45 }).flat().length).toBeGreaterThan(0);
+  });
+
+  test("after music, a quiet passage makes the fluid still within 2 s, and it stays still", () => {
+    const loud = (i) => frame({ bass: 0.9, mid: 0.9, treble: 0.8, power: 0.9, onset: i % 30 === 0, centroid: 2000 });
+    const steps = run((i) => (i < 120 ? loud(i) : noise(-55)()), 120 + 600, { ...VALUES, sensitivity: "auto" });
+    expect(steps.slice(0, 120).flat().length).toBeGreaterThan(0);
+    expect(steps.slice(120 + 120).flat()).toEqual([]);
+  });
+
+  test("the gate does not flicker: once open it stays open 2 dB under the threshold, and closes 4 dB under", () => {
+    const m = createMapping();
+    const rng = createRng(3);
+    const at = (level) => m.step([frame({ mid: db(level), power: db(level), centroid: 1000 })], { ...VALUES, smoothing: 0 }, rng, opts());
+    for (let i = 0; i < 20; i++) at(-44);
+    for (let i = 0; i < 20; i++) expect(at(-47).length).toBeGreaterThan(0);
+    for (let i = 0; i < 40; i++) at(-49);
+    expect(at(-49)).toEqual([]);
+  });
+
+  test("with no new frame for a quarter of a second the last levels are not held, so the fluid settles", () => {
+    const m = createMapping();
+    const rng = createRng(3);
+    for (let i = 0; i < 30; i++) m.step([frame({ bass: 0.8, mid: 0.8, treble: 0.6, power: 0.8, centroid: 1500 })], VALUES, rng, opts());
+    const after = Array.from({ length: 120 }, () => m.step([], VALUES, rng, opts()));
+    expect(after.slice(0, 5).flat().length).toBeGreaterThan(0); // held briefly (frames can come a step apart)
+    expect(after.slice(90).flat()).toEqual([]);
+  });
+});
+
+
+describe("voice only", () => {
+  const VOICE_VALUES = { palette: "magma" }; // the module passes only the palette: every other value is the default
+  const loud = (o = {}) => ({ timestamp: 0, spectrum: [], bass: 0.9, mid: 0.9, treble: 0.8, power: 0.9, centroid: 1500, onset: false, ...o });
+
+  test("loud sound that is not voice moves nothing; the same sound as voice does", () => {
+    const m1 = createMapping();
+    const rng1 = createRng(2);
+    const notVoice = Array.from({ length: 120 }, (_, i) => m1.step([loud({ voiceActive: false, voiceOnset: false, onset: i % 15 === 0 })], VOICE_VALUES, rng1, opts()));
+    expect(notVoice.flat()).toEqual([]);
+    const m2 = createMapping();
+    const rng2 = createRng(2);
+    const isVoice = Array.from({ length: 120 }, (_, i) => m2.step([loud({ voiceActive: true, voiceOnset: i % 15 === 0 })], VOICE_VALUES, rng2, opts()));
+    expect(isVoice.flat().length).toBeGreaterThan(0);
+  });
+
+  test("surges come from voice onsets (a syllable starting), not from bass onsets", () => {
+    const m = createMapping();
+    const rng = createRng(2);
+    const surges = (s) => s.filter((x) => x.radiusScale === SURGE.radiusScale).length;
+    const byBass = m.step([loud({ voiceActive: true, voiceOnset: false, onset: true })], VOICE_VALUES, rng, opts());
+    const byVoice = m.step([loud({ voiceActive: true, voiceOnset: true, onset: false })], VOICE_VALUES, rng, opts());
+    expect(surges(byBass)).toBe(0);
+    expect(surges(byVoice)).toBe(SURGE.count);
   });
 });

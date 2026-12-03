@@ -1,21 +1,31 @@
 // The "Audio-reactive fluid" instance (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §4): the
-// fluid simulation, driven by feature frames from an audio session (or by the demonstration pulse when there
-// is none). The fluid and the session factory are passed in, so this runs in jsdom tests with fakes.
+// fluid simulation, driven by the microphone: it reacts to voice only. With no source, or when nothing is said,
+// nothing is added, so the fluid settles and empties. (The demonstration pulse runs only for the catalog
+// picture, through the hidden `demo` setting.) The fluid and the session factory are passed in, so this runs in
+// jsdom tests with fakes.
 import { createMapping } from "./mapping.js";
 import { demoFrame } from "./demo.js";
 import { lutColorAt, strokeColor } from "../fluid/kernel.js";
 import { audioSupported } from "../../audio/audioSession.js";
 import { messageFor } from "../../audio/messages.js";
+import { VIVID_PALETTES } from "../../core/palettes.js";
 import { downloadBlob, fileStamp, slugify } from "../../core/exportFile.js";
 
 export const DEMO_STRENGTH = 0.4;
 const READOUT_EVERY = 15; // renders between readouts: about 4 a second at 60 fps
 const DROP_NOTICE_MS = 10000;
-export const NO_SOURCE = "none — choose Microphone or Audio file";
+export const NO_SOURCE = "none — press Microphone and speak";
 export const SKIPPED_NOTE = "Some audio was skipped to keep up; the picture stays in sync.";
-export const NO_DATA_NOTE = "No data yet: play a file or use the microphone first.";
-export const GESTURE_TEXT = "The browser is waiting for a click to start the music.";
-const KEYS = { m: "mic", f: "file", s: "stop", d: "download" };
+export const NO_DATA_NOTE = "No data yet: use the microphone first.";
+export const GESTURE_TEXT = "The browser is waiting for a click to start listening.";
+const KEYS = { m: "mic", s: "stop", d: "download" };
+/**
+ * The fluid's own settings, fixed (the visualization offers only the palette): motion and ink fade within a
+ * couple of seconds, so the picture is still and empty soon after the voice stops.
+ */
+export const FLUID_VALUES = { curl: 25, velocityDissipation: 0.6, densityDissipation: 1.2, splatRadius: 0.25 };
+/** The config the fluid sees: the fixed fluid values plus the studio's (palette, …). */
+export const withFluidValues = (config) => ({ ...config, values: { ...FLUID_VALUES, ...config.values } });
 const ACTIVE = new Set(["preparing", "connecting", "playing", "paused"]);
 const round2 = (x) => Math.round(x * 100) / 100;
 
@@ -25,11 +35,22 @@ const round2 = (x) => Math.round(x * 100) / 100;
  * @param {object} o.ctx the module context
  * @param {object} o.fluid a fluid instance made with { opening: false } (step, render, inject, update, reset, resize, setQuality, pointer, destroy)
  * @param {(options: object) => object} o.createSession audioSession.createAudioSession, or a fake
- * @param {object} o.deps the browser audio deps (only AudioContext is used here, for the file-picker click)
+ * @param {object} o.deps the browser audio deps (passed on to the session)
  */
-export function createAudioFluidInstance({ config, ctx, fluid, createSession, deps, document = globalThis.document, now = () => Date.now() }) {
+/**
+ * Palette position → colour for new ink. The mapping takes colours from 25%–95% of a palette (skipping the
+ * near-black start of the studio's usual palettes); the vivid palettes have no dark end, so that range is
+ * spread over the whole palette and every one of their five colours is used.
+ */
+export function colorAtFor(name, lut) {
+  const at = lutColorAt(lut);
+  if (!VIVID_PALETTES.has(name)) return at;
+  return (t) => at(Math.min(1, Math.max(0, (t - 0.25) / 0.7)));
+}
+
+export function createAudioFluidInstance({ config, ctx, fluid, createSession, deps, now = () => Date.now() }) {
   let cfg = config;
-  let colorAt = lutColorAt(ctx.palette(cfg.values.palette));
+  let colorAt = colorAtFor(cfg.values.palette, ctx.palette(cfg.values.palette));
   const mapping = createMapping();
   let session = null;
   let lastStore = null;
@@ -37,8 +58,6 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
   let pulled = false;
   let renders = 0;
   let lastDropNotice = -Infinity;
-  let input = null;
-  let pendingContext = null;
   let destroyed = false;
   const supported = audioSupported(deps);
 
@@ -52,8 +71,7 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     const lv = mapping.levels;
     const state = session.state === "playing" ? "" : ` (${session.state})`;
     const stats = { source: `${session.label}${state}` };
-    if (session.kind === "file") stats.syncDelayMs = Math.round(session.delay * 1000);
-    else stats.latencyMs = Math.round(session.latencyMs);
+    stats.latencyMs = Math.round(session.latencyMs);
     stats.bass = round2(lv.bass);
     stats.mid = round2(lv.mid);
     stats.treble = round2(lv.treble);
@@ -98,11 +116,11 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     session?.retry();
   }
 
-  function startSession(kind, file = null, audioContext = null) {
+  function startSession(kind) {
     stopSession();
     mapping.reset();
     ctx.clearMessage();
-    session = createSession({ kind, file, audioContext, deps, onState, onDrop });
+    session = createSession({ kind, deps, onState, onDrop });
     ctx.requestPlay();
     session.start();
     report();
@@ -123,38 +141,6 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     ctx.showMessage({ text: messageFor("unsupported").text });
   }
 
-  function createInput() {
-    const el = document.createElement("input");
-    el.type = "file";
-    el.accept = "audio/*";
-    el.style.display = "none";
-    el.addEventListener("change", () => {
-      const file = el.files?.[0];
-      el.value = "";
-      if (!file) return;
-      const ac = pendingContext;
-      pendingContext = null;
-      startSession("file", file, ac);
-    });
-    document.body.appendChild(el);
-    return el;
-  }
-
-  function pickFile() {
-    if (!supported) return unsupportedMessage();
-    // An AudioContext made inside this click may start playing later; one made when the file is chosen may not.
-    if (!pendingContext || pendingContext.state === "closed") {
-      try {
-        pendingContext = new deps.AudioContext({ latencyHint: "interactive" });
-        pendingContext.resume?.()?.catch?.(() => {});
-      } catch {
-        pendingContext = null;
-      }
-    }
-    input ??= createInput();
-    input.click();
-  }
-
   function download() {
     const store = session?.store ?? lastStore;
     if (!store || !store.size()) {
@@ -171,9 +157,6 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
       case "mic":
         if (!supported) return unsupportedMessage();
         startSession("mic");
-        break;
-      case "file":
-        pickFile();
         break;
       case "stop":
         stopSession();
@@ -200,9 +183,11 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
         // Due frames are taken once per animation frame; extra steps in the same frame (speed > 1×) get none.
         frames = pulled || session.state !== "playing" ? [] : session.takeDue();
         pulled = true;
-      } else {
+      } else if (cfg.values.demo) {
         frames = [demoFrame(demoStep++, cfg.seed)];
         strength = DEMO_STRENGTH;
+      } else {
+        frames = []; // no source: still and empty
       }
       const splats = mapping.step(frames, cfg.values, ctx.rng, { strength, colorAt, strokeColor });
       if (splats.length) fluid.inject(splats);
@@ -215,8 +200,8 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     },
     update(c, changed = [], meta) {
       cfg = c;
-      if (changed.includes("palette")) colorAt = lutColorAt(ctx.palette(c.values.palette));
-      fluid.update(c, changed, meta);
+      if (changed.includes("palette")) colorAt = colorAtFor(c.values.palette, ctx.palette(c.values.palette));
+      fluid.update(withFluidValues(c), changed, meta);
     },
     reset() {
       fluid.reset();
@@ -250,10 +235,6 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
       const s = session;
       session = null;
       s?.stop();
-      if (pendingContext && pendingContext.state !== "closed") pendingContext.close?.()?.catch?.(() => {});
-      pendingContext = null;
-      input?.remove();
-      input = null;
       fluid.destroy();
     },
     ...(import.meta.env.MODE !== "production"

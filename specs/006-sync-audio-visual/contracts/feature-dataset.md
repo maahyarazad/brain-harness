@@ -28,6 +28,9 @@ Scaling first (the program's output is raw, [fft-program.md](./fft-program.md)):
 | `spectrum[i]`, i = 0…31 | edges `e_i = 20 · (F/20)^(i/32)`, where `F = min(20000, sampleRate/2)`. Value `fixed(dB(Σ P_k for e_i ≤ f_k < e_{i+1}))`. An empty band uses the bin nearest its centre. |
 | `centroid` | `Σ f_k·m_k / Σ m_k` over `f_k ≥ 20`, in Hz. 0 if `power`'s dB < −70. |
 | `onset` | `flux = max(0, bassDb − prevBassDb)`. True if `flux > 3` and `flux > mean + 1.5·sd` of the flux over the last `round(0.5 · sampleRate / hopSize)` frames and ≥ 120 ms since the last onset. |
+| `voice` | `fixed(dB(Σ P_k for 80 ≤ f_k < 4000))` |
+| `voiceActive` | voice-like frame: `voice` dB ≥ −45, ≥ 9 dB above the noise floor (which follows the level down at half the gap per frame and rises 0.5 dB/s), voice-range power ≥ 50% of `power`, and spectral flatness (geometric / arithmetic mean of `P_k` in 80 Hz–4 kHz) ≤ 0.4. On after 4 voice-like frames in a row, off after 15 that are not. |
+| `voiceOnset` | the onset rule above on the voice level, kept for up to 5 frames and reported on the first frame with `voiceActive` |
 | `timestamp` | passed in: `(f·hopSize + droppedSamplesBefore(f)) / sampleRate` (syncClock). This is the centre of spectrum `f`'s window, and 0 for the first spectrum. |
 
 ### Known answers (unit tests)
@@ -65,7 +68,9 @@ File name: `sync-audio-visual-<source-slug>-<YYYYMMDD-HHMMSS>.json`. The format 
       "treble": 0.71,
       "power": 0.77,
       "centroid": 1840.2,
-      "onset": true
+      "onset": true,
+      "voice": 0.66,
+      "voiceActive": true
     }
   ],
   "format": "sync-audio-visual/features@1",

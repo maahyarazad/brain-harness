@@ -28,15 +28,13 @@ export default {
   howItWorks: "…plain-language explanation: the sound goes to the server, FFTW splits it into frequencies 86 times a second, " +
               "bass makes surges, mid keeps a swirl turning, treble scatters sparks, the colour follows how bright the sound is…",
   animated: true, random: true, interactive: true, multiTouch: true, stepsPerFrame: 1,
-  actions: [ /* data-model.md §3.3: mic, file, stop, download (the studio allows at most 4) */ ],
-  knobs:   [ /* data-model.md §3.1 */ ],
-  presets: [ /* data-model.md §3.2 */ ],
-  sweep: { periodMs: 40000, targets: [
-    { key: "curl", mode: "wave", min: 10, max: 45 },
-    { key: "densityDissipation", mode: "wave", min: 0.4, max: 2, phase: 0.25 },
-  ] },
-  thumbnail: { steps: 180 },
-  quality: { levers: { low: levelValues("low"), medium: levelValues("medium"), high: levelValues("high") } }, // from fluid/kernel.js
+  // Revised after testing: microphone only, voice only, palette only.
+  actions: [ /* data-model.md §3.3: mic, stop, download */ ],
+  knobs:   [ paletteKnob("palette", "magma"), /* hidden: demo (catalog picture only) */ ],
+  presets: [],          // no presets and no sweep: sweep.contract.test.js exempts this module
+  random: false,        // no seed box
+  thumbnail: { values: { demo: true }, steps: 180 }, // the hidden demo setting turns the pulse on for the picture only
+  // no `quality`: no Quality choice; the fluid runs at Medium
   create(canvas, config, ctx) { /* §4 */ },
 };
 ```
@@ -61,7 +59,7 @@ inject(splats)   // queue Splat[] ({ x, y, dx, dy, color, gain?, radiusScale? },
 
 | Method | Behaviour |
 |---|---|
-| `step()` | 1. Take the features due now: `session.takeDue()` when a session is playing, else the next `demo` frame. 2. `mapping.step(features, values, ctx.rng)` → `Splat[]` (at most 12). The demo is at 40% strength. 3. `fluid.inject(splats)`. 4. `fluid.step()`. Features are taken once per animation frame; extra steps in the same frame (speed > 1×) get none. |
+| `step()` | 1. Take the features due now: `session.takeDue()` when a session is playing; with no source, nothing (so the fluid settles and empties), or the next `demo` frame if the hidden `demo` setting is on (catalog picture only). 2. `mapping.step(features, values, ctx.rng)` → `Splat[]` (at most 12). The demo is at 40% strength. 3. `fluid.inject(splats)`. 4. `fluid.step()`. Features are taken once per animation frame; extra steps in the same frame (speed > 1×) get none. |
 | `render()` | `fluid.render()`, then a readout update (at most 4 per second, data-model.md §3.5) |
 | `update(cfg, changed)` | update the mapping parameters, then `fluid.update(cfg, changed)` |
 | `reset()` | `fluid.reset()` (empty), then reset the mapping state. The audio session is untouched. |
@@ -83,8 +81,10 @@ const splats = m.step(frames /* FeatureFrame[] due this step, possibly empty */,
 m.reset();
 ```
 
-- The newest frame in `frames` updates the levels. With none, the last levels are held. An `onset` in any of the frames triggers the bass surge once.
-- Sensitivity: `auto` measures each level against its running peak on the fixed (dB-linear) scale: `clamp((level − (peak − 0.6)) / 0.6)`, so the 36 dB below the peak span 0–1 and a constant dB offset (a quieter recording) cancels out. The peak falls through that range in 10 s and is floored at 0.2. `low`, `medium` and `high` multiply the fixed-scale level by 0.6, 1 and 1.8. The result is clamped to 0–1, and levels under 0.02 count as silence.
+- The newest frame in `frames` updates the levels. With none, the last levels are held for up to 15 steps (a quarter of a second), then dropped. An `onset` in any of the frames triggers the bass surge once.
+- Voice only: a frame with `voiceActive: false` counts as quiet, and surges come from `voiceOnset` (frames without these fields, such as the demo's, count as voice and use `onset`).
+- Noise gate (`noiseGate`, dBFS, default −45; no longer a setting, so always the default): while the frame's total `power` is under it, every level counts as 0 and onsets are ignored, so the fluid settles and empties. It opens at the gate and closes 3 dB below it. Bands under the gate count as 0 too.
+- Sensitivity: `auto` measures each level against its running peak on the fixed (dB-linear) scale: `lo = max(peak − 0.5, gate)`, `hi = max(peak, lo + 0.25)`, `clamp((level − lo) / (hi − lo))`. So the 30 dB below the peak span 0–1 and a constant dB offset (a quieter recording) cancels out, but nothing under the gate counts and at least 15 dB above the bottom is needed for "full": quiet sound is never stretched to full strength. The peak falls 30 dB in 10 s. `low`, `medium` and `high` multiply the fixed-scale level by 0.6, 1 and 1.8. The result is clamped to 0–1, and levels under 0.02 count as silence.
 - Smoothing: attack time constant 30 ms. The release time constant is `30 ms + smoothing × 600 ms`, with steps counted as 1/60 s each.
 - Splats: as in research R13. Bass surge 3 splats (radius ×1.8). Sustained bass > 0.5: one splat every 4 steps (radius ×1.2). Mid orbit: 1 splat per step (radius ×0.8), angle += `mid × midSwirl × 0.05`. Treble: `round(treble² × 4 × trebleSparkle)` splats (radius ×0.35). Each is scaled by its knob, and a knob at 0 produces none of its splats. Ink: `gain = (0.4 + 1.6 × power) × strength × k`, with `k` = 4 for a surge, 1 for the sustained lift and a spark, and 0.5 for the orbit (it adds a splat every step). All levels < 0.02: no splats. The constants are exported from `mapping.js` (`SURGE`, `SUSTAIN`, `ORBIT`, `SPARK`).
 - Colour: `colorFrom = "brightness"` gives `colorAt(clamp(log2(centroid/100)/log2(80), 0, 1))`; `"cycle"` uses the fluid's `strokeColor(n, colorAt)`.
@@ -92,7 +92,7 @@ m.reset();
 
 **Tests** (`__tests__/studio/audioFluid/mapping.test.js`): silence gives `[]`. An onset frame gives 3 surge splats in the lower half, and none on the next step. Each knob at 0 removes its splats. The splat count never exceeds 12, even at all knobs 2 with full levels. Auto sensitivity makes a −30 dB copy of a sequence produce the same splat count after 2 s. Brightness colour moves along the palette with the centroid. Determinism holds.
 
-## 6. Demonstration pulse (`audioFluid/demo.js`, pure)
+## 6. Demonstration pulse (`audioFluid/demo.js`, pure; catalog picture only)
 
 `demoFrame(stepIndex, seed) → FeatureFrame`, with the timestamp at `stepIndex / 60`. It gives a bass onset every 45 steps (0.75 s), `mid = 0.5 + 0.3·sin(2π·step/600)`, `treble = 0.15`, and a centroid drifting 300 Hz → 3 kHz → 300 Hz over 20 s, with seed-determined phases. Tests: determinism, and an onset exactly every 45 steps.
 

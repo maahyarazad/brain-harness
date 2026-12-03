@@ -22,10 +22,12 @@ The request has three parts that work together:
 
 No questions were asked. Where the request left a choice open, the decision below was taken and recorded. Each one can be changed without changing the rest of the design.
 
-- Q: Which "web-client audio" is analysed? → A: Two sources. An audio file the visitor picks, which plays in the page, and the visitor's microphone. Tab or system audio capture is out of scope.
+- Q: Which "web-client audio" is analysed? → A: The visitor's microphone only. (It first also offered an audio file played in the page; after testing, the user asked for voice input only, so the studio no longer offers the file. The audio session code still supports files.) Tab or system audio capture is out of scope.
 - Q: The server task leaves open where the Hann window, the magnitude and the smoothing are done. Where? → A: The FFTW program on the server splits the stream into overlapping frames (segmentation), applies the Hann window, transforms, and outputs raw magnitudes. The browser scales those magnitudes so that a full-scale sine reads 1.0, then computes the other features from them: power, bass/mid/treble, spectral centroid, onsets and smoothing.
 - Q: Which FFTW program does the server run, and with what FFT size and hop? → A: The user's `fft.c`, kept unchanged at the root of the repository. Its sizes are fixed in the code: FFT size 1024, hop 512 (513 bins, 2052 bytes per spectrum), with a symmetric Hann window and raw magnitudes. It starts with half a window of zeros, so the first spectrum comes after 512 samples. The server's FFT size and hop are constants that must match the program; they are not settings. The request's data example (`"fftSize": 2048`) shows the shape of the data, and the exported data says 1024. It was checked against the server task's C checklist, and no change is required.
 - Q: How does the compiled program get onto the server, and how does it change later? → A: Only through its own GitHub Action, which runs when `fft.c` changes (or on demand). It builds and checks the program, compiles it on the server, checks it there, then replaces the live binary. The server deploy never compiles it, never deletes it, and never changes it.
+- Q: What should the fluid do when it is quiet (no source, a quiet room, a pause in the music)? → A: Be still and empty: nothing is added, so the ink fades and the motion stops. A noise gate (a setting, default −45 dBFS) decides what counts as quiet, and Auto sensitivity never stretches quiet sound to full strength. This replaces the demonstration pulse for visitors; the pulse remains only for making the catalog picture.
+- Q: What should the visualization react to, and what can the visitor set? → A: Voice only, from the microphone: a voice detector on 80 Hz–4 kHz ignores steady noise (fans, hum), hiss and short sounds (claps, taps), and anything that isn't voice counts as quiet. The only setting is the palette; there are no presets (not even an Animated sweep), no Quality choice and no seed.
 - Q: Where does the compiled binary live on the server? → A: In its own folder, `/var/www/brain-harness/fft/fft`, next to `server/` and `web-client/`. No other deploy touches it, and the server's `FFT_BIN` setting points to it.
 - Q: Where is the "stored feature dataset" kept? → A: In the visitor's browser, for the current session. The visitor can download it as a JSON file in the request's format. Nothing is stored on the server.
 - Q: What does "on top of the Simulation and emergence" mean? → A: The new section is listed first in the catalog, above "Simulation and emergence", and its visualization is built on the fluid simulation from that category.
@@ -54,6 +56,8 @@ A client (the studio, or any program) opens a live connection to the server's an
 
 ### User Story 2 - Play a track and watch the fluid move with it (Priority: P1)
 
+> **Superseded after testing:** the studio offers the microphone only, and reacts to voice only (Clarifications). This story describes the file source that the audio session still supports but the visualization no longer offers.
+
 A visitor opens the studio and sees a new first section, "Sync Audio Visual". They open its visualization, an audio-reactive fluid. They press "Audio file…" and pick a song from their device. The song plays, and the fluid moves in time with it: the bass pushes big surges of ink, the mid range swirls it, and the treble scatters small sparks. The colors follow the brightness of the sound. The movement lines up with what they hear.
 
 **Why this priority**: It is the headline of the request: the server's processed data, reflected back by the fluid simulation in a new section. It is the most impressive part to show, and it proves the whole pipeline end to end.
@@ -63,13 +67,13 @@ A visitor opens the studio and sees a new first section, "Sync Audio Visual". Th
 **Acceptance Scenarios**:
 
 1. **Given** the studio catalog, **When** it loads, **Then** "Sync Audio Visual" is the first section and the first category filter, above "Simulation and emergence". It contains the audio-reactive fluid card, with a sample picture and a one-sentence summary.
-2. **Given** the visualization is open with no audio playing, **When** the visitor looks at it, **Then** the fluid moves slowly in a demonstration pulse, and a line under the picture says to choose a microphone or an audio file to drive it.
+2. **Given** the visualization is open with no audio playing, **When** the visitor looks at it, **Then** the fluid is still and empty, and a line under the picture says to choose a microphone or an audio file to drive it.
 3. **Given** the visitor presses "Audio file…" and picks a supported audio file, **When** playback starts, **Then** the visitor hears the track, and within one second the fluid starts reacting to it.
 4. **Given** a track is playing, **When** a strong bass note or a kick drum sounds, **Then** a large surge of ink appears. Continuous mid-range sound keeps a swirl going. Bright, high sounds (cymbals, hi-hats) add small sparks. Silence lets the fluid settle.
 5. **Given** a track is playing, **When** the sound becomes brighter or darker, **Then** the colors of new ink move along the palette with it.
 6. **Given** a track is playing, **When** the visitor presses the studio's Pause, **Then** the music and the fluid both pause. Play resumes both together, still in sync.
 7. **Given** the track ends, **When** the last sound has played, **Then** the fluid settles, and the visitor can pick another file or play the same one again.
-8. **Given** a track is playing, **When** the visitor presses "Stop", **Then** the music stops, the connection to the server is released, and the fluid returns to the demonstration pulse.
+8. **Given** a track is playing, **When** the visitor presses "Stop", **Then** the music stops, the connection to the server is released, and the fluid settles and empties.
 9. **Given** a track is playing, **When** the visitor drags across the picture, **Then** the drag still stirs the fluid as it does in the fluid simulation.
 10. **Given** a track is playing, **When** the visitor leaves the visualization or switches to another, **Then** the music stops, and the server's processes for that visitor are released.
 
@@ -95,6 +99,8 @@ A visitor presses "Microphone", allows access, and claps, talks or plays an inst
 ---
 
 ### User Story 4 - Shape how the fluid answers the sound (Priority: P2)
+
+> **Superseded after testing:** the only setting is the palette, and there are no presets (Clarifications). The mapping uses fixed values.
 
 A visitor wants the bass to hit harder, or the treble to sparkle less, or the ink to linger. They use the settings panel, and the change applies at once, while the sound keeps playing. A few presets give quick starting points.
 
@@ -156,7 +162,8 @@ A visitor (or a developer) wants the analysis itself. After playing a track or l
 - A stereo or multichannel source is mixed down to mono before analysis.
 - A device that records or plays at 48 kHz, or another rate, is converted to the server's sample rate in the browser. The server does no resampling.
 - Very short files (under one FFT size of audio) give no spectrum. The visitor sees "This file is too short to analyse".
-- A track that is mostly silence leaves the fluid nearly still. Silence is not an error.
+- A track that is mostly silence leaves the fluid still and empty. Silence is not an error.
+- A quiet room (microphone noise around −55 dBFS) moves nothing. A noisy room's steady noise (a fan, hum) sets the noise floor and moves nothing either; a voice over it still does.
 - Clipping or very loud input does not make the fluid flash or white out (the fluid's existing stability limits apply).
 - Two tabs in the same browser each open their own connection and count toward the limit separately.
 - A visitor who starts a source while the studio is paused (for example with reduced motion) has started motion on purpose, so the visualization starts playing.
@@ -189,15 +196,15 @@ A visitor (or a developer) wants the analysis itself. After playing a track or l
 
 - **FR-013**: The catalog MUST gain a section named "Sync Audio Visual", listed first among sections and category filters, above "Simulation and emergence".
 - **FR-014**: The section MUST contain one visualization, an audio-reactive fluid, built on the existing fluid simulation (same solver, same stability limits, same graphics requirements and fallback message). It MUST appear in search and get a catalog picture, a summary, a link preview and its own address, like every other visualization.
-- **FR-015**: The visitor MUST be able to choose an audio file from their device (played in the page) or the microphone as the source, and to stop the source. Only one source is active at a time.
+- **FR-015**: The visitor MUST be able to start and stop the microphone. It is the only source the visualization offers.
 - **FR-016**: All audio analysis MUST be done by the server's FFTW program. The page MUST NOT fall back to analysing audio itself.
 - **FR-017**: The page MUST mix the source down to mono, convert it to the server's sample rate, and send it in real time. Microphone capture MUST turn off the browser's echo cancellation, noise suppression and automatic gain, which distort music.
 - **FR-018**: From each spectrum, after scaling the raw magnitudes so a full-scale sine reads 1.0 (× 4 / 1023, and × 2 / 1023 for the first and last bin), the page MUST compute: total power; bass (20–250 Hz), mid (250–4,000 Hz) and treble (4,000–16,000 Hz) levels from 0 to 1; a 32-band spectrum from 0 to 1 on a logarithmic frequency scale; the spectral centroid in Hz; and a bass onset flag.
 - **FR-019**: Each feature record MUST carry a timestamp: the spectrum's index × hop ÷ sample rate, in seconds from the start of the source, corrected for any audio the server reported as dropped. Because the program starts with half a window of zeros, this is the centre of the record's analysis window, and the first record's timestamp is 0, as in the request's example.
 - **FR-020**: For a played file, the sound the visitor hears MUST be delayed just enough that each feature record reaches the fluid when its audio is heard (SC-003). The delay MUST increase automatically if records arrive late. For the microphone, each record MUST reach the fluid as soon as it arrives.
-- **FR-021**: The fluid MUST respond to the features as follows. Bass onsets and bass level make large surges. The mid level keeps a moving swirl. The treble level adds small sparks. The centroid chooses the palette position of new ink. Power scales the amount of ink. Silence adds nothing. Pointer stirring keeps working.
-- **FR-022**: The visualization MUST offer the settings in Story 4: Bass push, Mid swirl and Treble sparkle (0 turns each off); Sensitivity (Auto, or fixed levels); Smoothing; Color from (sound brightness or palette cycle); Curl, Velocity dissipation, Density dissipation and Splat radius; palette; Quality; seed. It MUST also offer at least three named presets and the Animated sweep.
-- **FR-023**: With no active source, the fluid MUST show a slow demonstration pulse made by the same mapping from generated, seed-determined features, and a line under the picture MUST invite the visitor to choose a source.
+- **FR-021**: The fluid MUST respond to voice only. A frame counts as voice when the 80 Hz–4 kHz level is over −45 dBFS and at least 9 dB above an adaptive noise floor, most of the energy is in that range, and the spectrum is not flat; voice starts after about 46 ms of such frames and ends about 170 ms after they stop. Everything else counts as quiet. While there is voice, the fluid MUST respond to the features as follows, with syllable starts (voice onsets) making the surges. Bass onsets and bass level make large surges. The mid level keeps a moving swirl. The treble level adds small sparks. The centroid chooses the palette position of new ink. Power scales the amount of ink. Silence adds nothing. Pointer stirring keeps working.
+- **FR-022**: The visualization MUST offer the palette as its only setting, and no presets (no Animated sweep, no Quality choice, no seed). Every other value is fixed.
+- **FR-023**: With no active source, and whenever there is no voice (FR-021), nothing MUST be added to the fluid, so it settles and empties within a few seconds. A line under the picture MUST invite the visitor to choose a source when none is active. Auto sensitivity MUST NOT stretch sound under the gate, or within 15 dB of it, to full strength. A demonstration pulse (generated, seed-determined features through the same mapping) MAY be used only to make the catalog picture.
 - **FR-024**: The studio's Pause and Play MUST pause and resume the active source with the fluid: a file's playback, or the microphone's sending. Pausing because the tab is hidden MUST NOT pause a playing file. Starting a source while paused MUST start playback.
 - **FR-025**: While a source is active, the readout under the picture MUST show the source, the measured delay between sound and picture, and the current bass, mid and treble levels.
 - **FR-026**: Leaving the visualization, stopping the source, or an error MUST stop playback, stop the microphone (the browser's indicator turns off), and close the connection to the server.

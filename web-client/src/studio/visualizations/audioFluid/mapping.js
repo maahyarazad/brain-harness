@@ -10,20 +10,26 @@
 
 export const MAX_SPLATS = 12;
 const DT = 1 / 60;
-const GATE = 0.02; // below this (≈ −59 dBFS on the fixed scale) a level counts as silence
+const GATE = 0.02; // after scaling, a level under this makes no splats
+/** The noise gate's default: below −45 dBFS of total power the sound counts as quiet (a room, a pause). */
+export const DEFAULT_NOISE_GATE_DB = -45;
+const GATE_HYSTERESIS = 0.05; // 3 dB on the fixed scale: the gate closes a little below where it opens
+/** Without a new frame for this many steps (a quarter of a second), the last levels are no longer held. */
+const HOLD_STEPS = 15;
 const ATTACK_S = 0.03;
 const RELEASE_BASE_S = 0.03;
 const RELEASE_PER_SMOOTHING_S = 0.6;
-// Sensitivity "auto": the 36 dB below a running peak span 0..1, so a quiet and a loud recording move the
-// fluid alike. The peak falls through that range in 10 s.
-const AUTO_RANGE = 0.6;
-const AUTO_PEAK_FLOOR = 0.2;
+// Sensitivity "auto": the 30 dB below a running peak span 0..1, so a quiet and a loud recording move the fluid
+// alike. It never reaches below the noise gate, and needs at least 15 dB above its bottom before anything counts
+// as "full", so quiet sound and room noise are never stretched to full strength. The peak falls 30 dB in 10 s.
+const AUTO_RANGE = 0.5;
+const AUTO_MIN_SPAN = 0.25;
 const AUTO_DECAY = AUTO_RANGE / (10 / DT);
 const FIXED_GAIN = { low: 0.6, medium: 1, high: 1.8 };
 const LEVELS = ["bass", "mid", "treble", "power"];
 
 // Per kind: how many, how big (× the Splat radius setting), how much ink (× the power gain), how hard a push.
-export const SURGE = { count: 3, radiusScale: 1.8, gain: 4, push: 0.06 };
+export const SURGE = { count: 3, radiusScale: 1.8, gain: 3, push: 0.06 };
 export const SUSTAIN = { threshold: 0.5, every: 4, radiusScale: 1.2, gain: 1, push: 0.012 };
 export const ORBIT = { radius: 0.28, speed: 0.05, radiusScale: 0.8, gain: 0.5, push: 0.012 };
 export const SPARK = { max: 4, radiusScale: 0.35, gain: 1, push: 0.004, pushJitter: 0.006 };
@@ -33,6 +39,8 @@ const HUE_OFFSET = { bass: -0.15, mid: 0, treble: 0.15 };
 const tOf = (t) => 0.25 + 0.7 * t;
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+/** dBFS → the fixed 0..1 scale the feature frames use (−60 dBFS → 0, 0 dBFS → 1). */
+const fixedScale = (db) => clamp01((db + 60) / 60);
 
 /** Palette position for a spectral centroid: 100 Hz → 0, 8 kHz → 1, on a log scale. */
 export function centroidPosition(hz) {
@@ -46,6 +54,8 @@ export function createMapping() {
   let orbit;
   let stepCount;
   let held;
+  let sinceFrame;
+  let gateOpen;
   let strokeN;
 
   function reset() {
@@ -54,18 +64,22 @@ export function createMapping() {
     orbit = 0;
     stepCount = 0;
     held = null;
+    sinceFrame = 0;
+    gateOpen = false;
     strokeN = 0;
   }
   reset();
 
-  function normalise(key, level, sensitivity) {
+  /** A level on the fixed scale → 0..1 for the splats. Anything under the noise gate is 0. */
+  function normalise(key, level, sensitivity, gate) {
     if (sensitivity === "auto") {
       peaks[key] = Math.max(level, peaks[key] - AUTO_DECAY);
-      if (level < GATE) return 0;
-      const p = Math.max(peaks[key], AUTO_PEAK_FLOOR);
-      return clamp01((level - (p - AUTO_RANGE)) / AUTO_RANGE);
+      if (level < gate) return 0;
+      const lo = Math.max(peaks[key] - AUTO_RANGE, gate);
+      const hi = Math.max(peaks[key], lo + AUTO_MIN_SPAN);
+      return clamp01((level - lo) / (hi - lo));
     }
-    if (level < GATE) return 0;
+    if (level < gate) return 0;
     return clamp01(level * (FIXED_GAIN[sensitivity] ?? 1));
   }
 
@@ -81,13 +95,27 @@ export function createMapping() {
    * @param {{ strength?: number, colorAt: (t: number) => number[], strokeColor: (n: number, colorAt: Function) => number[] }} opts
    */
   function step(frames, values, rng, { strength = 1, colorAt, strokeColor }) {
-    if (frames.length) held = frames[frames.length - 1];
-    if (!held) return [];
-    const onset = frames.some((f) => f.onset);
+    if (frames.length) {
+      held = frames[frames.length - 1];
+      sinceFrame = 0;
+    } else if (++sinceFrame > HOLD_STEPS) {
+      held = null; // no sound data for a while (paused, reconnecting): do not keep moving on old levels
+    }
+    if (!held && env.bass < GATE && env.mid < GATE && env.treble < GATE) return [];
+    const level = (key) => (held ? held[key] ?? 0 : 0);
+    // The noise gate: while the total level is under it, everything counts as silence, so the fluid settles and
+    // empties. It opens at the gate and closes 3 dB below it, so a level hovering there does not flicker.
+    // Voice only: a frame from the feature extractor says whether it is voice (`voiceActive`); anything else
+    // counts as quiet. (Generated demo frames have no such field and count as voice.)
+    const gate = fixedScale(values.noiseGate ?? DEFAULT_NOISE_GATE_DB);
+    const voiced = Boolean(held) && held.voiceActive !== false;
+    gateOpen = voiced && (gateOpen ? level("power") >= gate - GATE_HYSTERESIS : level("power") >= gate);
+    // A surge on a syllable starting (voiceOnset), or on a bass onset for frames without voice detection.
+    const onset = gateOpen && frames.some((f) => (f.voiceOnset ?? f.onset) && f.voiceActive !== false);
     const sensitivity = values.sensitivity ?? "auto";
     const smoothing = values.smoothing ?? 0.5;
-    for (const key of LEVELS) env[key] = smooth(env[key], normalise(key, held[key] ?? 0, sensitivity), smoothing);
-    env.colour = smooth(env.colour, centroidPosition(held.centroid), smoothing);
+    for (const key of LEVELS) env[key] = smooth(env[key], gateOpen ? normalise(key, level(key), sensitivity, gate - GATE_HYSTERESIS) : 0, smoothing);
+    if (held) env.colour = smooth(env.colour, centroidPosition(held.centroid), smoothing);
     stepCount++;
 
     if (env.bass < GATE && env.mid < GATE && env.treble < GATE) return [];

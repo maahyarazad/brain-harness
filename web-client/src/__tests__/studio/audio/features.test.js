@@ -127,3 +127,89 @@ describe("bass onsets", () => {
     expect(x(level(-10), 0).onset).toBe(true);
   });
 });
+
+describe("voice detection (the visualization reacts to voice only)", () => {
+  const BIN = 44100 / 1024;
+  const silence = () => new Float32Array(513);
+  /** A voice-like spectrum: harmonics of f0 up to 3 kHz with a falling envelope, at `db` dBFS in total. */
+  function voiced(db = -20, f0 = 130) {
+    const r = new Float32Array(513);
+    const ks = [];
+    for (let f = f0; f < 3000; f += f0) ks.push(Math.round(f / BIN));
+    const amps = ks.map((_, i) => 1 / (1 + i));
+    const scale = Math.sqrt(10 ** (db / 10) / amps.reduce((s, a) => s + a * a, 0));
+    ks.forEach((k, i) => (r[k] += (amps[i] * scale * 1023) / 4));
+    return r;
+  }
+  /** Equal energy in every bin of [loHz, hiHz): flat, like hiss or a fan. */
+  function flat(db = -20, loHz = 80, hiHz = 4000) {
+    const r = new Float32Array(513);
+    const ks = [];
+    for (let k = 0; k < 513; k++) if (k * BIN >= loHz && k * BIN < hiHz) ks.push(k);
+    const m = Math.sqrt(10 ** (db / 10) / ks.length);
+    for (const k of ks) r[k] = (m * 1023) / 4;
+    return r;
+  }
+  const run = (x, spectra) => spectra.map((s) => x(s, 0));
+
+  test("a voice after silence becomes active after 4 frames, and stays on for 15 frames after it stops", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 30 }, silence));
+    const on = run(x, Array.from({ length: 30 }, () => voiced()));
+    expect(on.slice(0, 3).some((f) => f.voiceActive)).toBe(false);
+    expect(on.slice(3).every((f) => f.voiceActive)).toBe(true);
+    const off = run(x, Array.from({ length: 30 }, silence));
+    expect(off.slice(0, 14).every((f) => f.voiceActive)).toBe(true);
+    expect(off.slice(15).some((f) => f.voiceActive)).toBe(false);
+  });
+
+  test("a syllable start is a voice onset", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 50 }, silence));
+    const frames = run(x, [...Array.from({ length: 10 }, () => voiced(-50)), ...Array.from({ length: 10 }, () => voiced(-15))]);
+    expect(frames.some((f) => f.voiceOnset)).toBe(true);
+  });
+
+  test("a click or tap (2 loud frames) does not count", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 30 }, silence));
+    const frames = run(x, [voiced(-5), voiced(-5), ...Array.from({ length: 10 }, silence)]);
+    expect(frames.some((f) => f.voiceActive)).toBe(false);
+  });
+
+  test("steady noise (a fan) does not count, even when loud, because it sets the noise floor", () => {
+    const x = createFeatureExtractor(CFG);
+    const frames = run(x, Array.from({ length: 200 }, () => voiced(-25)));
+    expect(frames.some((f) => f.voiceActive)).toBe(false);
+  });
+
+  test("but a voice over that fan does", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 200 }, () => flat(-40)));
+    const frames = run(x, Array.from({ length: 20 }, () => voiced(-20)));
+    expect(frames.at(-1).voiceActive).toBe(true);
+  });
+
+  test("flat noise (hiss), hum below 80 Hz and hiss above 4 kHz do not count", () => {
+    for (const s of [() => flat(-15), () => flat(-10, 20, 79), () => flat(-10, 4000, 16000)]) {
+      const x = createFeatureExtractor(CFG);
+      run(x, Array.from({ length: 30 }, silence));
+      expect(run(x, Array.from({ length: 30 }, s)).some((f) => f.voiceActive)).toBe(false);
+    }
+  });
+
+  test("a quiet voice under −45 dBFS does not count", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 30 }, silence));
+    expect(run(x, Array.from({ length: 30 }, () => voiced(-50))).some((f) => f.voiceActive)).toBe(false);
+  });
+
+  test("the voice level is reported on the fixed scale, and reset() clears the detector", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 30 }, silence));
+    const f = run(x, Array.from({ length: 10 }, () => voiced(-20))).at(-1);
+    expect(f.voice).toBeCloseTo(2 / 3, 1);
+    x.reset();
+    expect(x(voiced(-20), 0).voiceActive).toBe(false);
+  });
+});
