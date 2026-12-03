@@ -16,7 +16,7 @@
 | Start | the frame buffer starts as zeros, so the first spectrum is written after the first 512 samples. Its window is 512 zeros followed by samples 0–511. |
 | Frame `f` covers | samples `[f·512 − 512, f·512 + 512)` of the input (negative positions are the initial zeros). Its centre is sample `f·512`. |
 | Window | symmetric Hann, `0.5·(1 − cos(2πi/(N−1)))`, so `Σw = (N−1)/2 = 511.5` |
-| Transform | `fftwf_plan_dft_r2c_1d(N, …, FFTW_MEASURE)`, single precision, planned once per process |
+| Transform | `fftwf_plan_dft_r2c_1d(N, …, FFTW_ESTIMATE)`, single precision, planned once per process. (It was `FFTW_MEASURE`, which benchmarked algorithms before reading any input: 25 s per connection on the production instance, so every chunk in that time was dropped. Changed on 2026-12-03.) |
 | Output value | raw magnitude `sqrt(re² + im²)`, not normalized. A full-scale sine at a bin centre reads `(N−1)/4 = 255.75`. |
 | Output | 513 float32 per frame, `fwrite` then `fflush(stdout)` after every frame, nothing else on stdout |
 | End | `fread` returns fewer than 512 samples at EOF (the partial chunk is discarded); the program frees everything and exits 0 |

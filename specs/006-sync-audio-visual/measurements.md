@@ -15,8 +15,8 @@ The numbers the PR has to quote: server latency (server task acceptance), sync o
 | 17th client | closed 1013 "too many connections"; clients 1–16 got their own correct bins | `test/manual/crowd.js 17` |
 | Processes left after disconnects, kills and closes | none | protocol and native tests (`isAlive` on every child pid) and `pgrep` after the manual runs |
 | Memory at 10× real time | flat (within 10%) over 20 s locally | `test/native/fftRoute.test.js` with `SOAK_SECONDS=20`. CI runs the full 60 s. |
-| Steady-state latency in `pcm` mode (window complete → spectrum received) | **Pending (real FFTW).** Locally with the stand-in: median 65.7 ms, p95 91.7 ms over 20 clicks. This is dominated by the stand-in's ~10 ms per frame, so it is not representative. | `node test/manual/pcmTone.js --latency`. To do: run it against the deployed server, or locally with `libfftw3-dev` installed. |
-| First-spectrum time (FFTW_MEASURE planning) | **Pending (real FFTW)** | Time from connect to the first spectrum, with `pcmTone.js` |
+| Steady-state latency in `pcm` mode (window complete → spectrum received) | **Local, real FFTW: median 0.5 ms, p95 0.8 ms** (`pcmTone.js --latency`, 20 clicks). Earlier stand-in figures follow. Production: **pending**. Locally with the stand-in: median 65.7 ms, p95 91.7 ms over 20 clicks. This is dominated by the stand-in's ~10 ms per frame, so it is not representative. | `node test/manual/pcmTone.js --latency`. To do: run it against the deployed server, or locally with `libfftw3-dev` installed. |
+| First-spectrum time | **Production, with `FFTW_MEASURE`: 25.4 s** (config after 0.57 s; every chunk dropped until then; full rate, about 86 spectra/s, after). Local real FFTW with `FFTW_ESTIMATE`: immediate. Production with `FFTW_ESTIMATE`: **pending** Deploy FFT. | 30 s real-time 1 kHz stream to `wss://visualization-playground.space/fft` (scratch script), `head -c 2048 /dev/zero \| ./fft` locally |
 | Encoded mode (WebM/Opus) | **Pending (ffmpeg).** Covered in CI by `fftRoute.test.js` step 3. The wiring is tested locally with a pass-through decoder (`fft.protocol.test.js`). | |
 
 ## Studio (US2–US6)

@@ -15,7 +15,9 @@ int main(void) {
     float *mag = malloc(BINS * sizeof(float));
     float frame[N] = {0};
 
-    fftwf_plan plan = fftwf_plan_dft_r2c_1d(N, in, out, FFTW_MEASURE);
+    /* FFTW_ESTIMATE: plan at once. FFTW_MEASURE benchmarked algorithms first, which took 25 s per connection
+       on the production instance (no input was read meanwhile); at N = 1024 the FFT takes microseconds either way. */
+    fftwf_plan plan = fftwf_plan_dft_r2c_1d(N, in, out, FFTW_ESTIMATE);
 
     for (int i = 0; i < N; i++)
         window[i] = 0.5f * (1.0f - cosf(2.0f * M_PI * i / (N - 1)));

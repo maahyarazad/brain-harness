@@ -45,10 +45,13 @@ export function createModuleContext({
     reportNotice: (text) => !disposed && onNotice(text),
     reportStats: (stats) => !disposed && onStats(stats),
     /**
-     * Extra details shown as their own small panel below the viewer's status line: `{ title, stats }`, or null to
-     * hide it (specs/006-sync-audio-visual: the audio fluid's WebSocket requests and responses).
+     * Extra details shown as their own small panel: `{ title, stats, slot }`. `slot` is "status" (below the
+     * status line, the default) or "controls" (directly below the playback controls). A null value shows a dash;
+     * null for the whole thing (`reportDetails(null, slot)`) clears the values (the panel stays, with dashes)
+     * (specs/006-sync-audio-visual: the audio fluid's WebSocket requests and responses).
      */
-    reportDetails: (details) => !disposed && onDetails(details && typeof details.title === "string" ? { title: details.title, ...details.stats } : null),
+    reportDetails: (details, slot = details?.slot ?? "status") =>
+      !disposed && onDetails(details && typeof details.title === "string" ? { title: details.title, ...details.stats } : null, slot === "controls" ? "controls" : "status"),
     setView: (view) => !disposed && onView(view),
     setInput: (input) => !disposed && onInput(input),
     setValues: (values) => !disposed && onValues(values),

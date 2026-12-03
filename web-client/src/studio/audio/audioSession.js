@@ -158,7 +158,8 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
 
   function onSpectrum(spectrum) {
     if (!clock || isStopped()) return;
-    const meta = clock.nextFrame(nowContext());
+    // Due times use the time being heard; the latency uses the capture clock (currentTime), which is ahead of it.
+    const meta = clock.nextFrame(nowContext(), ctx?.currentTime ?? nowContext());
     const frame = extract(spectrum, meta.timestamp);
     queue.push({ meta, frame });
     store.append(frame);

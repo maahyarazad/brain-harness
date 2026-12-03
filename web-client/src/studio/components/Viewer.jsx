@@ -87,7 +87,9 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   // Per-frame counters live outside React state: a running animation redraws only the readout, not the
   // viewer and every knob (specs/005 research R8).
   const statsStore = useMemo(() => createStatsStore(), []);
-  // A module's extra details panel (ctx.reportDetails), kept the same way.
+  // A module's extra details panels (ctx.reportDetails), kept the same way: one below the playback controls,
+  // one below the status line.
+  const controlsDetailsStore = useMemo(() => createStatsStore(), []);
   const detailsStore = useMemo(() => createStatsStore(), []);
 
   const canvasRef = useRef(null);
@@ -215,6 +217,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       if (!m || !canvas) return;
       teardown();
       statsStore.clear();
+      controlsDetailsStore.clear();
       detailsStore.clear();
       setMessage(null);
       setUnsupported(false);
@@ -232,7 +235,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         onProgress,
         onNotice: setNotice,
         onStats: statsStore.set,
-        onDetails: detailsStore.set,
+        onDetails: (value, slot) => (slot === "controls" ? controlsDetailsStore : detailsStore).set(value),
         onMessage: setMessage,
         onRestart: ({ forceProcessor } = {}) => {
           if (forceProcessor) forceProcessorRef.current = true;
@@ -300,7 +303,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         else setPlaying(false);
       }
     },
-    [module, teardown, onProgress, onOpenViz, setConfig, startGovernor, statsStore, detailsStore]
+    [module, teardown, onProgress, onOpenViz, setConfig, startGovernor, statsStore, controlsDetailsStore, detailsStore]
   );
   createInstanceRef.current = createInstance;
 
@@ -793,6 +796,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
               onReset={module.animated ? onRestartInstance : undefined}
             />
           )}
+          <DetailsReadout store={controlsDetailsStore} />
           {ready && !unsupported && module.actions?.length > 0 && <ActionBar actions={module.actions} onAction={onAction} />}
           <div className="viewer-status" aria-live="polite">
             {notice && <p className="studio-notice">{notice}</p>}

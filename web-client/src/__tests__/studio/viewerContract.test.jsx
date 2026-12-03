@@ -486,7 +486,15 @@ describe("audio playback hooks (specs/006-sync-audio-visual contracts/audio-flui
 });
 
 describe("a module's details panel (ctx.reportDetails, specs/006-sync-audio-visual)", () => {
-  test("shows below the status line with its title and values, updates, and goes away with null", async () => {
+  /** The value shown under a label: the cell in the same column as the label's header cell. */
+  const valueOf = (panel, label) => {
+    const headers = within(panel).getAllByRole("columnheader");
+    const i = headers.findIndex((h) => h.textContent === label);
+    expect(i, `a "${label}" column`).toBeGreaterThanOrEqual(0);
+    return within(panel).getAllByRole("cell")[i].textContent;
+  };
+
+  test("shows below the status line with its title and values, updates, and keeps its fields with dashes on null", async () => {
     const stub = makeStub();
     const view = await mount(stub);
     expect(view.container.querySelector(".viewer-details")).toBeNull();
@@ -494,23 +502,77 @@ describe("a module's details panel (ctx.reportDetails, specs/006-sync-audio-visu
     act(() => ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 120, responsesReceived: 114, waiting: 6 } }));
     const panel = screen.getByRole("region", { name: "WebSocket /fft (PCM)" });
     expect(within(panel).getByRole("heading", { name: "WebSocket /fft (PCM)" })).toBeInTheDocument();
-    expect(within(panel).getByText("requests sent").nextSibling).toHaveTextContent("120");
-    expect(within(panel).getByText("responses received").nextSibling).toHaveTextContent("114");
+    expect(valueOf(panel, "requests sent")).toBe("120");
+    expect(valueOf(panel, "responses received")).toBe("114");
     // It comes right after the status line.
     expect(view.container.querySelector(".viewer-status").nextElementSibling).toBe(panel);
     act(() => ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 121, responsesReceived: 115, waiting: 6 } }));
-    expect(within(panel).getByText("requests sent").nextSibling).toHaveTextContent("121");
+    expect(valueOf(panel, "requests sent")).toBe("121");
+    // A missing value shows a dash.
+    act(() => ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 121, responsesReceived: null, waiting: undefined } }));
+    expect(valueOf(panel, "responses received")).toBe("—");
+    expect(valueOf(panel, "waiting")).toBe("—");
+    // null for the whole thing: the panel stays, every field a dash.
     act(() => ctx.reportDetails(null));
-    expect(view.container.querySelector(".viewer-details")).toBeNull();
+    const kept = screen.getByRole("region", { name: "WebSocket /fft (PCM)" });
+    for (const name of ["requests sent", "responses received", "waiting"]) expect(valueOf(kept, name)).toBe("—");
   });
 
-  test("a new instance starts without the old one's details", async () => {
+  test("the labels are static: the same header cells stay in the DOM while only the values change", async () => {
+    const stub = makeStub();
+    const view = await mount(stub);
+    const { ctx } = stub.calls.created.at(-1);
+    const report = (n) => act(() => ctx.reportDetails({ title: "T", stats: { requestsSent: n, responsesReceived: n - 3, waiting: 3 } }));
+    report(10);
+    const panel = view.container.querySelector(".viewer-details");
+    const headers = within(panel).getAllByRole("columnheader");
+    const headerText = headers.map((h) => h.textContent);
+    expect(headerText).toEqual(["requests sent", "responses received", "waiting"]);
+    for (let n = 11; n < 71; n++) report(n);
+    const after = within(panel).getAllByRole("columnheader");
+    after.forEach((h, i) => expect(h).toBe(headers[i])); // the very same nodes
+    expect(after.map((h) => h.textContent)).toEqual(headerText);
+    expect(valueOf(panel, "requests sent")).toBe("70");
+    // Labels and values are in separate rows of a fixed-layout table, so a value's width never moves a label.
+    expect(panel.querySelector("table.details-table thead th")).toBe(headers[0]);
+    expect(panel.querySelector("table.details-table tbody td")).not.toBeNull();
+  });
+
+  test("a restart keeps the panel, with dashes until the new instance reports", async () => {
     const stub = makeStub();
     const view = await mount(stub);
     act(() => stub.calls.created.at(-1).ctx.reportDetails({ title: "T", stats: { a: 1 } }));
-    expect(view.container.querySelector(".viewer-details")).not.toBeNull();
     act(() => stub.calls.created.at(-1).ctx.requestRestart({}));
     await waitFor(() => expect(stub.calls.created.length).toBe(2));
+    const panel = view.container.querySelector(".viewer-details");
+    expect(panel).not.toBeNull();
+    expect(valueOf(panel, "a")).toBe("—");
+    act(() => stub.calls.created.at(-1).ctx.reportDetails({ title: "T", stats: { a: 2 } }));
+    expect(valueOf(panel, "a")).toBe("2");
+  });
+
+  test("a module that never reports details gets no panel", async () => {
+    const view = await mount(makeStub());
     expect(view.container.querySelector(".viewer-details")).toBeNull();
   });
+
+  test("a controls panel sits directly below the playback controls, separate from the status-line panel", async () => {
+    const stub = makeStub();
+    const view = await mount(stub);
+    const { ctx } = stub.calls.created.at(-1);
+    act(() => {
+      ctx.reportDetails({ slot: "controls", title: "Microphone", stats: { source: "Microphone", latencyMs: 12 } });
+      ctx.reportDetails({ title: "WebSocket /fft (PCM)", stats: { requestsSent: 5 } });
+    });
+    const controls = screen.getByRole("region", { name: "Microphone" });
+    const status = screen.getByRole("region", { name: "WebSocket /fft (PCM)" });
+    expect(screen.getByRole("group", { name: "Playback" }).nextElementSibling).toBe(controls);
+    expect(view.container.querySelector(".viewer-status").nextElementSibling).toBe(status);
+    expect(valueOf(controls, "latency ms")).toBe("12");
+    expect(within(controls).queryByText("requests sent")).toBeNull();
+    act(() => ctx.reportDetails(null, "controls"));
+    expect(valueOf(screen.getByRole("region", { name: "Microphone" }), "latency ms")).toBe("—");
+    expect(valueOf(status, "requests sent")).toBe("5");
+  });
 });
+

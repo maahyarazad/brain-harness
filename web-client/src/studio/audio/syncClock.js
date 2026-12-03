@@ -110,8 +110,13 @@ export function createSyncClock({
       }
       if (frames > 0) framesReceived += frames;
     },
-    /** Accounts for the next spectrum, which arrived at context time `arrival`. */
-    nextFrame(arrival) {
+    /**
+     * Accounts for the next spectrum, which arrived at context time `arrival` (the time being heard: due times
+     * are compared with it). `renderNow` is the same moment on the clock the audio was captured on (the
+     * context's currentTime), which runs ahead of what is heard by the output latency: the latency is measured
+     * with it, so it is never negative.
+     */
+    nextFrame(arrival, renderNow = arrival) {
       const index = framesReceived++;
       const centreServer = index * hopSize;
       const centre = centreServer + droppedBefore(centreServer);
@@ -125,7 +130,7 @@ export function createSyncClock({
       meta.dueTime = dueTime(meta);
       const lateness = mode === "file" ? arrival - meta.dueTime : 0;
       meta.late = lateness > 0;
-      recent.push({ arrival, lateness, latency: arrival - meta.windowEndTime });
+      recent.push({ arrival, lateness, latency: renderNow - meta.windowEndTime });
       if (mode === "file") maybeRaiseDelay(arrival);
       else prune(arrival);
       return meta;

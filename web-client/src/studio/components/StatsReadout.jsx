@@ -10,18 +10,24 @@ function StatsReadout({ store }) {
   return <StatsList stats={stats} />;
 }
 
-/** Name/value pairs as a definition list ("generation 12", "requests sent 120"). */
+/** Name/value pairs as a definition list ("generation 12", "requests sent 120"). A missing value shows a dash. */
 export function StatsList({ stats }) {
   return (
     <dl className="stats">
       {Object.entries(stats).map(([k, v]) => (
         <div key={k}>
-          <dt>{k.replace(/([A-Z])/g, " $1").toLowerCase()}</dt>
-          <dd>{typeof v === "number" ? v.toLocaleString() : String(v)}</dd>
+          <dt>{statLabel(k)}</dt>
+          <dd>{statValue(v)}</dd>
         </div>
       ))}
     </dl>
   );
 }
+
+/** "requestsSent" → "requests sent". */
+export const statLabel = (key) => key.replace(/([A-Z])/g, " $1").toLowerCase();
+
+/** A value as shown: a dash when missing, numbers with thousands separators. */
+export const statValue = (v) => (v === null || v === undefined ? "—" : typeof v === "number" ? v.toLocaleString() : String(v));
 
 export default memo(StatsReadout);

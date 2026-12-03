@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("../../../studio/core/exportFile.js", async (importOriginal) => ({ ...(await importOriginal()), downloadBlob: vi.fn() }));
 
-import { createAudioFluidInstance, colorAtFor, NO_SOURCE, SKIPPED_NOTE, NO_DATA_NOTE, DEMO_STRENGTH, FLUID_VALUES, DETAILS_TITLE } from "../../../studio/visualizations/audioFluid/instance.js";
+import { createAudioFluidInstance, colorAtFor, NO_SOURCE, SKIPPED_NOTE, NO_DATA_NOTE, DEMO_STRENGTH, FLUID_VALUES, DETAILS_TITLE, SOURCE_TITLE } from "../../../studio/visualizations/audioFluid/instance.js";
 import { paletteLut } from "../../../studio/core/palettes.js";
 import { downloadBlob } from "../../../studio/core/exportFile.js";
 import { createRng } from "../../../studio/core/rng.js";
@@ -14,7 +14,7 @@ import { createFeatureStore } from "../../../studio/audio/featureStore.js";
 const VALUES = { palette: "magma", demo: false };
 const voice = (o = {}) => ({ timestamp: 0, spectrum: [], bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, voice: 0.8, voiceActive: true, voiceOnset: false, ...o });
 
-function setup({ supported = true, now, values = {} } = {}) {
+function setup({ supported = true, now, values = {}, requests = { sent: 120, received: 114, waiting: 6, dropped: 0 } } = {}) {
   const log = [];
   const fluid = {
     inject: vi.fn((s) => log.push(["inject", s.length])),
@@ -37,7 +37,7 @@ function setup({ supported = true, now, values = {} } = {}) {
       queue: [],
       latencyMs: 80,
       framesPerSecond: 86,
-      requests: { sent: 120, received: 114, waiting: 6, dropped: 0 },
+      requests,
       store: null,
       start: vi.fn(),
       stop: vi.fn(function () {
@@ -70,6 +70,9 @@ function setup({ supported = true, now, values = {} } = {}) {
 
 afterEach(() => vi.restoreAllMocks());
 
+/** The last values reported for the Microphone panel below the playback controls. */
+const controlsPanel = (ctx) => ctx.reportDetails.mock.calls.filter(([d]) => d?.slot === "controls").at(-1)[0].stats;
+
 /** One animation frame: due frames are taken in step(), render() ends the frame. */
 const frame = (inst) => {
   inst.step();
@@ -79,7 +82,8 @@ const frame = (inst) => {
 describe("no source: still and empty", () => {
   test("nothing is added, so the fluid settles; the readout says to press Microphone", () => {
     const { inst, fluid, ctx, createSession } = setup();
-    expect(ctx.reportStats).toHaveBeenCalledWith({ source: NO_SOURCE });
+    expect(ctx.reportStats).toHaveBeenCalledWith(null);
+    expect(ctx.reportDetails).toHaveBeenCalledWith({ slot: "controls", title: SOURCE_TITLE, stats: { source: NO_SOURCE, latencyMs: null } });
     for (let i = 0; i < 120; i++) inst.step();
     expect(fluid.inject).not.toHaveBeenCalled();
     expect(fluid.step).toHaveBeenCalledTimes(120);
@@ -194,28 +198,28 @@ describe("the microphone", () => {
     expect(fluid.destroy).toHaveBeenCalled();
   });
 
-  test("the readout is updated about 4 times a second with source and levels", () => {
+  test("the status line is updated about 4 times a second with the levels (the source has its own panel)", () => {
     const { inst, ctx } = setup();
     inst.action("mic");
     ctx.reportStats.mockClear();
     for (let i = 0; i < 60; i++) frame(inst);
     expect(ctx.reportStats).toHaveBeenCalledTimes(4);
     const stats = ctx.reportStats.mock.calls.at(-1)[0];
-    expect(Object.keys(stats)).toEqual(["source", "bass", "mid", "treble", "framesPerSecond"]);
-    expect(stats).toMatchObject({ source: "Microphone", framesPerSecond: 86 });
+    expect(Object.keys(stats)).toEqual(["bass", "mid", "treble", "framesPerSecond"]);
+    expect(stats).toMatchObject({ framesPerSecond: 86 });
   });
 
-  test("the WebSocket panel: not connected at first, then requests and responses, kept after Stop", () => {
+  test("the WebSocket panel: every field shown (dashes, i.e. null, before a session), then the counts, kept after Stop", () => {
     const { inst, ctx, sessions } = setup();
     expect(ctx.reportDetails).toHaveBeenLastCalledWith({
       title: DETAILS_TITLE,
-      stats: { connection: "not connected", latencyMs: 0, requestsSent: 0, responsesReceived: 0, waiting: 0, waitingMs: 0, dropped: 0 },
+      stats: { connection: "not connected", requestsSent: null, responsesReceived: null, waiting: null, waitingMs: null, dropped: null },
     });
     inst.action("mic");
     for (let i = 0; i < 15; i++) frame(inst);
+    expect(controlsPanel(ctx)).toEqual({ source: "Microphone", latencyMs: 80 });
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toEqual({
       connection: "open",
-      latencyMs: 80,
       requestsSent: 120,
       responsesReceived: 114,
       waiting: 6,
@@ -225,6 +229,15 @@ describe("the microphone", () => {
     sessions[0].requests = { sent: 300, received: 298, waiting: 2, dropped: 1 };
     inst.action("stop");
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toMatchObject({ connection: "closed", requestsSent: 300, responsesReceived: 298, waiting: 2, dropped: 1 });
+    expect(controlsPanel(ctx)).toEqual({ source: NO_SOURCE, latencyMs: 80 }); // the last latency stays after Stop
+  });
+
+  test("latency is a dash until the first response arrives", () => {
+    const { inst, ctx } = setup({ requests: { sent: 4, received: 0, waiting: 4, dropped: 0 } });
+    inst.action("mic");
+    for (let i = 0; i < 15; i++) frame(inst);
+    expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toMatchObject({ connection: "open", requestsSent: 4, responsesReceived: 0 });
+    expect(controlsPanel(ctx)).toEqual({ source: "Microphone", latencyMs: null });
   });
 });
 

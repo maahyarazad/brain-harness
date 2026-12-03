@@ -538,10 +538,43 @@ a.btn {
 }
 
 .viewer-details h3 {
-  margin: 0 0 2px;
+  margin: 0 0 4px;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Static labels on top, values underneath; fixed columns, so a value changing length never moves a label */
+.viewer-details {
+  overflow-x: auto;
+}
+
+.details-table {
+  width: 100%;
+  min-width: 36em;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.details-table th {
+  padding: 0 8px 0 0;
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.details-table td {
+  padding: 2px 8px 0 0;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .viewer-side {

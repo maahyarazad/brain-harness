@@ -14,7 +14,8 @@ import { downloadBlob, fileStamp, slugify } from "../../core/exportFile.js";
 export const DEMO_STRENGTH = 0.4;
 const READOUT_EVERY = 15; // renders between readouts: about 4 a second at 60 fps
 const DROP_NOTICE_MS = 10000;
-export const NO_SOURCE = "none — press Microphone and speak";
+export const NO_SOURCE = "off — press Microphone and speak";
+export const SOURCE_TITLE = "Microphone";
 export const SKIPPED_NOTE = "Some audio was skipped to keep up; the picture stays in sync.";
 export const NO_DATA_NOTE = "No data yet: use the microphone first.";
 export const GESTURE_TEXT = "The browser is waiting for a click to start listening.";
@@ -30,7 +31,8 @@ const ACTIVE = new Set(["preparing", "connecting", "playing", "paused"]);
 export const DETAILS_TITLE = "WebSocket /fft (PCM)";
 const HOP_MS = (512 / 44100) * 1000; // one chunk of audio: 11.6 ms
 const CONNECTION = { preparing: "connecting", connecting: "connecting", playing: "open", paused: "open (paused)", failed: "failed", stopped: "closed" };
-const round2 = (x) => Math.round(x * 100) / 100;
+/** Always two decimals ("1.00", not "1"), so the status line keeps its width as the levels change. */
+const level = (x) => (Math.round(x * 100) / 100).toFixed(2);
 
 /**
  * @param {object} o
@@ -57,7 +59,8 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
   const mapping = createMapping();
   let session = null;
   let lastStore = null;
-  let lastRequests = null; // the last session's counts, kept on screen after Stop
+  let lastRequests = null; // the last session's counts, kept on screen after Stop (null: none yet, shown as a dash)
+  let lastLatency = null;
   let lastConnection = "not connected";
   let demoStep = 0;
   let pulled = false;
@@ -76,18 +79,29 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     if (session) {
       lastConnection = CONNECTION[session.state] ?? session.state;
       lastRequests = session.requests ?? lastRequests;
+      // Latency is only known once a response has arrived.
+      if (lastRequests?.received > 0) lastLatency = Math.round(session.latencyMs);
     }
-    const r = lastRequests ?? { sent: 0, received: 0, waiting: 0, dropped: 0 };
+    const r = lastRequests;
+    // Below the playback controls: what is listening, and how late the answers are.
+    const state = session && session.state !== "playing" && session.state !== "stopped" ? ` (${session.state})` : "";
+    ctx.reportDetails?.({
+      slot: "controls",
+      title: SOURCE_TITLE,
+      stats: {
+        source: active() ? `${session.label}${state}` : NO_SOURCE,
+        latencyMs: lastLatency,
+      },
+    });
     ctx.reportDetails?.({
       title: DETAILS_TITLE,
       stats: {
         connection: lastConnection,
-        latencyMs: session ? Math.round(session.latencyMs) : 0,
-        requestsSent: r.sent,
-        responsesReceived: r.received,
-        waiting: r.waiting,
-        waitingMs: Math.round(r.waiting * HOP_MS),
-        dropped: r.dropped,
+        requestsSent: r ? r.sent : null,
+        responsesReceived: r ? r.received : null,
+        waiting: r ? r.waiting : null,
+        waitingMs: r ? Math.round(r.waiting * HOP_MS) : null,
+        dropped: r ? r.dropped : null,
       },
     });
   }
@@ -95,15 +109,14 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
   function report() {
     reportDetails();
     if (!active()) {
-      ctx.reportStats({ source: NO_SOURCE });
+      ctx.reportStats(null); // the source is in its own panel; there are no levels without one
       return;
     }
     const lv = mapping.levels;
-    const state = session.state === "playing" ? "" : ` (${session.state})`;
-    const stats = { source: `${session.label}${state}` };
-    stats.bass = round2(lv.bass);
-    stats.mid = round2(lv.mid);
-    stats.treble = round2(lv.treble);
+    const stats = {};
+    stats.bass = level(lv.bass);
+    stats.mid = level(lv.mid);
+    stats.treble = level(lv.treble);
     stats.framesPerSecond = Math.round(session.framesPerSecond);
     ctx.reportStats(stats);
   }
@@ -147,6 +160,8 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
 
   function startSession(kind) {
     stopSession();
+    lastRequests = null; // a new session starts its own counts
+    lastLatency = null;
     mapping.reset();
     ctx.clearMessage();
     session = createSession({ kind, deps, onState, onDrop });
@@ -159,6 +174,7 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     if (!session) return;
     lastStore = session.store ?? lastStore;
     lastRequests = session.requests ?? lastRequests;
+    if (lastRequests?.received > 0) lastLatency = Math.round(session.latencyMs);
     lastConnection = "closed";
     const s = session;
     session = null;

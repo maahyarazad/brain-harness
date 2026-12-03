@@ -159,3 +159,17 @@ describe("catch-up", () => {
     expect(q2).toHaveLength(0);
   });
 });
+
+describe("latency is measured on the capture clock", () => {
+  test("with a 40 ms output latency the heard time is behind, but the latency stays positive and correct", () => {
+    const c = make("mic");
+    c.start(10);
+    for (let f = 0; f < 40; f++) {
+      c.noteSent(HOP);
+      const renderNow = 10 + (f + 1) * HOP_S + 0.03; // the response came 30 ms after the window's last sample
+      c.nextFrame(renderNow - 0.04, renderNow); // heard time = render time − 40 ms output latency
+    }
+    expect(c.latencyMs).toBeCloseTo(30, 6);
+  });
+});
+

@@ -52,7 +52,7 @@ This settles the server task's open question ("Windowing (e.g. Hann), magnitude/
 ## R3. The C program: what `fft.c` does, and why it needs no change
 
 **Decision**: Use `fft.c` exactly as supplied. Its behaviour, verified on 2026-12-03 by compiling it unchanged against a direct-DFT stand-in for FFTW and feeding it generated audio (details in [contracts/fft-program.md](./contracts/fft-program.md)):
-- Single precision, `fftwf_plan_dft_r2c_1d(1024, …, FFTW_MEASURE)`, planned once per process.
+- Single precision, `fftwf_plan_dft_r2c_1d(1024, …, FFTW_ESTIMATE)`, planned once per process. **Changed from `FFTW_MEASURE` after production testing:** on the EC2 instance, measuring took 25.4 s for every new connection, during which `fft` read no input and the server dropped every chunk (2,064 drop notices in a 30 s test), then ran at full rate. `FFTW_ESTIMATE` plans at once; at N = 1024 the transform itself takes microseconds either way.
 - **Symmetric** Hann window, `0.5·(1 − cos(2πi/(N−1)))`, with `Σw = (N−1)/2 = 511.5`.
 - **Raw** magnitudes, `sqrt(re² + im²)`. A full-scale sine at a bin centre reads `(N−1)/4 = 255.75` (measured: 255.75). The browser scales by `4/(N−1)`, and by `2/(N−1)` for DC and Nyquist, so that sine reads 1.0.
 - **Half-window zero start**: the frame buffer starts as zeros and takes 512 new samples per frame. The first spectrum comes after 512 samples, and frame `f` covers `[f·512 − 512, f·512 + 512)`. **Its centre is sample `f·512`**, so `timestamp = f·hop/sampleRate` is the window centre, and the first frame is at 0, as in the request.
