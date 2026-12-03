@@ -130,7 +130,9 @@ describe("bass onsets", () => {
 
 describe("voice detection (the visualization reacts to voice only)", () => {
   const BIN = 44100 / 1024;
-  const silence = () => new Float32Array(513);
+  // A real microphone is never exactly silent: a quiet room at −70 dBFS (flat, so it never counts as voice itself).
+  const silence = () => flat(-70);
+  const digitalSilence = () => new Float32Array(513);
   /** A voice-like spectrum: harmonics of f0 up to 3 kHz with a falling envelope, at `db` dBFS in total. */
   function voiced(db = -20, f0 = 130) {
     const r = new Float32Array(513);
@@ -212,4 +214,49 @@ describe("voice detection (the visualization reacts to voice only)", () => {
     x.reset();
     expect(x(voiced(-20), 0).voiceActive).toBe(false);
   });
+
+  // ---- quiet rooms (a regression: the floor used to start at the microphone's silent first frames) ----
+  let seed = 7;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  /** Room noise from 80 Hz up with per-bin randomness like real noise: `shape(k)` relative power, `db` dBFS in 80 Hz–4 kHz. */
+  function room(db, shape) {
+    const r = new Float32Array(513);
+    const p = [];
+    let total = 0;
+    for (let k = 1; k < 513; k++) {
+      const f = k * BIN;
+      p[k] = f < 80 ? 0 : shape(k) * -Math.log(rng() + 1e-9);
+      if (f >= 80 && f < 4000) total += p[k];
+    }
+    const scale = 10 ** (db / 10) / total;
+    for (let k = 1; k < 513; k++) r[k] = (Math.sqrt(p[k] * scale) * 1023) / 4;
+    return r;
+  }
+  const SHAPES = { pink: (k) => 1 / k, brown: (k) => 1 / (k * k), "a fan with hum at 120 and 240 Hz": (k) => 1 / k + (k === 3 || k === 6 ? 30 : 0) };
+
+  test.each(Object.entries(SHAPES))("a quiet room (%s noise), after the microphone's silent first frames, is never voice", (_, shape) => {
+    for (const db of [-50, -40, -30]) {
+      const x = createFeatureExtractor(CFG);
+      run(x, Array.from({ length: 20 }, digitalSilence));
+      const frames = run(x, Array.from({ length: 860 }, () => room(db, shape)));
+      expect(frames.filter((f) => f.voiceActive)).toHaveLength(0);
+      expect(frames.filter((f) => f.voiceOnset)).toHaveLength(0);
+    }
+  });
+
+  test("a voice over room noise still counts, also right after the silent first frames", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 20 }, digitalSilence));
+    run(x, Array.from({ length: 100 }, () => room(-45, SHAPES.pink)));
+    const frames = run(x, Array.from({ length: 20 }, () => voiced(-20)));
+    expect(frames.at(-1).voiceActive).toBe(true);
+    expect(frames.some((f) => f.voiceOnset)).toBe(true);
+  });
+
+  test("nothing counts until a quarter of a second of real sound has set the floor", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, Array.from({ length: 50 }, digitalSilence));
+    expect(run(x, Array.from({ length: 10 }, () => voiced(-20))).some((f) => f.voiceActive)).toBe(false);
+  });
 });
+

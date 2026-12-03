@@ -17,8 +17,10 @@ const ONSET_REFRACTORY_S = 0.12;
 
 // ---- voice detection ----
 // The visualization reacts to voice only. A frame counts as voice-like when, in the voice range (80 Hz to 4 kHz):
-//   - the level is over −45 dBFS and at least 9 dB above an adaptive noise floor (steady fans and hum set the
-//     floor, so they never count);
+//   - the level is over −45 dBFS and at least 9 dB above the noise floor: the quietest level of the last 2 s
+//     (steady room noise, fans and hum set the floor, so they never count; speech always has quieter gaps
+//     between words within 2 s, so a voice stands out). Digital silence (the microphone's first frames) is left
+//     out of the floor, and nothing counts until a quarter of a second of real sound has set it;
 //   - most of the energy is in the voice range (hum below and hiss above do not count);
 //   - the spectrum is not flat (broadband noise and hiss are flat; a voice has formants and harmonics).
 // Voice starts after 4 voice-like frames in a row (about 46 ms, so claps and taps do not count) and lasts until
@@ -30,7 +32,9 @@ const VOICE_MIN_RATIO = 0.5;
 const VOICE_MAX_FLATNESS = 0.4;
 const VOICE_OPEN_FRAMES = 4;
 const VOICE_HOLD_FRAMES = 15;
-const FLOOR_RISE_DB_PER_S = 0.5;
+const FLOOR_WINDOW_S = 2;
+const FLOOR_MIN_FRAMES = 20;
+const DIGITAL_SILENCE_DB = -100;
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const SILENT_DB_INIT = 10 * Math.log10(1e-12);
@@ -82,7 +86,7 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
   const bandBins = Object.fromEntries(Object.entries(BANDS).map(([k, [lo, hi]]) => [k, binsIn(lo, hi, binHz, bins)]));
   const audible = binsIn(SPECTRUM_MIN_HZ, Infinity, binHz, bins);
   const voiceBins = binsIn(VOICE_BAND[0], VOICE_BAND[1], binHz, bins);
-  const floorRise = (FLOOR_RISE_DB_PER_S * hopSize) / sampleRate;
+  const floorWindow = Math.max(FLOOR_MIN_FRAMES, Math.round((FLOOR_WINDOW_S * sampleRate) / hopSize));
   const spectrum = spectrumBands(sampleRate, fftSize);
   const historyLen = Math.max(1, Math.round((ONSET_HISTORY_S * sampleRate) / hopSize));
   const refractory = Math.ceil((ONSET_REFRACTORY_S * sampleRate) / hopSize);
@@ -95,7 +99,7 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
   let history = [];
   let frameIndex = 0;
   let lastOnset = -Infinity;
-  let floorDb = null;
+  let floorHistory = []; // voice-range levels (dB) of the last 2 s, digital silence left out
   let voiceRun = 0;
   let voiceHold = 0;
   let voiceActive = false;
@@ -158,10 +162,18 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
     }
     const arith = powSum / voiceBins.length;
     const flatness = arith > 0 ? Math.exp(logSum / voiceBins.length) / arith : 1; // geometric / arithmetic mean
-    if (floorDb === null) floorDb = voiceDb;
+    const floorDb = floorHistory.length >= FLOOR_MIN_FRAMES ? Math.min(...floorHistory) : null;
     const voiceLike =
-      voiceDb >= VOICE_GATE_DB && voiceDb >= floorDb + VOICE_ABOVE_FLOOR_DB && totalP > 0 && voiceP / totalP >= VOICE_MIN_RATIO && flatness <= VOICE_MAX_FLATNESS;
-    floorDb = voiceDb < floorDb ? floorDb + (voiceDb - floorDb) * 0.5 : floorDb + floorRise;
+      floorDb !== null &&
+      voiceDb >= VOICE_GATE_DB &&
+      voiceDb >= floorDb + VOICE_ABOVE_FLOOR_DB &&
+      totalP > 0 &&
+      voiceP / totalP >= VOICE_MIN_RATIO &&
+      flatness <= VOICE_MAX_FLATNESS;
+    if (voiceDb > DIGITAL_SILENCE_DB) {
+      floorHistory.push(voiceDb);
+      if (floorHistory.length > floorWindow) floorHistory.shift();
+    }
     if (voiceLike) {
       voiceRun++;
       voiceHold = VOICE_HOLD_FRAMES;
@@ -208,7 +220,7 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
   }
 
   extract.reset = () => {
-    floorDb = null;
+    floorHistory = [];
     voiceRun = 0;
     voiceHold = 0;
     voiceActive = false;
