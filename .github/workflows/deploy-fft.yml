@@ -1,0 +1,96 @@
+name: Deploy FFT
+
+# Builds the FFTW program (fft.c at the repository root) and installs it on the server as
+# /var/www/brain-harness/fft/fft. This is the only workflow that builds or replaces the compiled program
+# (specs/006-sync-audio-visual/contracts/fft-program.md): the server deploy never touches it.
+# A new build is tested on the runner, compiled on the instance (so it matches the instance's CPU),
+# tested there, and only then swapped in; open connections keep the old program until they close.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fft.c"
+      - ".github/workflows/deploy-fft.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-fft
+  cancel-in-progress: false
+
+env:
+  EC2_HOST: 13.63.233.210
+  EC2_USER: ubuntu
+  FFT_DIR: /var/www/brain-harness/fft
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and test on the runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfftw3-dev
+          # Default GNU mode: fft.c uses M_PI, which strict -std=c11 does not define.
+          cc -O2 -Wall -Wextra -o fft fft.c -lfftw3f -lm
+          # The program's checklist (Node built-ins only, so no npm ci). REQUIRE_NATIVE makes a missing tool a failure.
+          FFT_BIN="$PWD/fft" REQUIRE_NATIVE=1 node --test server/test/native/fftProgram.test.js
+
+      - name: Set up SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if ! printf '%s' "$EC2_SSH_KEY" | grep -q -- "-----BEGIN .*PRIVATE KEY-----"; then
+            echo "::error::EC2_SSH_KEY must be the PRIVATE key file (starts with -----BEGIN ... PRIVATE KEY-----), not the ssh-ed25519/ssh-rsa public key line."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2
+          chmod 600 ~/.ssh/ec2
+          if ! ssh-keyscan -T 15 -H "$EC2_HOST" >> ~/.ssh/known_hosts; then
+            echo "::error::Can't reach $EC2_HOST on port 22 from the GitHub runner. Allow inbound SSH (22) in the EC2 security group for GitHub Actions runners."
+            exit 1
+          fi
+
+      - name: Install the build tools on the instance (only if missing)
+        run: |
+          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" '
+            set -e
+            missing=""
+            for p in build-essential libfftw3-dev; do dpkg -s "$p" >/dev/null 2>&1 || missing="$missing $p"; done
+            if [ -n "$missing" ]; then
+              sudo apt-get update
+              sudo apt-get install -y $missing
+            fi
+          '
+
+      - name: Upload, compile and check on the instance, then swap it in
+        run: |
+          # fft.c goes over stdin, like the server's .env. Nothing replaces the live program unless the new
+          # build compiles and gives exactly 86 frames of 2052 bytes for one second of input.
+          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "
+            set -e
+            sudo mkdir -p $FFT_DIR
+            sudo chown $EC2_USER:$EC2_USER $FFT_DIR
+            cd $FFT_DIR
+            cat > fft.c.new
+            fail() { rm -f fft.new fft.c.new; echo \"::error::\$1\" >&2; exit 1; }
+            cc -O2 -Wall -Wextra -o fft.new -x c fft.c.new -lfftw3f -lm || fail 'fft.c did not compile on the instance'
+            bytes=\$(head -c 176400 /dev/zero | ./fft.new | wc -c) || fail 'the new build failed to run'
+            [ \"\$bytes\" = 176472 ] || fail \"the new build gave \$bytes bytes for 1 s of input, not 176472\"
+            if [ -f fft ]; then cp -f fft fft.prev; fi
+            mv -f fft.new fft
+            mv -f fft.c.new fft.c
+          " < fft.c
+
+      - name: Report the installed build
+        run: |
+          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "cd $FFT_DIR && sha256sum fft fft.c && ls -l"
+          echo "Repository fft.c:"
+          sha256sum fft.c
