@@ -71,7 +71,11 @@ inject(splats)   // queue Splat[] ({ x, y, dx, dy, color, gain?, radiusScale? },
 
 At creation, if `AudioContext` or `AudioWorkletNode` is missing, the instance shows the `unsupported` message from audio-client.md (Story 5 scenario 5). The demonstration pulse still runs, and the `mic` and `file` actions show the same message again.
 
-Status line: when no source is active, `ctx.reportStats({ source: "none — choose Microphone or Audio file" })`. While playing: `{ source, syncDelayMs | latencyMs, bass, mid, treble, framesPerSecond }`.
+Readouts (about twice a second), in two panels that stay on the page from the moment the visualization opens. Missing values are null, which shows as a dash:
+- **Microphone** panel, below the playback controls (`ctx.reportDetails({ slot: "controls", ... })`): `{ source, latencyMs, bass, mid, treble, framesPerSecond }`. `source` is `NO_SOURCE` when there is no microphone. The levels and `framesPerSecond` are null unless audio is streaming (session state `playing`). `latencyMs` keeps its last value after Stop.
+- **WebSocket /fft (PCM)** panel, below the status line: `{ connection, requestsSent, responsesReceived, waiting, waitingMs, dropped }`.
+
+The module calls no `ctx.reportStats`, so its status line carries notices only.
 
 ## 5. Mapping (`audioFluid/mapping.js`, pure)
 

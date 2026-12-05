@@ -82,8 +82,11 @@ const frame = (inst) => {
 describe("no source: still and empty", () => {
   test("nothing is added, so the fluid settles; the readout says to press Microphone", () => {
     const { inst, fluid, ctx, createSession } = setup();
-    expect(ctx.reportStats).toHaveBeenCalledWith(null);
-    expect(ctx.reportDetails).toHaveBeenCalledWith({ slot: "controls", title: SOURCE_TITLE, stats: { source: NO_SOURCE, latencyMs: null } });
+    expect(ctx.reportDetails).toHaveBeenCalledWith({
+      slot: "controls",
+      title: SOURCE_TITLE,
+      stats: { source: NO_SOURCE, latencyMs: null, bass: null, mid: null, treble: null, framesPerSecond: null },
+    });
     for (let i = 0; i < 120; i++) inst.step();
     expect(fluid.inject).not.toHaveBeenCalled();
     expect(fluid.step).toHaveBeenCalledTimes(120);
@@ -198,15 +201,21 @@ describe("the microphone", () => {
     expect(fluid.destroy).toHaveBeenCalled();
   });
 
-  test("the status line is updated about twice a second with the levels (the source has its own panel)", () => {
-    const { inst, ctx } = setup();
+  test("the levels are in the Microphone panel, updated about twice a second; the status line gets none", () => {
+    const { inst, ctx, sessions } = setup();
     inst.action("mic");
-    ctx.reportStats.mockClear();
+    ctx.reportDetails.mockClear();
     for (let i = 0; i < 60; i++) frame(inst);
-    expect(ctx.reportStats).toHaveBeenCalledTimes(2);
-    const stats = ctx.reportStats.mock.calls.at(-1)[0];
-    expect(Object.keys(stats)).toEqual(["bass", "mid", "treble", "framesPerSecond"]);
-    expect(stats).toMatchObject({ framesPerSecond: 86 });
+    expect(ctx.reportDetails.mock.calls.filter(([d]) => d?.slot === "controls")).toHaveLength(2);
+    const stats = controlsPanel(ctx);
+    expect(Object.keys(stats)).toEqual(["source", "latencyMs", "bass", "mid", "treble", "framesPerSecond"]);
+    expect(stats).toMatchObject({ bass: expect.stringMatching(/^\d\.\d\d$/), framesPerSecond: 86 });
+    expect(ctx.reportStats).not.toHaveBeenCalled();
+
+    // Paused: no audio is streaming, so the levels are dashes again.
+    sessions[0].state = "paused";
+    for (let i = 0; i < 30; i++) frame(inst);
+    expect(controlsPanel(ctx)).toMatchObject({ source: "Microphone (paused)", bass: null, mid: null, treble: null, framesPerSecond: null });
   });
 
   test("the WebSocket panel: every field shown (dashes, i.e. null, before a session), then the counts, kept after Stop", () => {
@@ -217,7 +226,7 @@ describe("the microphone", () => {
     });
     inst.action("mic");
     for (let i = 0; i < 30; i++) frame(inst);
-    expect(controlsPanel(ctx)).toEqual({ source: "Microphone", latencyMs: 80 });
+    expect(controlsPanel(ctx)).toMatchObject({ source: "Microphone", latencyMs: 80, framesPerSecond: 86 });
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toEqual({
       connection: "open",
       requestsSent: 120,
@@ -229,7 +238,8 @@ describe("the microphone", () => {
     sessions[0].requests = { sent: 300, received: 298, waiting: 2, dropped: 1 };
     inst.action("stop");
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toMatchObject({ connection: "closed", requestsSent: 300, responsesReceived: 298, waiting: 2, dropped: 1 });
-    expect(controlsPanel(ctx)).toEqual({ source: NO_SOURCE, latencyMs: 80 }); // the last latency stays after Stop
+    // The last latency stays after Stop; the levels go back to dashes.
+    expect(controlsPanel(ctx)).toEqual({ source: NO_SOURCE, latencyMs: 80, bass: null, mid: null, treble: null, framesPerSecond: null });
   });
 
   test("latency is a dash until the first response arrives", () => {
@@ -237,7 +247,7 @@ describe("the microphone", () => {
     inst.action("mic");
     for (let i = 0; i < 30; i++) frame(inst);
     expect(ctx.reportDetails.mock.calls.at(-1)[0].stats).toMatchObject({ connection: "open", requestsSent: 4, responsesReceived: 0 });
-    expect(controlsPanel(ctx)).toEqual({ source: "Microphone", latencyMs: null });
+    expect(controlsPanel(ctx)).toMatchObject({ source: "Microphone", latencyMs: null });
   });
 });
 

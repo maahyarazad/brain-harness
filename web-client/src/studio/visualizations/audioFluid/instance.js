@@ -83,14 +83,21 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
       if (lastRequests?.received > 0) lastLatency = Math.round(session.latencyMs);
     }
     const r = lastRequests;
-    // Below the playback controls: what is listening, and how late the answers are.
+    // Below the playback controls, always shown: what is listening, how late the answers are, and the levels.
+    // The levels and spectra per second are dashes (null) unless audio is streaming.
     const state = session && session.state !== "playing" && session.state !== "stopped" ? ` (${session.state})` : "";
+    const streaming = session?.state === "playing";
+    const lv = mapping.levels;
     ctx.reportDetails?.({
       slot: "controls",
       title: SOURCE_TITLE,
       stats: {
         source: active() ? `${session.label}${state}` : NO_SOURCE,
         latencyMs: lastLatency,
+        bass: streaming ? level(lv.bass) : null,
+        mid: streaming ? level(lv.mid) : null,
+        treble: streaming ? level(lv.treble) : null,
+        framesPerSecond: streaming ? Math.round(session.framesPerSecond) : null,
       },
     });
     ctx.reportDetails?.({
@@ -106,19 +113,9 @@ export function createAudioFluidInstance({ config, ctx, fluid, createSession, de
     });
   }
 
+  /** Everything is in the two panels; the status line below the actions stays for notices only. */
   function report() {
     reportDetails();
-    if (!active()) {
-      ctx.reportStats(null); // the source is in its own panel; there are no levels without one
-      return;
-    }
-    const lv = mapping.levels;
-    const stats = {};
-    stats.bass = level(lv.bass);
-    stats.mid = level(lv.mid);
-    stats.treble = level(lv.treble);
-    stats.framesPerSecond = Math.round(session.framesPerSecond);
-    ctx.reportStats(stats);
   }
 
   function onState(s, info) {
