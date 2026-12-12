@@ -770,7 +770,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
             )}
             {!ready && <p className="canvas-loading">Loading…</p>}
             {message && (
-              <div className="canvas-message" role="status">
+              // backdrop "soft": the picture stays visible around the text (the dunes' still sky, FR-044).
+              <div className={`canvas-message${message.backdrop === "soft" ? " canvas-message-soft" : ""}`} role="status">
                 <p>{message.text}</p>
                 {message.actionLabel && (
                   <button type="button" className="btn btn-primary" onClick={() => message.onAction?.()}>

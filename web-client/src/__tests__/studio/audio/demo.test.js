@@ -1,6 +1,6 @@
-// specs/006-sync-audio-visual/contracts/audio-fluid-module.md §6 (task T042)
+// specs/006-sync-audio-visual/contracts/audio-fluid-module.md §6 (task T042); moved with demo.js to audio/ (T114)
 import { expect, test } from "vitest";
-import { demoFrame, DEMO_ONSET_EVERY } from "../../../studio/visualizations/audioFluid/demo.js";
+import { demoFrame, DEMO_ONSET_EVERY } from "../../../studio/audio/demo.js";
 
 test("deterministic for a step and a seed", () => {
   expect(demoFrame(123, 9)).toEqual(demoFrame(123, 9));

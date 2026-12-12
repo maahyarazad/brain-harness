@@ -127,6 +127,9 @@ function capsOf(gl, version) {
   }
   return {
     version,
+    // WebGL 2: GLSL ES 3.00 programs, transform feedback, uniform blocks, asynchronous read-back
+    // (specs/006-sync-audio-visual contracts/gpu-toolkit-webgl2.md). `need: ["webgl2"]` asks for it.
+    webgl2: version === 2,
     floatTarget,
     halfFloatTarget,
     linearHalf,
@@ -183,7 +186,7 @@ export function probeGpu({ need = [] } = {}) {
   const base = baseCache.get(baseKey);
   const result = base
     ? { ...base, ok: need.every((n) => base[n] === true), missing: need.filter((n) => base[n] !== true) }
-    : { ok: false, version: 0, floatTarget: false, halfFloatTarget: false, linearHalf: false, linearFloat: false, instancing: false, maxTexture: 0, renderer: "", missing: need };
+    : { ok: false, version: 0, webgl2: false, floatTarget: false, halfFloatTarget: false, linearHalf: false, linearFloat: false, instancing: false, maxTexture: 0, renderer: "", missing: need };
   resultCache.set(key, result);
   return result;
 }

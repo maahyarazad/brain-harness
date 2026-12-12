@@ -1,6 +1,8 @@
 # Contract: the `fft` program (FFTW) and its own deploy action
 
-**Implements**: spec FR-005 to FR-007, FR-012 · **Decisions**: research R2, R3, R8 · **Code**: `fft.c` (repository root, the user's program, unchanged), `.github/workflows/deploy-fft.yml`
+**Implements**: spec FR-005 to FR-007, FR-012; since 2026-12-12 also FR-033 (the parity fixture) · **Decisions**: research R2, R3, R8, R24 · **Code**: `fft.c` (repository root, the user's program, unchanged), `.github/workflows/deploy-fft.yml`
+
+> **2026-12-12:** the program is unchanged and still deployed for `/fft`. The studio no longer runs it, but its browser analysis reproduces it exactly, and the parity fixture at the end of this contract proves that.
 
 `fft.c` is the program that is compiled on the server. It is kept at the root of the repository exactly as the user supplied it. **Only its own GitHub Action** builds it and puts it on the server. No other workflow compiles, replaces or deletes the installed binary.
 
@@ -90,3 +92,16 @@ These run against `FFT_BIN`. They skip with a reason when it is missing, and fai
 | Close stdin | exit 0 within 200 ms. A trailing partial chunk produces no frame. |
 | Frame count for `n` samples | `floor(n / 512)` |
 | Server constants | `FFT_SIZE = 1024`, `HOP_SIZE = 512` and `FRAME_BYTES = 2052` in `server/src/audio/config.js` match the measured output |
+
+## The browser parity fixture (added 2026-12-12)
+
+The studio's browser analysis reproduces this program ([audio-analysis.md](./audio-analysis.md)). To prove it, the program's own output for a generated signal is committed as a fixture:
+
+| File | What |
+|---|---|
+| `server/test/manual/makeFftFixture.js` | `node server/test/manual/makeFftFixture.js [--fft <path>]`. Pipes `paritySignal()` (`web-client/src/studio/audio/analysis/testSignal.js`, imported by relative path) through `fft`, and writes the two files below. |
+| `web-client/src/__tests__/fixtures/fftc-parity.f32` | 86 frames × 513 float32 little-endian (176,472 bytes) |
+| `web-client/src/__tests__/fixtures/fftc-parity.json` | `{ frames, bins, sha256, signal, fftC }`; `fftC` is the SHA-256 of `fft.c` at generation |
+| `server/test/native/fftFixture.test.js` | Runs the current `FFT_BIN` on the same signal and checks it against the committed file within `1e-4 + 1e-6·|value|`. FFTW may choose different SIMD code on another CPU, so last-bit differences are allowed. Also checks that the file's SHA-256 matches the sidecar. Skips without the binary, and fails when `REQUIRE_NATIVE=1`. |
+
+When `fft.c` changes, `deploy-fft.yml` can run `fftFixture.test.js` with the other program tests (it needs only Node built-ins). If the change is intended, regenerate the fixture and commit both files in the same change.

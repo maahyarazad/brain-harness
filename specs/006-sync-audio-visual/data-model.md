@@ -4,9 +4,16 @@
 
 Nothing is persisted on the server. On the client, only the visualization's knob values persist, through the existing share-link, saved-item and export formats, with no format change. Everything else lives for one connection or one session.
 
+**Revised 2026-12-12**:
+- The studio analyses in the browser. The browser analysis is §2.6–2.9, and §2.2, 2.3, 2.5 and 3.5 are revised.
+- The audio-reactive dunes are §4.
+- The server's entities in §1 are unchanged; they serve `/fft` for other clients.
+
 ---
 
 ## 1. Server
+
+> Unchanged on 2026-12-12. The studio no longer connects; these entities serve other clients of `/fft`.
 
 ### 1.1 `AudioConfig` (server/src/audio/config.js)
 
@@ -82,12 +89,12 @@ Rules: `active` goes up only on entering OPEN, and down exactly once on entering
 
 | Field | Meaning |
 |---|---|
-| `serverRate`, `fftSize`, `hopSize` | from the `config` message |
+| `serverRate`, `fftSize`, `hopSize` | from the `config` message. *Since 2026-12-12: from `ANALYSIS` (§2.6), with the same values.* |
 | `t0` | context time of the first captured sample (`startFrame / ctx.sampleRate` of the first batch) |
-| `samplesSent` | server-rate samples sent since the start of the source |
-| `droppedSamples` | sum of `drop/input` `bytes / 4` |
-| `framesReceived` | spectra received, plus every `drop/output` `frames` |
-| `delay` | `D`, the file-mode sync delay in seconds (starts 0.25, rises only, maximum 1.0) |
+| `samplesSent` | server-rate samples sent since the start of the source. *Since 2026-12-12: analysis-rate samples handed to the framer.* |
+| `droppedSamples` | sum of `drop/input` `bytes / 4`. *Since 2026-12-12: always 0 in the studio (kept for the clock's tests).* |
+| `framesReceived` | spectra received, plus every `drop/output` `frames`. *Since 2026-12-12: spectra emitted by the analyser, plus frames dropped by its safety valve.* |
+| `delay` | `D`, the file-mode sync delay in seconds (starts 0.25, rises only, maximum 1.0). *Since 2026-12-12: starts at 0.12.* |
 | `lateWindow` | arrival lateness of the frames in the last second (for raising `D`) |
 
 Derived for frame `f` (the program starts with half a window of zeros, so the centre of frame `f`'s window is sample `f·hop`): centre `c_f = f·hop + droppedSamplesBefore(f)`; `timestamp = c_f / serverRate`; context time of its centre `t0 + c_f / serverRate`; its window's last sample is `c_f + hop`. File mode: due at that context time plus `D`. Microphone mode: due on arrival. Formulas: [research R11](./research.md#r11-keeping-sound-and-picture-in-sync).
@@ -104,6 +111,10 @@ Derived for frame `f` (the program starts with half a window of zeros, so the ce
 | `store` | `FeatureStore` |
 | `pendingFrames` | feature frames received but not yet due |
 | `latencyMs` | mic: measured; file: `D × 1000` |
+| `analyser` *(2026-12-12)* | the `Analyser` (§2.8); it replaces the WebSocket client |
+| `analysis` *(2026-12-12)* | `{ engine, reason, analysed, onGpu, onCpu, inFlight, dropped }`, read from the analyser; it replaces `requests` |
+
+> **Revised 2026-12-12.** The `connecting` state is gone: `preparing` goes straight to `playing` once the graph is built and the analyser exists. The failure codes are `mic-denied`, `mic-insecure`, `mic-missing`, `undecodable`, `too-short` and `unsupported`. The codes `unreachable`, `busy`, `lost` and `refused` are removed with the connection. The diagram below is the 2026-12-03 one: read "connecting" as part of "preparing", and ignore the connection-lost transition.
 
 **States and transitions**:
 
@@ -148,12 +159,72 @@ In memory, frames are stored column-wise in typed arrays (a `Float32Array` for e
 
 | Field | Meaning |
 |---|---|
-| `meta` | `sampleRate`, `fftSize`, `hopSize`, `source: { kind, label }`, `startedAt` (ISO time) |
+| `meta` | `sampleRate`, `fftSize`, `hopSize`, `source: { kind, label }`, `startedAt` (ISO time). *Since 2026-12-12 also `engine`: `"gpu-glsl"`, `"cpu"` or `"mixed"`, updated as frames arrive.* |
 | capacity | 103,360 frames = 20 minutes at 86.13 frames/s; a ring buffer |
 | `droppedFromStart` | frames dropped from the start once the store was full |
 | memory | 39 floats (32 spectrum bands + 7 scalars) × 4 B × 103,360 ≈ 16.1 MB (< 20 MB, SC-010) |
 
 Operations: `append(frame)`, `latestAtOrBefore(t)` (binary search by timestamp), `size()`, `toJSON()` (the export in [contracts/feature-dataset.md](./contracts/feature-dataset.md)), `clear()`. A new source starts a new store.
+
+### 2.6 `ANALYSIS` (analysis/config.js; added 2026-12-12)
+
+| Field | Value | Equal to |
+|---|---|---|
+| `sampleRate` | 44,100 | the server's `SAMPLE_RATE` default; the resampler's target |
+| `fftSize` | 1024 | `N` in `fft.c` |
+| `hopSize` | 512 | `HOP` in `fft.c` |
+| `bins` | 513 | `BINS` in `fft.c` |
+| `window` | `"hann-symmetric"` | `0.5·(1 − cos(2πi/(N−1)))` |
+| `magnitude` | `"raw"` | `sqrt(re² + im²)`, not normalized; a full-scale sine reads 255.75 |
+
+### 2.7 `AnalysisWindow` (framer → analyser; added 2026-12-12)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `index` | integer ≥ 0 | window number; its centre is stream sample `index · 512` |
+| `samples` | `Float32Array(1024)` | stream samples `[index·512 − 512, index·512 + 512)`; negative positions are zeros; owned by the window |
+| `endSample` | integer | `(index + 1) · 512`, the stream position of its last sample + 1 |
+| `queuedAt` | ms | when the analyser received it (`now()`), for the takeover rule |
+
+### 2.8 `Analyser` (analyser.js; added 2026-12-12)
+
+| Field | Meaning |
+|---|---|
+| `engine` | `"gpu"` or `"cpu"` |
+| `reason` | why it is on the CPU: `null`, `"forced"`, `"no-gpu"`, `"no-webgl2"`, `"no-float-targets"`, `"self-test"` or `"lost"` |
+| `pending` | windows waiting for the next GPU dispatch |
+| `undelivered` | map from index to window, for every window whose spectrum has not been emitted yet; this is what a takeover or a loss re-analyses |
+| `results` | map from index to `{ magnitudes, engine }`, for results that are waiting for an earlier index |
+| `nextIndex` | the next index to emit |
+| `stats` | `{ analysed, onGpu, onCpu, inFlight, dropped, takeovers }` |
+
+**States**:
+
+```text
+            create: no gpu / forced / no WebGL 2 / no float targets / self-test fails
+  (start) ──────────────────────────────────────────────────────────────────────────▶ CPU
+     │ create: self-test passes                                                       ▲   │
+     ▼                                                                                │   │ gpu restored + self-test passes
+    GPU ── context lost: re-analyse every undelivered window on the CPU ──────────────┘   │ (on the next pump)
+     ▲                                                                                    │
+     └────────────────────────────────────────────────────────────────────────────────────┘
+  In GPU: a window older than 100 ms when a batch arrives → every undelivered window goes to the CPU (takeover); the engine stays GPU.
+  Any state: undelivered windows spanning more than 2 s → the oldest are dropped (onDrop), and nextIndex skips them.
+```
+
+Invariant: indexes are emitted strictly increasing and never twice. The only gaps are frames dropped by the safety valve, and those are reported.
+
+### 2.9 GLSL engine resources (fftGpu.js; added 2026-12-12)
+
+| Resource | Size | Format | Lifetime |
+|---|---|---|---|
+| `SAMPLES` | 256 × 32 | RGBA32F, 4 samples per texel | per session; written each dispatch |
+| `WIN` | 256 × 1 | RGBA32F | per session; `keepData` (re-seeded after a restore) |
+| `TW` | 512 × 1 | RGBA32F, `(cos, sin)` | per session; `keepData` |
+| complex pair | 1024 × 32 | RGBA32F, `(re, im)` | per session; ping-pong |
+| `MAG` | 129 × 32 | RGBA32F, 4 bins per texel | per session |
+| read-back pool | up to 3 × 66,048 B | pixel-pack buffers, plus a fence per dispatch | per session; rebuilt after a restore |
+| dispatch record | — | `{ handle, indexes[] }` | from `dispatch()` until `poll()` returns it, or the context is lost |
 
 ---
 
@@ -222,16 +293,100 @@ Output per step: `Splat[]` (at most 12) in the fluid's existing splat shape `{ x
 
 ### 3.5 Readout (`ctx.reportStats`)
 
+> **Revised 2026-12-12.** The **WebSocket /fft (PCM)** panel described below is replaced by the **Analysis** panel, `{ engine, analysed, onGpu, onCpu, inFlight, dropped }`:
+> - `engine` is the text in [contracts/audio-analysis.md](./contracts/audio-analysis.md#analyserjs-engine-choice-order-fallback), for example "GPU (GLSL)" or "CPU (no WebGL 2)";
+> - `analysed` counts spectra emitted, split into `onGpu` and `onCpu`;
+> - `inFlight` counts windows dispatched to the GPU and not yet read back;
+> - `dropped` counts frames dropped by the safety valve.
+>
+> The panels are reported by `audio/audioController.js` for both visualizations. The Microphone panel is unchanged.
+
 `{ source, bass, mid, treble, framesPerSecond }`. Below the status line, a separate **WebSocket /fft (PCM)** panel (`ctx.reportDetails`, always shown) has `{ connection, latencyMs, requestsSent, responsesReceived, waiting, waitingMs, dropped }`: `connection` is not connected, connecting, open, open (paused), failed or closed (the last counts stay after Stop); `waitingMs` = `waiting` × 11.6 ms. `requestsSent` counts audio chunks sent to `/fft` (512 samples, 11.6 ms each), `responsesReceived` the spectra back (one per chunk), `waiting` = sent − received − dropped by the server (so `waiting` × 11.6 ms ≈ the round trip), and `dropped` the chunks dropped in the browser (socket backed up) or reported dropped or skipped by the server. Values are rounded to 2 decimals, and reports are throttled to 4 per second.
 
 ---
 
-## 4. Relationships
+## 4. Client: the audio-reactive dunes (web-client/src/studio/visualizations/audioDunes/; added 2026-12-12)
+
+### 4.1 Knobs and actions
+
+| Key | Label | Type | Default | Notes |
+|---|---|---|---|---|
+| `palette` | Palette | palette | `dusk` | "Dusk" (the blueprint's colours) first, then the ten vivid palettes, then the studio's usual six |
+| `demo` | (hidden) | toggle | off | only the catalog picture's recipe turns it on |
+
+There are no presets, no Animated sweep, no Quality choice and no seed (`random: false`). The actions are the fluid's (§3.3): `mic` (M), `stop` (S), `download` (D).
+
+### 4.2 `DunesDrive` (mapping.js output, one per step)
+
+| Field | Type | Calm value | Range | Meaning |
+|---|---|---|---|---|
+| `speed` | number | 0.6 | 0.6–4 units/s | target flight speed |
+| `lift` | number | 0.05 | 0–1 | dust lift (`uAnim.x`) |
+| `burst` | number | 0 | 0–1 | dust burst on a syllable start; decays with τ = 0.35 s |
+| `sparkle` | number | 0 | 0–1 | glint chance and brightness |
+| `swell` | number | 1 | 1–1.25 | wave amplitude factor |
+| `tint` | number | held | 0–1 | palette shift, from the centroid |
+| `bands` | `Float32Array(32)` | zeros | 0–1 | voiced band levels, input of the spectrum pass |
+| `voiced` | boolean | false | — | the voice gate is open |
+
+### 4.3 `DunesMappingState` (per instance; reset on Reset and on a new source)
+
+| Field | Meaning |
+|---|---|
+| `levels` | the shared `audio/levels.js` state: gate, peaks, envelopes, hold |
+| `burst` | the current burst value |
+| `tint` | the last tint, held while quiet |
+
+### 4.4 `Camera` (camera.js; pure)
+
+| Field | Meaning |
+|---|---|
+| `x`, `z` | world position (double precision); the flight runs along +z |
+| `speed` | current speed, eased toward `drive.speed` (time constant 0.6 s) |
+| `t` | wave time in seconds (1/60 per step) |
+| `dX`, `dZ` | travel in the last step (`uDelta`) |
+| `phases` | the four wave phases at the camera, reduced to [0, 2π) in double precision each step (`uPhase`) |
+| `step` | step counter (`uInts.x`) |
+
+### 4.5 `Frame` block (std140, 128 B, binding 0)
+
+Eight `vec4`s: `uPhase`, `uView`, `uCam`, `uAnim`, `uDelta`, `uCanvas`, `uInts` (`uvec4`: step counter, seed) and `uAudio` (burst, sparkle, swell, tint). The full table is in [contracts/audio-dunes-module.md §5](./contracts/audio-dunes-module.md#5-uniform-data). It is uploaded in `step()` before the transform feedback pass, and in `render()` before pass 1.
+
+### 4.6 GPU resources (sizes for 1440 × 900)
+
+| Resource | Size | Format |
+|---|---|---|
+| `S`, `OCC` | 360 × 220 | RGBA8, 16-bit rows in the red and green channels |
+| `SURF` | 360 × 225 | RGBA8, linear; alpha 0 = sky |
+| particle state A / B | 72,000 × 20 B | float32 × 5, interleaved |
+| motes | ≤ 320 × 24 B | float32 × 6 |
+| `SPEC_IN`, `SPEC` pair | 32 × 1 | RGBA8; `rgba16f` (or RGBA8) |
+| `LAYER` | 1440 × 900 | RGBA8, premultiplied |
+| palette | 256 × 1 | the toolkit's palette texture |
+
+### 4.7 `Mote` (motes.js; CPU)
+
+| Field | Meaning |
+|---|---|
+| `x`, `y`, `z` | position relative to the camera (y above the terrain) |
+| `vx`, `vz`, `bob` | drift velocity and bobbing phase |
+| projected | screen x and y, radius, alpha, kind (2 or 3), depth step: 24 B per mote, uploaded in `render()` |
+
+---
+
+## 5. Relationships
 
 ```text
-AudioConfig ──announces──▶ config message ──initialises──▶ StreamClock
-ListenerSession 1 ── 1 WebSocket ── 1 AudioSession (client)
-AudioSession 1 ── 1 FeatureStore ──*── FeatureFrame
-spectrum frame ──features.js──▶ FeatureFrame ──(due per StreamClock)──▶ MappingState ──▶ Splat[] ──▶ fluid.inject()
-Knob values ──▶ mapping params + fluid uniforms (no audio data in config, share links or saved items)
+(server, kept for other clients)
+AudioConfig ──announces──▶ config message ──initialises──▶ (other clients)
+ListenerSession 1 ── 1 WebSocket ── 1 client of /fft
+
+(studio, since 2026-12-12)
+ANALYSIS ──initialises──▶ framer, CpuFft, GpuFft, StreamClock, feature extractor, FeatureStore
+Visualization 1 ── 1 AudioController ── 0..1 AudioSession 1 ── 1 Analyser ── 1 CpuFft + 0..1 GpuFft (on the visualization's GL context)
+CaptureBatch ──resampler──▶ framer ──▶ AnalysisWindow ──Analyser (GPU or CPU)──▶ spectrum (raw magnitudes, in order)
+spectrum ──features.js──▶ FeatureFrame ──▶ FeatureStore (meta.engine)
+FeatureFrame ──(due per StreamClock)──▶ audio-fluid: levels + mapping ──▶ Splat[] ──▶ fluid.inject()
+                                     └─▶ audio-dunes: levels + mapping ──▶ DunesDrive ──▶ Camera, Frame block, SPEC_IN ──▶ dunes passes
+Knob values ──▶ mapping params + uniforms (no audio data in config, share links or saved items)
 ```

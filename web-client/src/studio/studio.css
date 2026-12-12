@@ -503,6 +503,17 @@ a.btn {
   max-width: 34em;
 }
 
+/* showMessage({ backdrop: "soft" }): only the text gets a panel, so the picture under it stays visible */
+.canvas-message-soft {
+  background: transparent;
+}
+
+.canvas-message-soft p {
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: rgba(15, 15, 18, 0.72);
+}
+
 .viewer-status {
   margin-top: 8px;
 }

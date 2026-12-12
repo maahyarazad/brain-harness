@@ -1,4 +1,5 @@
-// specs/006-sync-audio-visual/contracts/feature-dataset.md § The stored dataset, § Export format (task T071)
+// specs/006-sync-audio-visual/contracts/feature-dataset.md § The stored dataset, § Export format (task T071;
+// the engine field, task T098)
 import { describe, expect, test } from "vitest";
 import { createFeatureStore, DEFAULT_CAPACITY } from "../../../studio/audio/featureStore.js";
 
@@ -23,8 +24,8 @@ describe("createFeatureStore", () => {
     const s = createFeatureStore(META);
     for (let i = 0; i < 3; i++) s.append(frame(i));
     const json = JSON.parse(JSON.stringify(s.toJSON()));
-    expect(Object.keys(json)).toEqual(["sampleRate", "fftSize", "hopSize", "frames", "format", "source", "startedAt", "window", "bands", "scale", "droppedFromStart"]);
-    expect(json).toMatchObject({ sampleRate: 44100, fftSize: 1024, hopSize: 512, format: "sync-audio-visual/features@1", source: META.source, startedAt: META.startedAt, window: "hann", droppedFromStart: 0 });
+    expect(Object.keys(json)).toEqual(["sampleRate", "fftSize", "hopSize", "frames", "format", "engine", "source", "startedAt", "window", "bands", "scale", "droppedFromStart"]);
+    expect(json).toMatchObject({ sampleRate: 44100, fftSize: 1024, hopSize: 512, format: "sync-audio-visual/features@1", engine: "cpu", source: META.source, startedAt: META.startedAt, window: "hann", droppedFromStart: 0 });
     expect(json.bands).toEqual({ bass: [20, 250], mid: [250, 4000], treble: [4000, 16000], spectrum: { count: 32, minHz: 20, maxHz: 20000, scale: "log" } });
     expect(json.scale).toEqual({ kind: "dbfs-linear", floorDb: -60, ceilingDb: 0 });
     expect(Object.keys(json.frames[0])).toEqual(["timestamp", "spectrum", "bass", "mid", "treble", "power", "centroid", "onset", "voice", "voiceActive"]);
@@ -34,6 +35,25 @@ describe("createFeatureStore", () => {
     expect(json.frames[2].timestamp).toBe(0.023220);
     expect(json.frames[0].spectrum).toHaveLength(32);
     expect(json.frames[0].spectrum[0]).toBe(0.0303);
+  });
+
+  test("the engine: the analyser's \"gpu\" is exported as \"gpu-glsl\", a frame without one counts as \"cpu\", both make \"mixed\"", () => {
+    const gpuOnly = createFeatureStore(META);
+    gpuOnly.append(frame(0), "gpu");
+    gpuOnly.append(frame(1), "gpu");
+    expect(gpuOnly.meta.engine).toBe("gpu-glsl");
+    expect(gpuOnly.toJSON().engine).toBe("gpu-glsl");
+    const cpuOnly = createFeatureStore(META);
+    cpuOnly.append(frame(0), "cpu");
+    cpuOnly.append(frame(1));
+    expect(cpuOnly.meta.engine).toBe("cpu");
+    const mixed = createFeatureStore(META);
+    mixed.append(frame(0), "gpu");
+    mixed.append(frame(1), "cpu");
+    expect(mixed.toJSON().engine).toBe("mixed");
+    mixed.clear();
+    mixed.append(frame(0), "gpu");
+    expect(mixed.meta.engine).toBe("gpu-glsl");
   });
 
   test("timestamps step by hop / sample rate", () => {

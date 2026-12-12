@@ -2,6 +2,8 @@
 
 **Implements**: spec FR-001 to FR-012 · **Decisions**: research R2, R4–R7 · **Code**: `server/src/routes/fft.js`, `server/src/audio/{config,fftSession,reframer}.js`
 
+> **2026-12-12:** unchanged, and kept for other clients. The studio no longer connects to `/fft`; it analyses in the browser ([audio-analysis.md](./audio-analysis.md); spec FR-016 and FR-036). Every rule and test below still holds for the endpoint.
+
 This is the server task's protocol ("Audio ingest → FFTW process"). It has four additions, each marked **(addition)**: `hopSize`, `format`, `window` and `magnitude` in the handshake; `drop` notices; the origin, payload, PCM-length and idle limits; and close code 1011. A client written to the original task still works unchanged: it can ignore the extra handshake fields and any `drop` messages.
 
 ```text

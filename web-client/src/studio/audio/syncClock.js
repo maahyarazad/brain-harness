@@ -1,5 +1,7 @@
-// Maps each spectrum the server sends back to the moment its audio was captured, and decides when the
-// fluid should show it (specs/006-sync-audio-visual/research.md R11, contracts/audio-client.md).
+// Maps each spectrum to the moment its audio was captured, and decides when the picture should show it
+// (specs/006-sync-audio-visual/research.md R11, contracts/audio-client.md). Since 2026-12-12 the spectra come from
+// the browser's own analysis (research R19, R22): there is no network, so the file-mode delay starts at 0.12 s,
+// and the only drops are the analyser's safety valve (noteDropped({ frames })). The server-drop paths stay for tests.
 //
 // fft.c starts with half a window of zeros and takes `hopSize` new samples per frame, so the centre of
 // frame f's window is stream sample f·hop (with N = 2·hop) and its last sample is f·hop + hop.
@@ -31,7 +33,7 @@ export function createSyncClock({
   fftSize,
   hopSize,
   timeOffset = 0,
-  initialDelay = 0.25,
+  initialDelay = 0.12,
   maxDelay = 1.0,
   onDelayChange = () => {},
 }) {

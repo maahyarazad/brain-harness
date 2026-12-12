@@ -3,7 +3,8 @@ import { statLabel, statValue } from "./StatsReadout.jsx";
 
 /**
  * A module's extra details (ctx.reportDetails), shown as their own small panel below the viewer's status line:
- * for example the audio-reactive fluid's WebSocket requests and responses (specs/006-sync-audio-visual).
+ * for example the Sync Audio Visual "Analysis" panel: which engine analyses the sound, and how many spectra each made
+ * (specs/006-sync-audio-visual, audio/audioController.js).
  *
  * The labels are static: a header row rendered once from the fields the module reports, and never re-rendered
  * while the values change (DetailsLabels is memoized on the field list). Each update only loops over the values

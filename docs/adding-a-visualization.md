@@ -146,6 +146,45 @@ To make or refresh pictures, run `npm run dev`, open
 **Save all**. The dev server writes the files; commit them. `thumbnailFiles.test.js` fails until a
 new visualization has its picture. The page and the writer exist only in `npm run dev`.
 
+### WebGL 2 modules
+
+The shared GPU toolkit (`visualizations/_shared/gpu/`) also runs GLSL ES 3.00 programs, transform
+feedback and uniform blocks. The audio-reactive dunes (`visualizations/audioDunes/`) use all of it.
+The full contract is
+[`contracts/gpu-toolkit-webgl2.md`](../specs/006-sync-audio-visual/contracts/gpu-toolkit-webgl2.md).
+
+- **Ask for WebGL 2**: `openGpu(canvas, { need: ["webgl2"], ctx })` returns null where it is
+  missing, as with any other `need`. Then show a still picture and a message instead; the dunes do
+  this, because they have no 2D version. `ctx.showMessage({ text, backdrop: "soft" })` keeps the
+  picture visible around the text (a plain message covers the canvas).
+- **Programs**: `gpu.program(name, fragment, { glsl: 300, vertex, attributes, transformFeedback:
+  { varyings, mode: "interleaved" }, uniformBlocks: { Frame: 0 } })`. Both stages get the
+  `#version 300 es` prefix, and the fragment shader declares its own `out vec4`. Uniform block
+  bindings are set again after a context restore.
+- **Draw calls of your own** (points, transform feedback): `gpu.useProgram(prog, uniforms)` builds
+  the program if needed, makes it current, binds the uniforms as `draw()` does, and returns the
+  `WebGLProgram` (null while the context is lost). Make buffers with
+  `gpu.buffer(data, { dynamic: true })`; they come back from their last CPU copy after a restore.
+- **After calling `gpu.gl` directly**, leave the state as `draw()` expects it:
+  - no vertex array object bound;
+  - `RASTERIZER_DISCARD` off;
+  - no transform feedback bound, and nothing on the `TRANSFORM_FEEDBACK_BUFFER` indexed bindings;
+  - nothing bound to `PIXEL_PACK_BUFFER` or `PIXEL_UNPACK_BUFFER`;
+  - attribute arrays other than 0 disabled, with a divisor of 0.
+
+  The dunes' GPU test checks this by drawing with the toolkit after a frame.
+- **Blending a layer underneath**: `gpu.draw(prog, uniforms, target, { blend: "under" })` writes
+  premultiplied colour under what the target already holds: `dst + src·(1 − dst.a)`.
+- **Reading results without stalling**: `gpu.readbackAsync(target)` returns a handle whose `poll()`
+  gives the pixels once the GPU has finished, or null until then. It never blocks.
+- **Shaders as files**: keep each shader in a `.glsl` file and import it with `?raw`
+  (`import COMMON from "./shaders/common.glsl?raw"`). Put every number in one `config.js` and
+  generate the GLSL `const` declarations from it (the dunes' `glslConstants()`). The shaders, the
+  JavaScript and the CPU reference the tests compare against then share one source.
+- **Audio modules** (the fluid and the dunes) have no settings except the palette, and no presets,
+  so they have no Animated sweep. `sweep.contract.test.js` lists them in `NO_SWEEP`; add a new audio
+  module there.
+
 ## 3. Add it to the catalog
 
 Add one line to `web-client/src/studio/catalog.js` with the id, name, category, a glyph for the

@@ -2,125 +2,144 @@
 
 **Feature**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
 
-How to run the feature and prove it works. Protocol details are in [contracts/](./contracts/) and not repeated here.
+How to run the feature and prove it works. Details live in [contracts/](./contracts/) and are not repeated here.
+
+**Revised 2026-12-12**: the studio analyses in the browser (the GLSL engine, or the CPU engine), and Sync Audio Visual has a second visualization, the audio-reactive dunes. The studio no longer needs the server. The server's `/fft` is kept for other clients, and its checks are in §8.
 
 ## Prerequisites
 
 | Need | For | Install (Ubuntu / WSL) |
 |---|---|---|
-| Node.js 22.9+ | server and client (as before) | — |
-| C compiler, FFTW 3 (single precision) | the `fft` program | `sudo apt-get install -y build-essential libfftw3-dev` |
-| ffmpeg | `?format=encoded`, and generating test audio | `sudo apt-get install -y ffmpeg` |
-| Chrome or Edge (Firefox and Safari for the browser matrix) | the studio | — |
-| A microphone, headphones, a music file | manual checks | — |
+| Node.js 22.9+ | the client, and the server's tests | — |
+| Chrome or Edge, plus Firefox and Safari for the browser matrix | the studio | — |
+| A microphone and headphones | manual checks | — |
+| C compiler and FFTW 3 (single precision) | only for the server's tests and for regenerating the parity fixture | `sudo apt-get install -y build-essential libfftw3-dev` |
+| ffmpeg | only for the server's `?format=encoded` tests | `sudo apt-get install -y ffmpeg` |
 
-macOS: `brew install fftw ffmpeg`. If the compiler cannot find FFTW, add `-I$(brew --prefix)/include -L$(brew --prefix)/lib` to the build command.
+On macOS: `brew install fftw ffmpeg`.
 
 ## Build and run
 
 ```bash
-cd server
+cd web-client
 npm install
-npm run build:fft             # compiles ../fft.c → ../fft (git-ignored); the server's default FFT_BIN in development
-npm run dev                   # http://127.0.0.1:3000, WebSocket at ws://127.0.0.1:3000/fft
-
-cd ../web-client
-npm install
-npm run dev                   # http://localhost:5173 (proxies /fft with ws: true)
+npm run dev                   # http://localhost:5173: the studio, Sync Audio Visual included, with no server
 ```
 
-Settings (`server/.env`, all optional): `SAMPLE_RATE` (44100), `MAX_CONNECTIONS` (16), `IDLE_TIMEOUT_MS` (60000), `FFT_BIN` (`<repo>/fft`), `FFMPEG_BIN`. The FFT size (1024) and hop (512) are fixed by `fft.c` and are not settings. See [data-model.md §1.1](./data-model.md#11-audioconfig-serversrcaudioconfigjs).
+The server is optional for the studio. For the rest of the site, or to try `/fft`:
+
+```bash
+cd server && npm install && npm run build:fft && npm run dev     # http://127.0.0.1:3000; ws://127.0.0.1:3000/fft
+```
 
 ## 1. Automated tests
 
 ```bash
-cd server && npm test                      # protocol tests (fake fft) + native tests (skip if fft/ffmpeg missing)
-cd server && REQUIRE_NATIVE=1 npm test     # as CI runs it: native tests must run and pass
-cd web-client && npm test                  # features, resampler, syncClock, featureStore, mapping, demo, fftClient, audioSession, contracts
-cd web-client && npm run test:gpu          # + audioFluid.gpu.test.js (fluid tests unchanged)
+cd web-client && npm test            # jsdom: framer, fftCpu (fixture parity), analyser, audioSession, audioController,
+                                     # levels, features, featureStore, syncClock, both visualizations' mapping/instance
+                                     # tests, the dunes' camera/config/motes/reference, contracts, 26 cards
+cd web-client && npm run test:gpu    # SwiftShader: audioAnalysis (GLSL engine = CPU engine), audioDunes, audioFluid,
+                                     # toolkit (WebGL 2 additions), probe (records webgl2 / floatTarget / TF)
+cd server && npm test                # unchanged, plus native/fftFixture.test.js (skips without ../fft)
+cd server && REQUIRE_NATIVE=1 npm test   # as CI runs it: the native tests, the fixture check included, must run
 ```
 
-Expected: everything passes. Before this feature, the suites had no skips, so any skip in `REQUIRE_NATIVE=1` mode is a failure.
+Expected: everything passes, with no skips in `REQUIRE_NATIVE=1` mode. In the GPU suite, the probe test fails, rather than the GLSL tests skipping, if SwiftShader stops offering WebGL 2 or float render targets.
 
-## 2. The server task's test plan, by hand
+## 2. The parity fixture (R24)
 
-Run each from `server/` with the server running. These are the server task's steps 1–6. The automated native tests do the same.
+It is already committed (`web-client/src/__tests__/fixtures/fftc-parity.f32` and `.json`). To check it against your local `fft`, or to regenerate it after an intended change to `fft.c`:
 
-1. **The C program alone** (`fft.c` at the repository root; FFT size 1024, hop 512):
-   ```bash
-   ffmpeg -loglevel error -f lavfi -i "sine=frequency=1000:duration=2" -f f32le -ac 1 -ar 44100 - | ../fft | wc -c
-   ```
-   The result is a multiple of **2052** (172 frames = 352,944 bytes for 2 s).
-2. **PCM mode end to end**: `node test/manual/pcmTone.js` streams a 1 kHz sine in real time to `ws://127.0.0.1:3000/fft?format=pcm`. It prints the `config` message, the size of every binary message (always `frameBytes`) and the peak bin: **23**.
-3. **Encoded mode**:
-   ```bash
-   ffmpeg -loglevel error -f lavfi -i "sine=frequency=1000:duration=5" -c:a libopus -f webm /tmp/test.webm
-   node test/manual/encodedFile.js /tmp/test.webm      # ~4 KB chunks → same peak bin
-   ```
-4. **Cleanup**: start step 2, then `kill -9` the client's node process. Within about 1 s, `pgrep -a fft` and `pgrep -a ffmpeg` print nothing.
-5. **Concurrency**: `node test/manual/crowd.js 17` opens 17 clients. Ten or more stream correct spectra, and client 17 is closed with **1013**.
-6. **Child death**: during step 2, `pkill -9 -x fft`. The client sees close **1011**, the server keeps running (`curl -fsS http://127.0.0.1:3000/health`), and its log has no unhandled `EPIPE`.
-7. **Backpressure**: `node test/manual/pcmTone.js --speed 10 --seconds 60` while watching the server's RSS (`ps -o rss= -p <pid>` every 5 s). RSS stays within 10% of its starting value, and the client prints `drop` notices.
-8. **Latency** (record in the PR): `node test/manual/pcmTone.js --latency` sends a click every 500 ms and prints, for each, the time from sending the chunk that completes the click's window to receiving that spectrum. The median should be well under 60 ms locally.
+```bash
+cd server && npm run build:fft
+node --test test/native/fftFixture.test.js                  # must pass: fft.c(paritySignal) ≈ the committed file
+node test/manual/makeFftFixture.js                          # regenerate (only when fft.c changed on purpose)
+cd ../web-client && npx vitest run src/__tests__/studio/audio/fftCpu.test.js   # CPU engine vs the new fixture
+```
 
-## 3. Studio walkthrough (Stories 2 to 6)
+Commit both fixture files with the `fft.c` change.
 
-Open http://localhost:5173 with headphones on.
+## 3. Studio walkthrough: Audio-reactive fluid (Stories 3, 6, 7)
+
+Open http://localhost:5173 with headphones on and the server **stopped**.
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Load the catalog | **Sync Audio Visual** is the first chip and the first section, above "Simulation and emergence", with the "Audio-reactive fluid" card and its picture |
-| 2 | Open it | The fluid is still and empty. The readout says `source: none — choose Microphone or Audio file`. |
-| 3 | **Audio file…** → pick a music file | It plays. The fluid reacts within 1 s: surges on kicks, a turning swirl with the mid range, sparks with cymbals. The readout shows the sync delay and the levels. |
-| 4 | Pause, wait, Play | Music and fluid stop together and resume together |
-| 5 | Switch to another tab for 20 s, then come back | The music kept playing. The fluid continues from the current point in the music. |
-| 6 | Drag on the picture while it plays | The drag stirs the fluid as in the fluid simulation |
-| 7 | Move Bass push, Mid swirl and Treble sparkle to 0 one at a time | Each part of the motion disappears in turn. Nothing restarts. |
-| 8 | Try the presets Club, Ambient, Voice and Sparkle | Each looks clearly different |
-| 9 | **Download data** | A JSON file with `sampleRate`, `fftSize`, `hopSize` and `frames[{timestamp, spectrum[32], bass, mid, treble, power, centroid, onset}]` ([feature-dataset.md](./contracts/feature-dataset.md)) |
-| 10 | **Stop** | The music stops. The server log shows the session closed. `pgrep -a fft` is empty. The fluid settles and empties. |
-| 11 | **Microphone** → Allow → clap | A surge right away. The readout's latency is under 200 ms. Speaking, whistling and tapping a glass each look different. Stay quiet for 5 s: the fluid is still and empty (raise the Noise gate if the room is noisy). |
-| 12 | Leave the visualization | The browser's microphone indicator turns off. `pgrep -a fft` is empty. |
-| 13 | Share link, then open it in a new tab | Same settings. No audio is playing until a source is chosen. |
+| 1 | Load the catalog | **Sync Audio Visual** is the first chip and the first section, with "Audio-reactive fluid" then "Audio-reactive dunes", each with its picture. The fluid's summary does not mention the server. |
+| 2 | Open the fluid | Still and empty. The Microphone panel says `off — press Microphone and speak`. The Analysis panel says `not started`. |
+| 3 | **Microphone** → Allow → speak | The fluid moves with your voice, as before this revision. The Analysis panel shows `GPU (GLSL)` on a WebGL 2 device with float targets. `analysed` and `onGpu` grow by about 86 per second, and `inFlight` stays at 0–2. |
+| 4 | Look at DevTools → Network → WS | No `/fft` connection (SC-016) |
+| 5 | Stay quiet for 5 s; then clap, and run a fan | Still and empty each time: voice only, unchanged |
+| 6 | Pause, wait, Play | Listening stops and resumes, and the levels follow |
+| 7 | **Download data** | A JSON file in the format of [feature-dataset.md](./contracts/feature-dataset.md), with `"engine": "gpu-glsl"` |
+| 8 | **Stop**, then leave the visualization | The microphone indicator turns off. Reopening the fluid starts cleanly. |
 
-## 4. Sync measurement (SC-003)
+## 4. Studio walkthrough: Audio-reactive dunes (Story 8)
 
-1. Make a click track: `ffmpeg -f lavfi -i "aevalsrc='if(lt(mod(t,0.5),0.005),1,0)':s=44100:d=20" click.wav`.
-2. Play it with **Audio file…**, preset Club, Smoothing 0. Record the screen and the system audio with OBS at 60 fps.
-3. In the recording, for 20 clicks after the first 2 s, measure the time from each click's waveform onset to the first frame where its surge appears.
-4. **Pass**: the median is |offset| ≤ 50 ms. Repeat with the browser's network throttled to add 150 ms of round trip (DevTools → Network → custom profile): it still passes after the first 2 s, and the readout's sync delay has risen once.
+| # | Do | Expect |
+|---|---|---|
+| 1 | Open "Audio-reactive dunes" | Dunes under a dusk sky with glinting dust, gliding slowly forward. Dust disappears behind nearer crests. The line under the picture invites you to press Microphone. |
+| 2 | Compare with the blueprint's Figure 4 (`dunes-glsl-architecture.pdf`, page 5) | The same composition: sky gradient, blurred dunes, dust over them, darker corners. Tune the starting values in `config.js` until it matches. |
+| 3 | **Microphone** → Allow → talk steadily | The flight speeds up, each syllable kicks up a puff of dust, and the dust stays aloft while you talk. "S" and "t" sounds make glints sparkle, and a low voice swells the dunes slightly. A brighter voice shifts the colours. |
+| 4 | Stop talking | The dust settles within 2 s, and the flight is back to the calm glide within 3 s (SC-015) |
+| 5 | Fan, hum, claps, a hiss | The dunes stay calm |
+| 6 | Change the palette while talking | The colours change at once. The flight and the microphone continue. |
+| 7 | Record video for 5 s, and save a PNG | Both show the sky, the dunes, the dust and the vignette (FR-041) |
+| 8 | Open `…/studio/audio-dunes?gpu=off` | A still sky and the WebGL 2 message. No action buttons. |
+| 9 | Resize the window, and go full screen | It redraws at the new size with no errors. The dust respawns evenly. |
+| 10 | **Download data** | The same format as for the fluid |
 
-## 5. Failure cases (Story 5)
+## 5. Engines and fallbacks (Story 7)
 
 | Do | Expect |
 |---|---|
-| Stop the server, then **Audio file…** | "The audio analysis server isn't available right now." with **Try again**. The music does not start. |
-| Set `MAX_CONNECTIONS=1`, open the visualization in two tabs, start a source in both | The second shows "…busy. Try again in a minute." |
-| While a file plays, `pkill -9 -x fft` | The music pauses. "The connection to the audio analysis server was lost." **Try again** resumes from the same point. |
-| Open `…/studio/audio-fluid?gpu=off` | The fluid's graphics message. The action buttons are hidden. |
-| Pick a `.txt` file renamed `.mp3` | "This file couldn't be played…" Nothing is sent. |
-| Deny the microphone | The `mic-denied` message. **Audio file…** still works. |
-| With the server stopped, open three other visualizations | All work as before |
+| Open `…/studio/audio-fluid?fft=cpu`, then Microphone | Analysis says `CPU (?fft=cpu)`, with `onGpu` at 0. The fluid moves as in §3. The download says `"engine": "cpu"`. |
+| With the GLSL engine running, in the console: `const e = $0.getContext("webgl2").getExtension("WEBGL_lose_context"); e.loseContext();` (with `$0` the canvas), then `e.restoreContext()` after 2 s | Analysis shows `CPU (graphics context lost)` at once, and `GPU (GLSL)` again after the restore. The fluid recovers as in feature 005. Download data has no gap in timestamps (consecutive frames differ by exactly 11.61 ms), and says `"engine": "mixed"`. |
+| Switch to another tab for 30 s while talking, then come back | The picture continues from the present. Download data shows no gap for those 30 s, and `onCpu` grew while the tab was hidden. |
+| Development only: in the console, `__VIZ_GL_VERSION__ = 1`, then reopen the fluid and press Microphone | Analysis says `CPU (no WebGL 2)`, and the fluid works. The dunes show their WebGL 2 message. |
+| Stop the server; open three other visualizations and both Sync Audio Visual ones | All work (FR-030) |
 
-## 6. Optional: microphone run without hands (Chromium)
+## 6. Measurements (record in [measurements.md](./measurements.md))
+
+1. **Microphone latency (SC-004)**:
+   - Play a click track (`ffmpeg -f lavfi -i "aevalsrc='if(lt(mod(t,0.5),0.005),1,0)':s=44100:d=20" click.wav`) through the fake capture device (§7), or from a speaker next to the microphone.
+   - Record the screen and the sound at 60 fps, and measure from each click to its first visible reaction, over 20 clicks.
+   - Do it once with the default engine and once with `?fft=cpu`.
+   - Pass: p95 under 100 ms on each, and GLSL no more than 2 frames (33 ms) slower than CPU. The Microphone panel's `latencyMs` should be close to the measured value minus the display delay.
+2. **GPU and main-thread cost (SC-013)**: take a DevTools Performance profile of 10 s of talking.
+   - Main thread: the time in the batch handler plus `analyser.pump()`, per frame. It must be at most 0.5 ms.
+   - GPU: compare the GPU track with and without the microphone running, at the same picture. The difference must be at most 0.3 ms per frame. Optionally use `EXT_disjoint_timer_query_webgl2` around the dispatch in a debug build.
+3. **Dunes frame rate (SC-014)**: `/studio/__bench` or DevTools frame stats while talking. At least 50 fps on the reference laptop at the default canvas size, and at least 30 fps on the reference phone.
+4. **Dunes response (SC-015)**: the click-track recording of item 1 on the dunes, and the settle times of §4 rows 4–5.
+5. **Parity (SC-012)**: the test output of `fftCpu.test.js` and `audioAnalysis.gpu.test.js`, with the largest deviation per bin and per feature.
+
+## 7. Optional: microphone run without hands (Chromium)
 
 ```bash
 google-chrome --user-data-dir="$(mktemp -d)" \
   --use-fake-ui-for-media-stream --use-fake-device-for-media-stream \
-  --use-file-for-fake-audio-capture="$PWD/click.wav" \
-  http://localhost:5173/studio/audio-fluid
+  --use-file-for-fake-audio-capture="$PWD/voice.wav" \
+  http://localhost:5173/studio/audio-dunes
 ```
 
-Press **Microphone**. The click track arrives as microphone input with no permission prompt. The fluid surges twice a second, and the readout's latency is shown.
+Press **Microphone**. The file arrives as microphone input, with no permission prompt. Use a voice recording, because the visualizations react to voice only. For latency, use a recording with short spoken syllables ("ta ta ta") rather than clicks, since the voice detector ignores clicks.
 
-## 7. Deployed site
+## 8. The server's `/fft` (kept for other clients; unchanged)
 
-First run **Deploy FFT** (Actions → Deploy FFT → Run workflow). It must end green with `176472` printed by the on-instance check, and the `sha256sum` of `fft.c` must match the repository's `sha256sum fft.c`. Then, after the server deploy workflow:
+The 2026-12-03 checks still apply to the endpoint. Run them from `server/` with the server running:
+1. `ffmpeg -loglevel error -f lavfi -i "sine=frequency=1000:duration=2" -f f32le -ac 1 -ar 44100 - | ../fft | wc -c` gives a multiple of 2052 (352,944 bytes for 2 s).
+2. `node test/manual/pcmTone.js`: every binary message is 2052 bytes, and the peak bin is 23.
+3. `node test/manual/encodedFile.js /tmp/test.webm` (WebM/Opus made with ffmpeg): the same peak bin.
+4. Kill a client with `kill -9`: within about 1 s, `pgrep -a fft` and `pgrep -a ffmpeg` print nothing.
+5. `node test/manual/crowd.js 17`: client 17 is closed with 1013.
+6. `pkill -9 -x fft` during step 2: the client gets 1011, and the server keeps running.
+7. `node test/manual/pcmTone.js --speed 10 --seconds 60`: RSS stays within 10%, and `drop` notices appear.
+8. `node test/manual/pcmTone.js --latency`: the median is well under 60 ms locally.
 
-```bash
-curl -fsS https://visualization-playground.space/health
-npx wscat -c "wss://visualization-playground.space/fft?format=pcm"   # first message: {"type":"config",...}
-ssh ubuntu@<host> 'ls -l /var/www/brain-harness/fft/ && sha256sum /var/www/brain-harness/fft/fft.c && ffmpeg -version | head -1'
-```
+## 9. Deployed site
 
-Then go through section 3, steps 1–3 and 10–11, on the live site, on desktop and on a phone.
+The web client deploys as before. The studio needs nothing from the server for Sync Audio Visual. On the live site:
+- run §3 rows 1–5 and §4 rows 1–4 and 7, on desktop and on a phone;
+- check in DevTools that no `/fft` connection is made.
+
+The server's `/fft` stays deployed. To check it: `npx wscat -c "wss://visualization-playground.space/fft?format=pcm"` must give `{"type":"config",...}` as its first message.

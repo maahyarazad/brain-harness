@@ -18,6 +18,11 @@ const STOPS = {
   "vibrant-luxury": ["#240046", "#5A189A", "#9D4EDD", "#FF6D00", "#FFBA08"],
   "fresh-organic": ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#BC4749"],
   "digital-future": ["#00F0FF", "#00D084", "#7B2CFF", "#FF2E63", "#171738"],
+  // The audio-reactive dunes' own palette (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §2, §5): the
+  // blueprint's dusk, from night navy through deep violet and dusk purple to rose and pale sand. The dunes sample
+  // it at fixed positions (sky 0.05 → 0.55, haze 0.45, shadow 0.15, lit sand 0.70, dust 0.95). Offered by the
+  // dunes only (DUSK_OPTION), so no other module's list changes.
+  dusk: ["#0A0F24", "#1C1F45", "#33356A", "#4E4F86", "#6F6A9E", "#B07C9C", "#F2CBB0"],
 };
 
 export const PALETTE_OPTIONS = [
@@ -85,6 +90,9 @@ export const VIVID_PALETTE_OPTIONS = [
   { value: "digital-future", label: "Digital Future" },
 ];
 export const VIVID_PALETTES = new Set(VIVID_PALETTE_OPTIONS.map((o) => o.value));
+
+/** The dunes' palette, offered first by the audio-reactive dunes only (not in PALETTE_OPTIONS or VIVID_PALETTE_OPTIONS). */
+export const DUSK_OPTION = { value: "dusk", label: "Dusk" };
 
 /** The palettes a palette knob offers: its own `options`, or the shared list. */
 export const paletteOptionsFor = (knob) => knob?.options ?? PALETTE_OPTIONS;

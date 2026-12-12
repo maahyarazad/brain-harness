@@ -115,6 +115,17 @@ describe("messages over the canvas", () => {
     expect(within(overlay).queryByRole("button")).toBeNull();
   });
 
+  test("a message with backdrop 'soft' leaves the picture visible around it; other messages cover the canvas", async () => {
+    const stub = makeStub({ onCreate: (rec) => rec.ctx.showMessage({ text: "Seen over the sky.", backdrop: "soft" }) });
+    await mount(stub);
+    const soft = (await screen.findByText("Seen over the sky.")).closest("[role='status']");
+    expect(soft.classList.contains("canvas-message")).toBe(true);
+    expect(soft.classList.contains("canvas-message-soft")).toBe(true);
+    act(() => stub.calls.created[0].ctx.showMessage({ text: "Covering." }));
+    const plain = (await screen.findByText("Covering.")).closest("[role='status']");
+    expect(plain.classList.contains("canvas-message-soft")).toBe(false);
+  });
+
   test("an unsupported module hides its settings and playback, and the back control still works", async () => {
     const onBack = vi.fn();
     const stub = makeStub({ unsupported: true, onCreate: (rec) => rec.ctx.showMessage({ text: "Needs graphics acceleration." }) });

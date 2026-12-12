@@ -60,9 +60,10 @@ const isClear = (e, w, h) =>
   (e.op === "fillRect" || e.op === "clearRect") && e.args[0] === 0 && e.args[1] === 0 && e.args[2] >= w && e.args[3] >= h;
 const isPicture = (e) => e.op === "drawImage" || e.op === "putImageData";
 
-// The audio-reactive fluid has no settings but the palette and no presets at all, so no Animated sweep: the user
-// asked for exactly that (specs/006-sync-audio-visual). Its config.test.js checks that it has none.
-const NO_SWEEP = new Set(["audio-fluid"]);
+// The audio-reactive fluid and dunes have no settings but the palette and no presets at all, so no Animated sweep:
+// the user asked for exactly that (specs/006-sync-audio-visual). The fluid's config.test.js and the dunes'
+// instance.test.js check that they have none.
+const NO_SWEEP = new Set(["audio-fluid", "audio-dunes"]);
 
 describe.each(CATALOG.filter((e) => !NO_SWEEP.has(e.id)).map((e) => [e.id, e]))("%s", (id, entry) => {
   let module;

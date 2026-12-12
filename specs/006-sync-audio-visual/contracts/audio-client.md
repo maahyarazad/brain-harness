@@ -1,115 +1,158 @@
 # Contract: the browser audio pipeline
 
-**Implements**: spec FR-015 to FR-020, FR-024 to FR-027 · **Decisions**: research R9–R11 · **Code**: `web-client/src/studio/audio/`
+**Implements**: spec FR-015 to FR-020, FR-024 to FR-027, FR-030, FR-036, FR-037 · **Decisions**: research R9–R11, R19, R22, R27, R29 · **Code**: `web-client/src/studio/audio/`
 
-These are framework-free modules. React never sees them: the visualization module owns one `AudioSession` at a time. Every module except `capture.worklet.js` runs in jsdom tests with stubs for the browser APIs.
+**Revised 2026-12-12.** The studio no longer connects to `/fft`: the browser analyses the sound itself ([audio-analysis.md](./audio-analysis.md)), and `fftClient.js` has been removed. The visualizations share one controller (`audioController.js`) and one set of level helpers (`levels.js`).
+
+These modules are framework-free; React never sees them. The visualization owns one controller, and the controller owns at most one `AudioSession` at a time. Every module except `capture.worklet.js` runs in jsdom tests with stubs for the browser APIs.
 
 ```text
-<audio> / getUserMedia ─▶ AudioContext graph ─▶ capture.worklet.js ──CaptureBatch──▶ resampler ─▶ chunker ─▶ fftClient ─▶ /fft
-                       └─▶ DelayNode(D) ─▶ GainNode ─▶ speakers (file only)                             │
-                                                                                                         ▼
-module.step() ◀── syncClock.takeDue(now) ◀── pending FeatureFrames ◀── features.js ◀── spectra + drop notices
+<audio> / getUserMedia ─▶ AudioContext graph ─▶ capture.worklet.js ─CaptureBatch─▶ resampler ─▶ framer ─▶ analyser ─▶ spectra
+                       └─▶ DelayNode(D) ─▶ GainNode ─▶ speakers (file only)                                                │
+                                                                                                                           ▼
+visualization.step() ◀── controller.takeFrames() ◀── syncClock.takeDue(now) ◀── pending FeatureFrames ◀── features.js ◀──┘
+                     └── controller.pump() ──▶ analyser.pump() (GLSL engine: poll read-backs, dispatch new windows)
 ```
 
-## `capture.worklet.js` (AudioWorkletProcessor `"sva-capture"`)
+## `capture.worklet.js` (AudioWorkletProcessor `"sva-capture"`), unchanged
 
-- Input: 1 to 8 channels. Mixes down to mono by averaging.
-- Every 4 render quanta (512 frames), posts `{ samples: Float32Array(512), startFrame }` with the buffer transferred. `startFrame` is `currentFrame` at `samples[0]`.
-- Has one output that stays silent. The session connects it to the destination through a gain of 0, so every browser keeps processing the node. It holds no state beyond the batch being filled, and has no imports. Its `process()` returns `true`.
+- Input: 1 to 8 channels, mixed down to mono by averaging.
+- Every 4 render quanta (512 frames), it posts `{ samples: Float32Array(512), startFrame }` with the buffer transferred. `startFrame` is `currentFrame` at `samples[0]`.
+- It has one output that stays silent, which the session connects to the destination through a gain of 0, so every browser keeps processing the node. It has no imports, and `process()` returns `true`.
 
-## `resampler.js`
+## `resampler.js`, unchanged
 
 ```js
-const rs = createResampler({ fromRate, toRate });
-const out = rs.push(samples /* Float32Array */); // Float32Array at toRate; length varies by ±1 around samples.length · toRate/fromRate
+const rs = createResampler({ fromRate, toRate });   // toRate = ANALYSIS.sampleRate (44,100)
+const out = rs.push(samples);                       // Float32Array at toRate
 rs.reset();
 ```
 
-- Streaming linear interpolation. The fractional position and the last input sample carry over between `push` calls, so splitting the input anywhere gives the same output (tested to 1e-6).
-- `fromRate === toRate` passes the samples through unchanged (the same values, copied).
-- Tests: a 1 kHz sine at 48 kHz resampled to 44.1 kHz has its FFT peak at 1 kHz. Output length over 1 s of input is `toRate ± 1`. A split at every possible point matches the unsplit output.
+Streaming linear interpolation, continuous across batches (research R10). The tests are unchanged.
 
-## `chunker` (inside `audioSession.js`)
+## Framer and analyser
 
-Collects resampled samples and emits `Float32Array(hopSize)` chunks. A partial chunk waits for more input and is discarded on stop. Each chunk advances `clock.samplesSent` by `hopSize`.
+These are specified in [audio-analysis.md](./audio-analysis.md). The session calls them in this order:
+1. Each resampled batch goes to `framer.push(out)`.
+2. For each window, the session calls `clock.noteSent(hopSize)` (the clock counts analysis-rate samples handed on, as it counted samples sent before), then `analyser.push(window)`.
+3. `analyser.onSpectrum(magnitudes, index, engine)` goes through the same code as the old WebSocket spectra: `clock.nextFrame(…)`, `extract(…)`, the queue and `store.append(…)`.
+4. `analyser.onDrop({ frames })` becomes `clock.noteDropped({ frames })`. That happens only through the safety valve, more than 2 s behind.
 
-## `fftClient.js`
-
-```js
-const client = connectFft({ url, format: "pcm", WebSocketImpl = globalThis.WebSocket });
-client.ready                // Promise<AnalysisConfig>: resolves on the `config` message; rejects with FftError
-client.onSpectrum = (Float32Array) => {}   // one call per binary message, already length-checked
-client.onDrop = ({ where, bytes?, frames? }) => {}
-client.onClose = (FftError | null) => {}   // null after close() by us
-client.send(Float32Array)  // no-op unless open; returns false if dropped locally (bufferedAmount > 64 KiB)
-client.close()
-```
-
-- URL: `fftUrl()` gives `wss://` or `ws://` on the page's host, or on the host of `VITE_API_BASE_URL` when that is set. The path is `/fft?format=pcm`.
-- `binaryType = "arraybuffer"`. A binary message whose length ≠ `config.frameBytes` closes the client with `FftError("protocol")`.
-- **Client-side backpressure**: if `socket.bufferedAmount` exceeds 64 KiB (about 0.37 s of audio), `send` drops the chunk, returns `false`, and the session adds `hopSize` to `droppedSamples`. A slow uplink then cannot build up delay.
-- Mapping close events to errors:
-
-| Event | `FftError.code` |
-|---|---|
-| Connection fails before `config` (no server, 404, proxy without upgrade) | `unreachable` |
-| Close 1013 | `busy` |
-| Close 1008 `origin not allowed` | `refused` |
-| Close 1011, or an unexpected close after `config` | `lost` |
-| Close 1000 `idle` | `idle` (handled silently: reconnect on `play()`) |
-| No `config` within 5 s of opening | `unreachable` |
-
-## `syncClock.js`
+## `syncClock.js` (small changes)
 
 ```js
-const clock = createSyncClock({ mode: "file" | "mic", sampleRate, fftSize, hopSize });
-clock.start(t0)                       // context time of the first captured sample
-clock.noteSent(n)                     // n server-rate samples sent
-clock.noteDropped({ samples?, frames? })
-const meta = clock.nextFrame(arrivalContextTime) // → { index, timestamp, centreTime, dueTime }
-clock.takeDue(nowContextTime, queue)  // removes and returns due frames, in order; applies the catch-up rule
-clock.delay                           // D (s), file mode
-clock.latencyMs                       // mic: median of the last second; file: D × 1000
+const clock = createSyncClock({ mode: "file" | "mic", sampleRate, fftSize, hopSize, initialDelay: 0.12 });
+clock.anchor(t)                      // context time of the next captured sample
+clock.noteSent(n)                    // n analysis-rate samples handed to the framer
+clock.noteDropped({ frames })        // windows the analyser dropped (local safety valve)
+const meta = clock.nextFrame(arrivalHeardTime, captureClockNow) // → { index, timestamp, centreTime, windowEndTime, dueTime, late }
+clock.takeDue(now, queue)            // due frames, in order; the catch-up rule
+clock.delay; clock.latencyMs; clock.framesPerSecond; clock.position
 ```
 
-- Formulas as in research R11. Pure: every time is passed in, and the clock never reads one itself.
-- File mode: `D` starts at 0.25 s. If more than 5% of the last second's frames arrived after `dueTime`, `D = min(1.0, p95(lateness) + D + 0.05)`. `onDelayChange(D)` fires so the session can ramp the `DelayNode` over 0.3 s. `D` never decreases.
-- Catch-up: when `takeDue` finds frames more than 0.5 s overdue, it returns only the newest of them (a tab returning from the background).
-- Tests: due times for a 0-latency fake; a frame arriving late is returned at once and counted; `D` rises once under a constant extra 200 ms of latency and then stays; drops shift later timestamps by exactly the dropped amount; the catch-up rule.
+- The formulas of research R11 still hold. The `samples` drop path (the server's `drop/input`) stays in the code for tests, but the studio no longer produces it.
+- File mode: `D` now starts at 0.12 s, because there is no network round trip. It still rises when frames come late.
+- Microphone mode: a frame is due when it arrives. The latency is measured from the capture time of the window's last sample to its arrival, so with the GLSL engine it includes the wait for the read-back.
+- **Test changes**: the initial delay, and local frame drops shift later timestamps by exactly one hop per dropped frame. The other tests are unchanged.
 
 ## `audioSession.js`
 
 ```js
 const session = createAudioSession({
-  kind: "file" | "mic", file?: File,
-  onState: (state, info) => {},       // info: { label, error?, latencyMs?, delay? }; features are pulled with takeDue
-  deps: { AudioContext, AudioWorkletNode, getUserMedia, WebSocket, createObjectURL, revokeObjectURL }, // injectable for tests
+  kind: "file" | "mic", file?: File, audioContext?: AudioContext,
+  analysisGpu?: Gpu,                  // the visualization's toolkit handle; omitted → CPU engine only
+  force?: "auto" | "cpu",             // from ?fft=cpu (the controller reads the address)
+  onState: (state, info) => {}, onDrop: (info) => {},
+  deps: { AudioContext, AudioWorkletNode, getUserMedia, isSecureContext, createAudioElement,
+          createObjectURL, revokeObjectURL, workletUrl, now,
+          createGpuFft },  // injectable for tests; no WebSocket any more. createGpuFft is fftGpu.js's factory
+                           // (null until the GLSL engine exists: then the analyser runs on the CPU, reason "no-gpu")
 });
-await session.start();   // idle → preparing → connecting → playing, or failed
-session.takeDue(now?)    // FeatureFrame[] due now (now defaults to the context's output time)
-session.pause(); session.play(); session.stop();
-session.store            // FeatureStore
-session.state            // "idle" | "preparing" | "connecting" | "playing" | "paused" | "stopped" | "failed"
+await session.start();   // idle → preparing → playing, or failed
+session.pump();          // once per animation frame (the controller calls it): analyser.pump()
+session.takeDue(now?);   // FeatureFrame[] due now
+session.pause(); session.play(); session.retry(); session.stop();
+session.state            // "idle" | "preparing" | "playing" | "paused" | "stopped" | "failed"
+session.store            // FeatureStore (meta.engine filled in as frames arrive)
+session.analysis         // { engine, reason, analysed, onGpu, onCpu, inFlight, dropped }, from analyser.stats
+session.latencyMs; session.framesPerSecond; session.delay; session.framesReceived
 ```
 
-- **Start order**: 1. create the `AudioContext` (inside the click, so it may start); 2. load the worklet; 3. get the microphone, or load the file into `<audio>` and wait for `canplay` (5 s timeout → `undecodable`); 4. connect to `/fft` and wait for `config`; 5. build the graph and start the clock; 6. `audio.play()` (file). The analysis connection must be up before the file plays (FR-027, Story 5 scenario 1).
-- **File end** (`ended`): the session stops sending, waits 0.5 s for the last spectra, then moves to `stopped` with `info.reason = "ended"`.
-- **Connection lost while playing**: pause the `<audio>`, move to `failed("lost")`, and remember `audio.currentTime`. `retry()` reconnects and resumes from there with a fresh clock, whose timestamps are offset by that time.
-- **stop / destroy**: idempotent. It stops the tracks, pauses and unloads `<audio>`, revokes the object URL, disconnects the nodes, closes the `AudioContext` and the socket, and clears the queue.
+- **Start order**:
+  1. Create the `AudioContext` inside the click, so it is allowed to start.
+  2. Load the worklet.
+  3. Get the microphone, or load the file into `<audio>` and wait for `canplay` (a 5 s timeout gives `undecodable`).
+  4. Create the analysis: the framer, the CPU engine, and the GLSL engine on `analysisGpu` (if given). The analyser runs the self-test now (one synchronous read-back).
+  5. Build the graph and start the clock.
+  6. `audio.play()` (file only), or `ctx.resume()`.
+
+  The `connecting` state is gone.
+- **Pause and Play**: as before. A file's `<audio>` pauses; the microphone's `ctx.suspend()` stops the batches. The framer and the clock continue the same stream on Play, with no reconnect.
+- **stop / destroy**: idempotent. It stops the tracks, unloads `<audio>`, revokes the object URL, disconnects the nodes, closes the `AudioContext`, calls `analyser.destroy()` (which releases the GLSL engine's targets, buffers and fences), and clears the queue. The store stays readable for Download data.
+- The `requests` getter (the WebSocket counts) is replaced by `analysis`.
 
 ### Failure codes and messages
+
+`messages.js` keeps these codes:
 
 | Code | When | Message (shown with `ctx.showMessage`) | Action |
 |---|---|---|---|
 | `unsupported` | no `AudioWorkletNode` or no `AudioContext` | "This browser can't capture audio from the page, so this visualization can't listen. The other visualizations still work." | — |
-| `mic-insecure` | `!window.isSecureContext` | "The microphone only works on the secure (https) address of this site. You can still play an audio file." | — |
-| `mic-denied` | `NotAllowedError` | "Microphone access was blocked. Allow it in the browser's site settings, or play an audio file." | Try again |
+| `mic-insecure` | `!window.isSecureContext` | "The microphone only works on the secure (https) address of this site." | — |
+| `mic-denied` | `NotAllowedError` | "Microphone access was blocked. Allow it in the browser's site settings." | Try again |
 | `mic-missing` | `NotFoundError` / `OverconstrainedError` | "No microphone was found." | Try again |
-| `undecodable` | `<audio>` `error`, or no `canplay` in 5 s | "This file couldn't be played. Try an MP3, M4A, OGG, WAV or FLAC file." | — |
-| `too-short` | the file ends before one window (`fftSize` samples) was sent | "This file is too short to analyse." | — |
-| `unreachable` | see fftClient | "The audio analysis server isn't available right now." | Try again |
-| `busy` | 1013 | "The audio analysis server is busy. Try again in a minute." | Try again |
-| `refused` | 1008 | "The audio analysis server refused this page." | — |
-| `lost` | see fftClient | "The connection to the audio analysis server was lost." | Try again (resumes the file) |
+| `undecodable` | `<audio>` `error`, or no `canplay` in 5 s (file path, not offered by the studio) | "This file couldn't be played. Try an MP3, M4A, OGG, WAV or FLAC file." | — |
+| `too-short` | the file ends before one window was analysed (file path) | "This file is too short to analyse." | — |
 
-A `drop` notice shows `ctx.reportNotice("Some audio was skipped to keep up; the picture stays in sync.")` at most once every 10 s.
+`unreachable`, `busy`, `refused` and `lost` are removed: there is no server connection. The mention of the audio file disappears from the microphone messages, because the studio no longer offers files. An unknown code reads as `unsupported`.
+
+The analysis itself cannot fail: the CPU engine always works. A GLSL engine that is lost or fails its self-test changes only the Analysis panel's `engine` text. A safety-valve drop shows `ctx.reportNotice("Some audio was skipped to keep up; the picture stays in sync.")` at most once every 10 s.
+
+## `audioController.js` (new; research R29)
+
+```js
+const c = createAudioController({
+  ctx, deps = browserAudioDeps(), createSession = createAudioSession,
+  analysisGpu = null,                   // the visualization's toolkit handle, or null
+  readAddress = () => location.search,  // for ?fft=cpu; injectable
+});
+c.action(id)          // "mic" | "stop" | "download" (other ids are ignored)
+c.pump()              // session.pump() when a session is playing; at most once per animation frame (later calls do nothing)
+c.takeFrames(values)  // → { frames, demo }: the FeatureFrames due this animation frame (demo: false), or one demo frame
+                      //   when values.demo is on and no source is active (demo: true), or { frames: [], demo: false };
+                      //   at most once per animation frame (a second call in the same frame gives no frames)
+c.endFrame()          // called at the end of the instance's render(): re-arms pump() and takeFrames() for the next frame
+c.setPlaying(playing) // the visitor's Play / Pause → session.play() / session.pause()
+c.active              // a session is preparing, playing or paused
+c.report()            // the two panels (below); called by the instance about twice a second
+c.destroy()           // stops the session; no further reports
+```
+
+- It holds what `audioFluid/instance.js` did before this revision: starting and stopping sessions, `ctx.requestPlay()` on start, state messages with "Try again", the gesture message, notices at most once every 10 s, keeping the last session's store for Download data, and the "No data yet: use the microphone first." note.
+- `pump()` and `takeFrames()` each keep a once-per-animation-frame guard. The instance re-arms both with `endFrame()` at the end of `render()`, as the fluid instance did with `pulled`. The instance calls `pump()` in its first `step()` of a frame, and again in `render()`; the second call does nothing unless the frame had no step.
+- **Panels** (`ctx.reportDetails`):
+  - **Microphone** (`slot: "controls"`): `{ source, latencyMs, bass, mid, treble, framesPerSecond }`, with the same rules as before. The levels come from the instance (`c.report({ levels })`), because each visualization smooths them its own way.
+  - **Analysis** (`slot: "status"`): `{ engine, analysed, onGpu, onCpu, inFlight, dropped }`. `engine` uses the texts in [audio-analysis.md](./audio-analysis.md#analyserjs-engine-choice-order-fallback). Before the first session it shows "not started"; after Stop it keeps the last values.
+- **Tests** (`audioController.test.js`):
+  - Each action does what it should, against a fake session.
+  - Messages and "Try again" appear for each code.
+  - `takeFrames` gives frames once per animation frame.
+  - The demo appears only with no source.
+  - Download with no data shows the note.
+  - The panels show the right fields and dashes.
+  - `?fft=cpu` is passed on as `force: "cpu"`.
+  - `destroy()` stops everything.
+
+## `levels.js` (new; taken from `audioFluid/mapping.js`, research R27)
+
+```js
+const lv = createLevels();   // per instance
+lv.step(frames, values)      // → { gateOpen, voiced, onset, env: { bass, mid, treble, power, colour } }
+lv.reset()
+```
+
+It contains the voice-only rule (`voiceActive`), the noise gate (default −45 dBFS, opening at the gate and closing 3 dB below it), auto-sensitivity (a running peak with a 30 dB range, at least 15 dB above the bottom before "full", a 10 s fall), the attack (30 ms) and the release (30 ms + smoothing × 600 ms), and the 15-step hold. The rules are exactly those in [audio-fluid-module.md §5](./audio-fluid-module.md#5-mapping-audiofluidmappingjs-pure). `audioFluid/mapping.js` and `audioDunes/mapping.js` both use it. The fluid's mapping tests pass unchanged, and `levels.test.js` covers the helpers directly.
+
+## `demo.js` (moved from `audioFluid/demo.js`)
+
+`demoFrame(stepIndex, seed) → FeatureFrame`, unchanged. Both visualizations' catalog pictures use it, through the hidden `demo` setting. Its tests move with it.

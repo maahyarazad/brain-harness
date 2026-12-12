@@ -1,6 +1,12 @@
-// specs/006-sync-audio-visual/contracts/feature-dataset.md § Known answers (task T009)
+// @vitest-environment node
+// specs/006-sync-audio-visual/contracts/feature-dataset.md § Known answers (task T009; the parity row, task T092)
 import { describe, expect, test } from "vitest";
 import { createFeatureExtractor, scaleFactors, spectrumBands, fixedScale } from "../../../studio/audio/features.js";
+import { createCpuFft } from "../../../studio/audio/analysis/fftCpu.js";
+import { createFramer } from "../../../studio/audio/analysis/framer.js";
+import { paritySignal } from "../../../studio/audio/analysis/testSignal.js";
+import { ANALYSIS } from "../../../studio/audio/analysis/config.js";
+import { readParityFixture } from "../../helpers/parityFixture.js";
 
 const CFG = { sampleRate: 44100, fftSize: 1024, hopSize: 512 };
 const BINS = 513;
@@ -260,3 +266,28 @@ describe("voice detection (the visualization reacts to voice only)", () => {
   });
 });
 
+
+describe("parity with fft.c (FR-033): features from the CPU engine's spectra match those from fft.c's own", () => {
+  test("levels within 0.001, centroid within 1 Hz, identical onset and voice flags, on every frame", () => {
+    const { frames } = readParityFixture();
+    const windows = createFramer(ANALYSIS).push(paritySignal());
+    const cpu = createCpuFft(ANALYSIS);
+    const fromFftC = createFeatureExtractor(ANALYSIS);
+    const fromCpu = createFeatureExtractor(ANALYSIS);
+    const seen = { voiceActive: 0, voiceOnset: 0, onset: 0 };
+    windows.forEach((w, f) => {
+      const t = (f * 512) / 44100;
+      const ref = fromFftC(frames[f], t);
+      const got = fromCpu(cpu.analyse(w.samples), t);
+      for (const k of ["bass", "mid", "treble", "power", "voice"]) expect(Math.abs(got[k] - ref[k]), `${k}, frame ${f}`).toBeLessThanOrEqual(0.001);
+      got.spectrum.forEach((v, i) => expect(Math.abs(v - ref.spectrum[i]), `band ${i}, frame ${f}`).toBeLessThanOrEqual(0.001));
+      expect(Math.abs(got.centroid - ref.centroid), `centroid, frame ${f}`).toBeLessThanOrEqual(1);
+      expect([got.onset, got.voiceActive, got.voiceOnset], `flags, frame ${f}`).toEqual([ref.onset, ref.voiceActive, ref.voiceOnset]);
+      for (const k of Object.keys(seen)) seen[k] += ref[k] ? 1 : 0;
+    });
+    // The room tone and the voiced segment of paritySignal() exist so that these are really exercised.
+    expect(seen.voiceActive).toBeGreaterThan(0);
+    expect(seen.voiceOnset).toBeGreaterThan(0);
+    expect(seen.onset).toBeGreaterThan(0);
+  });
+});

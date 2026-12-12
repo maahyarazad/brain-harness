@@ -300,6 +300,240 @@ describe("dispose", () => {
   });
 });
 
+describe("WebGL 2 additions (specs/006-sync-audio-visual contracts/gpu-toolkit-webgl2.md)", () => {
+  const nextEvent = (canvas, name) => new Promise((r) => canvas.addEventListener(name, r, { once: true }));
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  /**
+   * Polls a read-back handle once per animation frame until it gives data. One frame is usual and a few are normal
+   * (contracts/gpu-toolkit-webgl2.md §6), but when the whole GPU project runs, its files share one software renderer
+   * and a fence can take many seconds of frames, so the wait is bounded by time (30 s), not by a frame count.
+   */
+  async function pollUntilData(handle, ms = 30000) {
+    const end = performance.now() + ms;
+    let got = handle.poll();
+    while (!got && performance.now() < end) {
+      await frame();
+      got = handle.poll();
+    }
+    return got;
+  }
+  async function loseAndRestore(gpu, between = () => {}) {
+    const ext = gpu.gl.getExtension("WEBGL_lose_context");
+    const lost = nextEvent(gpu.canvas, "webglcontextlost");
+    ext.loseContext();
+    await lost;
+    await settle();
+    await between();
+    const restored = nextEvent(gpu.canvas, "webglcontextrestored");
+    ext.restoreContext();
+    await restored;
+  }
+
+  test("caps.webgl2 says the context is WebGL 2, and can be asked for", () => {
+    const gpu = open({ need: ["webgl2"] });
+    expect(gpu).not.toBeNull();
+    expect(gpu.caps.webgl2).toBe(true);
+    expect(probeGpu().webgl2).toBe(true);
+  });
+
+  test("a glsl: 300 program addresses texels exactly with texelFetch", () => {
+    const gpu = open({ need: ["floatTarget"] });
+    const a = gpu.target({ w: 8, h: 4, format: "rgba32f" });
+    const b = gpu.target({ w: 8, h: 4, format: "rgba32f" });
+    const coords = gpu.program(
+      "t300:coords",
+      `out vec4 fragColor;
+void main() { ivec2 c = ivec2(gl_FragCoord.xy); fragColor = vec4(float(c.x), float(c.y), 1.0, 0.0); }`,
+      { glsl: 300 },
+    );
+    const doubled = gpu.program(
+      "t300:fetch",
+      `uniform highp sampler2D uTex;
+out vec4 fragColor;
+void main() { fragColor = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0) * 2.0; }`,
+      { glsl: 300 },
+    );
+    gpu.draw(coords, {}, a);
+    gpu.draw(doubled, { uTex: a }, b);
+    const out = new Float32Array(8 * 4 * 4);
+    gpu.readback(b, out);
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 8; x++) {
+        const i = (y * 8 + x) * 4;
+        expect([out[i], out[i + 1], out[i + 2], out[i + 3]]).toEqual([2 * x, 2 * y, 2, 0]);
+      }
+    }
+  });
+
+  test("a transform feedback program writes its varyings into a buffer", () => {
+    const gpu = open();
+    const gl = gpu.gl;
+    const prog = gpu.program("t300:tf", `out vec4 fragColor; void main() { fragColor = vec4(0.0); }`, {
+      glsl: 300,
+      vertex: `out float vOut; void main() { vOut = float(gl_VertexID) * 2.0; gl_Position = vec4(0.0); gl_PointSize = 1.0; }`,
+      attributes: [],
+      transformFeedback: { varyings: ["vOut"], mode: "interleaved" },
+    });
+    const buf = gpu.buffer(new Float32Array(64), { dynamic: true });
+    expect(gpu.useProgram(prog, {})).toBeInstanceOf(WebGLProgram);
+    const tf = gl.createTransformFeedback();
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, buf.glBuffer);
+    gl.enable(gl.RASTERIZER_DISCARD);
+    gl.beginTransformFeedback(gl.POINTS);
+    gl.drawArrays(gl.POINTS, 0, 64);
+    gl.endTransformFeedback();
+    gl.disable(gl.RASTERIZER_DISCARD);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+    const out = new Float32Array(64);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.glBuffer);
+    gl.getBufferSubData(gl.ARRAY_BUFFER, 0, out);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    expect([...out]).toEqual(Array.from({ length: 64 }, (_, i) => i * 2));
+  });
+
+  test("uniformBlocks binds a uniform block to its binding point, again after a restore", async () => {
+    const gpu = open({ need: ["floatTarget"] });
+    const gl = gpu.gl;
+    const t = gpu.target({ w: 2, h: 2, format: "rgba32f" });
+    const prog = gpu.program(
+      "t300:ubo",
+      `layout(std140) uniform Frame { vec4 uValue; };
+out vec4 fragColor;
+void main() { fragColor = uValue; }`,
+      { glsl: 300, uniformBlocks: { Frame: 0 } },
+    );
+    const ubo = gpu.buffer(new Float32Array([0.25, 0.5, 0.75, 1]), { dynamic: true });
+    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ubo.glBuffer);
+    gpu.draw(prog, {}, t);
+    expect(pxf(gpu, t)).toEqual([0.25, 0.5, 0.75, 1]);
+    await loseAndRestore(gpu);
+    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ubo.glBuffer);
+    gpu.draw(prog, {}, t);
+    expect(pxf(gpu, t)).toEqual([0.25, 0.5, 0.75, 1]);
+  });
+
+  test("useProgram builds a program, makes it current and binds its textures; while lost it returns null", async () => {
+    const gpu = open();
+    const gl = gpu.gl;
+    const src = gpu.target({ w: 2, h: 2 });
+    const prog = gpu.program(
+      "t300:use",
+      `uniform sampler2D uTex;
+in vec2 vUv;
+out vec4 fragColor;
+void main() { fragColor = texture(uTex, vUv); }`,
+      { glsl: 300 },
+    );
+    const p = gpu.useProgram(prog, { uTex: src });
+    expect(p).toBeInstanceOf(WebGLProgram);
+    expect(gl.getParameter(gl.CURRENT_PROGRAM)).toBe(p);
+    gl.activeTexture(gl.TEXTURE0);
+    expect(gl.getParameter(gl.TEXTURE_BINDING_2D)).toBe(src.texture);
+    await loseAndRestore(gpu, () => expect(gpu.useProgram(prog, { uTex: src })).toBeNull());
+    expect(gpu.useProgram(prog, { uTex: src })).toBeInstanceOf(WebGLProgram);
+  });
+
+  test('blend: "under" writes the source under what the target already holds', () => {
+    const gpu = open();
+    const t = gpu.target({ w: 2, h: 2, format: "rgba8" });
+    const solid = gpu.program("solid", SOLID);
+    gpu.draw(solid, { uColor: [0, 0.25, 0, 0.5] }, t);
+    gpu.draw(solid, { uColor: [0.5, 0, 0, 0.5] }, t, { blend: "under" });
+    // dst + src·(1 − dst.a) = (0.25, 0.25, 0, 0.75)
+    const [r, g, b, a] = px(gpu, t);
+    expect(Math.abs(r - 0.25 * 255)).toBeLessThanOrEqual(1);
+    expect(Math.abs(g - 0.25 * 255)).toBeLessThanOrEqual(1);
+    expect(b).toBe(0);
+    expect(Math.abs(a - 0.75 * 255)).toBeLessThanOrEqual(1);
+  });
+
+  // A result normally arrives on the next frame; frame timing in a software renderer varies (pollUntilData).
+  test("readbackAsync gives the same data as readback within a few animation frames", async () => {
+    const gpu = open({ need: ["floatTarget"] });
+    const t = gpu.target({ w: 4, h: 2, format: "rgba32f" });
+    gpu.draw(gpu.program("solid", SOLID), { uColor: [0.125, 0.5, 2.5, 1] }, t);
+    const expected = new Float32Array(4 * 2 * 4);
+    gpu.readback(t, expected);
+    const handle = gpu.readbackAsync(t);
+    const got = await pollUntilData(handle);
+    expect(got).toBeInstanceOf(Float32Array);
+    expect([...got]).toEqual([...expected]);
+    expect(handle.done).toBe(true);
+    expect(handle.poll()).toBeNull();
+  });
+
+  test("an open read-back handle is lost with the context; a new one works after the restore", async () => {
+    const gpu = open({ need: ["floatTarget"] });
+    const solid = gpu.program("solid", SOLID);
+    const t = gpu.target({ w: 2, h: 2, format: "rgba32f" });
+    gpu.draw(solid, { uColor: [1, 2, 3, 4] }, t);
+    const handle = gpu.readbackAsync(t);
+    await loseAndRestore(gpu, () => {
+      expect(handle.poll()).toBeNull();
+      expect(handle.lost).toBe(true);
+    });
+    expect(handle.poll()).toBeNull();
+    gpu.draw(solid, { uColor: [1, 2, 3, 4] }, t);
+    const again = gpu.readbackAsync(t);
+    const got = await pollUntilData(again);
+    expect(got).toBeInstanceOf(Float32Array);
+    expect([...got.subarray(0, 4)]).toEqual([1, 2, 3, 4]);
+  });
+
+  test("after a direct draw that follows the state rules, a plain draw() gives the same pixels", () => {
+    const gpu = open();
+    const gl = gpu.gl;
+    const t = gpu.target({ w: 4, h: 4 });
+    const solid = gpu.program("solid", SOLID);
+    gpu.draw(solid, { uColor: [0.2, 0.4, 0.6, 1] }, t);
+    const before = px(gpu, t, 1, 1);
+    // A dunes-style direct draw: a vertex array, transform feedback, rasterizer discard.
+    const tfProg = gpu.program("t300:tf2", `out vec4 fragColor; void main() { fragColor = vec4(0.0); }`, {
+      glsl: 300,
+      vertex: `in float aX; out float vOut; void main() { vOut = aX; gl_Position = vec4(0.0); gl_PointSize = 1.0; }`,
+      attributes: ["aX"],
+      transformFeedback: { varyings: ["vOut"], mode: "interleaved" },
+    });
+    const src = gpu.buffer(new Float32Array([1, 2, 3, 4]));
+    const dst = gpu.buffer(new Float32Array(4), { dynamic: true });
+    gpu.useProgram(tfProg, {});
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, src.glBuffer);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 0, 0);
+    const tf = gl.createTransformFeedback();
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, dst.glBuffer);
+    gl.enable(gl.RASTERIZER_DISCARD);
+    gl.beginTransformFeedback(gl.POINTS);
+    gl.drawArrays(gl.POINTS, 0, 4);
+    gl.endTransformFeedback();
+    // The restore rules (gpu-toolkit-webgl2.md §5).
+    gl.disable(gl.RASTERIZER_DISCARD);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+    gl.bindVertexArray(null);
+    gpu.draw(solid, { uColor: [0.2, 0.4, 0.6, 1] }, t, { clear: [0, 0, 0, 0] });
+    expect(px(gpu, t, 1, 1)).toEqual(before);
+    expect(gl.getError()).toBe(gl.NO_ERROR);
+  });
+
+  test("on WebGL 1: caps.webgl2 is false, and glsl: 300 programs and readbackAsync throw", () => {
+    globalThis.__VIZ_GL_VERSION__ = 1;
+    resetProbeCache();
+    const gpu = open();
+    expect(gpu.version).toBe(1);
+    expect(gpu.caps.webgl2).toBe(false);
+    expect(() => gpu.program("t300:v1", `out vec4 fragColor; void main() { fragColor = vec4(1.0); }`, { glsl: 300 })).toThrow(/needs WebGL 2/);
+    const t = gpu.target({ w: 2, h: 2 });
+    expect(() => gpu.readbackAsync(t)).toThrow(/needs WebGL 2/);
+  });
+});
+
 describe("the WebGL1 path (older hardware)", () => {
   test("opens a WebGL1 context with the same Gpu API", () => {
     globalThis.__VIZ_GL_VERSION__ = 1;

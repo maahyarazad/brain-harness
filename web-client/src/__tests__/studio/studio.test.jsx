@@ -38,13 +38,13 @@ async function openViz(id, heading) {
 
 // ---- US1: catalog and viewer ----
 
-test("the catalog lists 25 visualizations in 6 categories", async () => {
+test("the catalog lists 26 visualizations in 6 categories", async () => {
   await openStudio();
   for (const name of ["Sync Audio Visual", "Number patterns", "Fractals", "Simulation and emergence", "Geometry and dynamics", "Algorithm visualizations"]) {
     expect(await screen.findByRole("heading", { name })).toBeInTheDocument();
   }
   const cards = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/studio/"));
-  expect(cards).toHaveLength(25);
+  expect(cards).toHaveLength(26);
 });
 
 test("Sync Audio Visual is the first section and the first category filter, above Simulation and emergence (specs/006 FR-013)", async () => {
@@ -57,6 +57,9 @@ test("Sync Audio Visual is the first section and the first category filter, abov
   expect(chips.slice(0, 3)).toEqual(["All", "Sync Audio Visual", "Simulation and emergence"]);
   const section = screen.getByRole("heading", { name: "Sync Audio Visual" }).closest("section");
   expect(within(section).getByText("Audio-reactive fluid")).toBeInTheDocument();
+  // The fluid, then the dunes (specs/006 Story 8).
+  const names = [...section.querySelectorAll("a[href^='/studio/']")].map((a) => a.getAttribute("href"));
+  expect(names).toEqual(["/studio/audio-fluid", "/studio/audio-dunes"]);
 });
 
 test("search filters by name and summary", async () => {
@@ -393,7 +396,7 @@ test("every card shows its visualization's picture over its symbol", async () =>
   expect(img).toHaveAttribute("height", "240");
   expect(img).toHaveAttribute("loading", "lazy");
   expect(img).toHaveAttribute("decoding", "async");
-  expect(document.querySelectorAll(".card-thumb img")).toHaveLength(25);
+  expect(document.querySelectorAll(".card-thumb img")).toHaveLength(26);
 });
 
 test("a picture that fails to load leaves the symbol showing", async () => {

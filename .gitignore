@@ -19,3 +19,5 @@ mandelbrot-20261112-094654.mp4
 # The FFTW program built locally from fft.c (npm run build:fft in server/). The server's copy is
 # built and installed only by .github/workflows/deploy-fft.yml; fft.c itself stays tracked.
 /fft
+# Vitest's browser mode (the GPU tests) writes failure screenshots and attachments here
+.vitest/

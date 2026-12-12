@@ -41,6 +41,11 @@ jobs:
           cc -O2 -Wall -Wextra -o fft fft.c -lfftw3f -lm
           # The program's checklist (Node built-ins only, so no npm ci). REQUIRE_NATIVE makes a missing tool a failure.
           FFT_BIN="$PWD/fft" REQUIRE_NATIVE=1 node --test server/test/native/fftProgram.test.js
+          # Browser parity (specs/006-sync-audio-visual/contracts/fft-program.md, "The browser parity fixture"): the
+          # studio's own analysis is tested against a committed recording of fft.c's output. A change to fft.c that
+          # would break that parity fails here, before anything is deployed. When fft.c changes on purpose,
+          # regenerate the fixture with server/test/manual/makeFftFixture.js and commit it with the change.
+          FFT_BIN="$PWD/fft" REQUIRE_NATIVE=1 node --test server/test/native/fftFixture.test.js
 
       - name: Set up SSH
         env:

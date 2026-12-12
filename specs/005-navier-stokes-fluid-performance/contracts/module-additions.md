@@ -49,7 +49,7 @@ For `multiTouch` modules the `pointer(event)` event carries `pointerId`, and `up
 
 | Member | Purpose |
 |---|---|
-| `showMessage({ text, actionLabel?, onAction? })` | Shows a plain-language message over the canvas with `role="status"`; with `actionLabel`, a button that calls `onAction`. Used for "needs graphics acceleration" and "restart after a lost context" (FR-016, FR-017). The back control and the other page parts stay usable. |
+| `showMessage({ text, actionLabel?, onAction?, backdrop? })` | Shows a plain-language message over the canvas with `role="status"`; with `actionLabel`, a button that calls `onAction`. Used for "needs graphics acceleration" and "restart after a lost context" (FR-016, FR-017). The back control and the other page parts stay usable. The message covers the canvas; with `backdrop: "soft"` (added 2026-12-12 for the dunes, specs/006 FR-044) only the text gets a panel, so the picture under it stays visible. |
 | `clearMessage()` | Removes it. |
 | `requestRestart({ forceProcessor })` | Asks the shell to mount a new canvas and call `create` again. With `forceProcessor: true`, `openGpu` returns `null` for this instance, so a moved module takes its processor path (FR-034). |
 | `gpuForced` | `"off"` when the processor path is forced (by `?gpu=off` or `requestRestart`), else `"auto"`. Read by `openGpu`; modules do not use it directly. |

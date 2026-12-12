@@ -1,12 +1,17 @@
 # Contract: feature frames and the downloadable dataset
 
-**Implements**: spec FR-018, FR-019, FR-028, Story 6 · **Decisions**: research R1, R12 · **Code**: `web-client/src/studio/audio/features.js`, `featureStore.js`
+**Implements**: spec FR-018, FR-019, FR-028, FR-038, Story 6 · **Decisions**: research R1, R12; revision R19, R24 · **Code**: `web-client/src/studio/audio/features.js`, `featureStore.js`
+
+> **Revised 2026-12-12.**
+> - The raw magnitudes now come from the browser's own analysis: the GLSL engine or the CPU engine ([audio-analysis.md](./audio-analysis.md)). Both reproduce `fft.c`'s output, so every definition below is unchanged.
+> - The parity tests also compare the features computed from each engine's spectra with those computed from `fft.c`'s.
+> - The export gains one field, `engine`.
 
 ## The extractor (`features.js`)
 
 ```js
-const extract = createFeatureExtractor({ sampleRate, fftSize, hopSize });
-const frame = extract(rawMagnitudes /* Float32Array(bins), as sent by the server */, timestamp /* seconds */);
+const extract = createFeatureExtractor({ sampleRate, fftSize, hopSize });   // from ANALYSIS (audio-analysis.md)
+const frame = extract(rawMagnitudes /* Float32Array(bins): fft.c's scale, from either engine */, timestamp /* seconds */);
 ```
 
 - Pure apart from its own small state (the previous bass level and 0.5 s of flux history, for onsets). No DOM, no clock, no randomness.
@@ -31,7 +36,7 @@ Scaling first (the program's output is raw, [fft-program.md](./fft-program.md)):
 | `voice` | `fixed(dB(Σ P_k for 80 ≤ f_k < 4000))` |
 | `voiceActive` | voice-like frame: `voice` dB ≥ −45, ≥ 9 dB above the noise floor (the lowest voice-range level of the last 2 s, leaving out digital silence under −100 dB; nothing counts until 20 frames of real sound have set it), voice-range power ≥ 50% of `power`, and spectral flatness (geometric / arithmetic mean of `P_k` in 80 Hz–4 kHz) ≤ 0.4. On after 4 voice-like frames in a row, off after 15 that are not. |
 | `voiceOnset` | the onset rule above on the voice level, kept for up to 5 frames and reported on the first frame with `voiceActive` |
-| `timestamp` | passed in: `(f·hopSize + droppedSamplesBefore(f)) / sampleRate` (syncClock). This is the centre of spectrum `f`'s window, and 0 for the first spectrum. |
+| `timestamp` | passed in: `(f·hopSize + droppedSamplesBefore(f)) / sampleRate` (syncClock). This is the centre of spectrum `f`'s window, and 0 for the first spectrum. Since 2026-12-12, frames dropped by the analyser's safety valve advance `f` like the server's skipped frames did. |
 
 ### Known answers (unit tests)
 
@@ -43,6 +48,7 @@ Scaling first (the program's output is raw, [fft-program.md](./fft-program.md)):
 | A single bin `m = 0.1` at bin 2 (86 Hz) | `bass` = `fixed(−20)` ≈ 0.667 |
 | Equal magnitude in bins 23 and 46 | `centroid` midway between their centres |
 | A bass step from −40 dB to −10 dB after 1 s of steady −40 dB | `onset` true on the step frame only, and false for the next 120 ms |
+| *(2026-12-12)* The parity fixture's 86 spectra (`fft.c`'s output) and the CPU engine's 86 spectra of the same signal | levels within 0.001, `centroid` within 1 Hz, and identical `onset`, `voiceActive` and `voiceOnset` on every frame |
 
 ## The stored dataset (`featureStore.js`)
 
@@ -74,7 +80,8 @@ File name: `sync-audio-visual-<source-slug>-<YYYYMMDD-HHMMSS>.json`. The format 
     }
   ],
   "format": "sync-audio-visual/features@1",
-  "source": { "kind": "file", "label": "track.mp3" },
+  "engine": "gpu-glsl",
+  "source": { "kind": "mic", "label": "Microphone" },
   "startedAt": "2026-12-03T10:15:00.000Z",
   "window": "hann",
   "bands": { "bass": [20, 250], "mid": [250, 4000], "treble": [4000, 16000], "spectrum": { "count": 32, "minHz": 20, "maxHz": 20000, "scale": "log" } },
@@ -87,11 +94,17 @@ Rules:
 - Numbers are rounded to 4 significant digits for the levels and spectrum, 0.1 Hz for `centroid`, and 1 µs for `timestamp`.
 - `timestamp` values strictly increase. Without drops, consecutive values differ by exactly `hopSize / sampleRate` (11.61 ms at the defaults).
 - `droppedFromStart > 0` means the file starts later than the source. Each frame's `timestamp` still counts from the source's start.
-- If the store is empty, there is no download. The studio shows the note "No data yet: play a file or use the microphone first."
+- *(2026-12-12)* `engine` says which analysis produced the frames:
+  - `"gpu-glsl"`: every frame came from the GLSL engine;
+  - `"cpu"`: every frame came from the CPU engine;
+  - `"mixed"`: both engines contributed, for example after a CPU takeover or a lost context.
+
+  It follows `format` in key order. The field is additive, so the format stays `@1`.
+- If the store is empty, there is no download. The studio shows the note "No data yet: use the microphone first." (as `audioController.js` does since the studio became microphone-only).
 
 ### Tests
 
-- `toJSON()` of a store fed with 3 known frames equals a fixture byte for byte (key order included).
+- `toJSON()` of a store fed with 3 known frames equals a fixture byte for byte (key order included). Since 2026-12-12, the fixture includes `engine`. A store fed by both engines exports `"mixed"`.
 - Capacity: appending capacity + 10 rows keeps `size()` at capacity, `droppedFromStart` = 10, and the first exported timestamp is the 11th row's.
 - `latestAtOrBefore(t)` returns the right row for exact, between-row, before-first and after-last times.
 - An exported file parses with `JSON.parse`, and every frame has the 8 fields with in-range values.

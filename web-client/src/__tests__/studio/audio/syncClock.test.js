@@ -44,8 +44,16 @@ describe("timestamps and capture times", () => {
 });
 
 describe("file mode: due times and the sync delay", () => {
-  test("with no latency, a frame is due at its centre time plus D (0.25 s)", () => {
+  test("D starts at 0.12 s by default: the analysis is in the browser, with no network round trip (2026-12-12)", () => {
     const c = make("file");
+    const [m] = stream(c, 1, 0);
+    expect(c.delay).toBe(0.12);
+    expect(m.dueTime).toBeCloseTo(m.centreTime + 0.12, 12);
+    expect(m.late).toBe(false);
+  });
+
+  test("with no latency and D = 0.25 s, a frame is due at its centre time plus 0.25 s", () => {
+    const c = make("file", { initialDelay: 0.25 });
     const [m] = stream(c, 1, 0);
     expect(c.delay).toBe(0.25);
     expect(m.dueTime).toBeCloseTo(m.centreTime + 0.25, 12);
@@ -73,7 +81,7 @@ describe("file mode: due times and the sync delay", () => {
 
   test("D rises once by p95(lateness) + 50 ms under a constant extra 200 ms of latency, then stays", () => {
     const onDelayChange = vi.fn();
-    const c = make("file", { onDelayChange });
+    const c = make("file", { onDelayChange, initialDelay: 0.25 });
     // Arrival 0.45 s after the window end: lateness = 0.45 + 11.6 ms (half a window) − 0.25 ≈ 0.212 s.
     stream(c, 200, 0.45);
     expect(onDelayChange).toHaveBeenCalledTimes(1);
@@ -112,6 +120,17 @@ describe("drops", () => {
     c.start(0);
     c.noteDropped({ frames: 37 });
     expect(c.nextFrame(1).index).toBe(37);
+  });
+
+  test("frames the analyser drops (its safety valve) shift later timestamps by one hop each", () => {
+    const c = make("mic");
+    c.start(0);
+    c.noteSent(HOP * 6);
+    expect(c.nextFrame(1).timestamp).toBeCloseTo(0, 12);
+    c.noteDropped({ frames: 3 });
+    const m = c.nextFrame(1);
+    expect(m.index).toBe(4);
+    expect(m.timestamp).toBeCloseTo((4 * HOP) / SR, 12);
   });
 
   test("a server-reported input drop applies from the next frame on", () => {

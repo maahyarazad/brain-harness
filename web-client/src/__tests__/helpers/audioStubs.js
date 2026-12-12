@@ -87,7 +87,8 @@ export function createFakeAudioContextClass({ sampleRate = 48000, failWorklet = 
       return n;
     }
     createAnalyser() {
-      throw new Error("FR-016: the page must not analyse audio itself");
+      // An AnalyserNode cannot reproduce fft.c (its own window, smoothing and timing): research R19, FR-031.
+      throw new Error("FR-031: the analysis must reproduce fft.c, which an AnalyserNode cannot");
     }
     async suspend() {
       this.state = "suspended";
@@ -141,67 +142,6 @@ export function fakeGetUserMedia(result = "allow") {
     return fn.stream;
   });
   return fn;
-}
-
-export function createFakeWebSocketClass() {
-  const instances = [];
-  class FakeWebSocket {
-    constructor(url) {
-      this.url = url;
-      this.readyState = 0;
-      this.binaryType = "blob";
-      this.bufferedAmount = 0;
-      this.sent = [];
-      this.closedWith = null;
-      this.onopen = null;
-      this.onmessage = null;
-      this.onclose = null;
-      this.onerror = null;
-      instances.push(this);
-    }
-    send(data) {
-      if (this.readyState !== 1) throw new Error("not open");
-      this.sent.push(data);
-    }
-    close(code = 1000, reason = "") {
-      if (this.readyState >= 2) return;
-      this.closedWith = { code, reason };
-      this.readyState = 3;
-      this.onclose?.({ code, reason, wasClean: true });
-    }
-    // ---- test controls ----
-    open() {
-      this.readyState = 1;
-      this.onopen?.({});
-    }
-    deliverText(obj) {
-      this.onmessage?.({ data: typeof obj === "string" ? obj : JSON.stringify(obj) });
-    }
-    deliverBinary(floats) {
-      const f = floats instanceof Float32Array ? floats : new Float32Array(floats);
-      this.onmessage?.({ data: f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) });
-    }
-    /** Opens and sends the server's config message. */
-    handshake(extra = {}) {
-      this.open();
-      this.deliverText({ type: "config", sampleRate: 44100, fftSize: 1024, hopSize: 512, bins: 513, frameBytes: 2052, format: "pcm", window: "hann", magnitude: "raw", ...extra });
-    }
-    serverClose(code, reason = "") {
-      this.readyState = 3;
-      this.onclose?.({ code, reason, wasClean: code !== 1006 });
-    }
-    failToConnect() {
-      this.readyState = 3;
-      this.onerror?.({});
-      this.onclose?.({ code: 1006, reason: "", wasClean: false });
-    }
-  }
-  FakeWebSocket.instances = instances;
-  FakeWebSocket.CONNECTING = 0;
-  FakeWebSocket.OPEN = 1;
-  FakeWebSocket.CLOSING = 2;
-  FakeWebSocket.CLOSED = 3;
-  return FakeWebSocket;
 }
 
 export class FakeAudioElement {
@@ -258,14 +198,12 @@ export function createAudioDeps({
 } = {}) {
   const AudioContext = createFakeAudioContextClass({ sampleRate, failWorklet });
   const AudioWorkletNode = noWorklet ? undefined : createFakeAudioWorkletNodeClass();
-  const WebSocket = createFakeWebSocketClass();
   const elements = [];
   let clock = 0;
   AudioContext.performanceNow = () => clock;
   const deps = {
     AudioContext,
     AudioWorkletNode,
-    WebSocket,
     getUserMedia: fakeGetUserMedia(mic),
     isSecureContext: () => secure,
     createAudioElement: () => {
@@ -276,8 +214,8 @@ export function createAudioDeps({
     createObjectURL: vi.fn(() => "blob:fake"),
     revokeObjectURL: vi.fn(),
     workletUrl: "capture.worklet.js",
-    fftUrl: "ws://test/fft?format=pcm",
     now: () => clock,
+    createGpuFft: null, // a test sets a fake GLSL engine factory (helpers/fakeGpuFft.js)
   };
   return {
     deps,
@@ -291,9 +229,6 @@ export function createAudioDeps({
     },
     get worklet() {
       return AudioWorkletNode?.instances.at(-1);
-    },
-    get socket() {
-      return WebSocket.instances.at(-1);
     },
   };
 }

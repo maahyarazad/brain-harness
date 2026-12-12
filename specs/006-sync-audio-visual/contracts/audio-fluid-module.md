@@ -1,6 +1,12 @@
 # Contract: the "Audio-reactive fluid" module, the catalog section, and the shell additions
 
-**Implements**: spec FR-013, FR-014, FR-021 to FR-025, FR-029, FR-030 · **Decisions**: research R13–R16, R18 · **Code**: `web-client/src/studio/visualizations/audioFluid/`, `visualizations/fluid/gpu.js`, `catalog.js`, `components/Viewer.jsx`, `core/moduleContext.js`
+**Implements**: spec FR-013, FR-014, FR-021 to FR-025, FR-029, FR-030 · **Decisions**: research R13–R16, R18; revision R19, R22, R27, R29 · **Code**: `web-client/src/studio/visualizations/audioFluid/`, `visualizations/fluid/gpu.js`, `catalog.js`, `components/Viewer.jsx`, `core/moduleContext.js`
+
+> **Revised 2026-12-12.**
+> - The fluid no longer needs the server. Its session analyses in the browser, on the fluid's own GL context when it can ([audio-analysis.md](./audio-analysis.md)).
+> - The instance's session handling moved to `audio/audioController.js`, and the level-following rules of §5 moved to `audio/levels.js`. Both are specified in [audio-client.md](./audio-client.md).
+> - The "WebSocket /fft (PCM)" panel became "Analysis". The catalog summary and `howItWorks` no longer mention the server or FFTW.
+> - The mapping, the splats and the picture are unchanged.
 
 ## 1. Catalog
 
@@ -16,7 +22,8 @@ e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫",
   () => import("./visualizations/audioFluid/index.js")),
 ```
 
-- `public/thumbs/audio-fluid.webp` (320 × 240, at most 30 KB), made on `/studio/__thumbnails` from `thumbnail: { steps: 180 }` (the demonstration pulse, R16).
+- **Since 2026-12-12** the summary is "Speak or sing into your microphone: your browser analyses your voice on the graphics card and the fluid moves with it." The second entry of the section, `audio-dunes`, follows this one ([audio-dunes-module.md](./audio-dunes-module.md)).
+- `public/thumbs/audio-fluid.webp` (320 × 240, at most 30 KB), made on `/studio/__thumbnails` from `thumbnail: { steps: 180 }` (the demonstration pulse, R16). The picture is unchanged.
 - Tests that count catalog cards change from 24 to 25 (`studio.test.jsx`, `openGraph.test.js`). A new test checks that the first category chip and the first section are "Sync Audio Visual".
 
 ## 2. Module declaration (`audioFluid/index.js`)
@@ -41,6 +48,8 @@ export default {
 
 The existing contract tests (`modules.contract.test.js`, `sweep.contract.test.js`, `quality.catalog.test.js`, `savedReplay.test.js`, `thumbnailFiles.test.js`) must pass for it unchanged. `create()` must not touch audio, the network or the microphone. Those start only from an action, so jsdom and the thumbnail page work.
 
+**2026-12-12**: `howItWorks` replaces "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there." with "Your browser splits the sound into frequencies 86 times a second, on your graphics card when it can; nothing is sent anywhere." The rest of the text is unchanged.
+
 ## 3. Change to the fluid simulation (`fluid/gpu.js`)
 
 ```js
@@ -56,6 +65,8 @@ inject(splats)   // queue Splat[] ({ x, y, dx, dy, color, gain?, radiusScale? },
 ## 4. Instance behaviour (`audioFluid/index.js` + `instance.js`)
 
 `create()` opens the GPU exactly as the fluid does (`openGpu(canvas, { need: ["halfFloatTarget"], … })`). Without a GPU, it returns the same unsupported instance, with the fluid's message. No action starts audio in that state, because the action bar is hidden for unsupported instances.
+
+**Since 2026-12-12**, `create()` passes the toolkit handle on: `createAudioFluidInstance({ config, ctx, fluid, controller: createAudioController({ ctx, analysisGpu: gpu }) })`. The analysis therefore runs on the fluid's own context when it is WebGL 2 with float targets, and on the CPU otherwise (WebGL 1 included). The instance calls `controller.pump()` in its first `step()` of an animation frame, or in `render()` if the frame had no step. It takes frames with `controller.takeFrames(values)`. Actions, `setPlaying`, messages and the panels go through the controller.
 
 | Method | Behaviour |
 |---|---|
@@ -73,7 +84,7 @@ At creation, if `AudioContext` or `AudioWorkletNode` is missing, the instance sh
 
 Readouts (about twice a second), in two panels that stay on the page from the moment the visualization opens. Missing values are null, which shows as a dash:
 - **Microphone** panel, below the playback controls (`ctx.reportDetails({ slot: "controls", ... })`): `{ source, latencyMs, bass, mid, treble, framesPerSecond }`. `source` is `NO_SOURCE` when there is no microphone. The levels and `framesPerSecond` are null unless audio is streaming (session state `playing`). `latencyMs` keeps its last value after Stop.
-- **WebSocket /fft (PCM)** panel, below the status line: `{ connection, requestsSent, responsesReceived, waiting, waitingMs, dropped }`.
+- **WebSocket /fft (PCM)** panel, below the status line: `{ connection, requestsSent, responsesReceived, waiting, waitingMs, dropped }`. **Replaced 2026-12-12** by the **Analysis** panel, `{ engine, analysed, onGpu, onCpu, inFlight, dropped }`, reported by the controller ([audio-client.md](./audio-client.md#audiocontrollerjs-new-research-r29)).
 
 The module calls no `ctx.reportStats`, so its status line carries notices only.
 
@@ -85,6 +96,7 @@ const splats = m.step(frames /* FeatureFrame[] due this step, possibly empty */,
 m.reset();
 ```
 
+- **2026-12-12**: the hold, the voice-only rule, the noise gate, Sensitivity and Smoothing (the next five bullets) now live in `audio/levels.js`, unchanged, so the dunes share them. The splat rules stay here.
 - The newest frame in `frames` updates the levels. With none, the last levels are held for up to 15 steps (a quarter of a second), then dropped. An `onset` in any of the frames triggers the bass surge once.
 - Voice only: a frame with `voiceActive: false` counts as quiet, and surges come from `voiceOnset` (frames without these fields, such as the demo's, count as voice and use `onset`).
 - Noise gate (`noiseGate`, dBFS, default −45; no longer a setting, so always the default): while the frame's total `power` is under it, every level counts as 0 and onsets are ignored, so the fluid settles and empties. It opens at the gate and closes 3 dB below it. Bands under the gate count as 0 too.
@@ -96,7 +108,7 @@ m.reset();
 
 **Tests** (`__tests__/studio/audioFluid/mapping.test.js`): silence gives `[]`. An onset frame gives 3 surge splats in the lower half, and none on the next step. Each knob at 0 removes its splats. The splat count never exceeds 12, even at all knobs 2 with full levels. Auto sensitivity makes a −30 dB copy of a sequence produce the same splat count after 2 s. Brightness colour moves along the palette with the centroid. Determinism holds.
 
-## 6. Demonstration pulse (`audioFluid/demo.js`, pure; catalog picture only)
+## 6. Demonstration pulse (`audio/demo.js` since 2026-12-12, moved from `audioFluid/demo.js`; pure; catalog pictures only)
 
 `demoFrame(stepIndex, seed) → FeatureFrame`, with the timestamp at `stepIndex / 60`. It gives a bass onset every 45 steps (0.75 s), `mid = 0.5 + 0.3·sin(2π·step/600)`, `treble = 0.15`, and a centroid drifting 300 Hz → 3 kHz → 300 Hz over 20 s, with seed-determined phases. Tests: determinism, and an onset exactly every 45 steps.
 
@@ -111,7 +123,7 @@ m.reset();
 
 ## 8. GPU test (`__tests__/gpu/audioFluid.gpu.test.js`)
 
-Using the existing harness: create the module with a stub session that yields a fixture of 120 feature frames (2 s: silence, one onset, mid swirl, treble). Check that:
+Using the existing harness: create the module with a stub session that yields a fixture of 120 feature frames (2 s: silence, one onset, mid swirl, treble). **Since 2026-12-12**, the stub is injected through the controller's `createSession` and implements `pump()` and `analysis` instead of `requests`. Check that:
 - after the onset step, the dye field's total in the lower half rises by more than ×3 over silence;
 - after 4 s of silent frames, total dye falls below 20% of its peak at the default `densityDissipation`;
 - no field value is NaN or infinite at all-knobs-maximum with full-level input for 600 steps.

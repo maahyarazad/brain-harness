@@ -65,6 +65,11 @@ export function createDraw(core, programs) {
     } else if (options.blend === "add") {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
+    } else if (options.blend === "under") {
+      // Premultiplied source written under what is already there: dst + src·(1 − dst.a)
+      // (specs/006-sync-audio-visual contracts/gpu-toolkit-webgl2.md §3; the dunes blueprint's pass 7).
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.ONE_MINUS_DST_ALPHA, gl.ONE, gl.ONE_MINUS_DST_ALPHA, gl.ONE);
     } else {
       gl.disable(gl.BLEND);
     }

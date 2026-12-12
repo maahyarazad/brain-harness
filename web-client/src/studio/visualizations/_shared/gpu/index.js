@@ -16,6 +16,7 @@ import { createDraw } from "./draw.js";
 import { createPalettes } from "./palette.js";
 
 export { gpuMode, probeGpu, resetProbeCache };
+export { DEFAULT_VERTEX, DEFAULT_VERTEX_300 } from "./program.js";
 
 const COPY = `uniform sampler2D uTex;
 varying vec2 vUv;
@@ -51,10 +52,16 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
   const restoredListeners = new Set();
   let timer = null;
 
+  // Asynchronous read-back (WebGL 2): pixel-pack buffers by byte size, and the handles still open.
+  const pboPool = new Map();
+  let pboGen = -1;
+  const openReadbacks = new Set();
+
   function onContextLost(event) {
     event.preventDefault(); // lets the browser restore the context
     if (core.disposed) return;
     core.lost = true;
+    for (const handle of openReadbacks) handle.lost = true;
     [...lostListeners].forEach((cb) => safe(cb));
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -132,16 +139,109 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
 
+  function takePixelBuffer(bytes) {
+    if (pboGen !== core.gen) {
+      pboPool.clear(); // buffers made before a context loss died with it
+      pboGen = core.gen;
+    }
+    const free = pboPool.get(bytes);
+    if (free && free.length) return free.pop();
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, bytes, gl.STREAM_READ);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    return buf;
+  }
+
+  function returnPixelBuffer(bytes, buf, gen) {
+    if (core.lost || core.disposed || gen !== core.gen) return;
+    if (!pboPool.has(bytes)) pboPool.set(bytes, []);
+    pboPool.get(bytes).push(buf);
+  }
+
+  /**
+   * Starts reading `target` (or a region of it) into a pixel-pack buffer behind a fence, and returns a handle
+   * whose poll() gives the pixels once the GPU has finished, without ever blocking (WebGL 2 only;
+   * specs/006-sync-audio-visual contracts/gpu-toolkit-webgl2.md §4).
+   */
+  function readbackAsync(target, region) {
+    if (core.version !== 2) throw new Error("Asynchronous read-back needs WebGL 2.");
+    const r = region ?? { x: 0, y: 0, w: target.w, h: target.h };
+    const type = target.info ? target.info.readType : gl.UNSIGNED_BYTE;
+    const ArrayType = target.info ? target.info.Array : Uint8Array;
+    const count = r.w * r.h * 4;
+    const bytes = count * ArrayType.BYTES_PER_ELEMENT;
+    const handle = { lost: false, done: false, poll: () => null, cancel: () => {} };
+    if (core.lost || core.disposed) {
+      handle.lost = true;
+      handle.done = true;
+      return handle;
+    }
+    const gen = core.gen;
+    const buf = takePixelBuffer(bytes);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo ?? null);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf);
+    gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+    gl.readPixels(r.x, r.y, r.w, r.h, gl.RGBA, type, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    let sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    openReadbacks.add(handle);
+
+    function release() {
+      if (sync && !core.lost && gen === core.gen) gl.deleteSync(sync);
+      sync = null;
+      openReadbacks.delete(handle);
+    }
+    handle.poll = () => {
+      if (handle.done) return null;
+      if (handle.lost || core.lost || core.disposed || gen !== core.gen) {
+        handle.lost = true;
+        handle.done = true;
+        release();
+        return null;
+      }
+      if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) return null;
+      const out = new ArrayType(count);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf);
+      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, out);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      handle.done = true;
+      release();
+      returnPixelBuffer(bytes, buf, gen);
+      return out;
+    };
+    handle.cancel = () => {
+      if (handle.done) return;
+      handle.done = true;
+      const wasLost = handle.lost || core.lost;
+      release();
+      if (!wasLost) returnPixelBuffer(bytes, buf, gen);
+    };
+    return handle;
+  }
+
+  /** For direct draw calls: builds and binds the program and its uniforms, as draw() does first (null while lost). */
+  function useProgram(prog, uniforms = {}) {
+    if (core.lost || core.disposed) return null;
+    // Build every input texture before anything else is bound, as draw() does.
+    for (const v of Object.values(uniforms)) if (v && v[IS_TARGET]) void v.texture;
+    return programs.useProgram(prog, uniforms);
+  }
+
   function dispose() {
     if (core.disposed) return;
     core.disposed = true;
     clearTimeout(timer);
     canvas.removeEventListener("webglcontextlost", onContextLost, false);
     canvas.removeEventListener("webglcontextrestored", onContextRestored, false);
+    for (const handle of [...openReadbacks]) handle.cancel();
     if (!core.lost) {
       programs.dispose();
       targets.disposeAll();
+      if (pboGen === core.gen) for (const list of pboPool.values()) list.forEach((b) => gl.deleteBuffer(b));
     }
+    pboPool.clear();
     lostListeners.clear();
     restoredListeners.clear();
     // Browsers cap live contexts and silently lose the oldest. Give this one back at once.
@@ -163,9 +263,11 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
     pair: targets.pair,
     buffer: targets.buffer,
     draw,
+    useProgram,
     resize,
     upload,
     readback,
+    readbackAsync,
     finish,
     paletteTexture,
     isLost: () => core.lost,

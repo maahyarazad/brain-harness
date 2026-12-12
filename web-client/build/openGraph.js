@@ -116,7 +116,10 @@ export function openGraph() {
       } catch {
         return; // not a client build (e.g. tests)
       }
-      const { CATALOG } = await import("../src/studio/catalog.js");
+      // Resolved at run time: a literal path here would make the bundling of vite.config.js follow the catalog into
+      // every visualization, and the dunes' shaders are imported with Vite's ?raw suffix, which only Vite can load.
+      const catalogUrl = new URL("../src/studio/catalog.js", import.meta.url).href;
+      const { CATALOG } = await import(/* @vite-ignore */ catalogUrl);
       if (!baseUrl()) this.warn("PUBLIC_URL is not set: Open Graph URLs are relative, so link previews may not show the picture.");
       for (const [file, page] of openGraphPages(html, CATALOG, baseUrl())) {
         const out = path.join(outDir, file);

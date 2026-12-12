@@ -1,9 +1,11 @@
 // The audio-reactive fluid on a real WebGL implementation, driven by fixture feature frames through a stub
-// session (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §8; task T046).
+// session (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §8; tasks T046, T119). The stub goes in
+// through the shared audio controller's `createSession`, as the real session does.
 import { afterEach, expect, test } from "vitest";
 import audioFluid from "../../studio/visualizations/audioFluid/index.js";
 import { createAudioFluidInstance, withFluidValues } from "../../studio/visualizations/audioFluid/instance.js";
 import { createFluidInstance } from "../../studio/visualizations/fluid/gpu.js";
+import { createAudioController } from "../../studio/audio/audioController.js";
 import { openGpu } from "../../studio/visualizations/_shared/gpu/index.js";
 import { defaultsOf, validateConfig } from "../../studio/core/knobs.js";
 import { createModuleContext } from "../../studio/core/moduleContext.js";
@@ -33,6 +35,9 @@ function stubSessionFactory() {
     play() {},
     retry() {},
     takeDue: () => state.queue.splice(0),
+    pump() {},
+    analysis: { engine: "cpu", reason: "no-gpu", analysed: 0, onGpu: 0, onCpu: 0, inFlight: 0, dropped: 0, takeovers: 0 },
+    store: null,
   });
   return { factory, state };
 }
@@ -49,7 +54,8 @@ function start(values = {}) {
   const fluid = createFluidInstance(canvas, gpu, withFluidValues(cfg), handle.ctx, { opening: false });
   const { factory, state } = stubSessionFactory();
   const deps = { AudioContext: class {}, AudioWorkletNode: class {} };
-  const inst = createAudioFluidInstance({ config: cfg, ctx: handle.ctx, fluid, createSession: factory, deps });
+  const controller = createAudioController({ ctx: handle.ctx, deps, createSession: factory, analysisGpu: gpu, readAddress: () => "" });
+  const inst = createAudioFluidInstance({ config: cfg, ctx: handle.ctx, fluid, controller });
   inst.action("mic"); // a source is active, so the demonstration pulse stops
   live.push({ inst, handle });
   /** One animation frame: the frames due now, a step, a render. */

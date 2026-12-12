@@ -169,9 +169,14 @@ export function createTargets(core) {
       get glBuffer() {
         if (core.lost || core.disposed) return null;
         if (!buf || gen !== core.gen) {
-          buf = core.gl.createBuffer();
-          core.gl.bindBuffer(core.gl.ARRAY_BUFFER, buf);
-          core.gl.bufferData(core.gl.ARRAY_BUFFER, latest, usage());
+          const gl = core.gl;
+          // Leave ARRAY_BUFFER as it was: a buffer made in the middle of a transform feedback set-up must not stay
+          // bound there, or WebGL 2 refuses the draw (a buffer bound for transform feedback and for another use).
+          const previous = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+          buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, latest, usage());
+          gl.bindBuffer(gl.ARRAY_BUFFER, previous);
           gen = core.gen;
         }
         return buf;
@@ -187,9 +192,12 @@ export function createTargets(core) {
           latest = merged;
         }
         if (core.lost || core.disposed || !buf || gen !== core.gen) return;
-        core.gl.bindBuffer(core.gl.ARRAY_BUFFER, buf);
-        if (resized) core.gl.bufferData(core.gl.ARRAY_BUFFER, latest, usage());
-        else core.gl.bufferSubData(core.gl.ARRAY_BUFFER, byteOffset, next);
+        const gl = core.gl;
+        const previous = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        if (resized) gl.bufferData(gl.ARRAY_BUFFER, latest, usage());
+        else gl.bufferSubData(gl.ARRAY_BUFFER, byteOffset, next);
+        gl.bindBuffer(gl.ARRAY_BUFFER, previous);
       },
       dispose() {
         if (buf && gen === core.gen && !core.lost) core.gl.deleteBuffer(buf);

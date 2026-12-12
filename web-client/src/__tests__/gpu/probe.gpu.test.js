@@ -1,7 +1,11 @@
 // Spike (task T004): does this browser give WebGL2 and an exact float32 render target?
 // Deliberately independent of the GPU toolkit, so a failure here means the environment,
 // not our code. The toolkit's own tests are in toolkit.gpu.test.js.
+// The last test (specs/006-sync-audio-visual task T085) also records what the toolkit's probe says, because the
+// browser analysis (GLSL engine) and the audio-reactive dunes depend on it: if CI's software renderer stops
+// offering these, their tests must fail here first, with a clear reason, rather than skip.
 import { describe, expect, test } from "vitest";
+import { probeGpu, resetProbeCache } from "../../studio/visualizations/_shared/gpu/index.js";
 
 describe("headless browser WebGL", () => {
   test("provides WebGL2 with float render targets", () => {
@@ -35,5 +39,19 @@ describe("headless browser WebGL", () => {
     expect(gl).not.toBeNull();
     expect(gl.getExtension("OES_texture_half_float")).toBeTruthy();
     expect(gl.getExtension("EXT_color_buffer_half_float")).toBeTruthy();
+  });
+
+  test("offers what the GLSL analysis engine and the dunes need: WebGL 2, float targets, transform feedback", () => {
+    resetProbeCache();
+    const caps = probeGpu();
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const interleaved = gl.getParameter(gl.MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS);
+    console.info(
+      `[probe] webgl2=${caps.webgl2} floatTarget=${caps.floatTarget} halfFloatTarget=${caps.halfFloatTarget} ` +
+        `maxTransformFeedbackInterleavedComponents=${interleaved} renderer=${caps.renderer}`,
+    );
+    expect(caps.webgl2, "the toolkit's probe must report WebGL 2").toBe(true);
+    expect(caps.floatTarget, "32-bit float render targets (the GLSL FFT)").toBe(true);
+    expect(interleaved, "the dunes' particle state is 5 floats per particle").toBeGreaterThanOrEqual(5);
   });
 });

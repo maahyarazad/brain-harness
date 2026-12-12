@@ -37,6 +37,17 @@ describe("audio-fluid settings", () => {
     ]);
   });
 
+  test("the visitor-facing texts no longer mention the server or FFTW: the browser analyses on the graphics card (2026-12-12)", async () => {
+    const m = await load();
+    const entry = findEntry("audio-fluid");
+    for (const text of [m.howItWorks, entry.summary]) {
+      expect(text).not.toMatch(/server/i);
+      expect(text).not.toMatch(/FFTW/);
+    }
+    expect(m.howItWorks).toMatch(/graphics card/);
+    expect(entry.summary).toMatch(/graphics card/);
+  });
+
   test("a share link carries only the palette and restores it", async () => {
     const m = await load();
     const cfg = defaultsOf(m);
