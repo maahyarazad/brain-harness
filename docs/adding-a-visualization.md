@@ -177,6 +177,18 @@ The full contract is
   premultiplied colour under what the target already holds: `dst + src·(1 − dst.a)`.
 - **Reading results without stalling**: `gpu.readbackAsync(target)` returns a handle whose `poll()`
   gives the pixels once the GPU has finished, or null until then. It never blocks.
+- **A still picture drawn on the graphics card**: `staticGpuInstance(canvas, gpu, config, ctx,
+  draw)` (`_shared/staticGpu.js`) is the GPU counterpart of `staticInstance`. Your generator draws
+  into `layer`, one chunk per `yield`. Each chunk is fenced, and the next waits for the fence.
+  - A `yield` evaluates to the number of frames the last chunk took (1: done by the next frame), so
+    you can grow the chunks while the card keeps up.
+  - The first chunk runs inside `create()`, so keep it small.
+  - The L-system, the chaos game and the fern work this way; Mandelbrot and Julia keep
+    `escapeView.js` with a GPU and a processor part. See
+    [`contracts/fractals-webgl2.md`](../specs/006-sync-audio-visual/contracts/fractals-webgl2.md).
+- **Data for shaders**: `gpu.target({ …, format: "rgba32f", sampled: true })` is a texture that
+  shaders read and you upload to (`gpu.upload`). On WebGL 2 it needs no float-rendering extension.
+  To add into a float target with `blend: "add"`, ask for `need: ["floatBlend"]` as well.
 - **Shaders as files**: keep each shader in a `.glsl` file and import it with `?raw`
   (`import COMMON from "./shaders/common.glsl?raw"`). Put every number in one `config.js` and
   generate the GLSL `const` declarations from it (the dunes' `glslConstants()`). The shaders, the

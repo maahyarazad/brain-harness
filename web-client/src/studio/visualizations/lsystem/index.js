@@ -1,7 +1,9 @@
-import { parseRules, expandLSystem, turtleSegments } from "./kernel.js";
+import { parseRules, expandLSystem, turtleSegments, fitSegments, bucketShade, lineWidthFor, BUCKETS } from "./kernel.js";
 import { staticInstance, BG } from "../_shared/instance.js";
 import { clear } from "../_shared/draw.js";
 import { paletteKnob } from "../../core/palettes.js";
+import { openGpu } from "../_shared/gpu/index.js";
+import { createLSystemGpu } from "./gpu.js";
 
 const LIMIT = 2_000_000;
 
@@ -32,45 +34,40 @@ export default {
   // The catalog card's sample picture (contracts/thumbnail.md).
   thumbnail: { presetId: "plant" },
   create(canvas, config, ctx) {
-    return staticInstance(canvas, config, ctx, function* (g, cfg, _ctx, { w, h }) {
-      const { axiom, rules, angle, depth, palette } = cfg.values;
-      clear(g, BG);
-      const parsed = parseRules(rules);
-      if (!parsed.ok) return;
-      const ex = expandLSystem(axiom, parsed.rules, depth, LIMIT);
-      if (ex.capped) ctx.reportNotice(`Depth capped at ${ex.depthReached} for these rules, to keep the drawing a safe size.`);
-      yield 0.2;
-      const segs = turtleSegments(ex.string, angle);
-      const n = segs.length / 4;
-      ctx.reportStats({ segments: n.toLocaleString() });
-      if (!n) return;
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      for (let i = 0; i < segs.length; i += 2) {
-        const x = segs[i], y = segs[i + 1];
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-      const s = Math.min((w * 0.92) / Math.max(maxX - minX, 1e-9), (h * 0.92) / Math.max(maxY - minY, 1e-9));
-      const ox = (w - (maxX - minX) * s) / 2 - minX * s;
-      const oy = (h - (maxY - minY) * s) / 2 - minY * s;
-      g.lineWidth = Math.max(0.5, Math.min(2 * ctx.dpr, s * 0.3));
-      g.lineCap = "round";
-      const BUCKETS = 64;
-      const per = Math.ceil(n / BUCKETS);
-      for (let b = 0; b < BUCKETS; b++) {
-        const from = b * per, to = Math.min(n, from + per);
-        if (from >= to) break;
-        g.strokeStyle = ctx.color(palette, 0.2 + 0.8 * (b / BUCKETS));
-        g.beginPath();
-        for (let i = from; i < to; i++) {
-          g.moveTo(ox + segs[i * 4] * s, oy + segs[i * 4 + 1] * s);
-          g.lineTo(ox + segs[i * 4 + 2] * s, oy + segs[i * 4 + 3] * s);
-        }
-        g.stroke();
-        yield 0.2 + 0.8 * (to / n);
-      }
-    });
+    // The GPU path draws the segments with GLSL (gpu.js) when the browser has WebGL 2; otherwise the processor path
+    // below, exactly as before (specs/006-sync-audio-visual/contracts/fractals-webgl2.md §3).
+    const gpu = openGpu(canvas, { need: ["webgl2"], ctx });
+    return gpu ? createLSystemGpu(canvas, gpu, config, ctx, { limit: LIMIT }) : staticInstance(canvas, config, ctx, drawProcessor);
   },
 };
+
+/** The processor path: the segments stroked on a 2D canvas, one run of segments per palette shade. */
+function* drawProcessor(g, cfg, ctx, { w, h }) {
+  const { axiom, rules, angle, depth, palette } = cfg.values;
+  clear(g, BG);
+  const parsed = parseRules(rules);
+  if (!parsed.ok) return;
+  const ex = expandLSystem(axiom, parsed.rules, depth, LIMIT);
+  if (ex.capped) ctx.reportNotice(`Depth capped at ${ex.depthReached} for these rules, to keep the drawing a safe size.`);
+  yield 0.2;
+  const segs = turtleSegments(ex.string, angle);
+  const n = segs.length / 4;
+  ctx.reportStats({ segments: n.toLocaleString() });
+  if (!n) return;
+  const { s, ox, oy } = fitSegments(segs, w, h);
+  g.lineWidth = lineWidthFor(s, ctx.dpr);
+  g.lineCap = "round";
+  const per = Math.ceil(n / BUCKETS);
+  for (let b = 0; b < BUCKETS; b++) {
+    const from = b * per, to = Math.min(n, from + per);
+    if (from >= to) break;
+    g.strokeStyle = ctx.color(palette, bucketShade(b));
+    g.beginPath();
+    for (let i = from; i < to; i++) {
+      g.moveTo(ox + segs[i * 4] * s, oy + segs[i * 4 + 1] * s);
+      g.lineTo(ox + segs[i * 4 + 2] * s, oy + segs[i * 4 + 3] * s);
+    }
+    g.stroke();
+    yield 0.2 + 0.8 * (to / n);
+  }
+}

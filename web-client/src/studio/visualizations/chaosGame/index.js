@@ -3,6 +3,8 @@ import { staticInstance, fitAspect, BG } from "../_shared/instance.js";
 import { clear, plotAccumulator } from "../_shared/draw.js";
 import { paletteKnob } from "../../core/palettes.js";
 import { createRng } from "../../core/rng.js";
+import { openGpu } from "../_shared/gpu/index.js";
+import { createChaosGameGpu } from "./gpu.js";
 
 export default {
   id: "chaos-game",
@@ -41,6 +43,10 @@ export default {
   // Quality (specs/005 contracts/quality.md): Low is at least 20% cheaper than High, measured: 43% on the real GPU (17 vs 30 ms). See specs/005-.../measurements.md.
   quality: { scale: { low: 0.5, medium: 1, high: 1 } },
   create(canvas, config, ctx) {
+    // The GPU path (gpu.js: walkers moved and counted by GLSL) needs WebGL 2 and blending into 32-bit float targets;
+    // otherwise the processor path below, exactly as before (specs/006-sync-audio-visual/contracts/fractals-webgl2.md §2).
+    const gpu = openGpu(canvas, { need: ["webgl2", "floatTarget", "floatBlend"], ctx });
+    if (gpu) return createChaosGameGpu(canvas, gpu, config, ctx);
     return staticInstance(canvas, config, ctx, function* (g, cfg, _ctx, { w, h }) {
       const { corners, ratio, points, restriction, includeCenter, palette } = cfg.values;
       clear(g, BG);

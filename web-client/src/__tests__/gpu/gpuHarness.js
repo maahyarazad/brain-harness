@@ -35,6 +35,54 @@ export const runGpu = (module, config, options) => run(module, config, options);
 /** The same with the processor path forced (ctx.gpuForced = "off"). */
 export const runProcessor = (module, config, options) => run(module, config, { ...options, ctxOptions: { ...options?.ctxOptions, gpuForced: "off" } });
 
+/**
+ * A static (drawn-once) module, such as the fractals: module.create on a w × h canvas, then a wait until it has finished
+ * drawing (isBusy false). `processor: true` forces the processor path, and runs its worker kernels in the page.
+ */
+export async function drawStatic(module, config, { size = [320, 240], processor = false, ctxOptions = {}, timeout = 120000 } = {}) {
+  const canvas = makeCanvas(size[0], size[1]);
+  const handle = createModuleContext({ seed: config.seed, dpr: 1, ...ctxOptions, ...(processor ? { gpuForced: "off" } : {}) });
+  const noWorkers = globalThis.__STUDIO_NO_WORKERS__;
+  if (processor) globalThis.__STUDIO_NO_WORKERS__ = true;
+  try {
+    const inst = module.create(canvas, config, handle.ctx);
+    await settle({ inst, handle }, timeout);
+    return { inst, canvas, handle };
+  } finally {
+    globalThis.__STUDIO_NO_WORKERS__ = noWorkers;
+  }
+}
+
+/** Waits until a static instance has finished drawing (isBusy false) and its kernels are done. */
+export async function settle({ inst, handle }, timeout = 120000) {
+  const end = performance.now() + timeout;
+  do {
+    await new Promise((r) => setTimeout(r, 20));
+    await handle.ctx.idle();
+  } while (inst.isBusy?.() && performance.now() < end);
+  if (inst.isBusy?.()) throw new Error(`still drawing after ${timeout} ms`);
+}
+
+/** The canvas pixels of a GPU instance, as a function of (x, y) from the top left, giving [r, g, b]. */
+export function gpuPixels({ inst, canvas }) {
+  const { width: w, height: h } = canvas;
+  const px = inst.__debug.gpu.readback({ w, h, fbo: null }, new Uint8Array(w * h * 4));
+  return (x, y) => {
+    const i = ((h - 1 - Math.round(y)) * w + Math.round(x)) * 4;
+    return [px[i], px[i + 1], px[i + 2]];
+  };
+}
+
+/** The canvas pixels of a processor instance, as gpuPixels gives them. */
+export function canvasPixels({ canvas }) {
+  const { width: w, height: h } = canvas;
+  const d = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+  return (x, y) => {
+    const i = (Math.round(y) * w + Math.round(x)) * 4;
+    return [d[i], d[i + 1], d[i + 2]];
+  };
+}
+
 /** Ends an instance made by run(). */
 export function finish({ inst, handle }) {
   inst.destroy();

@@ -77,3 +77,31 @@ export function turtleSegments(string, angleDeg) {
   }
   return new Float32Array(segs);
 }
+
+/** The drawing is split into this many runs of segments, each a shade of the palette from 0.2 to 1. */
+export const BUCKETS = 64;
+
+/** The palette position (0..1) of bucket b. */
+export const bucketShade = (b) => 0.2 + 0.8 * (b / BUCKETS);
+
+/** The line width in canvas pixels for a scale of s pixels per turtle step. */
+export const lineWidthFor = (s, dpr) => Math.max(0.5, Math.min(2 * dpr, s * 0.3));
+
+/**
+ * Scale (pixels per turtle step) and offset that fit the segments into w × h, centered, with 4% margins: canvas point =
+ * (ox + x·s, oy + y·s).
+ */
+export function fitSegments(segs, w, h) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let i = 0; i < segs.length; i += 2) {
+    const x = segs[i], y = segs[i + 1];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const s = Math.min((w * 0.92) / Math.max(maxX - minX, 1e-9), (h * 0.92) / Math.max(maxY - minY, 1e-9));
+  const ox = (w - (maxX - minX) * s) / 2 - minX * s;
+  const oy = (h - (maxY - minY) * s) / 2 - minY * s;
+  return { s, ox, oy };
+}
