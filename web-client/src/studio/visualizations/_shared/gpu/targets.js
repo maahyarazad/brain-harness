@@ -6,6 +6,11 @@
 //
 // A target remembers how it was made. After a context restore it is rebuilt, empty, on first use;
 // the module re-initializes its content (specs/005-.../contracts/gpu-toolkit.md, "Context loss").
+//
+// A sampled target (`sampled: true`, WebGL 2) is a texture the shaders read and the module uploads to, but nothing
+// renders into: it has no framebuffer, so its format need not be renderable. On WebGL 2 every float texture can be
+// sampled, so a sampled float target needs neither EXT_color_buffer_float nor EXT_color_buffer_half_float
+// (specs/006-sync-audio-visual/contracts/gpu-toolkit-webgl2.md §7).
 import { IS_TARGET } from "./program.js";
 
 export const IS_BUFFER = Symbol("gpu.buffer");
@@ -16,20 +21,21 @@ const ALIASES = {
   r32f: "rgba32f", rg32f: "rgba32f", rgba32f: "rgba32f",
 };
 
-/** How a format is stored on this context. Throws a readable error for a format the device cannot render to. */
-export function formatInfo(core, format) {
+/** How a format is stored on this context. Throws a readable error for a format the device cannot render to (or, sampled, hold). */
+export function formatInfo(core, format, { sampled = false } = {}) {
   const { gl, version, caps, ext } = core;
   const name = ALIASES[format];
   if (!name) throw new Error(`Unknown target format "${format}"`);
   const v2 = version === 2;
+  if (sampled && !v2) throw new Error("A sampled target needs WebGL 2.");
   if (name === "rgba8") {
     return { name, internal: v2 ? gl.RGBA8 : gl.RGBA, type: gl.UNSIGNED_BYTE, readType: gl.UNSIGNED_BYTE, linear: true, Array: Uint8Array };
   }
   if (name === "rgba32f") {
-    if (!caps.floatTarget) throw new Error("This device cannot render to 32-bit float textures.");
+    if (!caps.floatTarget && !sampled) throw new Error("This device cannot render to 32-bit float textures.");
     return { name, internal: v2 ? gl.RGBA32F : gl.RGBA, type: gl.FLOAT, readType: gl.FLOAT, linear: caps.linearFloat, Array: Float32Array };
   }
-  if (!caps.halfFloatTarget) throw new Error("This device cannot render to half-float textures.");
+  if (!caps.halfFloatTarget && !sampled) throw new Error("This device cannot render to half-float textures.");
   return {
     name,
     internal: v2 ? gl.RGBA16F : gl.RGBA,
@@ -46,8 +52,8 @@ export function createTargets(core) {
   const targets = new Set();
   const buffers = new Set();
 
-  function target({ w, h, format = "rgba8", filter = "nearest", wrap = "clamp", data = null, keepData = false }) {
-    const info = formatInfo(core, format);
+  function target({ w, h, format = "rgba8", filter = "nearest", wrap = "clamp", data = null, keepData = false, sampled = false }) {
+    const info = formatInfo(core, format, { sampled });
     if (wrap === "repeat" && core.version === 1 && ((w & (w - 1)) !== 0 || (h & (h - 1)) !== 0)) {
       throw new Error('wrap: "repeat" needs power-of-two sizes on WebGL 1; wrap by hand in the shader instead.');
     }
@@ -66,16 +72,25 @@ export function createTargets(core) {
       tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, info.internal, size.w, size.h, 0, gl.RGBA, info.type, initial);
+      if (core.version === 2) {
+        // Immutable storage, which the WebGL 2 specification prefers to texImage2D. A new size makes a new texture
+        // (reallocate). Data goes in with the upload type: a half-float target takes float data, as upload() does.
+        gl.texStorage2D(gl.TEXTURE_2D, 1, info.internal, size.w, size.h);
+        if (initial) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, size.w, size.h, gl.RGBA, info.uploadType ?? info.type, initial);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, info.internal, size.w, size.h, 0, gl.RGBA, info.type, initial);
+      }
       const f = filter === "linear" && info.linear ? gl.LINEAR : gl.NEAREST;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
       const wr = wrap === "repeat" ? gl.REPEAT : gl.CLAMP_TO_EDGE;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wr);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wr);
-      fbo = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      if (!sampled) {
+        fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      }
       gen = core.gen;
       gl.bindTexture(gl.TEXTURE_2D, previousTexture);
       gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
@@ -92,7 +107,7 @@ export function createTargets(core) {
     function release() {
       if (tex && gen === core.gen && !core.lost) {
         core.gl.deleteTexture(tex);
-        core.gl.deleteFramebuffer(fbo);
+        if (fbo) core.gl.deleteFramebuffer(fbo);
       }
       tex = null;
       fbo = null;
@@ -110,6 +125,8 @@ export function createTargets(core) {
       get format() {
         return info.name;
       },
+      /** Read by shaders only: no framebuffer (draw() into it does nothing, readback throws). */
+      sampled,
       get texture() {
         ensure();
         return tex;

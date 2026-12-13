@@ -51,6 +51,41 @@ describe("opening", () => {
     expect(open()).toBeNull();
   });
 
+  test("the renderer's name comes from RENDERER; WEBGL_debug_renderer_info is asked for only behind the fixed name", () => {
+    // Chromium answers RENDERER with "WebKit WebGL", so the probe takes the real name from the extension.
+    expect(probeGpu().renderer).not.toBe("WebKit WebGL");
+    // A browser that gives the real name (Firefox, which warns that the extension is deprecated): no extension.
+    const proto = WebGL2RenderingContext.prototype;
+    const getParameter = proto.getParameter;
+    const asked = vi.spyOn(proto, "getExtension");
+    vi.spyOn(proto, "getParameter").mockImplementation(function (p) {
+      return p === this.RENDERER ? "Example GPU" : getParameter.call(this, p);
+    });
+    try {
+      resetProbeCache();
+      expect(probeGpu().renderer).toBe("Example GPU");
+      expect(asked.mock.calls.map((c) => c[0])).not.toContain("WEBGL_debug_renderer_info");
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  // The chaos game and the fern add points into a 32-bit float target: without EXT_float_blend, WebGL 2 refuses any
+  // draw with blending into one.
+  test("caps.floatBlend: additive blending into an rgba32f target adds exactly", () => {
+    const gpu = open({ need: ["webgl2", "floatTarget", "floatBlend"] });
+    expect(gpu.caps.floatBlend).toBe(true);
+    const t = gpu.target({ w: 2, h: 2, format: "rgba32f" });
+    const solid = gpu.program("solid", SOLID);
+    gpu.draw(solid, { uColor: [0, 0, 0, 0] }, t, { clear: [0, 0, 0, 0] });
+    for (let i = 0; i < 3; i++) gpu.draw(solid, { uColor: [0.5, 1, 2, 4096] }, t, { blend: "add" });
+    expect(pxf(gpu, t, 1, 1)).toEqual([1.5, 3, 6, 12288]);
+    expect(gpu.gl.getError()).toBe(gpu.gl.NO_ERROR);
+    globalThis.__VIZ_GL_VERSION__ = 1;
+    resetProbeCache();
+    expect(probeGpu().floatBlend).toBe(false);
+  });
+
   test("the probe is cached and does not leak a context per call", () => {
     resetProbeCache();
     const a = probeGpu({ need: ["floatTarget"] });
@@ -463,6 +498,115 @@ void main() { fragColor = texture(uTex, vUv); }`,
     expect([...got]).toEqual([...expected]);
     expect(handle.done).toBe(true);
     expect(handle.poll()).toBeNull();
+  });
+
+  // Chrome keeps a shadow copy of a READ-usage buffer from each fence after the buffer was written, and counts bufferData
+  // as a write. A buffer written again while it still holds a copy logs "READ-usage buffer was written, then fenced, but
+  // written again before being read back" on every read-back, until the console stops with "too many errors". So a
+  // pooled buffer gets new storage (which drops the copy) right before it is written, with no fence in between: if new
+  // storage came when the buffer went back to the pool, the fence of another read-back started in the same frame would
+  // take a copy of it. Firefox warns on getBufferSubData from a buffer without a _READ usage, so the usage stays
+  // STREAM_READ (contracts/gpu-toolkit-webgl2.md §4).
+  test("each read-back gives a pooled buffer new STREAM_READ storage, then writes it, then fences, with nothing between", async () => {
+    const gpu = open({ need: ["floatTarget"] });
+    const gl = gpu.gl;
+    const t = gpu.target({ w: 4, h: 2, format: "rgba32f" });
+    gpu.draw(gpu.program("solid", SOLID), { uColor: [1, 2, 3, 4] }, t);
+    const log = [];
+    const bound = () => gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+    const spy = (name, record) => {
+      const original = gl[name];
+      gl[name] = function (...args) {
+        record(args);
+        return original.apply(this, args);
+      };
+      return () => delete gl[name];
+    };
+    const undo = [
+      spy("bufferData", ([target, , usage]) => target === gl.PIXEL_PACK_BUFFER && log.push({ op: "storage", buf: bound(), usage })),
+      spy("readPixels", (args) => typeof args[6] === "number" && log.push({ op: "write", buf: bound() })),
+      spy("fenceSync", () => log.push({ op: "fence" })),
+    ];
+    try {
+      // As the analyser does: read every finished read-back, then start several new ones.
+      let pending = [gpu.readbackAsync(t), gpu.readbackAsync(t)];
+      for (let round = 0; round < 3; round++) {
+        for (const h of pending) expect(await pollUntilData(h)).toBeInstanceOf(Float32Array);
+        pending = [gpu.readbackAsync(t), gpu.readbackAsync(t)];
+      }
+      pending.forEach((h) => h.cancel());
+      const got = await pollUntilData(gpu.readbackAsync(t));
+      expect([...got.subarray(0, 4)]).toEqual([1, 2, 3, 4]);
+    } finally {
+      undo.forEach((u) => u());
+    }
+    const writes = log.flatMap((e, i) => (e.op === "write" ? [i] : []));
+    expect(writes).toHaveLength(9);
+    expect(new Set(writes.map((i) => log[i].buf)).size, "the pool reuses its buffers").toBeLessThan(9);
+    for (const i of writes) {
+      expect(log[i - 1], "new storage for this buffer just before the write").toMatchObject({ op: "storage", buf: log[i].buf, usage: gl.STREAM_READ });
+      expect(log[i + 1], "the fence just after").toMatchObject({ op: "fence" });
+    }
+    expect(gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)).toBeNull();
+    expect(gl.getError()).toBe(gl.NO_ERROR);
+  });
+
+  // The WebGL 2 specification: texStorage2D "should be considered a preferred alternative to texImage2D".
+  test("a target has immutable storage of one level (texStorage2D), and a new size gives a new texture", () => {
+    const gpu = open({ need: ["floatTarget", "halfFloatTarget"] });
+    const gl = gpu.gl;
+    const immutable = (t) => {
+      gl.bindTexture(gl.TEXTURE_2D, t.texture);
+      return [gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_IMMUTABLE_FORMAT), gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_IMMUTABLE_LEVELS)];
+    };
+    for (const format of ["rgba8", "rgba16f", "rgba32f"]) expect(immutable(gpu.target({ w: 3, h: 2, format })), format).toEqual([true, 1]);
+    const t = gpu.target({ w: 2, h: 2 });
+    gpu.draw(gpu.program("solid", SOLID), { uColor: [1, 0, 0, 1] }, t);
+    const before = t.texture;
+    gpu.resize(t, 4, 4, { keep: true });
+    expect(t.texture).not.toBe(before);
+    expect(immutable(t)).toEqual([true, 1]);
+    expect(px(gpu, t, 3, 3)).toEqual([255, 0, 0, 255]);
+    expect(gl.getError()).toBe(gl.NO_ERROR);
+  });
+
+  test("a half-float target made with float data holds that data", () => {
+    const gpu = open({ need: ["halfFloatTarget"] });
+    const t = gpu.target({ w: 2, h: 1, format: "rgba16f", data: new Float32Array([0.5, 1, 2, 4, -1, 0.25, 8, 16]) });
+    expect(pxf(gpu, t, 0, 0)).toEqual([0.5, 1, 2, 4]);
+    expect(pxf(gpu, t, 1, 0)).toEqual([-1, 0.25, 8, 16]);
+    expect(gpu.gl.getError()).toBe(gpu.gl.NO_ERROR);
+  });
+
+  test("a sampled target holds float data for shaders without the float render extension, and cannot be drawn into or read back", () => {
+    const gpu = open();
+    gpu.caps.floatTarget = false; // as on a device without EXT_color_buffer_float
+    expect(() => gpu.target({ w: 2, h: 1, format: "rgba32f" })).toThrow(/cannot render to 32-bit float/);
+    const values = new Float32Array([1.5, -2.25, 3e-20, 7e7, -0.1, 0.2, 1e-12, 123456.789]);
+    const data = gpu.target({ w: 2, h: 1, format: "rgba32f", sampled: true, data: values });
+    expect(data.sampled).toBe(true);
+    expect(data.fbo).toBeNull();
+    // Each value comes out exactly: its 32 bits, split into four bytes, through an 8-bit target.
+    const BITS = `uniform sampler2D uData;
+      out vec4 fragColor;
+      void main() {
+        ivec2 p = ivec2(gl_FragCoord.xy);
+        uint b = floatBitsToUint(texelFetch(uData, ivec2(p.x / 4, 0), 0)[p.x % 4]);
+        fragColor = vec4(uvec4(b, b >> 8, b >> 16, b >> 24) & 255u) / 255.0;
+      }`;
+    const out = gpu.target({ w: 8, h: 1 });
+    gpu.draw(gpu.program("bits", BITS, { glsl: 300 }), { uData: data }, out);
+    const bytes = new Uint8Array(32);
+    gpu.readback(out, bytes);
+    expect([...new Float32Array(bytes.buffer)]).toEqual([...values]);
+    const later = new Float32Array([9, 8, 7, 6]);
+    gpu.upload(data, later, { x: 1, y: 0, w: 1, h: 1 });
+    gpu.draw(gpu.program("bits", BITS, { glsl: 300 }), { uData: data }, out);
+    gpu.readback(out, bytes);
+    expect([...new Float32Array(bytes.buffer)]).toEqual([...values.subarray(0, 4), ...later]);
+    expect(() => gpu.readback(data, new Float32Array(8))).toThrow(/sampled/);
+    expect(() => gpu.readbackAsync(data)).toThrow(/sampled/);
+    expect(gpu.gl.getError()).toBe(gpu.gl.NO_ERROR);
   });
 
   test("an open read-back handle is lost with the context; a new one works after the restore", async () => {

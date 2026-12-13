@@ -86,6 +86,7 @@ export function enableExtensions(gl, version) {
       colorBufferFloat: get("EXT_color_buffer_float"),
       colorBufferHalfFloat: get("EXT_color_buffer_half_float"),
       floatLinear: get("OES_texture_float_linear"),
+      floatBlend: get("EXT_float_blend"),
       loseContext: get("WEBGL_lose_context"),
     };
   }
@@ -107,11 +108,15 @@ function capsOf(gl, version) {
   let halfFloatTarget;
   let linearHalf;
   let instancing;
+  let floatBlend = false;
   if (version === 2) {
     floatTarget = Boolean(ext.colorBufferFloat) && renderable(gl, gl.RGBA32F, gl.FLOAT);
     halfFloatTarget = Boolean(ext.colorBufferFloat || ext.colorBufferHalfFloat) && renderable(gl, gl.RGBA16F, gl.HALF_FLOAT);
     linearHalf = true; // half-float textures are filterable in core WebGL 2
     instancing = true;
+    // Blending into a 32-bit float target: without EXT_float_blend, WebGL 2 refuses such a draw. Only asked for on
+    // WebGL 2, where the modules that add points into float targets run (the chaos game, the fern).
+    floatBlend = Boolean(ext.floatBlend) && floatTarget;
   } else {
     floatTarget = Boolean(ext.floatTexture && ext.colorBufferFloat) && renderable(gl, gl.RGBA, gl.FLOAT);
     halfFloatTarget = Boolean(ext.halfFloat && ext.colorBufferHalfFloat) && renderable(gl, gl.RGBA, ext.halfFloat.HALF_FLOAT_OES);
@@ -120,8 +125,13 @@ function capsOf(gl, version) {
   }
   let renderer = "";
   try {
-    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-    renderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    // Firefox gives the real name as RENDERER, and warns that WEBGL_debug_renderer_info is deprecated whenever a page
+    // asks for it. Chrome and Safari give the fixed "WebKit WebGL" and keep the real name behind the extension.
+    renderer = String(gl.getParameter(gl.RENDERER));
+    if (renderer === "WebKit WebGL") {
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      if (dbg) renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL));
+    }
   } catch {
     /* the renderer name is for the measurements only */
   }
@@ -134,6 +144,7 @@ function capsOf(gl, version) {
     halfFloatTarget,
     linearHalf,
     linearFloat: Boolean(ext.floatLinear),
+    floatBlend,
     instancing,
     maxTexture: gl.getParameter(gl.MAX_TEXTURE_SIZE),
     renderer,
@@ -173,7 +184,7 @@ function readBase(forced) {
 
 /**
  * What this browser can do: { ok, version, floatTarget, halfFloatTarget, linearHalf, linearFloat,
- * instancing, maxTexture, renderer }. `ok` is true when a context could be made and every name in
+ * floatBlend, instancing, maxTexture, renderer }. `ok` is true when a context could be made and every name in
  * `need` is true. Cached for the page, per (forced version, need).
  */
 export function probeGpu({ need = [] } = {}) {
@@ -186,7 +197,7 @@ export function probeGpu({ need = [] } = {}) {
   const base = baseCache.get(baseKey);
   const result = base
     ? { ...base, ok: need.every((n) => base[n] === true), missing: need.filter((n) => base[n] !== true) }
-    : { ok: false, version: 0, webgl2: false, floatTarget: false, halfFloatTarget: false, linearHalf: false, linearFloat: false, instancing: false, maxTexture: 0, renderer: "", missing: need };
+    : { ok: false, version: 0, webgl2: false, floatTarget: false, halfFloatTarget: false, linearHalf: false, linearFloat: false, floatBlend: false, instancing: false, maxTexture: 0, renderer: "", missing: need };
   resultCache.set(key, result);
   return result;
 }

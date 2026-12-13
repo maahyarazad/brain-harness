@@ -107,7 +107,7 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
       draw(copy, { uTex: source }, subject); // resamples, so the picture survives a new size
     }
     gl.deleteTexture(old.texture);
-    gl.deleteFramebuffer(old.fbo);
+    if (old.fbo) gl.deleteFramebuffer(old.fbo);
   }
 
   function upload(target, data, region) {
@@ -122,6 +122,7 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
 
   /** Reads pixels into `out`. `target` may be `{ w, h, fbo: null }` to read the canvas. */
   function readback(target, out, region) {
+    if (target.sampled) throw new Error("A sampled target has no framebuffer to read back.");
     if (core.lost || core.disposed) return out;
     const type = target.info ? target.info.readType : gl.UNSIGNED_BYTE;
     if (type === null) throw new Error("Reading a half-float target needs WebGL 2.");
@@ -139,17 +140,27 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
 
+  /**
+   * A pixel-pack buffer of `bytes` from the pool (or a new one), given new, empty storage and left bound to
+   * PIXEL_PACK_BUFFER, for readbackAsync to write and fence at once.
+   *
+   * Chrome keeps a shadow copy of a READ-usage buffer from each fence after the buffer was written, and counts
+   * bufferData as a write. A buffer written again while it still holds a copy logs "READ-usage buffer was written, then
+   * fenced, but written again before being read back" on every read-back, until the console stops with "too many
+   * errors". New storage drops the copy, and must come right before the write: given when the buffer went back to the
+   * pool, it would be copied by the fence of the next read-back started in the same frame. The usage stays STREAM_READ,
+   * as the WebGL 2 specification advises for buffers that are read back, and as Firefox expects
+   * (specs/006-sync-audio-visual contracts/gpu-toolkit-webgl2.md §4).
+   */
   function takePixelBuffer(bytes) {
     if (pboGen !== core.gen) {
       pboPool.clear(); // buffers made before a context loss died with it
       pboGen = core.gen;
     }
     const free = pboPool.get(bytes);
-    if (free && free.length) return free.pop();
-    const buf = gl.createBuffer();
+    const buf = free && free.length ? free.pop() : gl.createBuffer();
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf);
     gl.bufferData(gl.PIXEL_PACK_BUFFER, bytes, gl.STREAM_READ);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     return buf;
   }
 
@@ -166,6 +177,7 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
    */
   function readbackAsync(target, region) {
     if (core.version !== 2) throw new Error("Asynchronous read-back needs WebGL 2.");
+    if (target.sampled) throw new Error("A sampled target has no framebuffer to read back.");
     const r = region ?? { x: 0, y: 0, w: target.w, h: target.h };
     const type = target.info ? target.info.readType : gl.UNSIGNED_BYTE;
     const ArrayType = target.info ? target.info.Array : Uint8Array;
@@ -178,9 +190,8 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
       return handle;
     }
     const gen = core.gen;
-    const buf = takePixelBuffer(bytes);
     gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo ?? null);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf);
+    const buf = takePixelBuffer(bytes); // bound to PIXEL_PACK_BUFFER
     gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
     gl.readPixels(r.x, r.y, r.w, r.h, gl.RGBA, type, 0);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
