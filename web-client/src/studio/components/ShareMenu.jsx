@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { encodeConfig, buildShareUrl } from "../core/shareLink.js";
 import { downloadPng, exportSaved, downloadBlob } from "../core/exportFile.js";
 import { canRecordVideo, startRecording, videoFilename } from "../core/videoRecorder.js";
+import Icon from "./Icon.jsx";
 
 const MAX_SECONDS = 60;
 
@@ -103,19 +104,25 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
 
   return (
     <div className="share" role="group" aria-label="Share and export">
-      <button type="button" className="btn" onClick={copyLink}>
+      <button type="button" className="btn tool-btn" onClick={copyLink}>
+        <Icon name="link" />
         Copy link
       </button>
-      <button type="button" className="btn" onClick={() => canvasRef.current && downloadPng(canvasRef.current, vizId)}>
+      <button type="button" className="btn tool-btn" onClick={() => canvasRef.current && downloadPng(canvasRef.current, vizId)}>
+        <Icon name="image" />
         Download image
       </button>
-      <button type="button" className="btn" onClick={() => exportSaved([{ name, config }])}>
+      <button type="button" className="btn tool-btn" onClick={() => exportSaved([{ name, config }])}>
+        <Icon name="settings" />
         Export settings
       </button>
       {canRecord && (
-        <button type="button" className="btn" aria-pressed={elapsed !== null} onClick={toggleRecording}>
+        <button type="button" className={`btn tool-btn${elapsed !== null ? " recording" : ""}`} aria-pressed={elapsed !== null} onClick={toggleRecording}>
           {elapsed === null ? (
-            "Record video"
+            <>
+              <Icon name="record" />
+              Record video
+            </>
           ) : (
             <>
               <span className="rec-dot" aria-hidden="true" />

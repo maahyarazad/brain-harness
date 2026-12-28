@@ -680,10 +680,13 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const zoomSweeping = sweepingKeys.has("view");
   const interactionHint = module?.interactive ? `${entry.name}. Interactive: see How it works for controls.` : entry.name;
 
+  const showPlayback = Boolean(module) && (module.animated || Boolean(config?.values?.sweep));
+  const showActions = module?.actions?.length > 0;
+
   return (
     <div className="viewer">
       <div className="viewer-toolbar">
-        <button type="button" className="btn" onClick={onBack}>
+        <button type="button" className="btn btn-quiet back-btn" onClick={onBack}>
           ← Catalog
         </button>
         <h2>
@@ -693,7 +696,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         <span className="spacer" />
         {ready && !unsupported && (
           <>
-            <button type="button" className="btn btn-primary" onClick={() => setSaveOpen(true)}>
+            <button type="button" className="btn btn-primary save-btn" onClick={() => setSaveOpen(true)}>
               Save
             </button>
             <ShareMenu
@@ -786,21 +789,29 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
               </div>
             )}
           </div>
-          {ready && !unsupported && (module.animated || config.values.sweep) && (
-            <PlaybackBar
-              playing={playing}
-              speed={speed}
-              onPlay={onPlay}
-              onPause={onPause}
-              onStep={onStep}
-              onSpeed={onSpeed}
-              onReset={module.animated ? onRestartInstance : undefined}
-            />
+          {/* The controls under the picture: playback, then the module's own actions (Microphone, Burst…), in one bar. */}
+          {ready && !unsupported && (showPlayback || showActions) && (
+            <div className="control-bar">
+              {showPlayback && (
+                <PlaybackBar
+                  playing={playing}
+                  speed={speed}
+                  onPlay={onPlay}
+                  onPause={onPause}
+                  onStep={onStep}
+                  onSpeed={onSpeed}
+                  onReset={module.animated ? onRestartInstance : undefined}
+                />
+              )}
+              {showActions && <ActionBar actions={module.actions} onAction={onAction} />}
+            </div>
           )}
           <DetailsReadout store={controlsDetailsStore} />
-          {ready && !unsupported && module.actions?.length > 0 && <ActionBar actions={module.actions} onAction={onAction} />}
-          <div className="viewer-status" aria-live="polite">
-            {notice && <p className="studio-notice">{notice}</p>}
+          <div className="viewer-status">
+            {/* Only the notices are announced; the counters change too often to be read out. */}
+            <div className="viewer-notice" aria-live="polite">
+              {notice && <p className="studio-notice">{notice}</p>}
+            </div>
             <StatsReadout store={statsStore} />
           </div>
           <DetailsReadout store={detailsStore} />

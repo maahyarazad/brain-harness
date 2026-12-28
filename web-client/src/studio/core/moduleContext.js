@@ -45,13 +45,20 @@ export function createModuleContext({
     reportNotice: (text) => !disposed && onNotice(text),
     reportStats: (stats) => !disposed && onStats(stats),
     /**
-     * Extra details shown as their own small panel: `{ title, stats, slot }`. `slot` is "status" (below the
-     * status line, the default) or "controls" (directly below the playback controls). A null value shows a dash;
-     * null for the whole thing (`reportDetails(null, slot)`) clears the values (the panel stays, with dashes)
-     * (specs/006-sync-audio-visual: the audio controller's Microphone and Analysis panels).
+     * Extra details shown as their own small panel: `{ title, note, stats, slot }`. `note` (optional) is one line
+     * under the title that says what the numbers are. `slot` is "status" (below the status line, the default) or
+     * "controls" (directly below the playback controls). A null value shows a dash; null for the whole thing
+     * (`reportDetails(null, slot)`) clears the values (the panel stays, with dashes) (specs/006-sync-audio-visual:
+     * the audio controller's Microphone and WebSocket panels). `title` and `note` are not stat names.
      */
     reportDetails: (details, slot = details?.slot ?? "status") =>
-      !disposed && onDetails(details && typeof details.title === "string" ? { title: details.title, ...details.stats } : null, slot === "controls" ? "controls" : "status"),
+      !disposed &&
+      onDetails(
+        details && typeof details.title === "string"
+          ? { title: details.title, ...(typeof details.note === "string" ? { note: details.note } : {}), ...details.stats }
+          : null,
+        slot === "controls" ? "controls" : "status"
+      ),
     setView: (view) => !disposed && onView(view),
     setInput: (input) => !disposed && onInput(input),
     setValues: (values) => !disposed && onValues(values),

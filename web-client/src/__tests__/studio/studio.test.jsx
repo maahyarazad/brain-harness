@@ -53,7 +53,10 @@ test("Sync Audio Visual is the first section and the first category filter, abov
   const headings = [...document.querySelectorAll(".catalog-section h2")].map((h) => h.textContent);
   expect(headings[0]).toBe("Sync Audio Visual");
   expect(headings.indexOf("Sync Audio Visual")).toBeLessThan(headings.indexOf("Simulation and emergence"));
-  const chips = within(screen.getByRole("group", { name: "Category" })).getAllByRole("button").map((b) => b.textContent);
+  // Each category button shows its name, then how many visualizations it holds (not part of its accessible name).
+  const chips = within(screen.getByRole("group", { name: "Category" }))
+    .getAllByRole("button")
+    .map((b) => b.querySelector(".chip-label").textContent);
   expect(chips.slice(0, 3)).toEqual(["All", "Sync Audio Visual", "Simulation and emergence"]);
   const section = screen.getByRole("heading", { name: "Sync Audio Visual" }).closest("section");
   expect(within(section).getByText("Audio-reactive fluid")).toBeInTheDocument();

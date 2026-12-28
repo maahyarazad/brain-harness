@@ -10,6 +10,8 @@ import {
   NO_SOURCE,
   SOURCE_TITLE,
   CONNECTION_TITLE,
+  SOURCE_NOTE,
+  CONNECTION_NOTE,
   NOT_CONNECTED,
   SKIPPED_NOTE,
   NO_DATA_NOTE,
@@ -253,11 +255,20 @@ describe("the two panels", () => {
   test("before any session: the Microphone panel says to press Microphone, and the WebSocket panel 'not connected'", () => {
     const { ctx } = setup();
     expect(CONNECTION_TITLE).toBe("WebSocket /fft (PCM)");
-    expect(panel(ctx, SOURCE_TITLE)).toEqual({ slot: "controls", title: SOURCE_TITLE, stats: { source: NO_SOURCE, latencyMs: null, bass: null, mid: null, treble: null, framesPerSecond: null } });
+    expect(panel(ctx, SOURCE_TITLE)).toEqual({
+      slot: "controls",
+      title: SOURCE_TITLE,
+      note: SOURCE_NOTE,
+      stats: { source: NO_SOURCE, latencyMs: null, bass: null, mid: null, treble: null, framesPerSecond: null },
+    });
     expect(panel(ctx, CONNECTION_TITLE)).toEqual({
       title: CONNECTION_TITLE,
+      note: CONNECTION_NOTE,
       stats: { connection: NOT_CONNECTED, requestsSent: null, responsesReceived: null, waiting: null, waitingMs: null, dropped: null },
     });
+    // Each panel says in one line what its numbers are.
+    expect(SOURCE_NOTE).toMatch(/0 to 1/);
+    expect(CONNECTION_NOTE).toMatch(/server/);
   });
 
   test("while listening: the levels the visualization gives, the latency, and the requests and responses on /fft", () => {

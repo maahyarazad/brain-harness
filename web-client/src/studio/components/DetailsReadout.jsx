@@ -1,60 +1,38 @@
-import { memo, useMemo, useRef, useSyncExternalStore } from "react";
-import { statLabel, statValue } from "./StatsReadout.jsx";
+import { memo, useRef, useSyncExternalStore } from "react";
+import { MetricTiles, metricFields } from "./MetricTiles.jsx";
 
 /**
- * A module's extra details (ctx.reportDetails), shown as their own small panel below the viewer's status line:
- * for example the Sync Audio Visual "Analysis" panel: which engine analyses the sound, and how many spectra each made
- * (specs/006-sync-audio-visual, audio/audioController.js).
+ * A module's extra details (ctx.reportDetails), shown as their own panel: a title, an optional one-line note that
+ * says what the numbers are, and the values as tiles. For example the Sync Audio Visual "Microphone" panel under the
+ * playback controls and its "WebSocket /fft (PCM)" panel below the status line (specs/006-sync-audio-visual,
+ * audio/audioController.js).
  *
- * The labels are static: a header row rendered once from the fields the module reports, and never re-rendered
- * while the values change (DetailsLabels is memoized on the field list). Each update only loops over the values
- * and rewrites the value cells under them. The table's columns have fixed widths, so a value getting longer or
- * shorter never moves a label. The panel subscribes to its own store, so updates redraw only the values; it is
- * not a live region, as it can change several times a second.
+ * The labels are static: the fields are laid out once for a title and a set of names and kept while the values
+ * change, so only the values are rewritten (see MetricTiles). The panel subscribes to its own store, so updates
+ * redraw only this panel; it is not a live region, as it can change several times a second.
  *
- * Once a module has shown details the panel stays: when they are cleared (null, or while the instance
- * restarts) every value shows a dash. A module that never reports details gets no panel.
+ * Once a module has shown details the panel stays: when they are cleared (null, or while the instance restarts)
+ * every value shows a dash. A module that never reports details gets no panel.
  */
-
-const DetailsLabels = memo(function DetailsLabels({ keys }) {
-  return (
-    <thead>
-      <tr>
-        {keys.map((k) => (
-          <th key={k} scope="col">
-            {statLabel(k)}
-          </th>
-        ))}
-      </tr>
-    </thead>
-  );
-});
-
 function DetailsReadout({ store }) {
   const value = useSyncExternalStore(store.subscribe, store.get);
   const shape = useRef(null);
   if (value) {
-    const keys = Object.keys(value).filter((k) => k !== "title");
-    const changed = !shape.current || shape.current.title !== value.title || shape.current.keys.join("|") !== keys.join("|");
-    if (changed) shape.current = { title: value.title, keys };
+    const keys = Object.keys(value).filter((k) => k !== "title" && k !== "note");
+    const note = typeof value.note === "string" ? value.note : null;
+    const s = shape.current;
+    const changed = !s || s.title !== value.title || s.note !== note || s.keys.join("|") !== keys.join("|");
+    if (changed) shape.current = { title: value.title, note, keys, fields: metricFields(keys, value) };
   }
-  const fields = shape.current;
-  // The same array for as long as the fields stay the same, so the label row never re-renders.
-  const keys = useMemo(() => fields?.keys ?? [], [fields]);
-  if (!fields) return null;
+  const s = shape.current;
+  if (!s) return null;
   return (
-    <section className="viewer-details" aria-label={fields.title}>
-      <h3>{fields.title}</h3>
-      <table className="details-table">
-        <DetailsLabels keys={keys} />
-        <tbody>
-          <tr>
-            {keys.map((k) => (
-              <td key={k}>{statValue(value ? value[k] : null)}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+    <section className="viewer-details" aria-label={s.title}>
+      <div className="metrics-head">
+        <h3>{s.title}</h3>
+        {s.note && <p className="metrics-note">{s.note}</p>}
+      </div>
+      <MetricTiles fields={s.fields} values={value} />
     </section>
   );
 }

@@ -61,20 +61,9 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
   }, []);
   const exportOne = useCallback((r) => exportSaved([r]), []);
 
-  if (!items.length && !showEmpty && !message) {
-    return (
-      <section className="mine mine-empty" aria-labelledby="mine-heading">
-        <h2 id="mine-heading">My visualizations</h2>
-        <p className="muted">
-          Nothing saved yet. Open a visualization, tune it, and press Save.{" "}
-          <button type="button" className="linklike" onClick={() => fileRef.current?.click()}>
-            Import a file
-          </button>
-        </p>
-        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={onImport} />
-      </section>
-    );
-  }
+  // On the catalog, nothing saved means no section: the header's "My visualizations" page explains saving and
+  // offers Import.
+  if (!items.length && !showEmpty && !message) return null;
 
   return (
     <section className="mine" aria-labelledby="mine-heading">
@@ -98,7 +87,12 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
           {message}
         </p>
       )}
-      {!items.length && <p className="muted">Nothing saved yet.</p>}
+      {!items.length && (
+        <p className="mine-empty">
+          <strong>Nothing saved yet.</strong> Open a visualization, change its settings, and press Save. Saved
+          visualizations stay in this browser. To bring them from another one, use Export there and Import here.
+        </p>
+      )}
       <ul className="mine-list">
         {items.map((r) => (
           <SavedRow

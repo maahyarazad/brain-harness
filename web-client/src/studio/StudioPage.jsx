@@ -16,34 +16,36 @@ function parse(path) {
   return { kind: "viz", id: decodeURIComponent(sub) };
 }
 
-/** The title bar. Memoized: it changes only with the motion preference. */
-const StudioHeader = memo(function StudioHeader({ reducedMotion, onMotionChange, navigate }) {
+/**
+ * The title bar: the site's name, the studio's two pages (the current one marked), and the motion preference.
+ * Memoized: it changes only with the current page and the motion preference.
+ */
+const StudioHeader = memo(function StudioHeader({ current, reducedMotion, onMotionChange, navigate }) {
+  // A plain click stays in the page; a click with a modifier (new tab, new window) is left to the browser.
+  const go = (to) => (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(to);
+  };
   return (
-    <div className="studio-header">
-      <h1>
-        <a
-          href="/studio"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("/studio");
-          }}
-        >
-          <img className="app-logo" src={LOGO_PATH} alt="" width={32} height={32} />
-          {APP_NAME}
+    <header className="studio-header">
+      <div className="brand">
+        <h1>
+          <a href="/studio" onClick={go("/studio")}>
+            <img className="app-logo" src={LOGO_PATH} alt="" width={32} height={32} />
+            {APP_NAME}
+          </a>
+        </h1>
+        <span className="app-byline">by {AUTHOR}</span>
+      </div>
+      <nav className="studio-nav" aria-label="Studio">
+        <a href="/studio" aria-current={current === "catalog" ? "page" : undefined} onClick={go("/studio")}>
+          Catalog
         </a>
-      </h1>
-      <span className="app-byline">by {AUTHOR}</span>
-      <span className="spacer" />
-      <a
-        href="/studio?view=mine"
-        className="btn"
-        onClick={(e) => {
-          e.preventDefault();
-          navigate("/studio?view=mine");
-        }}
-      >
-        My visualizations
-      </a>
+        <a href="/studio?view=mine" aria-current={current === "mine" ? "page" : undefined} onClick={go("/studio?view=mine")}>
+          My visualizations
+        </a>
+      </nav>
       <label className="motion">
         <span>Motion</span>
         <select value={reducedMotion} onChange={(e) => onMotionChange(e.target.value)}>
@@ -52,7 +54,7 @@ const StudioHeader = memo(function StudioHeader({ reducedMotion, onMotionChange,
           <option value="off">Full</option>
         </select>
       </label>
-    </div>
+    </header>
   );
 });
 
@@ -162,7 +164,7 @@ export default function StudioPage({ active }) {
         <>
           <div className="viewer-toolbar">
             <a
-              className="btn"
+              className="btn btn-quiet back-btn"
               href="/studio"
               aria-label="Back to catalog"
               onClick={(e) => {
@@ -190,9 +192,12 @@ export default function StudioPage({ active }) {
       );
   }
 
+  // The header marks the page it links to: the catalog, or My visualizations (a viewer is neither).
+  const current = route.kind === "saved" || (route.kind === "viz" && findEntry(route.id)) ? null : view === "mine" ? "mine" : "catalog";
+
   return (
     <div className="studio">
-      <StudioHeader reducedMotion={prefs.reducedMotion} onMotionChange={onMotionChange} navigate={navigate} />
+      <StudioHeader current={current} reducedMotion={prefs.reducedMotion} onMotionChange={onMotionChange} navigate={navigate} />
       <main>{body}</main>
     </div>
   );
