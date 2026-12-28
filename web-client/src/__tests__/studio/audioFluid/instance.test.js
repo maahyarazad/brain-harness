@@ -1,9 +1,10 @@
 // The audio-reactive fluid instance with a fake fluid and the real controller over a fake session
-// (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §4; revised 2026-12-12, task T100). The session,
-// actions, messages and panels are the controller's (audioController.test.js); this file keeps what is the fluid's.
+// (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §4; revised 2026-12-12, task T100, and 2026-12-13,
+// task T165: the server analyses again, so there is nothing to pump). The session, actions, messages and panels are
+// the controller's (audioController.test.js); this file keeps what is the fluid's.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createAudioFluidInstance, colorAtFor, DEMO_STRENGTH, FLUID_VALUES } from "../../../studio/visualizations/audioFluid/instance.js";
-import { createAudioController, SOURCE_TITLE, ANALYSIS_TITLE } from "../../../studio/audio/audioController.js";
+import { createAudioController, SOURCE_TITLE, CONNECTION_TITLE } from "../../../studio/audio/audioController.js";
 import { paletteLut } from "../../../studio/core/palettes.js";
 import { createRng } from "../../../studio/core/rng.js";
 
@@ -33,7 +34,7 @@ function setup({ values = {} } = {}) {
       queue: [],
       latencyMs: 40,
       framesPerSecond: 86,
-      analysis: { engine: "cpu", reason: "no-gpu", analysed: 10, onGpu: 0, onCpu: 10, inFlight: 0, dropped: 0, takeovers: 0 },
+      requests: { sent: 12, received: 10, waiting: 2, dropped: 0 },
       store: null,
       start: vi.fn(),
       stop: vi.fn(function () {
@@ -42,7 +43,6 @@ function setup({ values = {} } = {}) {
       pause: vi.fn(),
       play: vi.fn(),
       retry: vi.fn(),
-      pump: vi.fn(),
       takeDue: vi.fn(function () {
         return this.queue.splice(0);
       }),
@@ -60,8 +60,8 @@ function setup({ values = {} } = {}) {
     clearMessage: vi.fn(),
     requestPlay: vi.fn(),
   };
-  const deps = { AudioContext: class {}, AudioWorkletNode: class {} };
-  const controller = createAudioController({ ctx, deps, createSession, readAddress: () => "" });
+  const deps = { AudioContext: class {}, AudioWorkletNode: class {}, WebSocket: class {} };
+  const controller = createAudioController({ ctx, deps, createSession });
   const inst = createAudioFluidInstance({ config: { values: { ...VALUES, ...values }, seed: 1 }, ctx, fluid, controller });
   return { inst, fluid, ctx, sessions, createSession, log, controller };
 }
@@ -103,7 +103,6 @@ describe("the microphone", () => {
     inst.step();
     inst.step(); // a second step in the same animation frame (speed 2×)
     expect(s.takeDue).toHaveBeenCalledTimes(1);
-    expect(s.pump).toHaveBeenCalledTimes(1);
     inst.render();
     inst.step();
     expect(s.takeDue).toHaveBeenCalledTimes(2);
@@ -111,12 +110,16 @@ describe("the microphone", () => {
     expect(log[0][0]).toBe("inject");
   });
 
-  test("a frame with no step (speed below 1×) still pumps the analysis in render()", () => {
-    const { inst, sessions } = setup();
+  test("frames that are due wait for the next step: a frame with no step (speed below 1×) takes none", () => {
+    const { inst, sessions, fluid } = setup();
     inst.action("mic");
+    sessions[0].queue.push(voice({ voiceOnset: true }));
     inst.render();
     inst.render();
-    expect(sessions[0].pump).toHaveBeenCalledTimes(2);
+    expect(sessions[0].takeDue).not.toHaveBeenCalled();
+    inst.step();
+    expect(sessions[0].takeDue).toHaveBeenCalledTimes(1);
+    expect(fluid.inject).toHaveBeenCalled();
   });
 
   test("loud sound that is not voice adds nothing", () => {
@@ -190,17 +193,19 @@ describe("the microphone", () => {
     expect(fluid.destroy).toHaveBeenCalled();
   });
 
-  test("the panels are the Microphone and Analysis panels, with the fluid's levels, about twice a second", () => {
+  test("the panels are the Microphone and WebSocket panels, with the fluid's levels, about twice a second", () => {
     const { inst, ctx } = setup();
     inst.action("mic");
     ctx.reportDetails.mockClear();
     for (let i = 0; i < 60; i++) frame(inst);
     const titles = ctx.reportDetails.mock.calls.map(([d]) => d.title);
     expect(titles.filter((t) => t === SOURCE_TITLE)).toHaveLength(2);
-    expect(titles.filter((t) => t === ANALYSIS_TITLE)).toHaveLength(2);
-    expect(titles).not.toContain("WebSocket /fft (PCM)");
+    expect(titles.filter((t) => t === CONNECTION_TITLE)).toHaveLength(2);
+    expect(titles).not.toContain("Analysis");
     const mic = ctx.reportDetails.mock.calls.filter(([d]) => d.title === SOURCE_TITLE).at(-1)[0].stats;
     expect(mic).toMatchObject({ source: "Microphone", latencyMs: 40, bass: expect.stringMatching(/^\d\.\d\d$/), framesPerSecond: 86 });
+    const ws = ctx.reportDetails.mock.calls.filter(([d]) => d.title === CONNECTION_TITLE).at(-1)[0].stats;
+    expect(ws).toMatchObject({ connection: "open", requestsSent: 12, responsesReceived: 10, waiting: 2 });
     expect(ctx.reportStats).not.toHaveBeenCalled();
   });
 });

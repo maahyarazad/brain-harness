@@ -37,15 +37,16 @@ describe("audio-fluid settings", () => {
     ]);
   });
 
-  test("the visitor-facing texts no longer mention the server or FFTW: the browser analyses on the graphics card (2026-12-12)", async () => {
+  test("the visitor-facing texts say the sound goes to this site's server, where FFTW analyses it (2026-12-13)", async () => {
     const m = await load();
     const entry = findEntry("audio-fluid");
     for (const text of [m.howItWorks, entry.summary]) {
-      expect(text).not.toMatch(/server/i);
-      expect(text).not.toMatch(/FFTW/);
+      expect(text).toMatch(/server/);
+      expect(text).toMatch(/FFTW/);
+      expect(text).not.toMatch(/graphics card/);
     }
-    expect(m.howItWorks).toMatch(/graphics card/);
-    expect(entry.summary).toMatch(/graphics card/);
+    expect(m.howItWorks).toMatch(/nothing is stored there/);
+    expect(m.howItWorks).not.toMatch(/nothing is sent/);
   });
 
   test("a share link carries only the palette and restores it", async () => {

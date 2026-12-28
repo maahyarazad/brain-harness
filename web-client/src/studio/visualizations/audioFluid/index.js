@@ -15,7 +15,7 @@ export default {
   name: "Audio-reactive fluid",
   howItWorks:
     "Press Microphone, allow access, and speak or sing: the fluid moves with your voice. " +
-    "Your browser splits the sound into frequencies 86 times a second, on your graphics card when it can; nothing is sent anywhere. " +
+    "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
     "Only voice moves the fluid: steady noise such as a fan or hum, hiss, and short sounds such as claps and taps are ignored, " +
     "and when you are quiet nothing is added, so the fluid settles and empties. " +
     "Low voices make surges of ink rise from the bottom as each word starts, the middle of the voice keeps a swirl turning, " +
@@ -49,9 +49,8 @@ export default {
     });
     if (!gpu) return createUnsupported(canvas, ctx);
     const fluid = createFluidInstance(canvas, gpu, withFluidValues(config), ctx, { opening: false });
-    // The analysis runs on the fluid's own context (the GLSL engine needs WebGL 2 with float targets; the CPU
-    // engine takes over otherwise, WebGL 1 included).
-    const controller = createAudioController({ ctx, analysisGpu: gpu });
+    // The sound is analysed on the server (/fft, research R31), so the controller needs no graphics context.
+    const controller = createAudioController({ ctx });
     inst = createAudioFluidInstance({ config, ctx, fluid, controller });
     return inst;
   },

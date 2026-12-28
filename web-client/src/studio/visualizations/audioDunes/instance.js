@@ -38,9 +38,8 @@ export function createDunesInstance({ config, ctx, renderer, controller, gpu = n
       ctx.requestRestart({ forceProcessor: true });
     },
     step() {
-      // The first step of an animation frame pumps the analysis and takes the frames due (or a demonstration frame);
-      // later steps in the same frame get none.
-      controller.pump();
+      // The first step of an animation frame takes the frames due (or a demonstration frame); later steps in the
+      // same frame get none.
       const { frames } = controller.takeFrames(cfg.values, cfg.seed);
       drive = mapping.step(frames);
       camera.advance(drive, C.DT);
@@ -48,7 +47,6 @@ export function createDunesInstance({ config, ctx, renderer, controller, gpu = n
       renderer.step(camera, drive);
     },
     render() {
-      controller.pump(); // for a frame with no step (speed below 1×); does nothing if a step pumped
       renderer.render(camera, motes);
       if (++renders % READOUT_EVERY === 0) controller.report({ levels: mapping.levels });
       controller.endFrame();

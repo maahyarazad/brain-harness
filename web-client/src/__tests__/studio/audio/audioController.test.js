@@ -1,5 +1,6 @@
-// specs/006-sync-audio-visual/contracts/audio-client.md § audioController.js (task T099): the actions, session
-// lifecycle, messages, notices, Download data and the two panels both Sync Audio Visual visualizations share.
+// specs/006-sync-audio-visual/contracts/audio-client.md § audioController.js (task T099; revised 2026-12-13, task
+// T162): the actions, session lifecycle, messages, notices, Download data and the two panels both Sync Audio Visual
+// visualizations share. The second panel is the /fft connection's again: requests sent and responses received.
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("../../../studio/core/exportFile.js", async (importOriginal) => ({ ...(await importOriginal()), downloadBlob: vi.fn() }));
@@ -8,8 +9,8 @@ import {
   createAudioController,
   NO_SOURCE,
   SOURCE_TITLE,
-  ANALYSIS_TITLE,
-  NOT_STARTED,
+  CONNECTION_TITLE,
+  NOT_CONNECTED,
   SKIPPED_NOTE,
   NO_DATA_NOTE,
   GESTURE_TEXT,
@@ -19,10 +20,10 @@ import { messageFor } from "../../../studio/audio/messages.js";
 import { createFeatureStore } from "../../../studio/audio/featureStore.js";
 import { demoFrame } from "../../../studio/audio/demo.js";
 
-const ANALYSIS = { engine: "gpu", reason: null, analysed: 120, onGpu: 118, onCpu: 2, inFlight: 1, dropped: 0, takeovers: 1 };
+const REQUESTS = { sent: 120, received: 114, waiting: 6, dropped: 0 };
 const frame = (o = {}) => ({ timestamp: 0, spectrum: new Array(32).fill(0.5), bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, voice: 0.8, voiceActive: true, voiceOnset: false, ...o });
 
-function setup({ supported = true, address = "", analysis = ANALYSIS, now } = {}) {
+function setup({ supported = true, requests = REQUESTS, now } = {}) {
   const sessions = [];
   const createSession = vi.fn((opts) => {
     const s = {
@@ -33,7 +34,7 @@ function setup({ supported = true, address = "", analysis = ANALYSIS, now } = {}
       queue: [],
       latencyMs: 42,
       framesPerSecond: 86,
-      analysis,
+      requests,
       store: null,
       start: vi.fn(),
       stop: vi.fn(function () {
@@ -42,7 +43,6 @@ function setup({ supported = true, address = "", analysis = ANALYSIS, now } = {}
       pause: vi.fn(),
       play: vi.fn(),
       retry: vi.fn(),
-      pump: vi.fn(),
       takeDue: vi.fn(function () {
         return this.queue.splice(0);
       }),
@@ -57,11 +57,10 @@ function setup({ supported = true, address = "", analysis = ANALYSIS, now } = {}
     clearMessage: vi.fn(),
     requestPlay: vi.fn(),
   };
-  const deps = supported ? { AudioContext: class {}, AudioWorkletNode: class {} } : { AudioContext: class {} };
+  const deps = supported ? { AudioContext: class {}, AudioWorkletNode: class {}, WebSocket: class {} } : { AudioContext: class {} };
   const onSourceChange = vi.fn();
-  const gpu = { name: "the visualization's GL context" };
-  const c = createAudioController({ ctx, deps, createSession, analysisGpu: gpu, readAddress: () => address, now, onSourceChange });
-  return { c, ctx, sessions, createSession, gpu, onSourceChange };
+  const c = createAudioController({ ctx, deps, createSession, now, onSourceChange });
+  return { c, ctx, sessions, createSession, deps, onSourceChange };
 }
 
 const panel = (ctx, title) => ctx.reportDetails.mock.calls.filter(([d]) => d?.title === title).at(-1)?.[0];
@@ -69,23 +68,18 @@ const panel = (ctx, title) => ctx.reportDetails.mock.calls.filter(([d]) => d?.ti
 afterEach(() => vi.clearAllMocks());
 
 describe("actions", () => {
-  test("Microphone starts a microphone session on the visualization's GL context and asks the studio to play", () => {
-    const { c, sessions, ctx, gpu, onSourceChange } = setup();
+  test("Microphone starts a microphone session with the browser deps, and asks the studio to play", () => {
+    const { c, sessions, ctx, deps, onSourceChange } = setup();
     c.action("mic");
     expect(sessions).toHaveLength(1);
-    expect(sessions[0].opts).toMatchObject({ kind: "mic", analysisGpu: gpu, force: "auto" });
+    expect(sessions[0].opts).toMatchObject({ kind: "mic", deps });
+    expect(Object.keys(sessions[0].opts).sort()).toEqual(["deps", "kind", "onDrop", "onState"]);
     expect(sessions[0].start).toHaveBeenCalled();
     expect(ctx.requestPlay).toHaveBeenCalled();
     expect(onSourceChange).toHaveBeenCalled();
     expect(c.active).toBe(true);
     c.action("file"); // there is no other source
     expect(sessions).toHaveLength(1);
-  });
-
-  test("?fft=cpu in the address forces the CPU engine", () => {
-    const { c, sessions } = setup({ address: "?seed=4&fft=cpu" });
-    c.action("mic");
-    expect(sessions[0].opts.force).toBe("cpu");
   });
 
   test("Microphone again replaces the session; Stop stops it", () => {
@@ -96,6 +90,13 @@ describe("actions", () => {
     c.action("stop");
     expect(sessions[1].stop).toHaveBeenCalled();
     expect(c.active).toBe(false);
+  });
+
+  test("a session that is connecting counts as active", () => {
+    const { c, sessions } = setup();
+    c.action("mic");
+    sessions[0].state = "connecting";
+    expect(c.active).toBe(true);
   });
 
   test("the studio's Pause and Play reach the session, only while it is active", () => {
@@ -120,29 +121,32 @@ describe("actions", () => {
 });
 
 describe("frames, once per animation frame", () => {
-  test("a playing session's due frames are taken once until endFrame(); pump() too", () => {
+  test("a playing session's due frames are taken once until endFrame()", () => {
     const { c, sessions } = setup();
     c.action("mic");
     const s = sessions[0];
     s.queue.push(frame());
-    c.pump();
     expect(c.takeFrames({}, 1)).toEqual({ frames: [frame()], demo: false });
-    c.pump();
     expect(c.takeFrames({}, 1)).toEqual({ frames: [], demo: false }); // a second step in the same frame
-    expect(s.pump).toHaveBeenCalledTimes(1);
     expect(s.takeDue).toHaveBeenCalledTimes(1);
     c.endFrame();
-    c.pump();
     c.takeFrames({}, 1);
-    expect(s.pump).toHaveBeenCalledTimes(2);
     expect(s.takeDue).toHaveBeenCalledTimes(2);
   });
 
-  test("a paused session gives no frames", () => {
+  test("there is nothing to pump: the server analyses, and spectra arrive on their own", () => {
+    const { c } = setup();
+    expect(c.pump).toBeUndefined();
+  });
+
+  test("a paused or connecting session gives no frames", () => {
     const { c, sessions } = setup();
     c.action("mic");
-    sessions[0].state = "paused";
     sessions[0].queue.push(frame());
+    sessions[0].state = "paused";
+    expect(c.takeFrames({}, 1).frames).toEqual([]);
+    c.endFrame();
+    sessions[0].state = "connecting";
     expect(c.takeFrames({}, 1).frames).toEqual([]);
   });
 
@@ -171,11 +175,22 @@ describe("messages and notices", () => {
     expect(ctx.clearMessage).toHaveBeenCalled();
   });
 
-  test("a failure that retrying cannot fix has no button", () => {
+  test.each(["unreachable", "busy", "lost"])("the server's failure %s shows its message with Try again", (code) => {
     const { c, sessions, ctx } = setup();
     c.action("mic");
-    sessions[0].opts.onState("failed", { error: { code: "mic-insecure" } });
-    expect(ctx.showMessage.mock.calls.at(-1)[0]).toEqual({ text: messageFor("mic-insecure").text });
+    sessions[0].opts.onState("failed", { error: { code } });
+    const msg = ctx.showMessage.mock.calls.at(-1)[0];
+    expect(msg).toMatchObject({ text: messageFor(code).text, actionLabel: "Try again" });
+    msg.onAction();
+    expect(ctx.requestPlay).toHaveBeenCalled();
+    expect(sessions[0].retry).toHaveBeenCalled();
+  });
+
+  test.each(["mic-insecure", "refused"])("a failure that retrying cannot fix (%s) has no button", (code) => {
+    const { c, sessions, ctx } = setup();
+    c.action("mic");
+    sessions[0].opts.onState("failed", { error: { code } });
+    expect(ctx.showMessage.mock.calls.at(-1)[0]).toEqual({ text: messageFor(code).text });
   });
 
   test("a browser waiting for a click shows a Play button that plays", () => {
@@ -188,16 +203,16 @@ describe("messages and notices", () => {
     expect(sessions[0].play).toHaveBeenCalled();
   });
 
-  test("dropped audio shows a short note at most once every 10 s", () => {
+  test("the server's drop notices show a short note at most once every 10 s", () => {
     let t = 0;
     const { c, sessions, ctx } = setup({ now: () => t });
     c.action("mic");
-    sessions[0].opts.onDrop({ frames: 1 });
-    sessions[0].opts.onDrop({ frames: 1 });
+    sessions[0].opts.onDrop({ type: "drop", where: "output", frames: 3 });
+    sessions[0].opts.onDrop({ type: "drop", where: "input", bytes: 2048 });
     t = 9000;
-    sessions[0].opts.onDrop({ frames: 1 });
+    sessions[0].opts.onDrop({ type: "drop", where: "output", frames: 1 });
     t = 10001;
-    sessions[0].opts.onDrop({ frames: 1 });
+    sessions[0].opts.onDrop({ type: "drop", where: "output", frames: 1 });
     expect(ctx.reportNotice.mock.calls.filter(([m]) => m === SKIPPED_NOTE)).toHaveLength(2);
   });
 
@@ -223,7 +238,7 @@ describe("Download data", () => {
     const { c, sessions } = setup();
     c.action("mic");
     const store = createFeatureStore({ sampleRate: 44100, fftSize: 1024, hopSize: 512, source: { kind: "mic", label: "Microphone" } });
-    store.append(frame(), "gpu");
+    store.append(frame());
     sessions[0].store = store;
     c.action("stop");
     c.action("download");
@@ -235,43 +250,71 @@ describe("Download data", () => {
 });
 
 describe("the two panels", () => {
-  test("before any session: the Microphone panel says to press Microphone, and the Analysis panel 'not started'", () => {
+  test("before any session: the Microphone panel says to press Microphone, and the WebSocket panel 'not connected'", () => {
     const { ctx } = setup();
+    expect(CONNECTION_TITLE).toBe("WebSocket /fft (PCM)");
     expect(panel(ctx, SOURCE_TITLE)).toEqual({ slot: "controls", title: SOURCE_TITLE, stats: { source: NO_SOURCE, latencyMs: null, bass: null, mid: null, treble: null, framesPerSecond: null } });
-    expect(panel(ctx, ANALYSIS_TITLE)).toEqual({ title: ANALYSIS_TITLE, stats: { engine: NOT_STARTED, analysed: null, onGpu: null, onCpu: null, inFlight: null, dropped: null } });
+    expect(panel(ctx, CONNECTION_TITLE)).toEqual({
+      title: CONNECTION_TITLE,
+      stats: { connection: NOT_CONNECTED, requestsSent: null, responsesReceived: null, waiting: null, waitingMs: null, dropped: null },
+    });
   });
 
-  test("while listening: the levels the visualization gives, the latency, and the engine with its counts", () => {
+  test("while listening: the levels the visualization gives, the latency, and the requests and responses on /fft", () => {
     const { c, ctx } = setup();
     c.action("mic");
     c.report({ levels: { bass: 0.5, mid: 0.25, treble: 1, power: 0.9 } });
     expect(panel(ctx, SOURCE_TITLE).stats).toEqual({ source: "Microphone", latencyMs: 42, bass: "0.50", mid: "0.25", treble: "1.00", framesPerSecond: 86 });
-    expect(panel(ctx, ANALYSIS_TITLE).stats).toEqual({ engine: "GPU (GLSL)", analysed: 120, onGpu: 118, onCpu: 2, inFlight: 1, dropped: 0 });
+    expect(panel(ctx, CONNECTION_TITLE).stats).toEqual({
+      connection: "open",
+      requestsSent: 120,
+      responsesReceived: 114,
+      waiting: 6,
+      waitingMs: 70, // 6 chunks × 11.6 ms
+      dropped: 0,
+    });
   });
 
-  test("the CPU engine's reason is shown", () => {
-    const { c, ctx } = setup({ analysis: { ...ANALYSIS, engine: "cpu", reason: "lost" } });
-    c.action("mic");
-    c.report({ levels: { bass: 0, mid: 0, treble: 0 } });
-    expect(panel(ctx, ANALYSIS_TITLE).stats.engine).toBe("CPU (graphics context lost)");
-  });
-
-  test("paused: the levels are dashes; after Stop the last latency and counts stay", () => {
+  test("the connection follows the session: connecting, open (paused), failed, then closed after Stop with the last counts", () => {
     const { c, ctx, sessions } = setup();
     c.action("mic");
-    c.report({ levels: { bass: 0.5, mid: 0.5, treble: 0.5 } });
-    sessions[0].state = "paused";
+    const s = sessions[0];
+    s.state = "connecting";
+    c.report();
+    expect(panel(ctx, SOURCE_TITLE).stats.source).toBe("Microphone (connecting)");
+    expect(panel(ctx, CONNECTION_TITLE).stats.connection).toBe("connecting");
+    s.state = "paused";
     c.report({ levels: { bass: 0.5, mid: 0.5, treble: 0.5 } });
     expect(panel(ctx, SOURCE_TITLE).stats).toMatchObject({ source: "Microphone (paused)", bass: null, mid: null, treble: null, framesPerSecond: null });
+    expect(panel(ctx, CONNECTION_TITLE).stats.connection).toBe("open (paused)");
+    s.state = "failed";
+    c.report();
+    expect(panel(ctx, CONNECTION_TITLE).stats.connection).toBe("failed");
+    s.state = "playing";
+    s.requests = { sent: 300, received: 298, waiting: 2, dropped: 1 };
     c.action("stop");
     expect(panel(ctx, SOURCE_TITLE).stats).toEqual({ source: NO_SOURCE, latencyMs: 42, bass: null, mid: null, treble: null, framesPerSecond: null });
-    expect(panel(ctx, ANALYSIS_TITLE).stats).toMatchObject({ engine: "GPU (GLSL)", analysed: 120 });
+    expect(panel(ctx, CONNECTION_TITLE).stats).toEqual({ connection: "closed", requestsSent: 300, responsesReceived: 298, waiting: 2, waitingMs: 23, dropped: 1 });
   });
 
-  test("the latency is a dash until something has been analysed", () => {
-    const { c, ctx } = setup({ analysis: { ...ANALYSIS, analysed: 0, onGpu: 0, onCpu: 0 } });
+  test("a new session starts its own counts, and its latency is a dash again", () => {
+    const { c, ctx, sessions } = setup({ requests: { sent: 0, received: 0, waiting: 0, dropped: 0 } }); // as a real session starts
+    c.action("mic");
+    sessions[0].requests = { sent: 500, received: 500, waiting: 0, dropped: 0 };
+    c.report();
+    expect(panel(ctx, SOURCE_TITLE).stats.latencyMs).toBe(42);
+    c.action("stop");
+    c.action("mic");
+    c.report();
+    expect(panel(ctx, CONNECTION_TITLE).stats).toMatchObject({ connection: "open", requestsSent: 0, responsesReceived: 0 });
+    expect(panel(ctx, SOURCE_TITLE).stats.latencyMs).toBeNull();
+  });
+
+  test("the latency is a dash until the first response arrives", () => {
+    const { c, ctx } = setup({ requests: { sent: 4, received: 0, waiting: 4, dropped: 0 } });
     c.action("mic");
     c.report({ levels: { bass: 0, mid: 0, treble: 0 } });
+    expect(panel(ctx, CONNECTION_TITLE).stats).toMatchObject({ connection: "open", requestsSent: 4, responsesReceived: 0 });
     expect(panel(ctx, SOURCE_TITLE).stats.latencyMs).toBeNull();
   });
 });

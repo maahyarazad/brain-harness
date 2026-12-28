@@ -1,20 +1,16 @@
 // One audio source, from "start" to "stop" (specs/006-sync-audio-visual/contracts/audio-client.md § audioSession.js,
-// data-model.md §2.3): the Web Audio graph, the browser analysis, the stream clock and the feature frames.
-// Revised 2026-12-12: the analysis runs in the browser and nothing goes to the server (research R19, R22).
+// data-model.md §2.3): the Web Audio graph, the /fft connection, the stream clock and the feature frames.
+// Revised 2026-12-13 (research R31): the studio streams to the server again, and the server's fft.c (FFTW) does the
+// analysis. The browser analysis of 2026-12-12 is gone.
 //
 //   file: <audio> → MediaElementSource ─┬─▶ capture worklet ─▶ (muted) destination
 //                                       └─▶ DelayNode(D) ─▶ Gain ─▶ speakers      (heard D seconds later)
 //   mic:  getUserMedia → MediaStreamSource ─▶ capture worklet ─▶ (muted) destination  (never played back)
 //
-// Captured batches are resampled to 44.1 kHz and cut into fft.c's windows (framer.js). The analyser analyses each
-// window on the visualization's GL context (the GLSL engine) when it can, on the CPU otherwise, and hands the
-// spectra back in window order. They are turned into feature frames and queued; the visualization takes the ones
-// that are due with takeDue(). Browser APIs come in through `deps`, so the whole flow runs in jsdom tests.
-import { ANALYSIS } from "./analysis/config.js";
-import { createFramer } from "./analysis/framer.js";
-import { createCpuFft } from "./analysis/fftCpu.js";
-import { createGpuFft } from "./analysis/fftGpu.js";
-import { createAnalyser } from "./analysis/analyser.js";
+// Captured batches are resampled to the server's rate and sent one hop at a time (2 KiB of float32 samples per
+// message). Spectra come back, are turned into feature frames and queued; the visualization takes the ones that are
+// due with takeDue(). Browser APIs come in through `deps`, so the whole flow runs in jsdom tests.
+import { connectFft, fftUrl, FftError } from "./fftClient.js";
 import { createResampler } from "./resampler.js";
 import { createSyncClock } from "./syncClock.js";
 import { createFeatureExtractor } from "./features.js";
@@ -23,32 +19,24 @@ import { createFeatureStore } from "./featureStore.js";
 export const MIC_CONSTRAINTS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } };
 const MAX_QUEUE = 400; // about 4.6 s of frames: anything older is useless to the picture
 const DEFAULT_TIMINGS = { canplayMs: 5000, endGraceMs: 500 };
-/** File mode's starting sync delay: the local pipeline's latency, with no network (research R11 revision). */
-const INITIAL_FILE_DELAY = 0.12;
+/** File mode's starting sync delay: the network round trip plus the analysis (research R11). */
+const INITIAL_FILE_DELAY = 0.25;
 
-/** A failure with one of the codes in messages.js. */
-class SessionError extends Error {
-  constructor(code) {
-    super(code);
-    this.name = "SessionError";
-    this.code = code;
-  }
-}
-
-/** The real browser APIs. `createGpuFft` is the GLSL engine's factory (analysis/fftGpu.js). */
+/** The real browser APIs, and the /fft address on this page's host. */
 export function browserAudioDeps() {
   const g = globalThis;
   return {
     AudioContext: g.AudioContext ?? g.webkitAudioContext,
     AudioWorkletNode: g.AudioWorkletNode,
+    WebSocket: g.WebSocket,
     getUserMedia: (c) => g.navigator.mediaDevices.getUserMedia(c),
     isSecureContext: () => Boolean(g.isSecureContext),
     createAudioElement: () => new g.Audio(),
     createObjectURL: (f) => g.URL.createObjectURL(f),
     revokeObjectURL: (u) => g.URL.revokeObjectURL(u),
     workletUrl: new URL("./capture.worklet.js", import.meta.url),
+    fftUrl: fftUrl("pcm"),
     now: () => g.performance.now(),
-    createGpuFft,
   };
 }
 
@@ -62,24 +50,12 @@ export function audioSupported(deps) {
  * @param {"file"|"mic"} o.kind
  * @param {File} [o.file]
  * @param {AudioContext} [o.audioContext] one created earlier inside the visitor's click
- * @param {object} [o.analysisGpu] the visualization's GPU toolkit handle: the GLSL engine runs on its context
- * @param {"auto"|"cpu"} [o.force] "cpu" forces the CPU engine (?fft=cpu)
  * @param {(state: string, info: object) => void} [o.onState]
- * @param {(drop: { frames: number }) => void} [o.onDrop] frames the analysis had to drop (more than 2 s behind)
+ * @param {(drop: object) => void} [o.onDrop] the server's drop notices ({ type: "drop", where, bytes | frames })
  * @param {object} [o.deps]
  * @param {object} [o.timings]
  */
-export function createAudioSession({
-  kind,
-  file = null,
-  audioContext = null,
-  analysisGpu = null,
-  force = "auto",
-  onState = () => {},
-  onDrop = () => {},
-  deps = browserAudioDeps(),
-  timings = {},
-}) {
+export function createAudioSession({ kind, file = null, audioContext = null, onState = () => {}, onDrop = () => {}, deps = browserAudioDeps(), timings = {} }) {
   const T = { ...DEFAULT_TIMINGS, ...timings };
   const label = kind === "mic" ? "Microphone" : file?.name ?? "Audio file";
   let state = "idle";
@@ -94,18 +70,27 @@ export function createAudioSession({
   let audioEl = null;
   let objectUrl = null;
   let stream = null;
+  let graphBuilt = false;
 
+  let client = null;
+  let config = null;
   let clock = null;
   let extract = null;
   let resampler = null;
-  let framer = null;
-  let analyser = null;
-  let lastAnalysis = null; // kept after stop, for the readout
+  let chunk = null;
+  let chunkFill = 0;
   let needAnchor = true;
+  let idleClosed = false;
   let ended = false;
+  let lostAt = null;
   let lastDelay = undefined;
   let framesReceived = 0;
-  let store = null; // the session's stored feature dataset
+  // Request/response counts for the readout: one chunk (one hop, 512 samples) sent gives one spectrum back.
+  let chunksSent = 0;
+  let chunksDroppedHere = 0; // not sent: the socket was backed up
+  let chunksDroppedByServer = 0; // sent, but the server dropped them before the analysis (drop notices)
+  let spectraSkippedByServer = 0; // analysed, but the server skipped sending them (drop notices)
+  let store = null; // the session's stored feature dataset (created with the first connection)
   const queue = [];
   const timers = new Set();
   const listeners = [];
@@ -137,39 +122,32 @@ export function createAudioSession({
     return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
   }
 
-  // ---- the analysis ----
+  // ---- the connection ----
 
-  function createAnalysis() {
+  /** Opens /fft and waits for its config; `timeOffset` continues the timeline (seconds into the source). */
+  async function connect(timeOffset) {
+    client = connectFft({ url: deps.fftUrl, WebSocketImpl: deps.WebSocket });
+    const c = client;
+    c.onSpectrum = (s) => c === client && onSpectrum(s);
+    c.onDrop = (d) => c === client && onDropMessage(d);
+    c.onClose = (err) => c === client && onClientClose(err);
+    config = await c.ready;
+    idleClosed = false;
     clock = createSyncClock({
       mode: kind === "file" ? "file" : "mic",
-      sampleRate: ANALYSIS.sampleRate,
-      fftSize: ANALYSIS.fftSize,
-      hopSize: ANALYSIS.hopSize,
+      sampleRate: config.sampleRate,
+      fftSize: config.fftSize,
+      hopSize: config.hopSize,
+      timeOffset,
       initialDelay: lastDelay ?? INITIAL_FILE_DELAY,
       onDelayChange,
     });
     lastDelay = clock.delay;
-    store ??= createFeatureStore({ sampleRate: ANALYSIS.sampleRate, fftSize: ANALYSIS.fftSize, hopSize: ANALYSIS.hopSize, source: { kind, label } });
-    extract = createFeatureExtractor(ANALYSIS);
-    resampler = createResampler({ fromRate: ctx.sampleRate, toRate: ANALYSIS.sampleRate });
-    framer = createFramer(ANALYSIS);
-    let gpu = null;
-    if (deps.createGpuFft && analysisGpu) {
-      try {
-        gpu = deps.createGpuFft(analysisGpu, { fftSize: ANALYSIS.fftSize });
-      } catch {
-        gpu = null; // the CPU engine always works
-      }
-    }
-    analyser = createAnalyser({
-      config: ANALYSIS,
-      cpu: createCpuFft(ANALYSIS),
-      gpu,
-      force,
-      now: deps.now ?? (() => 0),
-      onSpectrum,
-      onDrop: onAnalyserDrop,
-    });
+    store ??= createFeatureStore({ sampleRate: config.sampleRate, fftSize: config.fftSize, hopSize: config.hopSize, source: { kind, label } });
+    extract = createFeatureExtractor(config);
+    resampler = createResampler({ fromRate: ctx.sampleRate, toRate: config.sampleRate });
+    chunk = new Float32Array(config.hopSize);
+    chunkFill = 0;
     needAnchor = true;
   }
 
@@ -183,42 +161,73 @@ export function createAudioSession({
     p.linearRampToValueAtTime(d, t + 0.3);
   }
 
-  function onSpectrum(magnitudes, index, engine) {
+  function onSpectrum(spectrum) {
     if (!clock || isStopped()) return;
     // Due times use the time being heard; the latency uses the capture clock (currentTime), which is ahead of it.
     const meta = clock.nextFrame(nowContext(), ctx?.currentTime ?? nowContext());
-    const frame = extract(magnitudes, meta.timestamp);
+    const frame = extract(spectrum, meta.timestamp);
     queue.push({ meta, frame });
-    store.append(frame, engine);
+    store.append(frame);
     if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
     framesReceived++;
     session.onFrame?.(frame);
   }
 
-  function onAnalyserDrop(drop) {
-    clock?.noteDropped({ frames: drop.frames });
-    onDrop(drop);
+  function onDropMessage(msg) {
+    if (!clock) return;
+    if (msg.where === "input") {
+      clock.noteDropped({ samples: Math.floor((msg.bytes ?? 0) / 4), where: "server" });
+      chunksDroppedByServer += Math.round((msg.bytes ?? 0) / 4 / (config?.hopSize ?? 512));
+    } else if (msg.where === "output") {
+      clock.noteDropped({ frames: msg.frames ?? 0 });
+      spectraSkippedByServer += msg.frames ?? 0;
+    }
+    onDrop(msg);
   }
 
-  function analysisSnapshot() {
-    return analyser ? { engine: analyser.engine, reason: analyser.reason, ...analyser.stats } : lastAnalysis;
+  function onClientClose(err) {
+    if (!err || isStopped() || state === "failed") return;
+    client = null;
+    if (err.code === "idle") {
+      idleClosed = true; // reconnect quietly on play()
+      return;
+    }
+    if (state === "preparing" || state === "connecting") return; // the start sequence reports it
+    if (kind === "file" && audioEl) {
+      lostAt = audioEl.currentTime;
+      audioEl.pause();
+    } else {
+      ctx?.suspend?.()?.catch?.(() => {});
+    }
+    fail(err.code === "busy" || err.code === "refused" ? err.code : "lost");
   }
 
   // ---- capture ----
 
   function onBatch({ samples, startFrame }) {
-    if (state !== "playing" || ended || !analyser || !clock) return;
+    if (state !== "playing" || ended || !client || !clock) return;
     if (needAnchor) {
-      // After a start or a pause: the next hop of the stream begins with this batch.
+      // After a start, a pause or a reconnect: the next hop of the stream begins with this batch.
       resampler.reset();
-      framer.dropPartial();
+      chunkFill = 0;
       clock.anchor(startFrame / ctx.sampleRate);
       needAnchor = false;
     }
-    for (const window of framer.push(resampler.push(samples))) {
-      clock.noteSent(ANALYSIS.hopSize);
-      analyser.push(window);
-      if (!analyser) return; // stopped from a callback
+    const out = resampler.push(samples);
+    const hop = chunk.length;
+    for (let i = 0; i < out.length; i++) {
+      chunk[chunkFill++] = out[i];
+      if (chunkFill === hop) {
+        const ok = client.send(chunk);
+        clock.noteSent(hop);
+        if (ok) chunksSent++;
+        else {
+          chunksDroppedHere++;
+          clock.noteDropped({ samples: hop });
+        }
+        chunk = new Float32Array(hop); // the socket may still hold the last one
+        chunkFill = 0;
+      }
     }
   }
 
@@ -242,6 +251,7 @@ export function createAudioSession({
       source = ctx.createMediaStreamSource(stream);
       source.connect(worklet);
     }
+    graphBuilt = true;
   }
 
   function on(el, type, fn) {
@@ -255,7 +265,7 @@ export function createAudioSession({
     audioEl.preload = "auto";
     audioEl.src = objectUrl;
     return new Promise((resolve, reject) => {
-      const timer = later(() => reject(new SessionError("undecodable")), T.canplayMs);
+      const timer = later(() => reject(new FftError("undecodable")), T.canplayMs);
       on(audioEl, "canplay", () => {
         clearTimeout(timer);
         timers.delete(timer);
@@ -264,7 +274,7 @@ export function createAudioSession({
       on(audioEl, "error", () => {
         clearTimeout(timer);
         timers.delete(timer);
-        reject(new SessionError("undecodable"));
+        reject(new FftError("undecodable"));
       });
     });
   }
@@ -275,7 +285,7 @@ export function createAudioSession({
     const sent = clock?.clientSamples ?? 0;
     later(() => {
       if (isStopped()) return;
-      if (sent < ANALYSIS.fftSize) fail("too-short");
+      if (sent < (config?.fftSize ?? 1024)) fail("too-short");
       else stop({ reason: "ended" });
     }, T.endGraceMs);
   }
@@ -291,7 +301,7 @@ export function createAudioSession({
           setState("paused", { needsGesture: true });
           return;
         }
-        throw new SessionError("undecodable");
+        throw new FftError("undecodable");
       }
     } else {
       await ctx.resume?.();
@@ -301,15 +311,15 @@ export function createAudioSession({
 
   // ---- teardown ----
 
-  function teardown() {
+  /** Releases everything; `keepGraph` keeps the microphone or file and the graph for "Try again" after a lost connection. */
+  function teardown({ keepGraph = false } = {}) {
     for (const id of timers) clearTimeout(id);
     timers.clear();
+    const c = client;
+    client = null;
+    c?.close();
     queue.length = 0;
-    if (analyser) {
-      lastAnalysis = analysisSnapshot();
-      analyser.destroy(); // releases the GLSL engine's textures, read-back buffers and fences
-      analyser = null;
-    }
+    if (keepGraph) return;
     for (const [el, type, fn] of listeners.splice(0)) el.removeEventListener(type, fn);
     if (worklet) worklet.port.onmessage = null;
     for (const n of [source, worklet, delayNode, gainNode, muteNode]) {
@@ -320,6 +330,7 @@ export function createAudioSession({
       }
     }
     worklet = source = delayNode = gainNode = muteNode = null;
+    graphBuilt = false;
     if (audioEl) {
       audioEl.pause();
       audioEl.removeAttribute("src");
@@ -334,13 +345,13 @@ export function createAudioSession({
       for (const t of stream.getTracks()) t.stop();
       stream = null;
     }
-    if (ctx && ctx.state !== "closed") ctx.close?.().catch?.(() => {});
+    if (ctx && ctx.state !== "closed") ctx.close?.()?.catch?.(() => {});
     ctx = null;
   }
 
   function fail(code) {
     if (isStopped()) return;
-    teardown();
+    teardown({ keepGraph: code === "lost" && graphBuilt });
     setState("failed", { error: { code } });
   }
 
@@ -378,11 +389,13 @@ export function createAudioSession({
         on(audioEl, "ended", onEnded);
       }
       if (isStopped()) return;
-      createAnalysis();
+      setState("connecting");
+      await connect(0);
+      if (isStopped()) return;
       buildGraph();
       await resumeSource();
     } catch (err) {
-      if (!isStopped()) fail(err instanceof SessionError ? err.code : "unsupported");
+      if (!isStopped()) fail(err instanceof FftError ? err.code : "unreachable");
     }
   }
 
@@ -397,14 +410,32 @@ export function createAudioSession({
   async function play() {
     if (state !== "paused") return;
     try {
+      if (!client || idleClosed) {
+        setState("connecting");
+        await connect(kind === "file" ? audioEl.currentTime : clock?.position ?? 0);
+        if (isStopped()) return;
+      }
       await resumeSource();
     } catch (err) {
-      if (!isStopped()) fail(err instanceof SessionError ? err.code : "unsupported");
+      if (!isStopped()) fail(err instanceof FftError ? err.code : "unreachable");
     }
   }
 
   async function retry() {
     if (state !== "failed") return;
+    const code = info.error?.code;
+    if (code === "lost" && graphBuilt) {
+      // The microphone (or file) and the graph are still there: reconnect and continue the same timeline.
+      setState("connecting");
+      try {
+        await connect(kind === "file" ? lostAt ?? audioEl?.currentTime ?? 0 : clock?.position ?? 0);
+        if (isStopped()) return;
+        await resumeSource();
+      } catch (err) {
+        if (!isStopped()) fail(err instanceof FftError ? err.code : "unreachable");
+      }
+      return;
+    }
     teardown();
     state = "idle";
     await start();
@@ -422,11 +453,6 @@ export function createAudioSession({
     return clock.takeDue(now ?? nowContext(), queue).map((it) => it.frame);
   }
 
-  /** Once per animation frame: the GLSL engine reads back what it finished and dispatches what waits. */
-  function pump() {
-    analyser?.pump();
-  }
-
   const session = {
     kind,
     label,
@@ -436,7 +462,6 @@ export function createAudioSession({
     play,
     retry,
     takeDue,
-    pump,
     onFrame: null,
     get state() {
       return state;
@@ -456,9 +481,19 @@ export function createAudioSession({
     get framesReceived() {
       return framesReceived;
     },
-    /** { engine, reason, analysed, onGpu, onCpu, inFlight, dropped, takeovers }, kept after stop; null before start. */
-    get analysis() {
-      return analysisSnapshot();
+    /**
+     * Requests and responses on /fft for this session: `sent` chunks (512 samples, 11.6 ms each), `received`
+     * spectra, `dropped` (here or by the server), and `waiting`: sent but not answered yet. Each chunk gives one
+     * spectrum, so `waiting` × 11.6 ms is roughly how far behind the answers are (the round trip).
+     */
+    get requests() {
+      const droppedByServer = chunksDroppedByServer + spectraSkippedByServer;
+      return {
+        sent: chunksSent,
+        received: framesReceived,
+        waiting: Math.max(0, chunksSent - droppedByServer - framesReceived),
+        dropped: chunksDroppedHere + droppedByServer,
+      };
     },
     /** Every feature frame of this session (kept after stop, for "Download data"). */
     get store() {

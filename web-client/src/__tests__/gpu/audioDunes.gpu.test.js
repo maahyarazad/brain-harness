@@ -38,8 +38,7 @@ function stubSessionFactory() {
     play() {},
     retry() {},
     takeDue: () => state.queue.splice(0),
-    pump() {},
-    analysis: { engine: "cpu", reason: "no-gpu", analysed: 0, onGpu: 0, onCpu: 0, inFlight: 0, dropped: 0, takeovers: 0 },
+    requests: { sent: 0, received: 0, waiting: 0, dropped: 0 },
     store: null,
   });
   return { factory, state };
@@ -64,8 +63,8 @@ function start({ stub = false, values = {} } = {}) {
     expect(gpu, "this browser offers WebGL 2").toBeTruthy();
     const renderer = createDunesRenderer(gpu, { width: W, height: H, dpr: 1, palette: handle.ctx.palette(cfg.values.palette), seed: 1 });
     const { factory, state } = stubSessionFactory();
-    const deps = { AudioContext: class {}, AudioWorkletNode: class {} };
-    const controller = createAudioController({ ctx: handle.ctx, deps, createSession: factory, analysisGpu: gpu, readAddress: () => "" });
+    const deps = { AudioContext: class {}, AudioWorkletNode: class {}, WebSocket: class {} };
+    const controller = createAudioController({ ctx: handle.ctx, deps, createSession: factory });
     inst = createDunesInstance({ config: cfg, ctx: handle.ctx, renderer, controller, gpu });
     inst.action("mic");
     queue = state.queue;

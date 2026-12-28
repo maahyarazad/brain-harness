@@ -24,9 +24,6 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
   let start = 0; // ring index of the oldest row (0 until the store is full)
   let size = 0;
   let droppedFromStart = 0;
-  // Frames per analysis engine (specs/006-sync-audio-visual contracts/feature-dataset.md: the export's `engine`).
-  let gpuFrames = 0;
-  let cpuFrames = 0;
 
   function grow(rows) {
     const next = Object.fromEntries(SCALARS.map((k) => [k, k === "timestamp" || k === "centroid" ? new Float64Array(rows) : new Float32Array(rows)]));
@@ -43,10 +40,7 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
 
   const ring = (i) => (start + i) % capacity;
 
-  /** `engine` is the analyser's "gpu" or "cpu" (or "gpu-glsl"); a frame without one counts as "cpu". */
-  function append(frame, engine = "cpu") {
-    if (engine === "gpu" || engine === "gpu-glsl") gpuFrames++;
-    else cpuFrames++;
+  function append(frame) {
     if (size === allocated && allocated < capacity) grow(Math.min(capacity, allocated * 2));
     let slot;
     if (size < capacity) {
@@ -100,17 +94,7 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
     return found < 0 ? null : row(found);
   }
 
-  const engineName = () => (gpuFrames && cpuFrames ? "mixed" : gpuFrames ? "gpu-glsl" : "cpu");
-  const meta = {
-    sampleRate,
-    fftSize,
-    hopSize,
-    source,
-    startedAt,
-    get engine() {
-      return engineName();
-    },
-  };
+  const meta = { sampleRate, fftSize, hopSize, source, startedAt };
   return {
     meta,
     append,
@@ -120,8 +104,6 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
     },
     latestAtOrBefore,
     clear() {
-      gpuFrames = 0;
-      cpuFrames = 0;
       cols = null;
       spectrum = null;
       start = 0;
@@ -139,7 +121,6 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
         hopSize,
         frames,
         format: "sync-audio-visual/features@1",
-        engine: engineName(),
         source,
         startedAt,
         window: "hann",

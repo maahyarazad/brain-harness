@@ -62,7 +62,7 @@ export default {
   name: "Audio-reactive dunes",
   howItWorks:
     "Press Microphone, allow access, and speak or sing: your voice flies you over the dunes. " +
-    "Your browser splits the sound into frequencies 86 times a second, on your graphics card when it can; nothing is sent anywhere. " +
+    "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
     "Only voice counts: fans, hum, claps and hiss are ignored, and when you are quiet the flight glides calmly and the dust settles. " +
     "Talking speeds the flight up, each syllable kicks up a puff of dust, bright 's' and 't' sounds make glints sparkle, " +
     "low voices swell the dunes, and the colours follow how bright your voice is. " +
@@ -105,7 +105,7 @@ export default {
       gpu.dispose();
       return createDunesUnsupported(canvas, config, ctx);
     }
-    const controller = createAudioController({ ctx, analysisGpu: gpu });
+    const controller = createAudioController({ ctx });
     inst = createDunesInstance({ config, ctx, renderer, controller, gpu });
     return inst;
   },

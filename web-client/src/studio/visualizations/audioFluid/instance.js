@@ -52,9 +52,8 @@ export function createAudioFluidInstance({ config, ctx, fluid, controller }) {
     path: "gpu",
     handleUnrecovered: () => fluid.handleUnrecovered?.(),
     step() {
-      // The first step of an animation frame pumps the analysis and takes the frames due; later steps in the same
-      // frame (speed > 1×) get none.
-      controller.pump();
+      // The first step of an animation frame takes the frames due; later steps in the same frame (speed > 1×) get
+      // none, and a frame with no step (speed below 1×) leaves them for the next step.
       const { frames, demo } = controller.takeFrames(cfg.values, cfg.seed);
       const splats = mapping.step(frames, cfg.values, ctx.rng, { strength: demo ? DEMO_STRENGTH : 1, colorAt, strokeColor });
       if (splats.length) fluid.inject(splats);
@@ -62,7 +61,6 @@ export function createAudioFluidInstance({ config, ctx, fluid, controller }) {
     },
     render() {
       fluid.render();
-      controller.pump(); // for a frame with no step (speed below 1×); does nothing if a step pumped
       if (++renders % READOUT_EVERY === 0) controller.report({ levels: mapping.levels });
       controller.endFrame();
     },

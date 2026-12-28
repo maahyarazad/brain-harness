@@ -1,12 +1,13 @@
 // The audio-reactive dunes instance with a fake renderer and the real controller over a fake session
-// (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §2, §8, §14; task T131). The session, actions,
-// messages and panels are the controller's (audioController.test.js); this file keeps what is the dunes'.
+// (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §2, §8, §14; task T131; revised 2026-12-13, task T165:
+// the server analyses again, so there is nothing to pump). The session, actions, messages and panels are the
+// controller's (audioController.test.js); this file keeps what is the dunes'.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createDunesInstance } from "../../../studio/visualizations/audioDunes/instance.js";
 import dunes, { createDunesUnsupported, UNSUPPORTED_TEXT } from "../../../studio/visualizations/audioDunes/index.js";
 import { createView } from "../../../studio/visualizations/audioDunes/camera.js";
 import * as C from "../../../studio/visualizations/audioDunes/config.js";
-import { createAudioController, SOURCE_TITLE, ANALYSIS_TITLE } from "../../../studio/audio/audioController.js";
+import { createAudioController, SOURCE_TITLE, CONNECTION_TITLE } from "../../../studio/audio/audioController.js";
 import { paletteLut, DUSK_OPTION } from "../../../studio/core/palettes.js";
 import { createRng } from "../../../studio/core/rng.js";
 import fluid from "../../../studio/visualizations/audioFluid/index.js";
@@ -42,7 +43,7 @@ function setup({ values = {} } = {}) {
       queue: [],
       latencyMs: 40,
       framesPerSecond: 86,
-      analysis: { engine: "glsl", reason: null, analysed: 10, onGpu: 10, onCpu: 0, inFlight: 0, dropped: 0, takeovers: 0 },
+      requests: { sent: 12, received: 10, waiting: 2, dropped: 0 },
       store: null,
       start: vi.fn(),
       stop: vi.fn(function () {
@@ -51,7 +52,6 @@ function setup({ values = {} } = {}) {
       pause: vi.fn(),
       play: vi.fn(),
       retry: vi.fn(),
-      pump: vi.fn(),
       takeDue: vi.fn(function () {
         return this.queue.splice(0);
       }),
@@ -71,8 +71,8 @@ function setup({ values = {} } = {}) {
     requestPlay: vi.fn(),
     requestRestart: vi.fn(),
   };
-  const deps = { AudioContext: class {}, AudioWorkletNode: class {} };
-  const controller = createAudioController({ ctx, deps, createSession, readAddress: () => "" });
+  const deps = { AudioContext: class {}, AudioWorkletNode: class {}, WebSocket: class {} };
+  const controller = createAudioController({ ctx, deps, createSession });
   const renderer = fakeRenderer();
   const gpu = { dispose: vi.fn() };
   const inst = createDunesInstance({ config: { values: { ...VALUES, ...values }, seed: 1 }, ctx, renderer, controller, gpu });
@@ -142,18 +142,20 @@ describe("the microphone", () => {
     inst.step();
     inst.step(); // a second step in the same animation frame (speed 2×)
     expect(s.takeDue).toHaveBeenCalledTimes(1);
-    expect(s.pump).toHaveBeenCalledTimes(1);
     inst.render();
     inst.step();
     expect(s.takeDue).toHaveBeenCalledTimes(2);
   });
 
-  test("a frame with no step (speed below 1×) still pumps the analysis in render()", () => {
+  test("frames that are due wait for the next step: a frame with no step (speed below 1×) takes none", () => {
     const { inst, sessions } = setup();
     inst.action("mic");
+    sessions[0].queue.push(voice({ voiceOnset: true }));
     inst.render();
     inst.render();
-    expect(sessions[0].pump).toHaveBeenCalledTimes(2);
+    expect(sessions[0].takeDue).not.toHaveBeenCalled();
+    inst.step();
+    expect(sessions[0].takeDue).toHaveBeenCalledTimes(1);
   });
 
   test("voice drives the flight; loud sound that is not voice leaves it calm", () => {
@@ -231,14 +233,16 @@ describe("the microphone", () => {
     expect(renderer.destroy).toHaveBeenCalledTimes(1);
   });
 
-  test("the panels are the Microphone and Analysis panels, about twice a second", () => {
+  test("the panels are the Microphone and WebSocket panels, about twice a second", () => {
     const { inst, ctx } = setup();
     inst.action("mic");
     ctx.reportDetails.mockClear();
     for (let i = 0; i < 60; i++) frame(inst);
     const titles = ctx.reportDetails.mock.calls.map(([d]) => d.title);
     expect(titles.filter((t) => t === SOURCE_TITLE)).toHaveLength(2);
-    expect(titles.filter((t) => t === ANALYSIS_TITLE)).toHaveLength(2);
+    expect(titles.filter((t) => t === CONNECTION_TITLE)).toHaveLength(2);
+    const ws = ctx.reportDetails.mock.calls.filter(([d]) => d.title === CONNECTION_TITLE).at(-1)[0].stats;
+    expect(ws).toMatchObject({ connection: "open", requestsSent: 12, responsesReceived: 10, waiting: 2 });
   });
 
   test("the unrecovered loss of the graphics context restarts without the graphics card", () => {
@@ -288,7 +292,19 @@ describe("the module", () => {
     expect(dunes.sweep).toBeUndefined();
     expect(dunes).toMatchObject({ animated: true, random: false, interactive: true, multiTouch: false, stepsPerFrame: 1 });
     expect(dunes.thumbnail).toEqual({ values: { demo: true }, steps: 240 });
-    expect(dunes.howItWorks).toMatch(/nothing is sent anywhere/);
+  });
+
+  test("the visitor-facing texts say the sound goes to this site's server, where FFTW analyses it (2026-12-13)", async () => {
+    const { CATALOG } = await import("../../../studio/catalog.js");
+    const entry = CATALOG.find((e) => e.id === "audio-dunes");
+    for (const text of [dunes.howItWorks, entry.summary]) {
+      expect(text).toMatch(/server/);
+      expect(text).toMatch(/FFTW/);
+      // The dust is still drawn on the graphics card; the sound is no longer analysed there.
+      expect(text).not.toMatch(/analysed on your graphics card|on your graphics card when it can/);
+    }
+    expect(dunes.howItWorks).toMatch(/nothing is stored there/);
+    expect(dunes.howItWorks).not.toMatch(/nothing is sent/);
   });
 
   test("without WebGL 2 (jsdom), create() gives the unsupported instance: a message, no actions, no audio", () => {
