@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { validateConfig, defaultsOf, applyPreset, describeReplaced } from "../core/knobs.js";
 import { createModuleContext } from "../core/moduleContext.js";
 import { createLoop } from "../core/loop.js";
@@ -9,7 +9,9 @@ import { fullscreenSupported, enterFullscreen, exitFullscreen, isFullscreen, FUL
 import { createSweepDriver, sweptKeys, activeSweptKeys, isSweepKey, sweepOnKey } from "../core/sweep.js";
 import { QUALITY_KEY, effectiveLevel, hasAuto, scaleFor } from "../core/quality.js";
 import { createQualityGovernor } from "../core/qualityGovernor.js";
-import KnobPanel from "./KnobPanel.jsx";
+import KnobPanel, { hasVisibleKnobs } from "./KnobPanel.jsx";
+import SettingsSheet from "./SettingsSheet.jsx";
+import Icon from "./Icon.jsx";
 import ActionBar from "./ActionBar.jsx";
 import StatsReadout from "./StatsReadout.jsx";
 import DetailsReadout from "./DetailsReadout.jsx";
@@ -76,6 +78,9 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false); // phones: the panel with Presets and Settings
+  const sheetId = useId();
+  const sheetBtnRef = useRef(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   // A module can ask for a fresh <canvas> (a canvas keeps the first context type it was given),
@@ -347,6 +352,19 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
     return () => ro.disconnect();
   }, [module]);
 
+  // Phones: each visualization starts with the panel closed. Opening it brings the picture into view above it.
+  useEffect(() => setSheetOpen(false), [entry.id]);
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const { top, bottom } = containerRef.current.getBoundingClientRect();
+    const sheetTop = window.innerHeight - (document.getElementById(sheetId)?.offsetHeight ?? 0);
+    if (top < 0 || bottom > sheetTop) containerRef.current.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [sheetOpen, sheetId]);
+  const closeSheet = useCallback(() => {
+    setSheetOpen(false);
+    sheetBtnRef.current?.focus({ preventScroll: true });
+  }, []);
+
   // 4. Pause when the studio is hidden.
   useEffect(() => {
     if (!active) loopRef.current?.pause();
@@ -376,6 +394,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       setNotice(FULLSCREEN_REFUSED);
       return;
     }
+    setSheetOpen(false);
     // The canvas keeps the keyboard, so Space (play/pause) and the module's own keys keep working.
     canvasRef.current?.focus({ preventScroll: true });
   }
@@ -682,6 +701,15 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
 
   const showPlayback = Boolean(module) && (module.animated || Boolean(config?.values?.sweep));
   const showActions = module?.actions?.length > 0;
+  const showSheet = ready && !unsupported && Boolean(module.presets?.length || seedKnob || hasVisibleKnobs(module, config.values));
+
+  // Shown on phones only (studio.css): as the last row of the control bar, or alone when there is no bar.
+  const sheetButton = showSheet && (
+    <button ref={sheetBtnRef} type="button" className="btn tool-btn sheet-btn" aria-expanded={sheetOpen} aria-controls={sheetId} onClick={() => setSheetOpen((o) => !o)}>
+      <Icon name="settings" />
+      Presets and settings
+    </button>
+  );
 
   return (
     <div className="viewer">
@@ -804,8 +832,10 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
                 />
               )}
               {showActions && <ActionBar actions={module.actions} onAction={onAction} />}
+              {sheetButton}
             </div>
           )}
+          {!showPlayback && !showActions && sheetButton}
           <DetailsReadout store={controlsDetailsStore} />
           <div className="viewer-status">
             {/* Only the notices are announced; the counters change too often to be read out. */}
@@ -819,8 +849,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
 
         <aside className="viewer-side">
           <HowItWorks text={module?.howItWorks ?? entry.summary} />
-          {ready && !unsupported && (
-            <>
+          {showSheet && (
+            <SettingsSheet id={sheetId} open={sheetOpen} onClose={closeSheet}>
               <PresetMenu presets={module.presets} activeId={config.presetId} onApply={onPreset} />
               <KnobPanel
                 module={module}
@@ -833,7 +863,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
               >
                 {seedKnob}
               </KnobPanel>
-            </>
+            </SettingsSheet>
           )}
         </aside>
       </div>

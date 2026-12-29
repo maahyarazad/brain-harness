@@ -24,6 +24,9 @@ function visibleGroups(module, values) {
   return groups;
 }
 
+/** Whether any knob shows for these values. */
+export const hasVisibleKnobs = (module, values) => visibleGroups(module, values).length > 0;
+
 /**
  * `sweepable`: keys the sweep can move (empty while the sweep is off); `sweeping`: the ones it is
  * moving right now; `onToggleSweep(key, on)` switches one in or out of the sweep.
