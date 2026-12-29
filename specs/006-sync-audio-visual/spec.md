@@ -205,6 +205,8 @@ A visitor (or a developer) wants the analysis itself. After playing a track or l
 
 ### User Story 8 - Fly over the dunes with your voice (Priority: P2)
 
+> **2026-12-29:** the dust lift and the puff per syllable described here are replaced by Story 7 of `specs/007-kaleidoscope-random/spec.md`.
+
 *(Added 2026-12-12.)* A visitor opens the second card in Sync Audio Visual, "Audio-reactive dunes". Sand dunes stretch to the horizon under a dusk sky, with dust glinting over them, and the view glides slowly forward. The visitor presses Microphone and speaks. The flight speeds up with their voice, and each syllable kicks up a puff of dust that stays aloft while they keep talking. Bright "s" and "t" sounds make glints sparkle, low voices swell the dunes slightly, and the colours shift with how bright the voice is. When the visitor stops, the dust settles and the flight returns to a calm glide.
 
 *(Changed 2026-12-29: `specs/007-kaleidoscope-random/spec.md`, Stories 4 and 5. The landscape is now a dark, steady background: its speed, height, shape and colours never follow the voice. Only the dust does.)*
@@ -319,7 +321,7 @@ A visitor (or a developer) wants the analysis itself. After playing a track or l
   With no voice or no source, the flight MUST glide at a calm speed, the dust MUST settle within 2 s, and nothing else may react.
 
   *(2026-12-29: FR-011 to FR-013 of `specs/007-kaleidoscope-random/spec.md` replace the flight speed, the swell and the colour shift above. Bass now helps raise the dust.)*
-- **FR-043**: The dunes MUST offer the palette as their only setting (default "Dusk", the blueprint's colours) and the same actions as the fluid: Microphone, Stop and Download data. There are no presets, no Animated sweep, no Quality choice and no seed. Particle and mote counts follow the canvas area, as in the blueprint. *(2026-12-29: four dark palettes only, FR-014 of `specs/007-kaleidoscope-random/spec.md`; "Dusk" is darker than the blueprint's.)*
+- **FR-043**: The dunes MUST offer the palette as their only setting (default "Dusk", the blueprint's colours) and the same actions as the fluid: Microphone, Stop and Download data. There are no presets, no Animated sweep, no Quality choice and no seed. Particle and mote counts follow the canvas area, as in the blueprint. *(2026-12-29: four dark palettes only, FR-014 of `specs/007-kaleidoscope-random/spec.md`; "Dusk" is darker than the blueprint's.)* *(2026-12-29: how the dust follows the voice is now FR-016 to FR-018 of `specs/007-kaleidoscope-random/spec.md`: each range of sound moves its own grains, with no common lift and no puff per syllable.)*
 - **FR-044**: The dunes MUST need nothing beyond WebGL 2. Without it, a still sky and a plain message MUST be shown, no audio may be captured, and the rest of the studio MUST work. Wave phases MUST be reduced on the CPU in double precision, so the picture stays exact after hours of flight.
 - **FR-045**: The dunes MUST be reproducible for a given seed and input. They MUST NOT use `Math.random`: particles take their random numbers from a hash of the particle index, the step and the seed, and the motes take theirs from the studio's seeded generator. After a lost graphics context is restored, the dunes MUST resume drawing.
 

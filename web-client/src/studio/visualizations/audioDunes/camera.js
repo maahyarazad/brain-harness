@@ -47,7 +47,7 @@ export function decodeFrame(buffer) {
 }
 
 /** A calm drive, for the frames before the first step. */
-export const CALM_DRIVE = Object.freeze({ lift: 0.05, burst: 0, sparkle: 0, bands: new Float32Array(C.BANDS), voiced: false });
+export const CALM_DRIVE = Object.freeze({ bass: 0, mid: 0, treble: 0, bands: new Float32Array(C.BANDS), voiced: false });
 
 /**
  * @param {object} [config] the dunes' constants (config.js)
@@ -145,11 +145,11 @@ export function createCamera(config = C, seed = 0) {
         uPhase: cam.phases,
         uView: [view.width, view.height, view.focal, view.horizon],
         uCam: [view.cx, cam.height, view.tanHalf, view.dpr],
-        uAnim: [drive.lift, 0, cam.firstUsefulStep(view), config.DT],
+        uAnim: [0, 0, cam.firstUsefulStep(view), config.DT],
         uDelta: [dX, dZ, view.surfW, view.surfH],
         uCanvas: [view.width, view.height, 0, 0],
         uInts: [step >>> 0, frameSeed >>> 0, 0, 0],
-        uAudio: [drive.burst, drive.sparkle, 0, 0],
+        uAudio: [drive.bass, drive.mid, drive.treble, 0],
       };
     },
     /** The 128-byte std140 Frame block (binding 0), through Float32Array and Uint32Array views of one buffer. */

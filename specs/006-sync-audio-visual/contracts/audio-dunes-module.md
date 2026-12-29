@@ -4,6 +4,13 @@
 
 Added on 2026-12-12. The blueprint describes a page background that is scroll-driven and sits over CSS layers. This module keeps the blueprint's passes, numbers and checks, and adapts them to the studio's module rules (research R26). The voice drives it, through the same microphone pipeline and voice detector as the audio-reactive fluid.
 
+> **Changed 2026-12-29 (specs/007 FR-016 to FR-018): each range of sound moves its own sand.** Where the text below differs, this holds.
+> - **Drive (§9)**: `{ bass, mid, treble, bands, voiced }`, each level 0 to 1 and 0 when quiet. `lift`, `burst` and `sparkle` are gone; glints sparkle with `treble`.
+> - **Frame (§5)**: `uAudio` is bass, middle, treble, unused. `uAnim.x` is unused.
+> - **Constants (§4)**: `REST_LIFT`, `BASS_GRAINS`, `BASS_EVERY`, `BASS_TRIES`, `BASS_SIZE`, `NEAR_END`, `MID_END`, `GROUP_BLEND`, `MID_SHARE`, `TREBLE_SHARE`, `HOP_HEIGHT`, `HOP_RATE` and `HOP_GLOW` replace `BURST_HEIGHT` and `BURST_DEPTH`.
+> - **Pass 4 (§7)** places the bass grains (every `BASS_EVERY`th) in the closest sand in view and uses nothing from the voice. **Pass 5** draws each grain at `restHeight + grainHop`.
+> - **Reference (§12)**: `grainHop` and `isBassGrain` repeat the shader's functions. **Tests (§15)**: 5 and 9 are rewritten, and 11 and 12 are new.
+
 > **Changed 2026-12-29** (`specs/007-kaleidoscope-random`, Stories 4 and 5). This note overrides the sections below where they differ:
 >
 > - **Drive (§9)**: `{ lift, burst, sparkle, bands, voiced }`. `speed`, `swell` and `tint` are gone. `lift` is 0.05 → 1 from `max(mid, 0.7 · bass)`.

@@ -1,5 +1,5 @@
-// Pass 5 (BP §5.2): one point per particle. It sits on the terrain, lifted by the dust lift and, near the camera,
-// by a syllable's burst; it is projected, and dropped (moved outside the clip volume) when it is off screen or more
+// Pass 5 (BP §5.2): one point per particle. It rests just over the terrain and hops with its own range of the
+// voice (grainHop); it is projected, and dropped (moved outside the clip volume) when it is off screen or more
 // than HIDE_TOLERANCE_PX below the horizon at its column and depth step: one texture read hides the dust behind a
 // nearer dune. It is shaded (diffuse, sheen, fog, a fade-in/out envelope, and a left-to-right ramp that follows the
 // voice's spectrum: 20 Hz on the left to 11 kHz on the right) and given a sprite kind. The same code, run once more
@@ -23,7 +23,9 @@ void main() {
   float r = aSeed;
   uint key = floatBitsToUint(aSeed);
   vec3 hs = terrain(vec2(x, z));
-  vec2 sp = toScreen(x, grainHeight(hs.x, z, r), z);
+  bool big = isBassGrain(gl_VertexID);
+  vec3 group = grainGroup(z, r, big);
+  vec2 sp = toScreen(x, restHeight(hs.x, r) + grainHop(group, r, age), z);
   float sx = sp.x;
   float sy = sp.y;
   int k = clamp(int(floor(depthStep(z))), 0, STEPS - 1);
@@ -42,7 +44,8 @@ void main() {
   float spec = texelFetch(uSpec, ivec2(clamp(int(float(BANDS) * u), 0, BANDS - 1), 0), 0).r;
   float ramp = (RAMP_LEFT + (1.0 - RAMP_LEFT) * u) * (1.0 + spec);
   bool glint = rand01(key, 0u, 1u) < GLINT_FRACTION;
-  float gain = glint ? GLINT_GAIN * (1.0 + 2.0 * uAudio.y) : 1.0;
+  float gain = glint ? GLINT_GAIN * (1.0 + 2.0 * uAudio.z) : 1.0;
+  gain *= 1.0 + dot(group * uAudio.xyz, HOP_GLOW);   // a grain brightens a little while its sound moves it
   vec3 dust = palette(PAL_DUST);
   vec3 col3 = dust * (DUST_DIFFUSE_FLOOR + (1.0 - DUST_DIFFUSE_FLOOR) * diffuse + sheen * SHEEN_GAIN);
   col3 = mix(col3, palette(PAL_HAZE), fog);
@@ -50,7 +53,7 @@ void main() {
   vColor = vec4(col3 * a, a);
 
   // Sprite kind (BP §5.2): dots far away, discs nearer; glints glow, or are bokeh near the camera.
-  float radius = max((glint ? GLINT_SIZE : DUST_SIZE) * uView.z / z, DUST_MIN_RADIUS * uCam.w);   // world size → px
+  float radius = max((glint ? GLINT_SIZE : big ? BASS_SIZE * DUST_SIZE : DUST_SIZE) * uView.z / z, DUST_MIN_RADIUS * uCam.w);   // world size → px
   float kind = glint ? (z > GLINT_NEAR ? 2.0 : 3.0) : (radius < DOT_MAX_RADIUS * uCam.w ? 0.0 : 1.0);
   float size = kind == 0.0 ? 2.0 : 2.0 * ceil(radius + 1.0);
   vKind = kind;

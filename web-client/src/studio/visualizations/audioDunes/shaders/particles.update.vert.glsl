@@ -6,7 +6,8 @@
 // above), too far, or outside the view cone. A state of zeros (a new buffer) restarts at a random age, so the dust
 // does not all fade in at once. New positions are drawn evenly in inverse depth between the first useful depth step
 // (nearer, no sand can show) and Z_FAR, so dots spread evenly down the screen, with randomness from a PCG hash of
-// (particle index, step counter, seed).
+// (particle index, step counter, seed). A bass grain tries BASS_TRIES places and takes the closest one in view, so the
+// bass always has its grains in the closest sand the picture shows. Sound decides nothing here: only pass 5 uses it.
 in vec4 aState;   // x, z, age, life
 in float aSeed;
 out vec4 vState;
@@ -21,7 +22,7 @@ void main() {
   s.z += uAnim.w;
   float halfWidth = 0.5 * uView.x / uView.z;   // the view cone's half width per unit of depth
   bool tooNear = s.y < Z_NEAR;
-  if (!tooNear) tooNear = toScreen(s.x, grainHeight(terrain(s.xy).x, s.y, seed), s.y).y > uView.y + 4.0;
+  if (!tooNear) tooNear = toScreen(s.x, restHeight(terrain(s.xy).x, seed), s.y).y > uView.y + 4.0;
   bool outOfView = tooNear || s.y > Z_FAR || abs(s.x) > (halfWidth + VIEW_MARGIN) * s.y;
   bool expired = s.z >= s.w;
   if (fresh || expired || outOfView) {
@@ -34,8 +35,22 @@ void main() {
     float z = 1.0 / mix(1.0 / zNear, 1.0 / Z_FAR, r1);
     float life = LIFE_MEAN * (0.6 + 0.8 * r3);
     float age = fresh ? r4 * life : expired ? 0.0 : RESPAWN_OUT_OF_VIEW_LIFE * life;
-    s = vec4((2.0 * r2 - 1.0) * halfWidth * z, z, age, life);
+    float x = (2.0 * r2 - 1.0) * halfWidth * z;
     seed = rand01(id, uInts.x, uInts.y ^ 0x27D4EB2Fu);
+    if (isBassGrain(gl_VertexID)) {
+      float closest = Z_FAR;
+      for (int i = 0; i < BASS_TRIES; i++) {
+        uint key = uInts.y + 0x9E3779B9u * uint(i + 2);
+        float zi = 1.0 / mix(1.0 / zNear, 1.0 / Z_FAR, rand01(id, uInts.x, key));
+        float xi = (2.0 * rand01(id, uInts.x, key ^ 0x85EBCA6Bu) - 1.0) * halfWidth * zi;
+        if (zi < closest && toScreen(xi, restHeight(terrain(vec2(xi, zi)).x, seed), zi).y <= uView.y) {
+          closest = zi;
+          x = xi;
+          z = zi;
+        }
+      }
+    }
+    s = vec4(x, z, age, life);
   }
   vState = s;
   vSeed = seed;

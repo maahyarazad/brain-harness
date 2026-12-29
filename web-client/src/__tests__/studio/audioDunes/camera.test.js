@@ -111,7 +111,7 @@ describe("the Frame block", () => {
     const cam = createCamera(C, 9);
     for (let i = 0; i < 5; i++) cam.advance();
     const view = createView(320, 240, 1.5);
-    const d = drive({ lift: 0.4, burst: 0.7, sparkle: 0.2 });
+    const d = drive({ bass: 0.7, mid: 0.4, treble: 0.2 });
     const buf = cam.packFrame(view, d, 1234);
     expect(buf).toBeInstanceOf(ArrayBuffer);
     expect(buf.byteLength).toBe(FRAME_BYTES);
@@ -123,11 +123,11 @@ describe("the Frame block", () => {
     near(f32(0), cam.phases); // uPhase
     near(f32(16), [320, 240, view.focal, view.horizon]); // uView
     near(f32(32), [160, cam.height, Math.tan((C.FOV_Y * Math.PI) / 360), 1.5]); // uCam
-    near(f32(48), [0.4, 0, cam.firstUsefulStep(view), C.DT]); // uAnim
+    near(f32(48), [0, 0, cam.firstUsefulStep(view), C.DT]); // uAnim
     near(f32(64), [0, cam.dZ, Math.ceil(320 / C.CELL), Math.ceil(240 / C.CELL)]); // uDelta
     near(f32(80), [320, 240, 0, 0]); // uCanvas
     expect(u32(96)).toEqual([5, 1234, 0, 0]); // uInts
-    near(f32(112), [0.7, 0.2, 0, 0]); // uAudio
+    near(f32(112), [0.7, 0.4, 0.2, 0]); // uAudio
     expect(decodeFrame(buf).uInts).toEqual([5, 1234, 0, 0]);
   });
 

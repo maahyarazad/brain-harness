@@ -97,7 +97,7 @@ describe("no source", () => {
     expect(renderer.step).toHaveBeenCalledTimes(120);
     expect(renderer.render).toHaveBeenCalledTimes(120);
     const d = lastDrive(renderer);
-    expect(d).toMatchObject({ lift: 0.05, burst: 0, sparkle: 0, voiced: false });
+    expect(d).toMatchObject({ bass: 0, mid: 0, treble: 0, voiced: false });
     expect(createSession).not.toHaveBeenCalled();
   });
 
@@ -122,15 +122,15 @@ describe("no source", () => {
     for (let i = 0; i < 120; i++) frame(on.inst);
     const drives = on.renderer.step.mock.calls.map(([, d]) => d);
     expect(drives.some((d) => d.voiced)).toBe(true);
-    expect(Math.max(...drives.map((d) => d.burst))).toBe(1); // the demo's onsets
+    for (const f of ["bass", "mid"]) expect(Math.max(...drives.map((d) => d[f])), f).toBeGreaterThan(0.3);
     expect(on.createSession).not.toHaveBeenCalled();
 
     // With a source, its frames are used and not the demonstration's.
     on.inst.action("mic");
     on.renderer.step.mockClear();
     for (let i = 0; i < 180; i++) frame(on.inst); // the source says nothing
-    expect(lastDrive(on.renderer)).toMatchObject({ voiced: false, burst: expect.any(Number) });
-    expect(lastDrive(on.renderer).burst).toBeLessThan(0.01);
+    expect(lastDrive(on.renderer)).toMatchObject({ voiced: false });
+    expect(lastDrive(on.renderer).mid).toBeLessThan(0.02);
   });
 });
 
@@ -166,18 +166,17 @@ describe("the microphone", () => {
       sessions[0].queue.push(voice({ voiceActive: false, onset: i % 10 === 0, power: 0.95 }));
       frame(inst);
     }
-    expect(lastDrive(renderer)).toMatchObject({ lift: 0.05, burst: 0, voiced: false });
+    expect(lastDrive(renderer)).toMatchObject({ bass: 0, mid: 0, treble: 0, voiced: false });
     for (let i = 0; i < 60; i++) {
       sessions[0].queue.push(voice({ voiceOnset: i % 20 === 0 }));
       frame(inst);
     }
     const d = lastDrive(renderer);
     expect(d.voiced).toBe(true);
-    expect(d.lift).toBeGreaterThan(0.5);
+    expect(d.mid).toBeGreaterThan(0.5);
     const quiet = setup();
     for (let i = 0; i < 120; i++) frame(quiet.inst);
     expect(renderer.step.mock.calls.at(-1)[0].snapshot()).toEqual(quiet.renderer.step.mock.calls.at(-1)[0].snapshot());
-    expect(Math.max(...renderer.step.mock.calls.map(([, x]) => x.burst))).toBe(1);
   });
 
   test("actions are delegated: Microphone, Stop and Pause/Play reach the session", () => {

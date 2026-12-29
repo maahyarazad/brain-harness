@@ -64,7 +64,7 @@ export default {
     "Press Microphone, allow access, and speak or sing: your voice moves the dust over the dunes. " +
     "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
     "Only voice counts: fans, hum, claps and hiss are ignored, and when you are quiet the dust settles. " +
-    "The dunes are a dark, steady background that sound never changes. Talking raises the dust, each syllable kicks up a puff of dust, bright 's' and 't' sounds make glints sparkle. " +
+    "The dunes are a dark, steady background that sound never changes. Low sounds bounce a few big grains close to you, middle sounds the sand at a middle distance, and bright 's' and 't' sounds the fine sand far away and the glints. " +
     "The dunes are drawn one screen column at a time from a horizon that hides whatever lies behind a nearer crest, " +
     "with up to 110,000 grains of dust that never leave the graphics card.",
   animated: true,

@@ -37,3 +37,10 @@ The shader works out a *tone*, a position on a palette, so any palette can recol
 
 - **Decision**: a seeded generator, started from `randomSeed()` on each visit, and from 0 for the catalog picture.
 - **Rationale**: modules may not call `Math.random`, and the same order on every visit would not be random.
+
+## R7. Which sand each range of sound moves
+
+- **Measured before the change** (seed 1, silent, 1920 × 1080, 110,000 grains): grains in view nearer than 8 units / 8 to 16 / beyond 16 were 28,376 / 21,789 / 13,352 after 120 steps, 42,552 / 6,048 / 14,057 after 600 and 1,209 / 43,238 / 22,287 after 6,000. On a phone (1170 × 1560) there were moments with none nearer than 8. A loud voice raised all of them together.
+- **Decision**: bass grains by index (one in 110), placed in the closest of 8 random places in view; the other grains by distance, middle from 6 to 16 units and far beyond that. Every grain takes its hop's height and timing from its seed and its age.
+- **Measured after**: about 700 of the 1,000 bass grains are in view and not behind a dune. Exactly the grains `grainHop` names move, and the particles' positions no longer depend on sound.
+- **Alternatives considered**: bass grains by distance (their number would swing with the dunes); a stored size for each grain (size on screen comes from distance already, and the bass grains only need their index); keeping the puff per syllable (it lifts all the near sand together).

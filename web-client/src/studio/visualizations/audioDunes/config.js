@@ -81,12 +81,31 @@ export const BOKEH_RIM = 0.7;
 /** Glints: radius in world units, and brightness over ordinary dust (tuned). */
 export const GLINT_SIZE = 0.02;
 export const GLINT_GAIN = 1.3;
-/** Dust lift: the height above the sand at full lift, (LIFT_BASE + LIFT_RANGE·r) units for a grain of seed r (BP §5.1, research R28). */
+/** A grain at rest floats REST_LIFT·(LIFT_BASE + LIFT_RANGE·r) units over the sand, for a grain of seed r. */
+export const REST_LIFT = 0.05;
 export const LIFT_BASE = 0.2;
 export const LIFT_RANGE = 0.9;
-/** A syllable's burst lifts dust near the camera by BURST_HEIGHT·exp(−z / BURST_DEPTH) units. */
-export const BURST_HEIGHT = 1.2;
-export const BURST_DEPTH = 6;
+/**
+ * Which sand each range of sound moves (specs/007-kaleidoscope-random, FR-016 to FR-018). Bass: the bass grains, one
+ * grain in BASS_EVERY, always placed in the closest sand in view (the best of BASS_TRIES places). Middle sounds: the
+ * other grains between NEAR_END and MID_END units away. Treble: those beyond MID_END. The change from one distance to
+ * the next is spread over GROUP_BLEND units.
+ */
+export const BASS_GRAINS = 1000; // of PARTICLES_MAX; the same share on smaller canvases
+export const BASS_TRIES = 8;
+export const NEAR_END = 6;
+export const MID_END = 16;
+export const GROUP_BLEND = 2;
+/** The share of the middle and of the far grains that move. */
+export const MID_SHARE = 1;
+export const TREBLE_SHARE = 1;
+/** Bass, middle, treble: how high a grain hops at a full level (world units), and how often (per second) (tuned). */
+export const HOP_HEIGHT = Object.freeze([1.1, 0.5, 0.6]);
+export const HOP_RATE = Object.freeze([1.6, 2.4, 3.5]);
+/** How much brighter a group's grains are while its sound is at full level (tuned). */
+export const HOP_GLOW = Object.freeze([1.5, 0.4, 2]);
+/** A bass grain's size over an ordinary grain's: the bass moves the big ones. */
+export const BASS_SIZE = 2.4;
 /** Particles are drawn at most this far outside the view cone, in units per unit of depth (respawn margin). */
 export const VIEW_MARGIN = 0.05;
 
@@ -151,6 +170,8 @@ const AREA_LOW = 390 * 844;
 const AREA_HIGH = 1920 * 1080;
 export const PARTICLES_MIN = 26000;
 export const PARTICLES_MAX = 110000;
+/** Every how many grains one is a bass grain. */
+export const BASS_EVERY = Math.round(PARTICLES_MAX / BASS_GRAINS);
 export const MOTES_MIN = 110;
 export const MOTES_MAX = 320;
 
@@ -203,7 +224,7 @@ const vec = (v) => `vec${v.length}(${v.map(float).join(", ")})`;
 
 /** Every constant a shader uses, by GLSL type. Counts are ints; everything else is a float or a vector. */
 export const GLSL_CONSTANTS = Object.freeze({
-  int: { STEPS, CELL, SEARCH_PROBES, BANDS },
+  int: { STEPS, CELL, SEARCH_PROBES, BANDS, BASS_EVERY, BASS_TRIES },
   float: {
     Z_NEAR,
     Z_FAR,
@@ -233,10 +254,15 @@ export const GLSL_CONSTANTS = Object.freeze({
     BOKEH_RIM,
     GLINT_SIZE,
     GLINT_GAIN,
+    REST_LIFT,
     LIFT_BASE,
     LIFT_RANGE,
-    BURST_HEIGHT,
-    BURST_DEPTH,
+    NEAR_END,
+    MID_END,
+    GROUP_BLEND,
+    MID_SHARE,
+    TREBLE_SHARE,
+    BASS_SIZE,
     VIEW_MARGIN,
     FOG_DISTANCE,
     FOG_MAX,
@@ -253,7 +279,7 @@ export const GLSL_CONSTANTS = Object.freeze({
     SPEC_RISE_S,
     SPEC_FALL_S,
   },
-  vec: { W_AMP, W_KX, W_KZ, LIGHT, VIEW_DIR, BLUR_KERNEL },
+  vec: { W_AMP, W_KX, W_KZ, LIGHT, VIEW_DIR, BLUR_KERNEL, HOP_HEIGHT, HOP_RATE, HOP_GLOW },
 });
 
 /** The `const` declarations put in front of every dunes program. */
