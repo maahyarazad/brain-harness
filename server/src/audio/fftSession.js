@@ -29,7 +29,7 @@ function toBuffer(data) {
  * @param {() => void} [o.onCleanup] called exactly once
  */
 export function createFftSession({ socket, format, config, log = noopLog, onCleanup = () => {} }) {
-  const { fftBin, fftArgs = [], ffmpegBin, ffmpegPreArgs = [], sampleRate, fftSize, hopSize, bins, frameBytes, maxBufferedBytes, idleTimeoutMs, killGraceMs } = config;
+  const { fftBin, fftArgs = [], ffmpegBin, ffmpegPreArgs = [], sampleRate, fftSize, hopSize, bins, frameBytes, bytesPerSample, window, magnitude, maxBufferedBytes, idleTimeoutMs, killGraceMs } = config;
   const children = [];
   let cleaned = false;
   let idleTimer = null;
@@ -87,7 +87,7 @@ export function createFftSession({ socket, format, config, log = noopLog, onClea
               /* already gone */
             }
           }
-        }, killGraceMs ?? 1000);
+        }, killGraceMs);
         t.unref?.();
       }
     }
@@ -102,7 +102,7 @@ export function createFftSession({ socket, format, config, log = noopLog, onClea
   }
 
   // The handshake comes first, before any process output can.
-  sendText({ type: "config", sampleRate, fftSize, hopSize, bins, frameBytes, format, window: "hann", magnitude: "raw" });
+  sendText({ type: "config", sampleRate, fftSize, hopSize, bins, frameBytes, format, window, magnitude });
 
   let fft;
   let sink;
@@ -141,7 +141,7 @@ export function createFftSession({ socket, format, config, log = noopLog, onClea
     if (cleaned || !isBinary) return; // text is reserved for control messages
     resetIdle();
     const buf = toBuffer(data);
-    if (format === "pcm" && buf.length % 4 !== 0) {
+    if (format === "pcm" && buf.length % bytesPerSample !== 0) {
       cleanup(1007, "pcm length");
       return;
     }

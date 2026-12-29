@@ -4,11 +4,12 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { mediaConfig } from "../../media.config.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(here, "../../..");
 
-export const SAMPLE_RATE = 44100;
+export const SAMPLE_RATE = mediaConfig.input.sampleRate;
 
 /** A sine wave as float32 samples. */
 export function sine(freqHz, seconds, sampleRate = SAMPLE_RATE, amplitude = 1) {
@@ -38,7 +39,7 @@ export function toBuffer(samples) {
 }
 
 /** Splits program output into frames of `frameBytes`, each as a Float32Array. */
-export function framesOf(buffer, frameBytes = 2052) {
+export function framesOf(buffer, frameBytes) {
   const frames = [];
   for (let off = 0; off + frameBytes <= buffer.length; off += frameBytes) {
     const f = new Float32Array(frameBytes / 4);

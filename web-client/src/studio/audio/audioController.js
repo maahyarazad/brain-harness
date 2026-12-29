@@ -27,7 +27,7 @@ const DROP_NOTICE_MS = 10000;
 const ACTIVE = new Set(["preparing", "connecting", "playing", "paused"]);
 /** The connection, as the WebSocket panel names it, for each session state. */
 const CONNECTION = { preparing: "connecting", connecting: "connecting", playing: "open", paused: "open (paused)", failed: "failed", stopped: "closed" };
-const HOP_MS = (512 / 44100) * 1000; // one chunk of audio: 11.6 ms
+const HOP_MS = (256 / 22050) * 1000; // one chunk of audio: 11.6 ms
 /** Always two decimals ("1.00", not "1"), so the panel keeps its width as the levels change. */
 const level = (x) => (Math.round(x * 100) / 100).toFixed(2);
 

@@ -2,6 +2,9 @@
 
 **Implements**: spec FR-018, FR-019, FR-028, FR-038, Story 6 · **Decisions**: research R1, R12; revision R19, R24 · **Code**: `web-client/src/studio/audio/features.js`, `featureStore.js`
 
+> **Changed 2026-12-29.** Every audio setting is now in `server/media.config.js`. The analysis runs at 22,050 Hz with a window of 512 and a hop of 256: 257 values (1,028 bytes) per spectrum, and 1,024-byte client messages. The frequency step (43 Hz) and the rate (86 spectra a second) are the same as at 44,100 / 1024 / 512, so the features keep their meaning; sounds above 11,025 Hz are no longer analysed. Numbers below that differ describe the earlier sizes.
+> The 32 spectrum bands now span 20 Hz to 11,025 Hz, and `treble` 4 to 11 kHz. The browser low-pass filters before it lowers the rate (`resampler.js`).
+
 > **Revised 2026-12-12.**
 > - The raw magnitudes now come from the browser's own analysis: the GLSL engine or the CPU engine ([audio-analysis.md](./audio-analysis.md)). Both reproduce `fft.c`'s output, so every definition below is unchanged.
 > - The parity tests also compare the features computed from each engine's spectra with those computed from `fft.c`'s.

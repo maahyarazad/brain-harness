@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Stands in for the fft program (fft.c) in the protocol tests, so they need neither a compiler nor FFTW.
-// Like fft.c it writes one 2052-byte frame (513 float32) after every 512 samples (2048 bytes) it reads,
+// Like fft.c it writes one spectrum-sized frame after every hop of samples (sizes from media.config.js) it reads,
 // immediately, and exits 0 on EOF. Element 0 of each frame is its running index; the rest are 0.
 //
 // Flags:
@@ -9,9 +9,9 @@
 //   --burst=N        write N frames at once on start (exercises re-framing and the output skip path)
 //   --pid-file=PATH  write this process's pid to PATH on start
 import { writeFileSync } from "node:fs";
+import { BINS as FRAME_FLOATS, HOP_SIZE } from "../../src/audio/config.js";
 
-const FRAME_FLOATS = 513;
-const HOP_BYTES = 512 * 4;
+const HOP_BYTES = HOP_SIZE * 4;
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {

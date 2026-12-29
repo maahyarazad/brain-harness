@@ -4,19 +4,34 @@
 #include <math.h>
 #include <fftw3.h>
 
-#define N   1024
-#define HOP 512
-#define BINS (N/2 + 1)
+/* Usage: fft [window hop]
+   The server passes both from server/media.config.js (fft.size and fft.hop). Without them: 1024 and 512. */
+#define DEFAULT_N   1024
+#define DEFAULT_HOP 512
+#define MAX_N       65536
 
-int main(void) {
+int main(int argc, char **argv) {
+    int N = DEFAULT_N, HOP = DEFAULT_HOP;
+    if (argc == 3) {
+        N = atoi(argv[1]);
+        HOP = atoi(argv[2]);
+    }
+    if ((argc != 1 && argc != 3) || N < 16 || N > MAX_N || N % 2 || HOP < 1 || HOP > N) {
+        fprintf(stderr, "usage: fft [window hop]   (window: even, 16 to %d; hop: 1 to window)\n", MAX_N);
+        return 2;
+    }
+    const int BINS = N / 2 + 1;
+
     float *in = fftwf_alloc_real(N);
     fftwf_complex *out = fftwf_alloc_complex(BINS);
     float *window = malloc(N * sizeof(float));
     float *mag = malloc(BINS * sizeof(float));
-    float frame[N] = {0};
+    float *frame = calloc(N, sizeof(float));
+
+    if (!in || !out || !window || !mag || !frame) return 1;
 
     /* FFTW_ESTIMATE: plan at once. FFTW_MEASURE benchmarked algorithms first, which took 25 s per connection
-       on the production instance (no input was read meanwhile); at N = 1024 the FFT takes microseconds either way. */
+       on the production instance (no input was read meanwhile); at these sizes the FFT takes microseconds either way. */
     fftwf_plan plan = fftwf_plan_dft_r2c_1d(N, in, out, FFTW_ESTIMATE);
 
     for (int i = 0; i < N; i++)
@@ -24,7 +39,7 @@ int main(void) {
 
     while (1) {
         memmove(frame, frame + HOP, (N - HOP) * sizeof(float));
-        if (fread(frame + (N - HOP), sizeof(float), HOP, stdin) != HOP) break;
+        if (fread(frame + (N - HOP), sizeof(float), HOP, stdin) != (size_t)HOP) break;
 
         for (int i = 0; i < N; i++) in[i] = frame[i] * window[i];
         fftwf_execute(plan);
@@ -41,5 +56,6 @@ int main(void) {
     fftwf_free(out);
     free(window);
     free(mag);
+    free(frame);
     return 0;
 }

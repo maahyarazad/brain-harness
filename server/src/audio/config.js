@@ -1,32 +1,28 @@
-// Settings for the /fft audio analysis route (specs/006-sync-audio-visual/data-model.md §1.1).
+// Loads the /fft audio settings (specs/006-sync-audio-visual/data-model.md §1.1). The values themselves are in
+// server/media.config.js; this file applies server/.env on top, checks them, and builds the ffmpeg command line.
 // Node built-ins only: .github/workflows/deploy-fft.yml imports this file from a test without `npm ci`.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as serverConfig } from "../config.js";
+import { mediaConfig } from "../../media.config.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const { input, fft, ffmpeg, limits } = mediaConfig;
+const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-// These must equal N and HOP in /fft.c (the user's FFTW program, used unchanged). They are not settings:
-// a different value would mis-frame every spectrum. test/native/fftProgram.test.js checks them against
-// the program's real output.
-export const FFT_SIZE = 1024;
-export const HOP_SIZE = 512;
-export const BINS = FFT_SIZE / 2 + 1; // 513
-export const FRAME_BYTES = BINS * 4; // 2052
-
-/** Largest message a client may send (the studio sends 2 KiB; encoded clients about 4 KB). */
-export const MAX_PAYLOAD = 65536;
-/** Above this many bytes waiting for a slow client (about 1.5 s of spectra), spectra are skipped. */
-export const MAX_BUFFERED_BYTES = 262144;
-/** After SIGTERM, a child still alive this much later gets SIGKILL. */
-export const KILL_GRACE_MS = 1000;
+// The server passes these two to fft.c as arguments. The web client's timing needs hop = size / 2.
+if (!Number.isInteger(Math.log2(fft.size)) || fft.size < 64 || fft.size > 65536 || fft.hop !== fft.size / 2) {
+  throw new Error(`media.config.js: fft.size must be a power of two from 64 to 65536, and fft.hop half of it (got ${fft.size} and ${fft.hop})`);
+}
+export const FFT_SIZE = fft.size;
+export const HOP_SIZE = fft.hop;
+export const BINS = FFT_SIZE / 2 + 1; // 257
+export const FRAME_BYTES = BINS * input.bytesPerSample; // 1028
 
 /** The locally built program: `npm run build:fft` compiles <repo>/fft.c to <repo>/fft. */
-export const DEFAULT_FFT_BIN = path.resolve(here, "../../../fft");
+export const DEFAULT_FFT_BIN = path.resolve(serverDir, fft.program);
 
 function intSetting(env, name, fallback, min, max) {
-  const raw = env[name];
-  if (raw === undefined || raw === "") return fallback;
+  const raw = env[name] || fallback; // empty counts as not set; the default is checked too
   const n = Number(raw);
   if (!Number.isInteger(n) || n < min || n > max) {
     throw new Error(`${name} must be a whole number from ${min} to ${max} (got "${raw}")`);
@@ -38,33 +34,36 @@ function intSetting(env, name, fallback, min, max) {
 export function loadAudioConfig(env = process.env, { corsOrigins = serverConfig.corsOrigins } = {}) {
   return {
     fftBin: env.FFT_BIN || DEFAULT_FFT_BIN,
-    fftArgs: [],
-    ffmpegBin: env.FFMPEG_BIN || "ffmpeg",
+    fftArgs: [String(FFT_SIZE), String(HOP_SIZE)],
+    ffmpegBin: env.FFMPEG_BIN || ffmpeg.program,
     ffmpegPreArgs: [],
-    sampleRate: intSetting(env, "SAMPLE_RATE", 44100, 8000, 192000),
-    maxConnections: intSetting(env, "MAX_CONNECTIONS", 16, 1, 1000),
-    idleTimeoutMs: intSetting(env, "IDLE_TIMEOUT_MS", 60000, 1000, 24 * 3600 * 1000),
+    sampleRate: intSetting(env, "SAMPLE_RATE", input.sampleRate, 8000, 192000),
+    maxConnections: intSetting(env, "MAX_CONNECTIONS", limits.maxConnections, 1, 1000),
+    idleTimeoutMs: intSetting(env, "IDLE_TIMEOUT_MS", limits.idleTimeoutMs, 1000, 24 * 3600 * 1000),
     allowedOrigins: [...corsOrigins],
     fftSize: FFT_SIZE,
     hopSize: HOP_SIZE,
     bins: BINS,
     frameBytes: FRAME_BYTES,
-    maxPayload: MAX_PAYLOAD,
-    maxBufferedBytes: MAX_BUFFERED_BYTES,
-    killGraceMs: KILL_GRACE_MS,
+    bytesPerSample: input.bytesPerSample,
+    window: fft.window,
+    magnitude: fft.magnitude,
+    maxPayload: limits.maxMessageBytes,
+    maxBufferedBytes: limits.maxBufferedBytes,
+    killGraceMs: limits.killGraceMs,
   };
 }
 
 /** The ffmpeg arguments for ?format=encoded (from the server task): any container/codec in, raw mono float32 out. */
 export function ffmpegArgs(sampleRate) {
   return [
-    "-loglevel", "error",
-    "-fflags", "nobuffer",
+    "-loglevel", ffmpeg.logLevel,
+    ...ffmpeg.inputFlags,
     "-i", "pipe:0",
-    "-f", "f32le",
-    "-ac", "1",
+    "-f", input.sampleFormat,
+    "-ac", String(input.channels),
     "-ar", String(sampleRate),
-    "-flush_packets", "1",
+    ...ffmpeg.outputFlags,
     "pipe:1",
   ];
 }

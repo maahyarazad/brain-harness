@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createFftSession } from "../src/audio/fftSession.js";
-import { loadAudioConfig } from "../src/audio/config.js";
+import { loadAudioConfig, HOP_SIZE } from "../src/audio/config.js";
 import { waitFor, isAlive } from "./helpers/audio.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +35,7 @@ function fakeSocket() {
 
 test("spectra a slow client cannot take are skipped, then reported once just before the next one sent", async () => {
   const socket = fakeSocket();
-  socket.bufferedAmount = 300000; // over the 256 KiB limit
+  socket.bufferedAmount = 300000; // over the limit
   let cleaned = 0;
   const session = createFftSession({
     socket,
@@ -47,7 +47,7 @@ test("spectra a slow client cannot take are skipped, then reported once just bef
   assert.equal(socket.sent.filter(Buffer.isBuffer).length, 0);
 
   socket.bufferedAmount = 0;
-  socket.emit("message", Buffer.alloc(2048), true);
+  socket.emit("message", Buffer.alloc(HOP_SIZE * 4), true);
   await waitFor(() => socket.sent.filter(Buffer.isBuffer).length === 1, 3000, "the next spectrum");
   const kinds = socket.sent.map((m) => (Buffer.isBuffer(m) ? "binary" : m.type));
   assert.deepEqual(kinds, ["config", "drop", "binary"]);

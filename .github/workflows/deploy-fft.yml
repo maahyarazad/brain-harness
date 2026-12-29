@@ -73,7 +73,8 @@ jobs:
       - name: Upload, compile and check on the instance, then swap it in
         run: |
           # fft.c goes over stdin, like the server's .env. Nothing replaces the live program unless the new
-          # build compiles and gives exactly 86 frames of 2052 bytes for one second of input.
+          # build compiles and gives exactly 86 frames for one second of input: 2052 bytes each at its default
+          # sizes, and 1028 each at the server's (server/media.config.js).
           ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "
             set -e
             sudo mkdir -p $FFT_DIR
@@ -84,6 +85,8 @@ jobs:
             cc -O2 -Wall -Wextra -o fft.new -x c fft.c.new -lfftw3f -lm || fail 'fft.c did not compile on the instance'
             bytes=\$(head -c 176400 /dev/zero | ./fft.new | wc -c) || fail 'the new build failed to run'
             [ \"\$bytes\" = 176472 ] || fail \"the new build gave \$bytes bytes for 1 s of input, not 176472\"
+            bytes=\$(head -c 88200 /dev/zero | ./fft.new 512 256 | wc -c) || fail 'the new build failed to run at 512 and 256'
+            [ \"\$bytes\" = 88408 ] || fail \"the new build gave \$bytes bytes for 1 s of input at 512 and 256, not 88408\"
             if [ -f fft ]; then cp -f fft fft.prev; fi
             mv -f fft.new fft
             mv -f fft.c.new fft.c

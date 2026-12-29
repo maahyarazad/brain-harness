@@ -2,7 +2,7 @@
 // by a syllable's burst; it is projected, and dropped (moved outside the clip volume) when it is off screen or more
 // than HIDE_TOLERANCE_PX below the horizon at its column and depth step: one texture read hides the dust behind a
 // nearer dune. It is shaded (diffuse, sheen, fog, a fade-in/out envelope, and a left-to-right ramp that follows the
-// voice's spectrum: 20 Hz on the left to 20 kHz on the right) and given a sprite kind. The same code, run once more
+// voice's spectrum: 20 Hz on the left to 11 kHz on the right) and given a sprite kind. The same code, run once more
 // with transform feedback, records vDebug for the GPU tests (renderer.readParticles).
 in vec4 aState;   // x, z, age, life
 in float aSeed;
@@ -38,7 +38,7 @@ void main() {
   float fog = FOG_MAX * (1.0 - exp(-z / FOG_DISTANCE));
   float envelope = clamp(age / FADE_S, 0.0, 1.0) * clamp((life - age) / FADE_S, 0.0, 1.0);
   float u = clamp(sx / uView.x, 0.0, 1.0);
-  // band = 32·log(f/20)/log(1000) for f = 20·1000^u, which is 32·u.
+  // band = 32·log(f/20)/log(top/20) for f = 20·(top/20)^u, which is 32·u.
   float spec = texelFetch(uSpec, ivec2(clamp(int(float(BANDS) * u), 0, BANDS - 1), 0), 0).r;
   float ramp = (RAMP_LEFT + (1.0 - RAMP_LEFT) * u) * (1.0 + spec);
   bool glint = rand01(key, 0u, 1u) < GLINT_FRACTION;

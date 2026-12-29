@@ -19,7 +19,7 @@ const repo = path.resolve(here, "../../..");
 const flag = process.argv.indexOf("--fft");
 const fftBin = flag > 0 ? path.resolve(process.argv[flag + 1]) : process.env.FFT_BIN || path.join(repo, "fft");
 const outDir = path.join(repo, "web-client", "src", "__tests__", "fixtures");
-const BINS = 513;
+const BINS = 513; // fft.c with no arguments: 1024 and 512, which the browser engine reproduces
 const FRAMES = Math.floor(PARITY_SAMPLES / 512);
 
 const signal = paritySignal();
