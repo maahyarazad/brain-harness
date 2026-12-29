@@ -105,7 +105,8 @@ export default {
       gpu.dispose();
       return createDunesUnsupported(canvas, config, ctx);
     }
-    const controller = createAudioController({ ctx });
+    // Random (../random/) hands over the controller its visualizations share; on its own, each makes one.
+    const controller = ctx.audio ?? createAudioController({ ctx });
     inst = createDunesInstance({ config, ctx, renderer, controller, gpu });
     return inst;
   },

@@ -31,6 +31,8 @@ function visibleGroups(module, values) {
  */
 function KnobPanel({ module, values, onChange, onReset, sweeping = NONE, sweepable = NONE, onToggleSweep, children }) {
   const groups = useMemo(() => visibleGroups(module, values), [module, values]);
+  // Nothing to set (the Kaleidoscope, Random): no empty panel with a Reset button that does nothing.
+  if (!groups.length && !children) return null;
   return (
     <section className="panel knob-panel" aria-labelledby="knobs-heading">
       <div className="panel-head">

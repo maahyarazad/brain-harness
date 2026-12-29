@@ -1,0 +1,160 @@
+// The kaleidoscopes and Random with the real shaders (specs/007-kaleidoscope-random quickstart).
+import { afterEach, describe, expect, test } from "vitest";
+import kaleidoscope from "../../studio/visualizations/kaleidoscope/index.js";
+import custom from "../../studio/visualizations/kaleidoscope/custom.js";
+import { withQuality } from "../../studio/core/quality.js";
+import { createRandomInstance, FADE_MS } from "../../studio/visualizations/random/instance.js";
+import { VISUALS } from "../../studio/visualizations/random/visuals.js";
+import { createModuleContext } from "../../studio/core/moduleContext.js";
+import { createRng } from "../../studio/core/rng.js";
+import { configFor, imageDiff, lose, makeCanvas, restore, runGpu, runProcessor } from "./gpuHarness.js";
+
+const customModule = withQuality(custom);
+let live = [];
+const open = (module, { values = {}, ...options } = {}) => {
+  const r = runGpu(module, configFor(module, null, 0, values), options);
+  live.push(r);
+  expect(r.inst.unsupported).toBeFalsy();
+  return r;
+};
+afterEach(() => {
+  for (const { inst, handle } of live) {
+    inst.destroy();
+    handle?.dispose();
+  }
+  live = [];
+});
+/** A copy of what a canvas shows. */
+const snap = (canvas) => {
+  const c = makeCanvas(canvas.width, canvas.height);
+  c.getContext("2d").drawImage(canvas, 0, 0);
+  return c;
+};
+const pixels = (canvas) => snap(canvas).getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+/** How far a picture is from being one flat colour (0–255). */
+const contrast = (canvas) => {
+  const d = pixels(canvas);
+  let lo = 255;
+  let hi = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    lo = Math.min(lo, d[i]);
+    hi = Math.max(hi, d[i]);
+  }
+  return hi - lo;
+};
+const loud = { timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, voiceActive: true, voiceOnset: false };
+
+describe("the picture", () => {
+  test("Kaleidoscope custom opens as exactly the same picture as Kaleidoscope", () => {
+    const a = open(kaleidoscope, { steps: 20 });
+    const b = open(customModule, { steps: 20 });
+    expect(pixels(b.canvas)).toEqual(pixels(a.canvas));
+    expect(contrast(a.canvas)).toBeGreaterThan(100);
+  });
+
+  test("it is mirrored left to right and top to bottom, apart from the drifting sparks", () => {
+    const { canvas } = open(customModule, { values: { sparks: 0 } });
+    const d = pixels(canvas);
+    const { width: w, height: h } = canvas;
+    let sum = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        sum += Math.abs(d[i] - d[(y * w + w - 1 - x) * 4]) + Math.abs(d[i] - d[((h - 1 - y) * w + x) * 4]);
+      }
+    expect(sum / (w * h * 2)).toBeLessThan(1);
+  });
+
+  test("the cycle closes without a jump, and moves in between", () => {
+    const { inst, canvas } = open(customModule, { values: { sparks: 0 } });
+    const at = (phase) => {
+      inst.__debug.setPhase(phase);
+      inst.render();
+      return snap(canvas);
+    };
+    expect(imageDiff(at(0.99999), at(0))).toBeLessThan(0.5);
+    expect(imageDiff(at(0.1), at(0.6))).toBeGreaterThan(15);
+  });
+
+  test("every setting changes the picture", () => {
+    const base = snap(open(customModule, { steps: 5 }).canvas);
+    const changes = { segments: "8", zoom: 1.6, rotation: 30, spin: 45, speed: 3, detail: 2, warp: 4, sparks: 4, palette: "viridis", saturation: 0, contrast: 1.5 };
+    for (const [key, value] of Object.entries(changes)) {
+      const { canvas } = open(customModule, { steps: 5, values: { [key]: value } });
+      expect(imageDiff(base, canvas, { w: 320, h: 240 }), key).toBeGreaterThan(0.02);
+    }
+  });
+
+  test("a voice changes it slightly", () => {
+    const quiet = open(kaleidoscope);
+    const spoken = open(kaleidoscope);
+    const c = spoken.inst.__debug.controller;
+    c.takeFrames = () => ({ frames: [loud], demo: false });
+    for (let i = 0; i < 40; i++) {
+      quiet.inst.step();
+      spoken.inst.step();
+    }
+    quiet.inst.render();
+    spoken.inst.render();
+    const diff = imageDiff(quiet.canvas, spoken.canvas);
+    expect(diff).toBeGreaterThan(1);
+    expect(diff).toBeLessThan(30);
+  });
+
+  test("the smaller drawing for slow devices looks the same", () => {
+    const { inst, canvas } = open(kaleidoscope, { size: [640, 480] });
+    const full = snap(canvas);
+    inst.__debug.renderer.setScale(0.6);
+    inst.render();
+    expect(imageDiff(full, canvas)).toBeLessThan(6);
+  });
+
+  test("it comes back after a lost graphics context", async () => {
+    const { inst, canvas } = open(kaleidoscope);
+    const before = snap(canvas);
+    await lose(canvas, inst.__debug.gpu.gl);
+    await new Promise((r) => setTimeout(r, 30));
+    inst.render(); // harmless while lost
+    await restore(canvas); // redraws by itself, also while paused
+    expect(imageDiff(before, canvas)).toBeLessThan(0.5);
+  });
+
+  test("without a graphics card there is a message, not an error", () => {
+    const r = runProcessor(kaleidoscope, configFor(kaleidoscope, null, 0));
+    live.push(r);
+    expect(r.inst.unsupported).toBe(true);
+  });
+});
+
+test("Random shows and changes the real visualizations, fading, with one graphics context left afterwards", () => {
+  let t = 0;
+  const canvas = makeCanvas(160, 120);
+  const handle = createModuleContext({ seed: 0, dpr: 1 });
+  const controller = {
+    active: true, session: null,
+    takeFrames: () => ({ frames: [loud], demo: false }),
+    endFrame() {}, report() {}, reset() {}, action() {}, setPlaying() {}, destroy() {}, onSourceChange: () => () => {},
+  };
+  const inst = createRandomInstance({ canvas, config: { values: {}, seed: 0 }, ctx: handle.ctx, controller, visuals: VISUALS, rng: createRng(3), now: () => t, minStay: 2000, maxStay: 3000 });
+  live.push({ inst, handle });
+  const frame = (ms) => {
+    t += ms;
+    inst.step();
+    inst.render();
+  };
+  frame(0);
+  const seen = new Set();
+  for (let n = 0; n < 12 && seen.size < 3; n++) {
+    for (let i = 0; i < 10; i++) frame(16);
+    const showing = inst.__debug.current;
+    seen.add(showing.module.id);
+    expect(contrast(canvas), showing.module.id).toBeGreaterThan(20);
+    while (inst.__debug.current === showing) frame(1000);
+    expect(inst.__debug.leaving).toBe(showing);
+    for (let ms = 0; ms <= FADE_MS; ms += 1000) frame(1000);
+    expect(inst.__debug.leaving).toBeNull();
+    // It gave its graphics context back.
+    expect(showing.canvas.getContext("webgl2").isContextLost()).toBe(true);
+  }
+  expect([...seen].sort()).toEqual(["audio-dunes", "audio-fluid", "kaleidoscope"]);
+});

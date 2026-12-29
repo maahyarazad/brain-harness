@@ -23,6 +23,9 @@ const STOPS = {
   // it at fixed positions (sky 0.05 → 0.55, haze 0.45, shadow 0.15, lit sand 0.70, dust 0.95). Offered by the
   // dunes only (DUSK_OPTION), so no other module's list changes.
   dusk: ["#0A0F24", "#1C1F45", "#33356A", "#4E4F86", "#6F6A9E", "#B07C9C", "#F2CBB0"],
+  // The kaleidoscope's own palette (specs/007-kaleidoscope-random): near-black maroon, dusty purple, deep red, burnt orange
+  // and cream, taken from the sample video. Its shader picks colours by position. Offered by the kaleidoscope only.
+  ember: ["#1b0209", "#2a040d", "#451019", "#54213a", "#5d1c2b", "#8a1a18", "#a8241a", "#b9381a", "#c4501f", "#d9713a", "#efe0c4"],
 };
 
 export const PALETTE_OPTIONS = [
@@ -93,6 +96,9 @@ export const VIVID_PALETTES = new Set(VIVID_PALETTE_OPTIONS.map((o) => o.value))
 
 /** The dunes' palette, offered first by the audio-reactive dunes only (not in PALETTE_OPTIONS or VIVID_PALETTE_OPTIONS). */
 export const DUSK_OPTION = { value: "dusk", label: "Dusk" };
+
+/** The kaleidoscope's palette, offered first by Kaleidoscope custom only. */
+export const EMBER_OPTION = { value: "ember", label: "Ember (original)" };
 
 /** The palettes a palette knob offers: its own `options`, or the shared list. */
 export const paletteOptionsFor = (knob) => knob?.options ?? PALETTE_OPTIONS;
