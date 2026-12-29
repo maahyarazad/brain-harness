@@ -1,9 +1,9 @@
 // "Audio-reactive dunes" (specs/006-sync-audio-visual spec Story 8, FR-039 to FR-045;
-// contracts/audio-dunes-module.md): the voice flies the camera over glowing sand dunes, drawn on the graphics
+// contracts/audio-dunes-module.md): the voice moves the dust over dark, steadily passing dunes, drawn on the graphics
 // card after the blueprint dunes-glsl-architecture.pdf. It needs WebGL 2; without it (and in jsdom), create()
 // returns a still picture with a message. create() starts no audio and no analysis: the Microphone button does.
 import { openGpu } from "../_shared/gpu/index.js";
-import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS, DUSK_OPTION } from "../../core/palettes.js";
+import { paletteKnob, DARK_DUNE_OPTIONS } from "../../core/palettes.js";
 import { createAudioController } from "../../audio/audioController.js";
 import { createDunesRenderer } from "./renderer.js";
 import { createDunesInstance } from "./instance.js";
@@ -61,11 +61,10 @@ export default {
   id: "audio-dunes",
   name: "Audio-reactive dunes",
   howItWorks:
-    "Press Microphone, allow access, and speak or sing: your voice flies you over the dunes. " +
+    "Press Microphone, allow access, and speak or sing: your voice moves the dust over the dunes. " +
     "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
-    "Only voice counts: fans, hum, claps and hiss are ignored, and when you are quiet the flight glides calmly and the dust settles. " +
-    "Talking speeds the flight up, each syllable kicks up a puff of dust, bright 's' and 't' sounds make glints sparkle, " +
-    "low voices swell the dunes, and the colours follow how bright your voice is. " +
+    "Only voice counts: fans, hum, claps and hiss are ignored, and when you are quiet the dust settles. " +
+    "The dunes are a dark, steady background that sound never changes. Low sounds bounce a few big grains close to you, middle sounds the sand at a middle distance, and bright 's' and 't' sounds the fine sand far away and the glints. " +
     "The dunes are drawn one screen column at a time from a horizon that hides whatever lies behind a nearer crest, " +
     "with up to 110,000 grains of dust that never leave the graphics card.",
   animated: true,
@@ -79,7 +78,7 @@ export default {
     { id: "download", label: "Download data", title: "Save the analysed sound as JSON (D)", key: "d" },
   ],
   knobs: [
-    paletteKnob("palette", "dusk", { options: [DUSK_OPTION, ...VIVID_PALETTE_OPTIONS, ...PALETTE_OPTIONS] }),
+    paletteKnob("palette", "dusk", { options: DARK_DUNE_OPTIONS }),
     { key: "demo", label: "Demonstration drive", type: "toggle", default: false, hidden: true }, // catalog picture only
   ],
   presets: [],
@@ -105,7 +104,8 @@ export default {
       gpu.dispose();
       return createDunesUnsupported(canvas, config, ctx);
     }
-    const controller = createAudioController({ ctx });
+    // Random (../random/) hands over the controller its visualizations share; on its own, each makes one.
+    const controller = ctx.audio ?? createAudioController({ ctx });
     inst = createDunesInstance({ config, ctx, renderer, controller, gpu });
     return inst;
   },

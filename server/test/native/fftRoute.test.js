@@ -8,12 +8,12 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildApp } from "../../src/app.js";
-import { fftBin, nativeSkip, hasFfmpeg, sine, peakBin, waitFor, isAlive, sleep } from "../helpers/audio.js";
+import { BINS, FFT_SIZE, HOP_SIZE } from "../../src/audio/config.js";
+import { SAMPLE_RATE, fftBin, nativeSkip, hasFfmpeg, sine, peakBin, waitFor, isAlive, sleep } from "../helpers/audio.js";
 
 const skip = nativeSkip();
 const skipFfmpeg = skip || nativeSkip({ needFfmpeg: true });
-const HOP_BYTES = 2048;
-const HOP_MS = (512 / 44100) * 1000;
+const HOP_MS = (HOP_SIZE / SAMPLE_RATE) * 1000;
 
 const apps = [];
 after(async () => {
@@ -50,9 +50,9 @@ function open(url, { keepFrames = true } = {}) {
 /** Streams float32 samples in one-hop chunks, paced at `speed` × real time. */
 async function stream(ws, samples, speed = 1) {
   const start = performance.now();
-  for (let i = 0, k = 0; i < samples.length; i += 512, k++) {
+  for (let i = 0, k = 0; i < samples.length; i += HOP_SIZE, k++) {
     if (ws.readyState !== 1) return;
-    ws.send(samples.subarray(i, i + 512));
+    ws.send(samples.subarray(i, i + HOP_SIZE));
     const due = start + ((k + 1) * HOP_MS) / speed;
     const wait = due - performance.now();
     if (wait > 1) await sleep(wait);
@@ -61,14 +61,14 @@ async function stream(ws, samples, speed = 1) {
 
 const childPids = (app) => [...app.audio.sessions].flatMap((s) => s.children.map((c) => c.pid)).filter(Boolean);
 
-test("2: pcm, a real-time 1 kHz sine → every message 2052 bytes, peak bin 23", { skip }, async () => {
+test("2: pcm, a real-time 1 kHz sine → every message one spectrum, peak bin 23", { skip }, async () => {
   const { url } = await startServer();
   const c = open(`${url}/fft?format=pcm`);
   await c.opened;
   await stream(c.ws, sine(1000, 1));
   await waitFor(() => c.frames.length >= 80, 3000, "spectra");
   assert.equal(c.texts[0].type, "config");
-  for (const f of c.frames) assert.equal(f.length, 513);
+  for (const f of c.frames) assert.equal(f.length, BINS);
   for (const f of c.frames.slice(2)) assert.equal(peakBin(f), 23);
   c.ws.close();
   await c.closed;
@@ -100,7 +100,7 @@ test("3: encoded, a WebM/Opus 1 kHz tone sent in 4 KB chunks → peak bin 23", {
 
 test("4: a client killed abruptly leaves no analysis process behind (within 1 s)", { skip }, async () => {
   const { app, url } = await startServer();
-  const script = `const ws = new WebSocket(${JSON.stringify(`${url}/fft?format=pcm`)}); ws.onopen = () => setInterval(() => ws.send(new Float32Array(512)), 11);`;
+  const script = `const ws = new WebSocket(${JSON.stringify(`${url}/fft?format=pcm`)}); ws.onopen = () => setInterval(() => ws.send(new Float32Array(${HOP_SIZE})), 11);`;
   const client = spawn(process.execPath, ["-e", script], { stdio: "ignore" });
   await waitFor(() => app.audio.sessions.size === 1, 5000, "the client to connect");
   const pids = childPids(app);
@@ -123,7 +123,7 @@ test("5: ten clients get independent, correct spectra; with the default limit, c
   await Promise.all(clients.slice(0, 10).map((c, i) => stream(c.ws, sine(freqs[i], 0.5))));
   await waitFor(() => clients.slice(0, 10).every((c) => c.frames.length >= 38), 5000, "spectra for every client");
   clients.slice(0, 10).forEach((c, i) => {
-    const expected = Math.round((freqs[i] * 1024) / 44100);
+    const expected = Math.round((freqs[i] * FFT_SIZE) / SAMPLE_RATE);
     for (const f of c.frames.slice(2)) assert.ok(Math.abs(peakBin(f) - expected) <= 1, `client ${i}: ${peakBin(f)} vs ${expected}`);
   });
   for (const c of clients) c.ws.close();
@@ -150,7 +150,7 @@ test("memory stays flat while a client sends 10× faster than real time (the dro
   // memory grows with every spectrum (real FFTW keeps up at 10×, so about 860 come back each second).
   const c = open(`${url}/fft?format=pcm`, { keepFrames: false });
   await c.opened;
-  const chunk = sine(1000, 512 / 44100);
+  const chunk = sine(1000, HOP_SIZE / SAMPLE_RATE);
   const end = performance.now() + seconds * 1000;
   let baseline = null;
   let sent = 0;

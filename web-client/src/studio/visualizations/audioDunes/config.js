@@ -12,7 +12,7 @@ export const STEPS = 220;
 export const Z_NEAR = 1.1;
 export const Z_FAR = 85;
 
-// The terrain: four sine waves (BP §3.2, §4). Amplitudes from the blueprint; directions, wavelengths and drift tuned.
+// The terrain: four sine waves (BP §3.2, §4). Amplitudes from the blueprint; directions and wavelengths tuned.
 export const W_AMP = Object.freeze([1.15, 0.8, 0.3, 0.14]);
 /**
  * Directions in degrees, measured from the flight direction (+z) toward +x: 0° runs along the flight, so its crests
@@ -23,9 +23,7 @@ export const W_AMP = Object.freeze([1.15, 0.8, 0.3, 0.14]);
 export const W_DIR = Object.freeze([15, 37, -61, 113]);
 /** Wavelengths in world units (tuned). */
 export const W_LEN = Object.freeze([22, 13, 6.5, 3.1]);
-/** Drift of each wave in radians per second (tuned). */
-export const W_SPEED = Object.freeze([0.05, 0.08, 0.13, 0.21]);
-/** Wavenumber × direction, in double precision: phase_i = W_KX_i·x + W_KZ_i·z + W_SPEED_i·t. */
+/** Wavenumber × direction, in double precision: phase_i = W_KX_i·x + W_KZ_i·z. The waves do not drift: the dunes keep their shape. */
 export const W_KX = Object.freeze(W_DIR.map((d, i) => (TAU / W_LEN[i]) * Math.sin(d * DEG)));
 export const W_KZ = Object.freeze(W_DIR.map((d, i) => (TAU / W_LEN[i]) * Math.cos(d * DEG)));
 
@@ -83,26 +81,41 @@ export const BOKEH_RIM = 0.7;
 /** Glints: radius in world units, and brightness over ordinary dust (tuned). */
 export const GLINT_SIZE = 0.02;
 export const GLINT_GAIN = 1.3;
-/** Dust lift: the height above the sand at full lift, (LIFT_BASE + LIFT_RANGE·r) units for a grain of seed r (BP §5.1, research R28). */
+/** A grain at rest floats REST_LIFT·(LIFT_BASE + LIFT_RANGE·r) units over the sand, for a grain of seed r. */
+export const REST_LIFT = 0.05;
 export const LIFT_BASE = 0.2;
 export const LIFT_RANGE = 0.9;
-/** A syllable's burst lifts dust near the camera by BURST_HEIGHT·exp(−z / BURST_DEPTH) units. */
-export const BURST_HEIGHT = 1.2;
-export const BURST_DEPTH = 6;
+/**
+ * Which sand each range of sound moves (specs/007-kaleidoscope-random, FR-016 to FR-018). Bass: the bass grains, one
+ * grain in BASS_EVERY, always placed in the closest sand in view (the best of BASS_TRIES places). Middle sounds: the
+ * other grains between NEAR_END and MID_END units away. Treble: those beyond MID_END. The change from one distance to
+ * the next is spread over GROUP_BLEND units.
+ */
+export const BASS_GRAINS = 1000; // of PARTICLES_MAX; the same share on smaller canvases
+export const BASS_TRIES = 8;
+export const NEAR_END = 6;
+export const MID_END = 16;
+export const GROUP_BLEND = 2;
+/** The share of the middle and of the far grains that move. */
+export const MID_SHARE = 1;
+export const TREBLE_SHARE = 1;
+/** Bass, middle, treble: how high a grain hops at a full level (world units), and how often (per second) (tuned). */
+export const HOP_HEIGHT = Object.freeze([1.1, 0.5, 0.6]);
+export const HOP_RATE = Object.freeze([1.6, 2.4, 3.5]);
+/** How much brighter a group's grains are while its sound is at full level (tuned). */
+export const HOP_GLOW = Object.freeze([1.5, 0.4, 2]);
+/** A bass grain's size over an ordinary grain's: the bass moves the big ones. */
+export const BASS_SIZE = 2.4;
 /** Particles are drawn at most this far outside the view cone, in units per unit of depth (respawn margin). */
 export const VIEW_MARGIN = 0.05;
 
-// The camera (tuned) and the flight (research R28).
+// The camera (tuned) and the landscape's steady movement (specs/007-kaleidoscope-random, FR-011 and FR-012): sound
+// changes neither, and the camera keeps one height, above the highest possible sand (Σ W_AMP = 2.39).
 export const CAMERA_HEIGHT = 3.4;
-/** The camera glides over the dunes: it follows FOLLOW_GAIN of the highest sand just ahead (at FOLLOW_AHEAD units), eased over FOLLOW_EASE_S. */
-export const FOLLOW_GAIN = 0.55;
-export const FOLLOW_AHEAD = Object.freeze([0, 1.5, 3]);
-export const FOLLOW_EASE_S = 0.8;
 export const FOV_Y = 50;
 export const HORIZON_FRAC = 0.42;
-export const CALM_SPEED = 0.6;
-export const MAX_SPEED = 4;
-export const SPEED_EASE_S = 0.6;
+/** How fast the landscape moves past, in units/s: always. */
+export const LANDSCAPE_SPEED = 0.6;
 
 // Shading (tuned): fog toward the haze colour by distance.
 export const FOG_DISTANCE = 30;
@@ -111,14 +124,13 @@ export const FOG_MAX = 0.9;
 export const DIFFUSE_WRAP = 0.35;
 export const SHEEN_GAIN = 0.35;
 
-// Palette positions (contracts/audio-dunes-module.md §5) and the tint's shift.
+// Palette positions (contracts/audio-dunes-module.md §5).
 export const PAL_SKY_TOP = 0.05;
 export const PAL_SKY_HORIZON = 0.55;
 export const PAL_HAZE = 0.45;
 export const PAL_SHADOW = 0.15;
 export const PAL_LIT = 0.7;
 export const PAL_DUST = 0.95;
-export const TINT_SHIFT = 0.2;
 
 /** The vignette that stands in for the blueprint's CSS one (tuned). */
 export const VIGNETTE_STRENGTH = 0.35;
@@ -158,6 +170,8 @@ const AREA_LOW = 390 * 844;
 const AREA_HIGH = 1920 * 1080;
 export const PARTICLES_MIN = 26000;
 export const PARTICLES_MAX = 110000;
+/** Every how many grains one is a bass grain. */
+export const BASS_EVERY = Math.round(PARTICLES_MAX / BASS_GRAINS);
 export const MOTES_MIN = 110;
 export const MOTES_MAX = 320;
 
@@ -210,7 +224,7 @@ const vec = (v) => `vec${v.length}(${v.map(float).join(", ")})`;
 
 /** Every constant a shader uses, by GLSL type. Counts are ints; everything else is a float or a vector. */
 export const GLSL_CONSTANTS = Object.freeze({
-  int: { STEPS, CELL, SEARCH_PROBES, BANDS },
+  int: { STEPS, CELL, SEARCH_PROBES, BANDS, BASS_EVERY, BASS_TRIES },
   float: {
     Z_NEAR,
     Z_FAR,
@@ -240,10 +254,15 @@ export const GLSL_CONSTANTS = Object.freeze({
     BOKEH_RIM,
     GLINT_SIZE,
     GLINT_GAIN,
+    REST_LIFT,
     LIFT_BASE,
     LIFT_RANGE,
-    BURST_HEIGHT,
-    BURST_DEPTH,
+    NEAR_END,
+    MID_END,
+    GROUP_BLEND,
+    MID_SHARE,
+    TREBLE_SHARE,
+    BASS_SIZE,
     VIEW_MARGIN,
     FOG_DISTANCE,
     FOG_MAX,
@@ -255,13 +274,12 @@ export const GLSL_CONSTANTS = Object.freeze({
     PAL_SHADOW,
     PAL_LIT,
     PAL_DUST,
-    TINT_SHIFT,
     VIGNETTE_STRENGTH,
     VIGNETTE_INNER,
     SPEC_RISE_S,
     SPEC_FALL_S,
   },
-  vec: { W_AMP, W_KX, W_KZ, LIGHT, VIEW_DIR, BLUR_KERNEL },
+  vec: { W_AMP, W_KX, W_KZ, LIGHT, VIEW_DIR, BLUR_KERNEL, HOP_HEIGHT, HOP_RATE, HOP_GLOW },
 });
 
 /** The `const` declarations put in front of every dunes program. */

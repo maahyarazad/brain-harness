@@ -7,10 +7,11 @@ import dunes from "../../studio/visualizations/audioDunes/index.js";
 import { createDunesInstance } from "../../studio/visualizations/audioDunes/instance.js";
 import { createDunesRenderer } from "../../studio/visualizations/audioDunes/renderer.js";
 import * as C from "../../studio/visualizations/audioDunes/config.js";
-import { columnRows, horizon, surfaceStep } from "../../studio/visualizations/audioDunes/reference.js";
+import { columnRows, horizon, surfaceStep, grainHop, isBassGrain } from "../../studio/visualizations/audioDunes/reference.js";
 import { createAudioController } from "../../studio/audio/audioController.js";
 import { openGpu } from "../../studio/visualizations/_shared/gpu/index.js";
 import { createModuleContext } from "../../studio/core/moduleContext.js";
+import { DARK_DUNE_OPTIONS } from "../../studio/core/palettes.js";
 import { configFor, makeCanvas, runGpu } from "./gpuHarness.js";
 
 const W = 320;
@@ -48,7 +49,7 @@ function stubSessionFactory() {
  * The dunes at 320 × 240, seed 1. By default the module itself through runGpu, with the demonstration drive; with
  * `stub`, an instance whose microphone is a stub session fed by the test (no demonstration).
  */
-function start({ stub = false, values = {} } = {}) {
+function start({ stub = false, values = {}, size: [w, h] = [W, H] } = {}) {
   const cfg = configFor(dunes, null, 1, { demo: !stub, ...values });
   let inst;
   let canvas;
@@ -57,11 +58,11 @@ function start({ stub = false, values = {} } = {}) {
   if (!stub) {
     ({ inst, canvas, handle } = runGpu(dunes, cfg, { steps: 0, size: [W, H] }));
   } else {
-    canvas = makeCanvas(W, H);
+    canvas = makeCanvas(w, h);
     handle = createModuleContext({ seed: 1, dpr: 1 });
     const gpu = openGpu(canvas, { need: ["webgl2"], ctx: handle.ctx });
     expect(gpu, "this browser offers WebGL 2").toBeTruthy();
-    const renderer = createDunesRenderer(gpu, { width: W, height: H, dpr: 1, palette: handle.ctx.palette(cfg.values.palette), seed: 1 });
+    const renderer = createDunesRenderer(gpu, { width: w, height: h, dpr: 1, palette: handle.ctx.palette(cfg.values.palette), seed: 1 });
     const { factory, state } = stubSessionFactory();
     const deps = { AudioContext: class {}, AudioWorkletNode: class {}, WebSocket: class {} };
     const controller = createAudioController({ ctx: handle.ctx, deps, createSession: factory });
@@ -103,16 +104,6 @@ function referenceFrame(d) {
   return { values: d.camera.frameValues(v, d.drive, 1), view: v };
 }
 
-/** What an instance shows, apart from the drive: its camera, motes and particles. */
-const sceneOf = (d) => ({ camera: d.camera.snapshot(), motes: d.motes.snapshot(), particles: d.renderer.readParticles().state });
-/** The layer alpha of `scene` drawn by `ref`, an instance that has been calm. */
-function calmAlphaOf(ref, scene) {
-  ref.dbg.camera.restore(scene.camera);
-  ref.dbg.motes.restore(scene.motes);
-  ref.dbg.renderer.writeParticles(scene.particles);
-  ref.inst.render();
-  return layerAlpha(ref.dbg);
-}
 const sum = (a) => a.reduce((s, x) => s + x, 0);
 function layerAlpha(d) {
   const { data } = d.renderer.readLayer();
@@ -212,33 +203,132 @@ describe("the voice", () => {
     expect(t.gl.getError()).toBe(t.gl.NO_ERROR);
   });
 
-  test("5. the dust layer's total alpha more than doubles within 6 steps of an onset, and is back within 20% of calm 2 s after the voice stops", LONG, () => {
+  test("5. the sand answers within 6 steps of a loud start, and lies still again 2 s after the voice stops", LONG, () => {
     const t = start({ stub: true });
-    t.run(180); // calm
-    const calm = layerAlpha(t.dbg);
+    const ref = start({ stub: true });
+    t.run(180);
+    ref.run(180);
+    const offRest = () => {
+      const a = t.dbg.renderer.readParticles();
+      const b = ref.dbg.renderer.readParticles();
+      let can = 0;
+      let off = 0;
+      for (let i = 0; i < a.count; i++) {
+        const p = a.particle(i);
+        if (!(p.life > 0) || grainHop(p.z, p.seed, p.age, isBassGrain(i), [1, 1, 1]) < 0.02) continue;
+        can++;
+        if (b.particle(i).screenY - p.screenY > 0.1) off++;
+      }
+      return off / can;
+    };
+    expect(offRest()).toBe(0);
     t.run(6, (i) => [loud({ voiceOnset: i === 0 })]);
-    const onset = layerAlpha(t.dbg);
-    const onsetScene = sceneOf(t.dbg);
+    ref.run(6);
+    const answered = offRest();
     t.run(54, () => [loud()]);
     t.run(120); // 2 s of silence
-    const after = layerAlpha(t.dbg);
-    // "Calm" for the second comparison is the same scene under a calm drive: the voice sped the flight up, and how
-    // much dust shows depends on the dunes in view, the camera's height over them and where the grains and motes
-    // happen to be. So a second instance that stayed calm for as long is given this one's camera, motes and
-    // particles, and drawn: the two pictures differ only by what the voice still does 2 s after it stopped. The
-    // same comparison at the onset shows that it does see the voice.
-    const ref = start({ stub: true });
-    ref.run(360);
-    const calmAtOnset = calmAlphaOf(ref, onsetScene);
-    const calmHere = calmAlphaOf(ref, sceneOf(t.dbg));
-    notes.push(
-      `layer alpha: calm ${calm.toFixed(0)}, 6 steps after an onset ${onset.toFixed(0)} (×${(onset / calm).toFixed(2)}; the same scene calm ${calmAtOnset.toFixed(0)}, ×${(onset / calmAtOnset).toFixed(2)}); ` +
-        `2 s after the voice ${after.toFixed(0)}, the same scene calm ${calmHere.toFixed(0)} (×${(after / calmHere).toFixed(2)})`,
-    );
-    expect(calm).toBeGreaterThan(0);
-    expect(onset / calm).toBeGreaterThan(2);
-    expect(onset / calmAtOnset).toBeGreaterThan(2);
-    expect(Math.abs(after / calmHere - 1)).toBeLessThanOrEqual(0.2);
+    ref.run(174);
+    // Sound never decides where a grain is, so the silent instance has the same grains: only the hops can differ.
+    const after = layerAlpha(t.dbg) / layerAlpha(ref.dbg);
+    notes.push(`6 steps after a loud start ${(100 * answered).toFixed(0)}% of the grains that can move have; 2 s after the voice the dust is ×${after.toFixed(3)} the silent one`);
+    expect(answered).toBeGreaterThan(0.3);
+    expect(Math.abs(after - 1)).toBeLessThanOrEqual(0.05);
+  });
+
+  test("11. bass, middle and treble each move their own sand, as grainHop says, and no grain restarts because of sound", LONG, () => {
+    const only = (range) => [loud({ bass: 0, mid: 0, treble: 0, [range]: 1 })];
+    const silent = start({ stub: true });
+    silent.run(120);
+    const calm = silent.dbg.renderer.readParticles();
+    ["bass", "mid", "treble"].forEach((range, r) => {
+      const t = start({ stub: true });
+      t.run(120, () => only(range));
+      const p = t.dbg.renderer.readParticles();
+      expect(p.state.reduce((n, v, i) => n + (v !== calm.state[i] ? 1 : 0), 0), `${range}: particle state`).toBe(0);
+      const levels = [0, 0, 0];
+      levels[r] = t.dbg.drive[range];
+      expect(levels[r]).toBeGreaterThan(0.9);
+      const focal = t.dbg.renderer.readFrame().uView[2];
+      let moved = 0;
+      let agree = 0;
+      for (let i = 0; i < p.count; i++) {
+        const g = p.particle(i);
+        const up = calm.particle(i).screenY - g.screenY;
+        const hop = grainHop(g.z, g.seed, g.age, isBassGrain(i), levels);
+        if (hop === 0) expect(Math.abs(up), `${range}: grain ${i} at ${g.z}`).toBeLessThan(1e-3);
+        if (up < 0.05) continue;
+        moved++;
+        if (Math.abs(up - (hop * focal) / g.z) < 1) agree++;
+      }
+      notes.push(`${range} moves ${moved} of ${p.count}`);
+      expect(moved).toBeGreaterThan(range === "bass" ? 150 : 1000);
+      if (range === "bass") expect(moved).toBeLessThanOrEqual(Math.ceil(p.count / C.BASS_EVERY));
+      expect(agree / moved).toBeGreaterThan(0.99);
+    });
+  });
+
+  test("12. at 1920 × 1080, 1,000 of the 110,000 grains follow the bass, in the closest sand in view", LONG, () => {
+    const t = start({ stub: true, size: [1920, 1080] });
+    let done = 0;
+    for (const until of [300, 1200]) {
+      for (; done < until; done++) t.inst.step();
+      t.inst.render();
+      const p = t.dbg.renderer.readParticles();
+      expect(p.count).toBe(110000);
+      const all = [];
+      const bass = [];
+      for (let i = 0; i < p.count; i++) {
+        const g = p.particle(i);
+        if (g.drawn) (isBassGrain(i) ? bass : all).push(g.z);
+      }
+      const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+      notes.push(`step ${until}: ${bass.length} bass grains in view, median distance ${median(bass).toFixed(1)} against ${median(all).toFixed(1)}`);
+      expect(bass.length).toBeGreaterThan(600);
+      expect(bass.length).toBeLessThanOrEqual(1000);
+      expect(median(bass)).toBeLessThan(0.9 * median(all));
+    }
+  });
+});
+
+describe("the landscape is a dark, steady background (specs/007 FR-011 to FR-014)", () => {
+  test("9. a loud run and a silent run draw the same terrain, byte for byte, while the dust differs", LONG, () => {
+    const a = start({ stub: true });
+    const b = start({ stub: true });
+    let done = 0;
+    for (const until of [1, 30, 120, 300]) {
+      a.run(until - done, (i) => [loud({ voiceOnset: (done + i) % 30 === 0 })]);
+      b.run(until - done);
+      done = until;
+      const diff = (x, y) => x.reduce((n, v, i) => n + (v !== y[i] ? 1 : 0), 0);
+      expect(diff(a.dbg.renderer.readColumns(), b.dbg.renderer.readColumns()), `columns at step ${until}`).toBe(0);
+      expect(diff(a.dbg.renderer.readSurface().data, b.dbg.renderer.readSurface().data), `surface at step ${until}`).toBe(0);
+      if (until === 120) {
+        const pa = a.dbg.renderer.readParticles();
+        const pb = b.dbg.renderer.readParticles();
+        let moved = 0;
+        for (let i = 0; i < pa.count; i++) if (Math.abs(pa.particle(i).screenY - pb.particle(i).screenY) > 0.1) moved++;
+        expect(moved).toBeGreaterThan(1000);
+      }
+    }
+  });
+
+  test("10. with every palette offered, silent and loud, no sky or sand is brighter than a luma of 70", LONG, () => {
+    const luma = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    expect(dunes.knobs[0].options).toEqual(DARK_DUNE_OPTIONS);
+    for (const { value } of dunes.knobs[0].options) {
+      const t = start({ stub: true, values: { palette: value } });
+      let brightest = 0;
+      for (const frames of [() => [], (i) => [loud({ voiceOnset: i % 20 === 0 })]]) {
+        t.run(40, frames);
+        const { data } = t.dbg.renderer.readSurface();
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3]) brightest = Math.max(brightest, luma(data, i));
+      }
+      const lut = t.handle.ctx.palette(value);
+      for (let i = Math.floor(255 * C.PAL_SKY_TOP); i <= Math.ceil(255 * C.PAL_SKY_HORIZON); i++) brightest = Math.max(brightest, luma(lut, i * 3));
+      notes.push(`${value}: brightest sky or sand ${brightest.toFixed(0)}`);
+      expect(brightest).toBeGreaterThan(5);
+      expect(brightest, value).toBeLessThanOrEqual(70);
+    }
   });
 });
 
@@ -263,9 +353,8 @@ describe("the picture", () => {
     // The top row: the sky at row 0.5, under the vignette (present.frag.glsl), wherever no dust covers it.
     const layer = t.dbg.renderer.readLayer().data;
     const lut = t.handle.ctx.palette("dusk");
-    const tint = t.dbg.drive.tint;
     const pal = (u) => {
-      const v = Math.min(1, Math.max(0, u + (tint - 0.5) * C.TINT_SHIFT)) * 255;
+      const v = Math.min(1, Math.max(0, u)) * 255;
       const i0 = Math.floor(v);
       const i1 = Math.min(255, i0 + 1);
       const f = v - i0;

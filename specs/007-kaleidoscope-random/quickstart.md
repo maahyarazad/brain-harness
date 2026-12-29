@@ -1,0 +1,22 @@
+# Quickstart: checking Kaleidoscope and Random
+
+Needs Node 22.19 or newer, and `npx playwright install chromium` for the GPU tests.
+
+```bash
+cd web-client
+npx vitest run src/__tests__/studio/kaleidoscope src/__tests__/studio/random
+npx vitest run --config vitest.gpu.config.js src/__tests__/gpu/kaleidoscope.gpu.test.js
+npm test && npm run build
+npm run dev      # then open /studio
+```
+
+By hand:
+
+1. The Sync Audio Visual section shows five cards.
+2. **Kaleidoscope** plays, with no Settings panel. Compare it with `kaleidoscope_sample.mp4`.
+3. **Kaleidoscope custom** starts as the same picture; each setting and preset changes it.
+4. With the server running (`/fft`), press Microphone and speak: the picture answers each syllable clearly, soft speech included, and eases back.
+5. **Random** names what is showing. Leave it for 5 minutes, in full screen with the microphone on: it fades into another, and both carry on.
+6. Repeat 2 to 5 in Safari on an iPhone.
+7. **Audio-reactive dunes**, with the microphone on: a low voice bounces scattered big grains in front, vowels lift the sand at a middle distance, and "s" and "t" stir the far sand. Never all of it at once.
+8. On a phone, "Presets and settings" under the picture slides a panel up. The picture stays in view and follows each change. Close it with Close or by swiping its top bar down. The share buttons are at least 65.5 px high.

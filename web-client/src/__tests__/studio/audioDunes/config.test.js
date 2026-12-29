@@ -2,6 +2,7 @@
 // every constant the shaders use comes from config.js through glslConstants(), with config.js's values.
 import { describe, expect, test } from "vitest";
 import * as C from "../../../studio/visualizations/audioDunes/config.js";
+import { DARK_DUNE_OPTIONS, paletteLut } from "../../../studio/core/palettes.js";
 import common from "../../../studio/visualizations/audioDunes/shaders/common.glsl?raw";
 import fullscreen from "../../../studio/visualizations/audioDunes/shaders/fullscreen.vert.glsl?raw";
 import columns from "../../../studio/visualizations/audioDunes/shaders/columns.frag.glsl?raw";
@@ -25,6 +26,21 @@ function declared() {
   for (const m of C.glslConstants().matchAll(/^const (int|float|vec[234]) ([A-Z][A-Z0-9_]*) = (.+);$/gm)) out.set(m[2], { type: m[1], text: m[3] });
   return out;
 }
+
+const luma = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+
+describe("the dark palettes (specs/007 FR-014)", () => {
+  test("sky, haze and sand stay at or under a luma of 70 with the sheen; the dust stays visible", () => {
+    expect(DARK_DUNE_OPTIONS.length).toBeGreaterThan(1);
+    for (const { value } of DARK_DUNE_OPTIONS) {
+      const lut = paletteLut(value);
+      const at = (i) => luma([lut[i * 3], lut[i * 3 + 1], lut[i * 3 + 2]]);
+      for (const p of [C.PAL_SKY_TOP, C.PAL_SKY_HORIZON, C.PAL_HAZE, C.PAL_SHADOW]) expect(p).toBeLessThanOrEqual(C.PAL_LIT);
+      for (let i = 0; i <= Math.ceil(255 * C.PAL_LIT); i++) expect(at(i) * (1 + C.SHEEN_GAIN), `${value} at ${i}`).toBeLessThanOrEqual(70);
+      expect(at(Math.round(255 * C.PAL_DUST)), `${value} dust`).toBeGreaterThanOrEqual(90);
+    }
+  });
+});
 
 describe("glslConstants()", () => {
   test("declares every ALL_CAPS identifier the 12 shaders use and do not #define themselves", () => {

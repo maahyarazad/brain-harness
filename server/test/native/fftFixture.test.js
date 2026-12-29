@@ -15,7 +15,7 @@ import { paritySignal } from "../../../web-client/src/studio/audio/analysis/test
 
 const skip = nativeSkip();
 const FIXTURES = path.join(REPO_ROOT, "web-client", "src", "__tests__", "fixtures");
-const BINS = 513;
+const BINS = 513; // fft.c with no arguments: 1024 and 512, which the browser engine reproduces
 
 function runFft(input) {
   return new Promise((resolve, reject) => {

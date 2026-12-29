@@ -73,10 +73,10 @@ describe("known answers (contracts/fft-program.md § Tests of the program)", () 
 });
 
 describe("the shared tables and the numbers of fft.c", () => {
-  test("ANALYSIS equals fft.c's N, HOP and BINS", () => {
+  test("ANALYSIS equals fft.c's default window and hop", () => {
     const source = readFileSync(fileURLToPath(new URL("../../../../../fft.c", import.meta.url)), "utf8");
-    expect(source).toMatch(/#define N\s+1024\b/);
-    expect(source).toMatch(/#define HOP\s+512\b/);
+    expect(source).toMatch(/#define DEFAULT_N\s+1024\b/);
+    expect(source).toMatch(/#define DEFAULT_HOP\s+512\b/);
     expect(ANALYSIS).toMatchObject({ sampleRate: 44100, fftSize: 1024, hopSize: 512, bins: 513, window: "hann-symmetric", magnitude: "raw" });
     expect(Object.isFrozen(ANALYSIS)).toBe(true);
     expect(PARITY_SAMPLES).toBe(44100);

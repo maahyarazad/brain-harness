@@ -195,7 +195,8 @@ The full contract is
   JavaScript and the CPU reference the tests compare against then share one source.
 - **Audio modules** (the fluid and the dunes) have no settings except the palette, and no presets,
   so they have no Animated sweep. `sweep.contract.test.js` lists them in `NO_SWEEP`; add a new audio
-  module there.
+  module there. Take the microphone with `ctx.audio ?? createAudioController({ ctx })`, and add the module
+  to `visualizations/random/visuals.js` so Random can show it (a test fails until you do).
 
 ## 3. Add it to the catalog
 

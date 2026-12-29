@@ -1,5 +1,5 @@
 // Feature extraction from one spectrum (specs/006-sync-audio-visual/contracts/feature-dataset.md).
-// The server's fft.c sends raw FFT magnitudes (symmetric Hann window of N = 1024). They are scaled here
+// The server's fft.c sends raw FFT magnitudes (symmetric Hann window; N comes with the handshake). They are scaled here
 // so that a full-scale sine at a bin centre reads 1.0, then turned into the levels the fluid uses and the
 // dataset stores. Pure apart from its own onset state: no DOM, no clock, no randomness.
 

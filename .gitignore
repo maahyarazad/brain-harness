@@ -21,3 +21,5 @@ mandelbrot-20261112-094654.mp4
 /fft
 # Vitest's browser mode (the GPU tests) writes failure screenshots and attachments here
 .vitest/
+
+kaleidoscope_sample.mp4

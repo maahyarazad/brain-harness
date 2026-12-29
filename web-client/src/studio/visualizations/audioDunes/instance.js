@@ -1,5 +1,5 @@
 // The "Audio-reactive dunes" instance (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §8): the voice
-// flies the camera over the dunes. The session, the actions, the messages and the two panels belong to the shared
+// moves the dust over a steady landscape. The session, the actions, the messages and the two panels belong to the shared
 // audio controller (audio/audioController.js, research R29), as for the audio-reactive fluid; this file keeps the
 // dunes' own parts: the mapping from feature frames to the drive, the camera, the motes and the renderer. The
 // renderer and the controller are passed in, so this runs in jsdom tests with fakes.
@@ -42,7 +42,7 @@ export function createDunesInstance({ config, ctx, renderer, controller, gpu = n
       // same frame get none.
       const { frames } = controller.takeFrames(cfg.values, cfg.seed);
       drive = mapping.step(frames);
-      camera.advance(drive, C.DT);
+      camera.advance(C.DT);
       motes.step(camera, ctx.rng, C.DT);
       renderer.step(camera, drive);
     },

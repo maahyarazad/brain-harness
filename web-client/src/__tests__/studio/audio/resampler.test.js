@@ -68,4 +68,15 @@ describe("createResampler", () => {
     rs.reset();
     expect(Array.from(rs.push(input))).toEqual(Array.from(first));
   });
+
+  test("down to 22,050 Hz: voice sounds keep their level, and a 15 kHz tone does not come back as a false one", () => {
+    for (const from of [44100, 48000]) {
+      const level = (f) => {
+        const out = createResampler({ fromRate: from, toRate: 22050 }).push(sine(f, from, from)).slice(200);
+        return Math.sqrt((2 * out.reduce((a, v) => a + v * v, 0)) / out.length);
+      };
+      for (const f of [100, 1000, 4000]) expect(level(f), `${f} Hz from ${from}`).toBeGreaterThan(0.94);
+      expect(level(15000), `15 kHz from ${from}`).toBeLessThan(0.01);
+    }
+  });
 });

@@ -17,7 +17,7 @@ function meta(html, key) {
 
 test("one page for the site, the catalog and each of the 26 visualizations", () => {
   expect(Object.keys(pages)).toEqual(["index.html", "og/studio.html", ...CATALOG.map((e) => `og/studio/${e.id}.html`)]);
-  expect(CATALOG).toHaveLength(26);
+  expect(CATALOG).toHaveLength(29);
 });
 
 test("the site page names the app and uses the Julia set picture", () => {

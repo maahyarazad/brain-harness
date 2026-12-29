@@ -1,8 +1,7 @@
 // The dunes' camera (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §10, data-model.md §4.4; BP §7).
-// Pure: the flight along +z, its speed eased toward the drive's, the four wave phases at the camera reduced to
-// [0, 2π) in double precision every step (a 32-bit sin() would lose accuracy after hours of flight), and the
-// 128-byte Frame block every dunes program reads. The camera glides over the dunes: its height follows the sand
-// just ahead, so it never flies into a crest.
+// Pure: a steady flight along +z at one height (specs/007-kaleidoscope-random, FR-011, FR-012: no sound reaches
+// it), the four wave phases at the camera reduced to [0, 2π) in double precision every step (a 32-bit sin() would
+// lose accuracy after hours of flight), and the 128-byte Frame block every dunes program reads.
 import * as C from "./config.js";
 import { createRng } from "../../core/rng.js";
 
@@ -48,67 +47,48 @@ export function decodeFrame(buffer) {
 }
 
 /** A calm drive, for the frames before the first step. */
-export const CALM_DRIVE = Object.freeze({ speed: C.CALM_SPEED, lift: 0.05, burst: 0, sparkle: 0, swell: 1, tint: 0.5, bands: new Float32Array(C.BANDS), voiced: false });
+export const CALM_DRIVE = Object.freeze({ bass: 0, mid: 0, treble: 0, bands: new Float32Array(C.BANDS), voiced: false });
 
 /**
  * @param {object} [config] the dunes' constants (config.js)
  * @param {number} [seed] where the flight starts
  */
 export function createCamera(config = C, seed = 0) {
-  const { W_KX, W_KZ, W_SPEED, W_AMP } = config;
+  const { W_KX, W_KZ, W_AMP } = config;
   let x;
   let z;
-  let t;
-  let speed;
   let dX;
   let dZ;
   let step;
-  let swell;
-  let follow;
 
-  /** The terrain's height at the camera-relative point (px, pz), with the current swell (as common.glsl's terrain()). */
+  /** The terrain's height at the camera-relative point (px, pz), as common.glsl's terrain(). */
   function heightAt(px, pz) {
     let h = 0;
-    for (let i = 0; i < 4; i++) h += W_AMP[i] * swell * Math.sin(W_KX[i] * (x + px) + W_KZ[i] * (z + pz) + W_SPEED[i] * t);
+    for (let i = 0; i < 4; i++) h += W_AMP[i] * Math.sin(W_KX[i] * (x + px) + W_KZ[i] * (z + pz));
     return h;
-  }
-
-  /** The highest sand just ahead, which the camera's height follows. */
-  function followTarget() {
-    let m = -Infinity;
-    for (const a of config.FOLLOW_AHEAD) m = Math.max(m, heightAt(0, a));
-    return m;
   }
 
   function reset() {
     const r = createRng((seed ^ 0x0d0e5eed) >>> 0);
     x = (r() - 0.5) * 2000;
     z = r() * 2000;
-    t = 0;
-    speed = config.CALM_SPEED;
     dX = 0;
     dZ = 0;
     step = 0;
-    swell = 1;
-    follow = followTarget();
   }
   reset();
 
   const cam = {
-    /** One fixed step: the speed eases toward the drive's, the camera moves along +z, the height follows the sand. */
-    advance(drive, dt = config.DT) {
-      speed += (drive.speed - speed) * (1 - Math.exp(-dt / config.SPEED_EASE_S));
+    /** One fixed step of the steady flight along +z. */
+    advance(dt = config.DT) {
       dX = 0;
-      dZ = speed * dt;
+      dZ = config.LANDSCAPE_SPEED * dt;
       z += dZ;
-      t += dt;
       step += 1;
-      swell = drive.swell;
-      follow += (followTarget() - follow) * (1 - Math.exp(-dt / config.FOLLOW_EASE_S));
     },
     /** The four wave phases at the camera, each reduced to [0, 2π) in double precision. */
     get phases() {
-      return [0, 1, 2, 3].map((i) => reducePhase(W_KX[i] * x + W_KZ[i] * z + W_SPEED[i] * t));
+      return [0, 1, 2, 3].map((i) => reducePhase(W_KX[i] * x + W_KZ[i] * z));
     },
     get x() {
       return x;
@@ -122,15 +102,6 @@ export function createCamera(config = C, seed = 0) {
     set z(v) {
       z = v;
     },
-    get t() {
-      return t;
-    },
-    set t(v) {
-      t = v;
-    },
-    get speed() {
-      return speed;
-    },
     get dX() {
       return dX;
     },
@@ -140,27 +111,24 @@ export function createCamera(config = C, seed = 0) {
     get step() {
       return step;
     },
-    get swell() {
-      return swell;
-    },
-    /** The camera's height above the dunes' mean level. */
+    /** The camera's height above the dunes' mean level: always the same, so the view never bobs. */
     get height() {
-      return config.CAMERA_HEIGHT + config.FOLLOW_GAIN * follow;
+      return config.CAMERA_HEIGHT;
     },
     heightAt,
     /** The camera's whole state, to come back to it or give it to another camera (the GPU tests compare like with like). */
     snapshot() {
-      return { x, z, t, speed, dX, dZ, step, swell, follow };
+      return { x, z, dX, dZ, step };
     },
     restore(s) {
-      ({ x, z, t, speed, dX, dZ, step, swell, follow } = s);
+      ({ x, z, dX, dZ, step } = s);
     },
     /**
-     * The first depth step at which the highest possible sand (Σ W_AMP × swell) can project above the bottom edge
+     * The first depth step at which the highest possible sand (Σ W_AMP) can project above the bottom edge
      * (row < height); STEPS when none can. Nearer steps are never visible, so passes 2 and 3 start here.
      */
-    firstUsefulStep(view, s = swell) {
-      const hmax = W_AMP.reduce((a, b) => a + b, 0) * s;
+    firstUsefulStep(view) {
+      const hmax = W_AMP.reduce((a, b) => a + b, 0);
       const drop = cam.height - hmax;
       if (drop <= 0) return 0;
       const rowAt = (k) => view.horizon + (drop * view.focal) / C.stepDepth(k);
@@ -177,11 +145,11 @@ export function createCamera(config = C, seed = 0) {
         uPhase: cam.phases,
         uView: [view.width, view.height, view.focal, view.horizon],
         uCam: [view.cx, cam.height, view.tanHalf, view.dpr],
-        uAnim: [drive.lift, 0, cam.firstUsefulStep(view, drive.swell), config.DT],
+        uAnim: [0, 0, cam.firstUsefulStep(view), config.DT],
         uDelta: [dX, dZ, view.surfW, view.surfH],
         uCanvas: [view.width, view.height, 0, 0],
         uInts: [step >>> 0, frameSeed >>> 0, 0, 0],
-        uAudio: [drive.burst, drive.sparkle, drive.swell, drive.tint],
+        uAudio: [drive.bass, drive.mid, drive.treble, 0],
       };
     },
     /** The 128-byte std140 Frame block (binding 0), through Float32Array and Uint32Array views of one buffer. */

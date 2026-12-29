@@ -24,6 +24,9 @@ function visibleGroups(module, values) {
   return groups;
 }
 
+/** Whether any knob shows for these values. */
+export const hasVisibleKnobs = (module, values) => visibleGroups(module, values).length > 0;
+
 /**
  * `sweepable`: keys the sweep can move (empty while the sweep is off); `sweeping`: the ones it is
  * moving right now; `onToggleSweep(key, on)` switches one in or out of the sweep.
@@ -31,6 +34,8 @@ function visibleGroups(module, values) {
  */
 function KnobPanel({ module, values, onChange, onReset, sweeping = NONE, sweepable = NONE, onToggleSweep, children }) {
   const groups = useMemo(() => visibleGroups(module, values), [module, values]);
+  // Nothing to set (the Kaleidoscope, Random): no empty panel with a Reset button that does nothing.
+  if (!groups.length && !children) return null;
   return (
     <section className="panel knob-panel" aria-labelledby="knobs-heading">
       <div className="panel-head">

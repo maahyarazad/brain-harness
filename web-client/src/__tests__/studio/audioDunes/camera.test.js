@@ -7,16 +7,15 @@ const TAU = 2 * Math.PI;
 const drive = (over = {}) => ({ ...CALM_DRIVE, ...over });
 
 describe("phases", () => {
-  test("after 10 hours of flight at full speed, every phase is in [0, 2π) and sin() agrees with the unreduced argument within 1e-9", () => {
+  test("after 30 hours of flight, every phase is in [0, 2π) and sin() agrees with the unreduced argument within 1e-9", () => {
     const cam = createCamera(C, 7);
-    const hours = 10;
-    cam.z += C.MAX_SPEED * hours * 3600;
+    const hours = 30;
+    cam.z += C.LANDSCAPE_SPEED * hours * 3600;
     cam.x += 123.456;
-    cam.t = hours * 3600;
     const phases = cam.phases;
     expect(phases).toHaveLength(4);
     for (let i = 0; i < 4; i++) {
-      const raw = C.W_KX[i] * cam.x + C.W_KZ[i] * cam.z + C.W_SPEED[i] * cam.t;
+      const raw = C.W_KX[i] * cam.x + C.W_KZ[i] * cam.z;
       expect(Math.abs(raw)).toBeGreaterThan(1e4); // really far from the origin
       expect(phases[i]).toBeGreaterThanOrEqual(0);
       expect(phases[i]).toBeLessThan(TAU);
@@ -29,7 +28,6 @@ describe("phases", () => {
     const cam = createCamera(C, 1);
     cam.x = -5e4;
     cam.z = -7e4;
-    cam.t = 0;
     for (const p of cam.phases) {
       expect(p).toBeGreaterThanOrEqual(0);
       expect(p).toBeLessThan(TAU);
@@ -38,32 +36,36 @@ describe("phases", () => {
 });
 
 describe("the flight", () => {
-  test("speed approaches its target with the time constant SPEED_EASE_S", () => {
+  test("the landscape moves at one speed: every step is LANDSCAPE_SPEED·dt along +z, with dX = 0", () => {
     const cam = createCamera(C, 3);
-    expect(cam.speed).toBe(C.CALM_SPEED);
-    const steps = Math.round(C.SPEED_EASE_S / C.DT); // one time constant
-    for (let i = 0; i < steps; i++) cam.advance(drive({ speed: C.MAX_SPEED }));
-    const gap = C.MAX_SPEED - C.CALM_SPEED;
-    expect(C.MAX_SPEED - cam.speed).toBeCloseTo(gap * Math.exp(-(steps * C.DT) / C.SPEED_EASE_S), 9);
-    for (let i = 0; i < 5 * steps; i++) cam.advance(drive({ speed: C.MAX_SPEED }));
-    expect(C.MAX_SPEED - cam.speed).toBeLessThan(gap * 0.01);
-    // and back down, with the same time constant
-    const top = cam.speed;
-    for (let i = 0; i < steps; i++) cam.advance(drive({ speed: C.CALM_SPEED }));
-    expect(cam.speed - C.CALM_SPEED).toBeCloseTo((top - C.CALM_SPEED) * Math.exp(-1), 6);
+    const x0 = cam.x;
+    for (let i = 1; i <= 600; i++) {
+      const before = cam.z;
+      cam.advance();
+      expect(cam.dX).toBe(0);
+      expect(cam.dZ).toBe(C.LANDSCAPE_SPEED * C.DT);
+      expect(cam.z - before).toBeCloseTo(cam.dZ, 9);
+      expect(cam.x).toBe(x0);
+      expect(cam.step).toBe(i);
+    }
   });
 
-  test("each step moves the camera along +z by speed·dt, records dX = 0 and dZ, and advances the wave time", () => {
-    const cam = createCamera(C, 3);
+  test("the camera never bobs: one height, above the highest possible sand", () => {
+    const cam = createCamera(C, 5);
+    for (let i = 0; i < 10000; i++) {
+      cam.advance();
+      if (cam.height !== C.CAMERA_HEIGHT) throw new Error(`height ${cam.height} at step ${i}`);
+    }
+    expect(C.CAMERA_HEIGHT - C.W_AMP.reduce((a, b) => a + b, 0)).toBeGreaterThan(0.5);
+  });
+
+  test("the dunes keep their shape: the sand at a fixed place in the world stays at the same height", () => {
+    const cam = createCamera(C, 5);
     const z0 = cam.z;
-    const x0 = cam.x;
-    cam.advance(drive({ speed: 2 }));
-    expect(cam.dX).toBe(0);
-    expect(cam.dZ).toBeCloseTo(cam.speed * C.DT, 12);
-    expect(cam.z - z0).toBeCloseTo(cam.dZ, 12);
-    expect(cam.x).toBe(x0);
-    expect(cam.t).toBeCloseTo(C.DT, 12);
-    expect(cam.step).toBe(1);
+    const at = (d) => cam.heightAt(1.5, z0 + d - cam.z);
+    const before = [0, 10, 40].map(at);
+    for (let i = 0; i < 3000; i++) cam.advance();
+    [0, 10, 40].map(at).forEach((h, i) => expect(h).toBeCloseTo(before[i], 9));
   });
 
   test("the start is determined by the seed, and reset() returns to it", () => {
@@ -72,26 +74,26 @@ describe("the flight", () => {
     const c = createCamera(C, 12);
     expect([a.x, a.z]).toEqual([b.x, b.z]);
     expect([a.x, a.z]).not.toEqual([c.x, c.z]);
-    const start = [a.x, a.z, a.t, a.speed, a.height];
-    for (let i = 0; i < 100; i++) a.advance(drive({ speed: 3, swell: 1.2 }));
+    const start = [a.x, a.z, a.height];
+    for (let i = 0; i < 100; i++) a.advance();
     expect(a.z).toBeGreaterThan(start[1]);
     a.reset();
-    expect([a.x, a.z, a.t, a.speed, a.height]).toEqual(start);
+    expect([a.x, a.z, a.height]).toEqual(start);
     expect(a.step).toBe(0);
   });
 
   test("restore(snapshot()) gives another camera the same state: both then fly and pack the same Frame", () => {
     const a = createCamera(C, 11);
     const b = createCamera(C, 12);
-    for (let i = 0; i < 200; i++) a.advance(drive({ speed: 3, swell: 1.2 }));
-    for (let i = 0; i < 50; i++) b.advance(drive());
+    for (let i = 0; i < 200; i++) a.advance();
+    for (let i = 0; i < 50; i++) b.advance();
     b.restore(a.snapshot());
     const view = createView(800, 600);
     for (let i = 0; i < 30; i++) {
-      a.advance(drive({ speed: 2 }));
-      b.advance(drive({ speed: 2 }));
+      a.advance();
+      b.advance();
     }
-    expect([b.x, b.z, b.t, b.speed, b.height, b.step, b.dX, b.dZ]).toEqual([a.x, a.z, a.t, a.speed, a.height, a.step, a.dX, a.dZ]);
+    expect([b.x, b.z, b.height, b.step, b.dX, b.dZ]).toEqual([a.x, a.z, a.height, a.step, a.dX, a.dZ]);
     const fa = new ArrayBuffer(FRAME_BYTES);
     const fb = new ArrayBuffer(FRAME_BYTES);
     a.packFrame(view, drive(), 1, fa);
@@ -99,25 +101,17 @@ describe("the flight", () => {
     expect(new Uint8Array(fb)).toEqual(new Uint8Array(fa));
     // A snapshot is a copy: changing the camera afterwards does not change it.
     const s = a.snapshot();
-    a.advance(drive());
+    a.advance();
     expect(s.z).not.toBe(a.z);
-  });
-
-  test("the camera stays above the sand under it while flying fast over swollen dunes", () => {
-    const cam = createCamera(C, 5);
-    for (let i = 0; i < 60 * 60; i++) {
-      cam.advance(drive({ speed: C.MAX_SPEED, swell: 1.25 }));
-      expect(cam.height - cam.heightAt(0, 0)).toBeGreaterThan(0.5);
-    }
   });
 });
 
 describe("the Frame block", () => {
   test("packFrame writes the 128-byte std140 layout of §5 through Float32Array and Uint32Array views", () => {
     const cam = createCamera(C, 9);
-    for (let i = 0; i < 5; i++) cam.advance(drive({ speed: 2 }));
+    for (let i = 0; i < 5; i++) cam.advance();
     const view = createView(320, 240, 1.5);
-    const d = drive({ lift: 0.4, burst: 0.7, sparkle: 0.2, swell: 1.1, tint: 0.65 });
+    const d = drive({ bass: 0.7, mid: 0.4, treble: 0.2 });
     const buf = cam.packFrame(view, d, 1234);
     expect(buf).toBeInstanceOf(ArrayBuffer);
     expect(buf.byteLength).toBe(FRAME_BYTES);
@@ -129,11 +123,11 @@ describe("the Frame block", () => {
     near(f32(0), cam.phases); // uPhase
     near(f32(16), [320, 240, view.focal, view.horizon]); // uView
     near(f32(32), [160, cam.height, Math.tan((C.FOV_Y * Math.PI) / 360), 1.5]); // uCam
-    near(f32(48), [0.4, 0, cam.firstUsefulStep(view, 1.1), C.DT]); // uAnim
+    near(f32(48), [0, 0, cam.firstUsefulStep(view), C.DT]); // uAnim
     near(f32(64), [0, cam.dZ, Math.ceil(320 / C.CELL), Math.ceil(240 / C.CELL)]); // uDelta
     near(f32(80), [320, 240, 0, 0]); // uCanvas
     expect(u32(96)).toEqual([5, 1234, 0, 0]); // uInts
-    near(f32(112), [0.7, 0.2, 1.1, 0.65]); // uAudio
+    near(f32(112), [0.7, 0.4, 0.2, 0]); // uAudio
     expect(decodeFrame(buf).uInts).toEqual([5, 1234, 0, 0]);
   });
 
@@ -148,8 +142,8 @@ describe("the Frame block", () => {
 
 describe("firstUsefulStep", () => {
   /** Brute force: the first k where the highest possible sand projects above the bottom edge. */
-  function brute(view, camY, swell) {
-    const hmax = C.W_AMP.reduce((a, b) => a + b, 0) * swell;
+  function brute(view, camY) {
+    const hmax = C.W_AMP.reduce((a, b) => a + b, 0);
     for (let k = 0; k < C.STEPS; k++) {
       const row = view.horizon - ((hmax - camY) * view.focal) / C.stepDepth(k);
       if (row < view.height) return k;
@@ -157,27 +151,21 @@ describe("firstUsefulStep", () => {
     return C.STEPS;
   }
 
-  test("agrees with a brute-force check over sizes, swells and camera positions", () => {
-    const cam = createCamera(C, 2);
-    let checked = 0;
+  test("agrees with a brute-force check over sizes and camera heights", () => {
     for (const [w, h] of [[320, 240], [390, 844], [1440, 900], [2560, 1440]]) {
       const view = createView(w, h);
-      for (let i = 0; i < 40; i++) {
-        cam.advance(drive({ speed: C.MAX_SPEED, swell: 1 + (i % 6) * 0.05 }));
-        for (const swell of [1, 1.12, 1.25]) {
-          expect(cam.firstUsefulStep(view, swell)).toBe(brute(view, cam.height, swell));
-          checked++;
-        }
+      for (const height of [2.5, 3, C.CAMERA_HEIGHT, 5, 8]) {
+        const cam = createCamera({ ...C, CAMERA_HEIGHT: height }, 2);
+        expect(cam.firstUsefulStep(view)).toBe(brute(view, height));
       }
     }
-    expect(checked).toBe(480);
   });
 
   test("is 0 when the highest sand could reach the camera's height, and 220 when nothing can show", () => {
     const cam = createCamera(C, 2);
     const view = createView(320, 240);
-    expect(cam.firstUsefulStep(view, 100)).toBe(0);
+    expect(createCamera({ ...C, CAMERA_HEIGHT: 1 }, 2).firstUsefulStep(view)).toBe(0);
     const flat = { ...view, height: view.horizon }; // no rows below the horizon
-    expect(cam.firstUsefulStep(flat, 1)).toBe(C.STEPS);
+    expect(cam.firstUsefulStep(flat)).toBe(C.STEPS);
   });
 });

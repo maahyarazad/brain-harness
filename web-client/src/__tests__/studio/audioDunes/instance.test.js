@@ -8,9 +8,10 @@ import dunes, { createDunesUnsupported, UNSUPPORTED_TEXT } from "../../../studio
 import { createView } from "../../../studio/visualizations/audioDunes/camera.js";
 import * as C from "../../../studio/visualizations/audioDunes/config.js";
 import { createAudioController, SOURCE_TITLE, CONNECTION_TITLE } from "../../../studio/audio/audioController.js";
-import { paletteLut, DUSK_OPTION } from "../../../studio/core/palettes.js";
+import { paletteLut, DARK_DUNE_OPTIONS } from "../../../studio/core/palettes.js";
 import { createRng } from "../../../studio/core/rng.js";
 import fluid from "../../../studio/visualizations/audioFluid/index.js";
+import { validateConfig } from "../../../studio/core/knobs.js";
 
 const VALUES = { palette: "dusk", demo: false };
 const voice = (o = {}) => ({ timestamp: 0, spectrum: Array(32).fill(0.6), bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, voiceActive: true, voiceOnset: false, ...o });
@@ -96,7 +97,7 @@ describe("no source", () => {
     expect(renderer.step).toHaveBeenCalledTimes(120);
     expect(renderer.render).toHaveBeenCalledTimes(120);
     const d = lastDrive(renderer);
-    expect(d).toMatchObject({ speed: C.CALM_SPEED, lift: 0.05, burst: 0, sparkle: 0, swell: 1, voiced: false });
+    expect(d).toMatchObject({ bass: 0, mid: 0, treble: 0, voiced: false });
     expect(createSession).not.toHaveBeenCalled();
   });
 
@@ -121,15 +122,15 @@ describe("no source", () => {
     for (let i = 0; i < 120; i++) frame(on.inst);
     const drives = on.renderer.step.mock.calls.map(([, d]) => d);
     expect(drives.some((d) => d.voiced)).toBe(true);
-    expect(Math.max(...drives.map((d) => d.burst))).toBe(1); // the demo's onsets
+    for (const f of ["bass", "mid"]) expect(Math.max(...drives.map((d) => d[f])), f).toBeGreaterThan(0.3);
     expect(on.createSession).not.toHaveBeenCalled();
 
     // With a source, its frames are used and not the demonstration's.
     on.inst.action("mic");
     on.renderer.step.mockClear();
     for (let i = 0; i < 180; i++) frame(on.inst); // the source says nothing
-    expect(lastDrive(on.renderer)).toMatchObject({ voiced: false, burst: expect.any(Number) });
-    expect(lastDrive(on.renderer).burst).toBeLessThan(0.01);
+    expect(lastDrive(on.renderer)).toMatchObject({ voiced: false });
+    expect(lastDrive(on.renderer).mid).toBeLessThan(0.02);
   });
 });
 
@@ -158,23 +159,24 @@ describe("the microphone", () => {
     expect(sessions[0].takeDue).toHaveBeenCalledTimes(1);
   });
 
-  test("voice drives the flight; loud sound that is not voice leaves it calm", () => {
+  test("voice drives the dust and not the landscape; loud sound that is not voice leaves both calm", () => {
     const { inst, sessions, renderer } = setup();
     inst.action("mic");
     for (let i = 0; i < 60; i++) {
       sessions[0].queue.push(voice({ voiceActive: false, onset: i % 10 === 0, power: 0.95 }));
       frame(inst);
     }
-    expect(lastDrive(renderer)).toMatchObject({ speed: C.CALM_SPEED, burst: 0, voiced: false });
+    expect(lastDrive(renderer)).toMatchObject({ bass: 0, mid: 0, treble: 0, voiced: false });
     for (let i = 0; i < 60; i++) {
       sessions[0].queue.push(voice({ voiceOnset: i % 20 === 0 }));
       frame(inst);
     }
     const d = lastDrive(renderer);
     expect(d.voiced).toBe(true);
-    expect(d.speed).toBeGreaterThan(C.CALM_SPEED + 1);
-    expect(d.swell).toBeGreaterThan(1);
-    expect(Math.max(...renderer.step.mock.calls.map(([, x]) => x.burst))).toBe(1);
+    expect(d.mid).toBeGreaterThan(0.5);
+    const quiet = setup();
+    for (let i = 0; i < 120; i++) frame(quiet.inst);
+    expect(renderer.step.mock.calls.at(-1)[0].snapshot()).toEqual(quiet.renderer.step.mock.calls.at(-1)[0].snapshot());
   });
 
   test("actions are delegated: Microphone, Stop and Pause/Play reach the session", () => {
@@ -217,7 +219,7 @@ describe("the microphone", () => {
     expect(sessions[0].stop).not.toHaveBeenCalled();
     expect(createSession).toHaveBeenCalledTimes(1);
     expect(camera.step).toBe(0);
-    camera.advance({ speed: C.CALM_SPEED, swell: 1 }); // the first step of the start
+    camera.advance(); // the first step of the start
     expect(camera.x).toBe(start.x);
     expect(camera.z).toBeCloseTo(start.z, 12);
   });
@@ -278,20 +280,28 @@ describe("settings", () => {
 });
 
 describe("the module", () => {
-  test("declares the fluid's actions, the dusk palette first, a hidden demo value, and no quality, sweep or presets", () => {
+  test("declares the fluid's actions, the dark palettes only with dusk first, a hidden demo value, and no quality, sweep or presets", () => {
     expect(dunes.id).toBe("audio-dunes");
     expect(dunes.name).toBe("Audio-reactive dunes");
     expect(dunes.actions).toEqual(fluid.actions);
     expect(dunes.knobs.map((k) => k.key)).toEqual(["palette", "demo"]);
     const palette = dunes.knobs[0];
     expect(palette.default).toBe("dusk");
-    expect(palette.options[0]).toEqual(DUSK_OPTION);
+    expect(palette.options).toEqual(DARK_DUNE_OPTIONS);
+    expect(palette.options[0].value).toBe("dusk");
     expect(dunes.knobs[1]).toMatchObject({ type: "toggle", default: false, hidden: true });
     expect(dunes.presets).toEqual([]);
     expect(dunes.quality).toBeUndefined();
     expect(dunes.sweep).toBeUndefined();
     expect(dunes).toMatchObject({ animated: true, random: false, interactive: true, multiTouch: false, stepsPerFrame: 1 });
     expect(dunes.thumbnail).toEqual({ values: { demo: true }, steps: 240 });
+  });
+
+  test("an old link with a palette no longer offered opens with dusk, reported as replaced; an old dusk link still works", () => {
+    const old = validateConfig(dunes, { values: { palette: "cyberpunk" } });
+    expect(old.config.values.palette).toBe("dusk");
+    expect(old.replaced).toEqual([{ key: "palette", given: "cyberpunk", used: "dusk" }]);
+    expect(validateConfig(dunes, { values: { palette: "dusk" } }).replaced).toEqual([]);
   });
 
   test("the visitor-facing texts say the sound goes to this site's server, where FFTW analyses it (2026-12-13)", async () => {

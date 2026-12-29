@@ -1,6 +1,7 @@
-// The browser analysis reproduces the user's fft.c exactly (specs/006-sync-audio-visual/contracts/audio-analysis.md
-// § config.js, research R19). These values MUST equal N, HOP and BINS in /fft.c (and the server's FFT_SIZE, HOP_SIZE
-// and SAMPLE_RATE default): features.js, the voice detector's tuning and the dataset format all assume them.
+// The browser analysis reproduces fft.c exactly at its default sizes, 1024 and 512 (specs/006-sync-audio-visual/
+// contracts/audio-analysis.md § config.js, research R19). The studio does not run it: the microphone goes to the
+// server, whose sizes are in server/media.config.js and reach the client in the /fft handshake. It is kept with its
+// tests as an independent check of fft.c.
 export const ANALYSIS = Object.freeze({
   sampleRate: 44100,
   fftSize: 1024,

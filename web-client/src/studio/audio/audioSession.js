@@ -85,7 +85,7 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
   let lostAt = null;
   let lastDelay = undefined;
   let framesReceived = 0;
-  // Request/response counts for the readout: one chunk (one hop, 512 samples) sent gives one spectrum back.
+  // Request/response counts for the readout: one chunk (one hop) sent gives one spectrum back.
   let chunksSent = 0;
   let chunksDroppedHere = 0; // not sent: the socket was backed up
   let chunksDroppedByServer = 0; // sent, but the server dropped them before the analysis (drop notices)
@@ -482,7 +482,7 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
       return framesReceived;
     },
     /**
-     * Requests and responses on /fft for this session: `sent` chunks (512 samples, 11.6 ms each), `received`
+     * Requests and responses on /fft for this session: `sent` chunks (one hop, 11.6 ms each), `received`
      * spectra, `dropped` (here or by the server), and `waiting`: sent but not answered yet. Each chunk gives one
      * spectrum, so `waiting` × 11.6 ms is roughly how far behind the answers are (the round trip).
      */

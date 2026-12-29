@@ -194,7 +194,7 @@ While a user zooms or pans the Mandelbrot or Julia set, the whole canvas always 
 - **FR-023**: Heavy computations MUST NOT freeze the page: knobs, playback, and navigation MUST stay usable while a picture is being computed, and a progress indicator MUST show for anything that takes over 1 second.
 - **FR-024**: Animations MUST stop when the user leaves a visualization and pause when the tab is hidden.
 - **FR-025**: Every knob and control MUST be usable with the keyboard alone and have an accessible name.
-- **FR-026**: The studio MUST work on desktop and phone-width screens; on narrow screens the knobs panel MAY collapse below or beside the canvas.
+- **FR-026**: The studio MUST work on desktop and phone-width screens; on narrow screens the knobs panel MAY collapse below or beside the canvas. *(2026-12-29: up to 720 px wide, Presets and Settings are in a panel that slides up; see FR-019 to FR-021 of `specs/007-kaleidoscope-random/spec.md`.)*
 - **FR-027**: The studio MUST offer a reduced-motion setting, on by default when the operating system asks for reduced motion, that starts animations paused.
 - **FR-028**: Mandelbrot and Julia MUST zoom with a two-finger pinch on touch screens and a trackpad pinch in every supported browser, keeping the zoom centered on the pinch midpoint, and MUST show on-screen Zoom in, Zoom out, and Reset view controls.
 - **FR-030**: Zoom and pan in Mandelbrot and Julia MUST never show parts of two different views at once; the sharp picture MUST replace the preview in one step.

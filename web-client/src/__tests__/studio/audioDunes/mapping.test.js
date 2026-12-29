@@ -1,8 +1,6 @@
 // Feature frames → the dunes' drive (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §9; task T126).
 import { describe, expect, test } from "vitest";
-import * as C from "../../../studio/visualizations/audioDunes/config.js";
-import { createDunesMapping, CALM, BURST_DECAY_S } from "../../../studio/visualizations/audioDunes/mapping.js";
-import { centroidPosition } from "../../../studio/audio/levels.js";
+import { createDunesMapping, CALM } from "../../../studio/visualizations/audioDunes/mapping.js";
 
 const SECOND = 60; // steps
 
@@ -20,13 +18,12 @@ const voice = (level, extra = {}) => ({
   ...extra,
 });
 
-const FIELDS = ["speed", "lift", "burst", "sparkle", "swell"];
-const RANGE = { speed: [C.CALM_SPEED, C.MAX_SPEED], lift: [0.05, 1], burst: [0, 1], sparkle: [0, 1], swell: [1, 1.25] };
+const FIELDS = ["bass", "mid", "treble"];
 
 function expectCalm(drive, tolerance = 0) {
   for (const f of FIELDS) {
-    const [lo, hi] = RANGE[f];
-    expect(Math.abs(drive[f] - CALM[f]), f).toBeLessThanOrEqual(tolerance * (hi - lo));
+    expect(drive[f], f).toBeGreaterThanOrEqual(0);
+    expect(drive[f], f).toBeLessThanOrEqual(tolerance);
   }
   expect(drive.voiced).toBe(false);
   expect([...drive.bands].every((b) => b === 0)).toBe(true);
@@ -38,21 +35,22 @@ describe("the dunes mapping", () => {
     for (let s = 0; s < 120; s++) {
       const d = m.step([]);
       expectCalm(d);
-      expect(d.tint).toBe(0.5);
       expect(d.bands).toBeInstanceOf(Float32Array);
       expect(d.bands).toHaveLength(32);
     }
-    expect(CALM).toEqual({ speed: 0.6, lift: 0.05, burst: 0, sparkle: 0, swell: 1 });
+    expect(CALM).toEqual({ bass: 0, mid: 0, treble: 0 });
   });
 
-  test("a voiced onset frame sets burst to 1, and burst is under 0.01 after 2 s of silence", () => {
-    const m = createDunesMapping();
-    for (let s = 0; s < 10; s++) m.step([voice(0.6)]);
-    expect(m.step([voice(0.6, { voiceOnset: true })]).burst).toBe(1);
-    let d;
-    for (let s = 0; s < 2 * SECOND; s++) d = m.step([]);
-    expect(d.burst).toBeLessThan(0.01);
-    expect(d.burst).toBeCloseTo(Math.exp(-2 / BURST_DECAY_S), 6);
+  test("a voice in one range raises that range alone, past half within 6 steps", () => {
+    for (const range of FIELDS) {
+      const m = createDunesMapping();
+      let d;
+      for (let s = 0; s < 6; s++) d = m.step([voice(1, { bass: 0, mid: 0, treble: 0, [range]: 1, voiceOnset: s === 0 })]);
+      for (const f of FIELDS) {
+        if (f === range) expect(d[f], f).toBeGreaterThan(0.5);
+        else expect(d[f], `${range} moves ${f}`).toBe(0);
+      }
+    }
   });
 
   test("frames that are not voice, however loud, keep the drive calm", () => {
@@ -60,11 +58,10 @@ describe("the dunes mapping", () => {
     for (let s = 0; s < 3 * SECOND; s++) {
       const d = m.step([voice(1, { voiceActive: false, voiceOnset: true, centroid: 9000 })]);
       expectCalm(d);
-      expect(d.tint).toBe(0.5); // not even the tint moves
     }
   });
 
-  test("speed, lift, sparkle and swell increase with their levels and stay within their ranges", () => {
+  test("every range increases with its level and stays in 0 to 1", () => {
     // The same history (a loud phrase sets the automatic sensitivity's peaks), then a steady level.
     const settle = (level) => {
       const m = createDunesMapping();
@@ -75,21 +72,18 @@ describe("the dunes mapping", () => {
     };
     const levels = [0.45, 0.6, 0.75, 0.9];
     const drives = levels.map(settle);
-    for (const f of ["speed", "lift", "sparkle", "swell"]) {
+    for (const f of FIELDS) {
       for (let i = 1; i < drives.length; i++) expect(drives[i][f], f).toBeGreaterThan(drives[i - 1][f]);
       for (const d of drives) {
-        expect(d[f]).toBeGreaterThanOrEqual(RANGE[f][0]);
-        expect(d[f]).toBeLessThanOrEqual(RANGE[f][1]);
+        expect(d[f]).toBeGreaterThanOrEqual(0);
+        expect(d[f]).toBeLessThanOrEqual(1);
       }
     }
     // Full levels reach the full values.
     const m = createDunesMapping();
     let d;
     for (let s = 0; s < SECOND; s++) d = m.step([voice(1)]);
-    expect(d.speed).toBeCloseTo(C.MAX_SPEED, 2);
-    expect(d.lift).toBeCloseTo(1, 2);
-    expect(d.sparkle).toBeCloseTo(1, 2);
-    expect(d.swell).toBeCloseTo(1.25, 2);
+    for (const f of FIELDS) expect(d[f], f).toBeCloseTo(1, 2);
   });
 
   test("every field stays within its range for random frames", () => {
@@ -100,11 +94,9 @@ describe("the dunes mapping", () => {
       const frames = rnd() < 0.3 ? [] : [voice(rnd(), { voiceActive: rnd() < 0.8, voiceOnset: rnd() < 0.05, centroid: 100 + 8000 * rnd() })];
       const d = m.step(frames);
       for (const f of FIELDS) {
-        expect(d[f]).toBeGreaterThanOrEqual(RANGE[f][0]);
-        expect(d[f]).toBeLessThanOrEqual(RANGE[f][1]);
+        expect(d[f]).toBeGreaterThanOrEqual(0);
+        expect(d[f]).toBeLessThanOrEqual(1);
       }
-      expect(d.tint).toBeGreaterThanOrEqual(0);
-      expect(d.tint).toBeLessThanOrEqual(1);
       for (const b of d.bands) expect(b >= 0 && b <= 1).toBe(true);
     }
   });
@@ -121,17 +113,8 @@ describe("the dunes mapping", () => {
     expect([...m.step([voice(0.01)]).bands].every((x) => x === 0)).toBe(true); // under the noise gate
   });
 
-  test("the tint follows the voice's brightness and holds while quiet", () => {
-    const m = createDunesMapping();
-    let d;
-    for (let s = 0; s < 2 * SECOND; s++) d = m.step([voice(0.7, { centroid: 4000 })]);
-    expect(d.tint).toBeCloseTo(centroidPosition(4000), 3);
-    for (let s = 0; s < 20; s++) d = m.step([]); // past the 15-step hold, during which the last frame still counts
-    const held = d.tint;
-    for (let s = 0; s < 3 * SECOND; s++) d = m.step([]);
-    expect(d.tint).toBe(held);
-    for (let s = 0; s < SECOND; s++) d = m.step([voice(0.7, { voiceActive: false, centroid: 300 })]); // noise: no change
-    expect(d.tint).toBe(held);
+  test("the drive has nothing for the landscape: no speed, height or colour", () => {
+    expect(Object.keys(createDunesMapping().step([voice(1)])).sort()).toEqual(["bands", "bass", "mid", "treble", "voiced"]);
   });
 
   test("after 3 s of silence, every field is within 1% of its calm value (SC-015)", () => {

@@ -1,11 +1,11 @@
 // The CPU reference for passes 1–3 (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §12; task T130).
 import { describe, expect, test } from "vitest";
 import * as C from "../../../studio/visualizations/audioDunes/config.js";
-import { createCamera, createView, CALM_DRIVE } from "../../../studio/visualizations/audioDunes/camera.js";
-import { columnRows, horizon, surfaceStep, surfaceStepLinear, encodeRow, decodeRow } from "../../../studio/visualizations/audioDunes/reference.js";
+import { createCamera, createView } from "../../../studio/visualizations/audioDunes/camera.js";
+import { columnRows, horizon, surfaceStep, surfaceStepLinear, encodeRow, decodeRow, grainHop } from "../../../studio/visualizations/audioDunes/reference.js";
 import { createRng } from "../../../studio/core/rng.js";
 
-/** Frames from a camera flown to random places, with random swells. */
+/** Frames from a camera flown to random places. */
 function frames(count, seed, view) {
   const rng = createRng(seed);
   const cam = createCamera(C, seed);
@@ -13,10 +13,8 @@ function frames(count, seed, view) {
   for (let i = 0; i < count; i++) {
     cam.z += rng() * 500;
     cam.x += (rng() - 0.5) * 200;
-    cam.t += rng() * 100;
-    for (let s = 0; s < 30; s++) cam.advance({ ...CALM_DRIVE, speed: 4, swell: 1 + 0.25 * rng() });
-    const swell = 1 + 0.25 * rng();
-    out.push(cam.frameValues(view, { ...CALM_DRIVE, swell }));
+    for (let s = 0; s < 30; s++) cam.advance();
+    out.push(cam.frameValues(view));
   }
   return out;
 }
@@ -33,7 +31,7 @@ describe("columnRows", () => {
       const z = C.stepDepth(k);
       const xc = (((c + 0.5) * C.CELL - view.cx) * z) / view.focal;
       let h = 0;
-      for (let i = 0; i < 4; i++) h += C.W_AMP[i] * frame.uAudio[2] * Math.sin(frame.uPhase[i] + C.W_KX[i] * xc + C.W_KZ[i] * z);
+      for (let i = 0; i < 4; i++) h += C.W_AMP[i] * Math.sin(frame.uPhase[i] + C.W_KX[i] * xc + C.W_KZ[i] * z);
       expect(rows[k]).toBeCloseTo(view.horizon - ((h - frame.uCam[1]) * view.focal) / z, 9);
     }
     // far steps crowd toward the horizon row
@@ -118,5 +116,45 @@ describe("row encoding", () => {
     expect(decodeRow(...encodeRow(1e6))).toBe(C.ROW_MAX);
     expect(decodeRow(...encodeRow(-5000))).toBe(-1024);
     expect(decodeRow(...encodeRow(100.125)) - decodeRow(...encodeRow(100))).toBe(0.125);
+  });
+});
+
+describe("grainHop: each range of sound moves its own sand (specs/007 FR-016 to FR-018)", () => {
+  const rng = createRng(7);
+  const grains = Array.from({ length: 20000 }, (_, i) => ({ z: 1.5 + rng() * 60, seed: Math.fround(rng()), age: rng() * 5, bass: i % C.BASS_EVERY === 0 }));
+  const hop = (g, levels, age = g.age) => grainHop(g.z, g.seed, age, g.bass, levels);
+
+  test("silence moves nothing; each range moves only its own grains", () => {
+    for (const g of grains) {
+      expect(hop(g, [0, 0, 0])).toBe(0);
+      if (!g.bass) expect(hop(g, [1, 0, 0])).toBe(0);
+      if (g.bass) expect(hop(g, [0, 1, 1])).toBe(0);
+      if (g.z < C.NEAR_END - 1 || g.z > C.MID_END + 1) expect(hop(g, [0, 1, 0])).toBe(0);
+      if (g.z < C.MID_END - 1) expect(hop(g, [0, 0, 1])).toBe(0);
+    }
+    expect(C.PARTICLES_MAX / C.BASS_EVERY).toBe(1000);
+  });
+
+  test("the grains of a group are out of step: at any moment about half rise while the others fall, to different heights", () => {
+    for (const levels of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
+      const moving = grains.filter((g) => hop(g, levels) > 0);
+      expect(moving.length).toBeGreaterThan(100);
+      const rising = moving.filter((g) => hop(g, levels, g.age + 1e-4) > hop(g, levels)).length / moving.length;
+      expect(rising).toBeGreaterThan(0.35);
+      expect(rising).toBeLessThan(0.65);
+      const heights = moving.map((g) => hop(g, levels)).sort((a, b) => a - b);
+      expect(heights.at(-1)).toBeGreaterThan(3 * heights[Math.floor(heights.length / 4)]);
+    }
+  });
+
+  test("a grain passing from one distance to the next never jumps", () => {
+    for (const g of grains.slice(1, 60)) {
+      let last = null;
+      for (let z = 3; z < 20; z += 0.01) {
+        const h = hop({ ...g, z, bass: false }, [1, 1, 1]);
+        if (last !== null) expect(Math.abs(h - last)).toBeLessThan(0.02);
+        last = h;
+      }
+    }
   });
 });

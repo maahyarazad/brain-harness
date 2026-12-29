@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "../src/app.js";
 import { isAlive, waitFor, sleep } from "./helpers/audio.js";
+import { FRAME_BYTES, HOP_SIZE } from "../src/audio/config.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FAKE_FFT = path.join(here, "helpers/fakeFft.js");
@@ -65,26 +66,27 @@ async function expectAllClean(app, pids) {
   await waitFor(() => pids.every((p) => !isAlive(p)), 1500, "every child process to exit");
 }
 
-const hop = (value = 0) => Buffer.alloc(2048, value); // 512 float32 samples
+const HOP_BYTES = HOP_SIZE * 4;
+const hop = (value = 0) => Buffer.alloc(HOP_BYTES, value); // one hop of float32 samples
 
 describe("/fft protocol", () => {
   test("the first message is the config handshake, with exactly these fields", async () => {
     const app = await makeApp();
     const c = await connect(app);
     await waitFor(() => c.texts.length >= 1, 2000, "config");
-    assert.deepEqual(c.texts[0], { type: "config", sampleRate: 44100, fftSize: 1024, hopSize: 512, bins: 513, frameBytes: 2052, format: "pcm", window: "hann", magnitude: "raw" });
+    assert.deepEqual(c.texts[0], { type: "config", sampleRate: 22050, fftSize: 512, hopSize: 256, bins: 257, frameBytes: 1028, format: "pcm", window: "hann", magnitude: "raw" });
     assert.equal(c.order[0], "config");
     const pids = childPids(app);
     c.ws.terminate();
     await expectAllClean(app, pids);
   });
 
-  test("ten 2048-byte chunks come back as ten 2052-byte spectra, in order", async () => {
+  test("ten one-hop chunks come back as ten spectra, in order", async () => {
     const app = await makeApp();
     const c = await connect(app);
     for (let i = 0; i < 10; i++) c.ws.send(hop());
     await waitFor(() => c.binaries.length >= 10, 3000, "10 spectra");
-    assert.ok(c.binaries.every((b) => b.length === 2052));
+    assert.ok(c.binaries.every((b) => b.length === FRAME_BYTES));
     assert.deepEqual(c.binaries.map((b) => b.readFloatLE(0)), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const pids = childPids(app);
     c.ws.terminate();
@@ -172,14 +174,14 @@ describe("/fft protocol", () => {
     const c = await connect(app);
     await waitFor(() => c.texts.length === 1, 2000, "config");
     const [session] = app.audio.sessions;
-    for (let i = 0; i < 200; i++) c.ws.send(hop(1)); // 400 KB: far more than the pipe and the stream buffer hold
+    for (let i = 0; i < 400; i++) c.ws.send(hop(1)); // 400 KB: far more than the pipe and the stream buffer hold
     await waitFor(() => c.texts.some((t) => t.type === "drop"), 3000, "a drop notice");
     await sleep(100);
     const notices = c.texts.filter((t) => t.type === "drop");
-    assert.ok(notices.every((t) => t.where === "input" && t.bytes === 2048));
+    assert.ok(notices.every((t) => t.where === "input" && t.bytes === HOP_BYTES));
     const reported = notices.reduce((s, t) => s + t.bytes, 0);
     assert.equal(reported, session.stats().droppedInputBytes);
-    assert.ok(reported > 200 * 2048 - 200 * 1024, `most of it was dropped (${reported} bytes)`);
+    assert.ok(reported > 400 * HOP_BYTES - 200 * 1024, `most of it was dropped (${reported} bytes)`);
     const pids = childPids(app);
     c.ws.terminate();
     await expectAllClean(app, pids);
@@ -231,9 +233,9 @@ describe("/fft over a real socket", () => {
     ws.onmessage = (ev) => got.push(ev.data);
     await new Promise((r) => (ws.onopen = r));
     await waitFor(() => got.length === 1, 2000, "config");
-    ws.send(new Float32Array(512));
+    ws.send(new Float32Array(HOP_SIZE));
     await waitFor(() => got.length === 2, 2000, "a spectrum");
-    assert.equal(got[1].byteLength, 2052);
+    assert.equal(got[1].byteLength, FRAME_BYTES);
     const pids = childPids(app);
     const closed = new Promise((r) => (ws.onclose = (ev) => r(ev.code)));
     ws.close(1000, "done");

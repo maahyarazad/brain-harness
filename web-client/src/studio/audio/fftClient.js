@@ -12,8 +12,8 @@ export class FftError extends Error {
 }
 
 const CONFIG_TIMEOUT_MS = 5000;
-/** Above this many bytes waiting to be sent (about 0.37 s of audio), new chunks are dropped. */
-export const MAX_CLIENT_BUFFERED = 65536;
+/** Above this many bytes waiting to be sent (about 0.37 s of audio at 22,050 Hz), new chunks are dropped. */
+export const MAX_CLIENT_BUFFERED = 32768;
 
 /** The /fft URL on this page's host, or on the host of VITE_API_BASE_URL when that is set (as src/api.js). */
 export function fftUrl(format = "pcm", { base = import.meta.env?.VITE_API_BASE_URL ?? "", location = globalThis.location } = {}) {

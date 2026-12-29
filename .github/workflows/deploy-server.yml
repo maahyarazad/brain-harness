@@ -62,6 +62,22 @@ jobs:
             exit 1
           fi
 
+      - name: Wait until the installed FFT program takes the server's sizes
+        run: |
+          # The server starts it as "fft <size> <hop>" (server/media.config.js). A version from before 2026-12-29
+          # ignores the sizes, and every spectrum would be cut in the wrong places. Deploy FFT may be installing
+          # the new one right now, so wait up to 10 minutes; nothing on the instance has changed yet.
+          read -r size hop < <(node --input-type=module -e 'import { mediaConfig as m } from "./server/media.config.js"; console.log(m.fft.size, m.fft.hop)')
+          want=$(( 10 * (size / 2 + 1) * 4 ))
+          for i in $(seq 40); do
+            got=$(ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "head -c $(( 10 * hop * 4 )) /dev/zero | /var/www/brain-harness/fft/fft $size $hop | wc -c" || true)
+            [ "$got" = "$want" ] && exit 0
+            echo "The program gave ${got:-nothing} bytes, not $want. Trying again in 15 s."
+            sleep 15
+          done
+          echo "::error::The installed FFT program does not take window $size and hop $hop. Run the Deploy FFT workflow, then this one again."
+          exit 1
+
       - name: Upload code
         run: |
           rsync -az --delete \

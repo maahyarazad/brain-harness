@@ -3,6 +3,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { createReframer } from "../src/audio/reframer.js";
 import { loadAudioConfig, DEFAULT_FFT_BIN, FFT_SIZE, HOP_SIZE, FRAME_BYTES, ffmpegArgs } from "../src/audio/config.js";
+import { mediaConfig } from "../media.config.js";
 import { isOriginAllowed } from "../src/audio/origin.js";
 
 describe("createReframer", () => {
@@ -29,11 +30,25 @@ describe("loadAudioConfig", () => {
     const c = loadAudioConfig({}, { corsOrigins: [] });
     assert.equal(c.fftBin, DEFAULT_FFT_BIN);
     assert.equal(c.ffmpegBin, "ffmpeg");
-    assert.equal(c.sampleRate, 44100);
+    assert.equal(c.sampleRate, 22050);
     assert.equal(c.maxConnections, 16);
     assert.equal(c.idleTimeoutMs, 60000);
-    assert.deepEqual([c.fftSize, c.hopSize, c.bins, c.frameBytes], [1024, 512, 513, 2052]);
-    assert.deepEqual([FFT_SIZE, HOP_SIZE, FRAME_BYTES], [1024, 512, 2052]);
+    assert.deepEqual([c.fftSize, c.hopSize, c.bins, c.frameBytes], [512, 256, 257, 1028]);
+    assert.deepEqual([FFT_SIZE, HOP_SIZE, FRAME_BYTES], [512, 256, 1028]);
+  });
+
+  test("the defaults are the values in media.config.js", () => {
+    const c = loadAudioConfig({}, { corsOrigins: [] });
+    const { input, fft, limits } = mediaConfig;
+    assert.deepEqual(
+      [c.sampleRate, c.fftSize, c.hopSize, c.window, c.magnitude, c.maxConnections, c.idleTimeoutMs, c.maxPayload, c.maxBufferedBytes, c.killGraceMs],
+      [input.sampleRate, fft.size, fft.hop, fft.window, fft.magnitude, limits.maxConnections, limits.idleTimeoutMs, limits.maxMessageBytes, limits.maxBufferedBytes, limits.killGraceMs],
+    );
+    assert.deepEqual([c.maxPayload, c.maxBufferedBytes, c.killGraceMs], [65536, 131072, 1000]);
+  });
+
+  test("the FFT size and hop in media.config.js go to the program as its arguments", () => {
+    assert.deepEqual(loadAudioConfig({}, { corsOrigins: [] }).fftArgs, [String(mediaConfig.fft.size), String(mediaConfig.fft.hop)]);
   });
 
   test("valid overrides, and CORS origins are allowed origins", () => {
@@ -49,8 +64,12 @@ describe("loadAudioConfig", () => {
   });
 
   test("the FFT size and hop are not read from the environment", () => {
-    const c = loadAudioConfig({ FFT_SIZE: "2048", HOP_SIZE: "256" }, { corsOrigins: [] });
-    assert.deepEqual([c.fftSize, c.hopSize], [1024, 512]);
+    const c = loadAudioConfig({ FFT_SIZE: "2048", HOP_SIZE: "1024" }, { corsOrigins: [] });
+    assert.deepEqual([c.fftSize, c.hopSize], [512, 256]);
+  });
+
+  test("the whole ffmpeg command line", () => {
+    assert.deepEqual(ffmpegArgs(44100).join(" "), "-loglevel error -fflags nobuffer -i pipe:0 -f f32le -ac 1 -ar 44100 -flush_packets 1 pipe:1");
   });
 
   test("ffmpeg converts any input to raw mono float32 at the sample rate", () => {

@@ -50,7 +50,8 @@ export default {
     if (!gpu) return createUnsupported(canvas, ctx);
     const fluid = createFluidInstance(canvas, gpu, withFluidValues(config), ctx, { opening: false });
     // The sound is analysed on the server (/fft, research R31), so the controller needs no graphics context.
-    const controller = createAudioController({ ctx });
+    // Random (../random/) hands over the controller its visualizations share; on its own, each makes one.
+    const controller = ctx.audio ?? createAudioController({ ctx });
     inst = createAudioFluidInstance({ config, ctx, fluid, controller });
     return inst;
   },

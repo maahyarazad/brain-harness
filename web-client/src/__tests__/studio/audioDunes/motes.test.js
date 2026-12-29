@@ -1,11 +1,9 @@
 // The floating motes (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §11; task T129).
 import { describe, expect, test } from "vitest";
 import * as C from "../../../studio/visualizations/audioDunes/config.js";
-import { createCamera, createView, CALM_DRIVE } from "../../../studio/visualizations/audioDunes/camera.js";
+import { createCamera, createView } from "../../../studio/visualizations/audioDunes/camera.js";
 import { createMotes, MOTE_FLOATS } from "../../../studio/visualizations/audioDunes/motes.js";
 import { createRng } from "../../../studio/core/rng.js";
-
-const fly = { ...CALM_DRIVE, speed: C.MAX_SPEED, swell: 1.2 };
 
 function run(seed, rngSeed, steps, size = [1440, 900]) {
   const view = createView(size[0], size[1]);
@@ -15,7 +13,7 @@ function run(seed, rngSeed, steps, size = [1440, 900]) {
   const rng = createRng(rngSeed);
   const frames = [];
   for (let s = 0; s < steps; s++) {
-    cam.advance(fly);
+    cam.advance();
     motes.step(cam, rng);
     if (s % 50 === 49) frames.push(Float32Array.from(motes.project(cam, view)));
   }
@@ -96,7 +94,7 @@ describe("motes", () => {
     const b = createMotes(counts, 6, view);
     const rng = createRng(1);
     for (let s = 0; s < 300; s++) {
-      cam.advance(fly);
+      cam.advance();
       a.step(cam, rng);
     }
     b.restore(a.snapshot());
@@ -104,7 +102,7 @@ describe("motes", () => {
     const ra = createRng(2);
     const rb = createRng(2);
     for (let s = 0; s < 100; s++) {
-      cam.advance(fly);
+      cam.advance();
       a.step(cam, ra);
       b.step(cam, rb);
     }
@@ -122,7 +120,7 @@ describe("motes", () => {
     const first = Float32Array.from(motes.project(cam, view));
     const rng = createRng(1);
     for (let s = 0; s < 500; s++) {
-      cam.advance(fly);
+      cam.advance();
       motes.step(cam, rng);
     }
     cam.reset();
