@@ -23,7 +23,7 @@ const e = (id, name, category, glyph, summary, load) => ({
 export const CATALOG = [
   e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", "Speak or sing into your microphone: the server analyses your voice with FFTW and the fluid moves with it.", () => import("./visualizations/audioFluid/index.js")),
   e("audio-dunes", "Audio-reactive dunes", "sync-audio-visual", "∽", "Speak or sing into your microphone: your voice, analysed on the server with FFTW, stirs up dust over dark, steadily passing dunes.", () => import("./visualizations/audioDunes/index.js")),
-  e("kaleidoscope", "Kaleidoscope", "sync-audio-visual", "❖", "A glowing mirrored pattern of diamonds, sprigs and rosettes that your voice gently changes.", () => import("./visualizations/kaleidoscope/index.js")),
+  e("kaleidoscope", "Kaleidoscope", "sync-audio-visual", "❖", "A glowing mirrored pattern of diamonds, sprigs and rosettes that follows your voice.", () => import("./visualizations/kaleidoscope/index.js")),
   e("kaleidoscope-custom", "Kaleidoscope custom", "sync-audio-visual", "✥", "The kaleidoscope with its settings opened up: mirrors, zoom, spin, colours and how strongly your voice acts.", () => import("./visualizations/kaleidoscope/custom.js")),
   e("audio-random", "Random", "sync-audio-visual", "⚄", "The fluid, the dunes and the kaleidoscope take turns, changing at random every 3 to 5 minutes.", () => import("./visualizations/random/index.js")),
   e("collatz-coral", "Collatz coral", "number-patterns", "⟲", "Trace each number's Collatz path back from 1, bending one way on even steps and the other on odd steps.", () => import("./visualizations/collatz/index.js")),

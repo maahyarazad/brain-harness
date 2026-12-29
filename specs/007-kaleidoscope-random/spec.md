@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005)
+**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005). Story 6 (a more sensitive Kaleidoscope) built, awaiting the user's try with a real microphone (SC-006)
 
 **Input**: "I've added a file on the root named kaleidoscope_sample.mp4. Add a new section to Sync Audio Visual and name it Kaleidoscope: one default version like the video, and another version where the user can change the parameters. Also add another section named Random: it switches randomly between the available visuals every 3–5 minutes, and the user cannot change the preset in this mode; the default settings are chosen for each visual."
 
@@ -18,6 +18,8 @@
 - Q: What is a "section"? → A: A card inside Sync Audio Visual.
 
 - Q (added by the user after the build): How should the audio-reactive dunes behave? → A: "The dunes itself should not bounce. Dunes are the background landscape and the particles are reactive to the sound, and the landscape move is steady. Remove the flashy colors; the dune colors should be always dark."
+
+- Q (added by the user after the build): How strongly should the Kaleidoscope react? → A: "Allow the Kaleidoscope to be more sensitive to the sound." This replaces "slightly" above.
 
 ## User Scenarios & Testing
 
@@ -80,6 +82,20 @@ The sand and the sky are always dark, whatever palette is chosen, and the voice 
 2. **Given** a voice of any brightness, **Then** the colours do not shift.
 3. **Given** an old link or saved item with a palette that is no longer offered, **Then** it opens with the default palette and the studio's usual notice.
 
+### User Story 6 - A kaleidoscope that clearly follows the voice (Priority: P1)
+
+A visitor speaks at a normal level and sees the Kaleidoscope answer clearly and at once; soft speech moves it too. This applies to Kaleidoscope, to Kaleidoscope custom at its defaults, and to the Kaleidoscope inside Random.
+
+**Independent Test**: Give the old and the new version the same voice frames and compare how far each picture moves from the silent one.
+
+**Acceptance Scenarios**:
+
+1. **Given** normal speech, **Then** the picture changes at least twice as much as before.
+2. **Given** soft speech that did nothing before (−48 dBFS), **Then** the picture changes.
+3. **Given** a syllable starts, **Then** the change reaches 60 % of its size within 0.1 s.
+4. **Given** silence, or sound that is not voice, **Then** the picture is exactly the silent cycle.
+5. **Given** any voice and any strength setting, **Then** the pattern does not fold over itself, and the voice brightens it by 30 % at most.
+
 ### Edge Cases
 
 - Paused, or in a hidden tab: the time does not count towards the change.
@@ -93,7 +109,7 @@ The sand and the sky are always dark, whatever palette is chosen, and the voice 
 - **FR-002**: The Kaleidoscope MUST be drawn in code. No part of the video may be shipped or committed.
 - **FR-003**: It MUST follow the video's composition, colours and 9-second cycle, without the video's hard cut.
 - **FR-004**: The Kaleidoscope MUST have no settings and no presets.
-- **FR-005**: Only voice may change it, slightly, and silence MUST leave the cycle untouched.
+- **FR-005**: Only voice may change it, and silence MUST leave the cycle untouched. *(Was "slightly"; see FR-015.)*
 - **FR-006**: Kaleidoscope custom MUST start at the default version's values and offer mirror, pattern, colour and voice settings.
 - **FR-007**: Random MUST change after a random 3 to 5 minutes of playing time, and MUST NOT show the same visualization twice in a row.
 - **FR-008**: Random MUST use each visualization's default settings, offer no settings or presets, and show the current one's name.
@@ -104,6 +120,7 @@ The sand and the sky are always dark, whatever palette is chosen, and the voice 
 - **FR-012**: The camera MUST keep one height, above the highest possible sand, and the dunes' shape MUST NOT drift.
 - **FR-013**: Only the dust MUST react to the voice: lift (low and middle sounds), a puff per syllable, sparkle (bright sounds) and the left-to-right spectrum.
 - **FR-014**: The sky and the terrain MUST stay at or under a luma of 70 of 255 with every palette offered. The dunes MUST offer dark palettes only, with "Dusk" still the default.
+- **FR-015**: The Kaleidoscope MUST answer the voice more strongly, sooner and from a lower level than its first version, as Story 6 measures. Kaleidoscope MUST still have no settings, and Kaleidoscope custom MUST still open as the same picture.
 
 ## Success Criteria
 
@@ -112,3 +129,4 @@ The sand and the sky are always dark, whatever palette is chosen, and the voice 
 - **SC-003**: The unit, GPU and catalog-wide contract tests pass.
 - **SC-004**: With the same seed, the terrain pass gives identical bytes for a silent run and a loud run at every step compared.
 - **SC-005**: The user accepts the dunes as steady and dark.
+- **SC-006**: The user, speaking into a real microphone, finds the Kaleidoscope sensitive enough.

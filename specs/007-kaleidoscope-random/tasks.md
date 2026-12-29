@@ -1,5 +1,5 @@
 ---
-description: "Tasks for Kaleidoscope, Random, and the steady, dark dunes"
+description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, and a more sensitive Kaleidoscope"
 ---
 
 # Tasks: Kaleidoscope and Random for Sync Audio Visual
@@ -8,16 +8,16 @@ description: "Tasks for Kaleidoscope, Random, and the steady, dark dunes"
 
 **Prerequisites**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/)
 
-**Tests**: Included for Stories 4 and 5. Existing tests assert the old dunes behaviour and must change with it, and SC-004 needs a new one.
+**Tests**: Included for Stories 4 to 6. Existing tests assert the old dunes behaviour and must change with it, and SC-004 needs a new one.
 
-**Organization**: Phases 1 to 5 (T001–T012) are Kaleidoscope and Random, already built. Phases 6 to 9 (T013–T036) are the dunes.
+**Organization**: Phases 1 to 5 (T001–T012) are Kaleidoscope and Random, already built. Phases 6 to 9 (T013–T036) are the dunes, also built. Phases 10 and 11 (T037–T048) make the Kaleidoscope more sensitive.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: the user story in spec.md
 
-**Paths**: `DUNES` = `web-client/src/studio/visualizations/audioDunes`, `TESTS` = `web-client/src/__tests__`.
+**Paths**: `DUNES` = `web-client/src/studio/visualizations/audioDunes`, `TESTS` = `web-client/src/__tests__`, `KAL` = `web-client/src/studio/visualizations/kaleidoscope`.
 
 ## Phase 1: Setup
 
@@ -117,6 +117,46 @@ description: "Tasks for Kaleidoscope, Random, and the steady, dark dunes"
 - [x] T035 Run `npm test`, `npm run test:gpu` and `npm run build` in `web-client/` on Node 24, and report any failure with its output.
 - [x] T036 Look at `/studio/audio-dunes` in a real browser, silent and with the demonstration drive, and give the user before and after pictures for SC-005.
 
+---
+
+## Phase 10: User Story 6 - A kaleidoscope that clearly follows the voice (Priority: P1) 🎯 MVP
+
+**Goal**: normal speech moves the picture at least twice as much, sooner, and soft speech counts too.
+
+**Independent test**: the same voice frames in the old and the new version, compared with the silent picture.
+
+**Why it feels weak today**:
+
+| Cause | Where | Fixed by |
+|---|---|---|
+| Small effects: 10 % swell, 10 % brightness, 0.22 for sparks, 0.9 rad of shift | `kaleidoscope.frag.glsl`, `instance.js` | T041, T042 |
+| A second smoothing of 0.12 s on top of the levels' own | `mapping.js` | T040 |
+| Middling levels count in proportion, so ordinary speech stays small | `mapping.js` | T040 |
+| Anything under −45 dBFS is ignored | `mapping.js` (the default of `audio/levels.js`) | T040 |
+
+### Tests (T037 first; T038 and T039 must fail before the change)
+
+- [x] T037 [US6] Before any change, measure today's response with the harness of `TESTS/gpu/kaleidoscope.gpu.test.js`: `imageDiff` between a silent and a spoken `kaleidoscope` after 40 steps, for frames with every level at 1 and at 0.6 following a second at 0.9. Record both numbers under R3 in `specs/007-kaleidoscope-random/research.md`.
+- [x] T038 [P] [US6] In `TESTS/studio/kaleidoscope/kaleidoscope.test.js`, add: from rest, a loud voice brings each value to 60 % of its settled value within 6 steps; a voice at −48 dBFS (every level 0.2 on the fixed scale) gives values above 0; frames with `voiceActive: false` still give exactly 0 at any level; with strengths of 3, `swell`, `shift` and `sparkle` never exceed `MAX_VOICE`.
+- [x] T039 [P] [US6] In `TESTS/gpu/kaleidoscope.gpu.test.js`, replace "a voice changes it slightly" with: at both levels of T037, the difference is at least twice the recorded number; and with `kaleidoscope-custom` at strengths of 3, the mean brightness is at most 1.3 times the silent picture's with `sparks: 0` and `treble: 0`.
+
+### Implementation
+
+- [x] T040 [US6] In `KAL/mapping.js`: lower `EASE_S` from 0.12 to 0.04; pass `{ noiseGate: -52, smoothing: 0.3 }` to `levels.step()`; raise each level to the power 0.65 before its strength, so middling levels count for more and 0 stays 0; cap each value at an exported `MAX_VOICE = 3`. Leave `web-client/src/studio/audio/levels.js` alone: the fluid and the dunes share it.
+- [x] T041 [US6] In `KAL/shaders/kaleidoscope.frag.glsl`: swell factor `0.10 * uVoice.x` → `min(0.42 * uVoice.x, 0.75)` (under 1, so the pattern cannot fold over itself); sparks `0.22 * uVoice.z` → `min(0.5 * uVoice.z, 0.8)`; brightness `0.10 * uVoice.y` → `min(0.18 * uVoice.y, 0.3)`.
+- [x] T042 [US6] In `KAL/instance.js`, raise the shift from `voice.shift * 0.9` to `voice.shift * 3`.
+- [x] T043 [US6] In `KAL/custom.js`, keep the three Voice settings at 0 to 3 with a default of 1, so custom still opens as the same picture and old links still open (they react more strongly). Check that the "Loud voice" preset still differs visibly from strength 1; if the caps hide it, tune the numbers of T041.
+
+**Checkpoint**: T038 and T039 pass, as does "Kaleidoscope custom opens as exactly the same picture".
+
+## Phase 11: Polish for Story 6
+
+- [x] T044 [P] Remove "slightly" and "gently" where they describe the voice: `KAL/index.js` (comment and `howItWorks`), the comment in `KAL/mapping.js`, the `kaleidoscope` summary in `web-client/src/studio/catalog.js`, `README.md`, and step 4 of `specs/007-kaleidoscope-random/quickstart.md`.
+- [x] T045 [P] Update §4 of `specs/007-kaleidoscope-random/contracts/kaleidoscope-module.md` with the gate, the curve, the easing and the caps, and the decision under R3 in `specs/007-kaleidoscope-random/research.md`.
+- [x] T046 Run `npm test`, `npm run test:gpu` and `npm run build` in `web-client/` on Node 24, and report any failure with its output. The catalog pictures are drawn in silence, so they stay as they are.
+- [x] T047 Open `/studio/kaleidoscope` in a real browser with generated voice frames, check 60 fps, and give the user silent, old and new pictures of the same moment.
+- [ ] T048 The user speaks into a real microphone with the server running (SC-006); tune `KAL/mapping.js` and `KAL/shaders/kaleidoscope.frag.glsl` if needed.
+
 ## Dependencies
 
 - Phases 1 to 5 are done, apart from T011 and T012, which need the user and block nothing.
@@ -124,15 +164,18 @@ description: "Tasks for Kaleidoscope, Random, and the steady, dark dunes"
 - Within Story 4: T014, T015 → T016 → T017 to T020 → T021 → T022.
 - Within Story 5: T023, T024 → T025 → T026; T027 → T028 → T029; both → T030 → T031.
 - T034 needs Stories 4 and 5. T035 and T036 come last.
+- Story 6 depends on no open task: T037 → T038, T039 → T040 to T042 → T043 → T044, T045 → T046, T047 → T048.
 
 ## Parallel examples
 
 - **Story 4**: T014 and T015 together; later T020 beside T019.
 - **Story 5**: T023 and T024 together (they pass once T028 exists); then T025–T026 beside T027–T028.
 - **Polish**: T032 and T033 together.
+- **Story 6**: T038 and T039 together, then T044 and T045 together. T040, T041 and T042 are in different files but are tuned as one, so do them in order.
 
 ## Implementation strategy
 
 1. **MVP**: Story 4 alone (T013–T022). It fixes the bouncing and can be shown by itself.
 2. Add Story 5 for the dark colours, then Polish.
 3. Random shows the dunes with their defaults, so it gets both changes with no work of its own.
+4. **Now**: Story 6 (T037–T043) is the next increment and can be shown by itself. Random gets it too.

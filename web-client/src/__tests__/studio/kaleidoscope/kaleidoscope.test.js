@@ -2,7 +2,7 @@
 // the instance over a fake renderer.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LOOKS, LOOK_FIELDS, lookAt, CYCLE_S } from "../../../studio/visualizations/kaleidoscope/looks.js";
-import { createKaleidoscopeMapping } from "../../../studio/visualizations/kaleidoscope/mapping.js";
+import { createKaleidoscopeMapping, MAX_VOICE } from "../../../studio/visualizations/kaleidoscope/mapping.js";
 import { createKaleidoscopeInstance, DEFAULTS } from "../../../studio/visualizations/kaleidoscope/instance.js";
 import kaleidoscope from "../../../studio/visualizations/kaleidoscope/index.js";
 import custom from "../../../studio/visualizations/kaleidoscope/custom.js";
@@ -50,6 +50,36 @@ describe("the voice", () => {
     expect(out.sparkle).toBe(0);
     for (let i = 0; i < 400; i++) out = m.step([]);
     expect(out).toEqual({ swell: 0, shift: 0, sparkle: 0 });
+  });
+
+  test("it answers at once: 60 % of the way within 6 steps (0.1 s)", () => {
+    const m = createKaleidoscopeMapping();
+    const early = {};
+    let out;
+    for (let i = 1; i <= 120; i++) {
+      out = m.step([voice()]);
+      if (i === 6) Object.assign(early, out);
+    }
+    for (const key of ["swell", "shift", "sparkle"]) expect(early[key] / out[key], key).toBeGreaterThan(0.6);
+  });
+
+  test("soft speech at -48 dBFS counts, and the same level that is not voice does not", () => {
+    const soft = (o) => voice({ bass: 0.2, mid: 0.2, treble: 0.2, power: 0.2, ...o });
+    const m = createKaleidoscopeMapping();
+    let out;
+    for (let i = 0; i < 60; i++) out = m.step([soft()]);
+    for (const key of ["swell", "shift", "sparkle"]) expect(out[key], key).toBeGreaterThan(0.05);
+    const noise = createKaleidoscopeMapping();
+    for (let i = 0; i < 60; i++) out = noise.step([soft({ voiceActive: false })]);
+    expect(out).toEqual({ swell: 0, shift: 0, sparkle: 0 });
+  });
+
+  test("no value passes MAX_VOICE, whatever the strengths", () => {
+    const m = createKaleidoscopeMapping();
+    let out;
+    for (let i = 0; i < 120; i++) out = m.step([voice({ bass: 1, mid: 1, treble: 1 })], { bass: 50, mid: 3, treble: 3 });
+    for (const v of Object.values(out)) expect(v).toBeLessThanOrEqual(MAX_VOICE);
+    expect(out.swell).toBeCloseTo(MAX_VOICE, 3);
   });
 
   test("a strength of 0 switches a part off", () => {

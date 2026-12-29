@@ -212,7 +212,7 @@ float picture(vec2 q) {
 vec3 shade(vec2 uv) {
   vec2 p = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.7586 / uZoom;
   vec2 s = p;
-  p *= 1.0 - 0.10 * uVoice.x * exp(-dot(p, p) * 5.0);   // low sounds swell the centre
+  p *= 1.0 - min(0.42 * uVoice.x, 0.75) * exp(-dot(p, p) * 5.0);   // low sounds swell the centre; under 1, so it never folds over
   p = rot(uAngle) * p;
   if (uSegments > 4.5) p = petalFold(p, uSegments);     // four is what the mirrors already give
   float t = picture(mirror(p, CELL));
@@ -227,13 +227,13 @@ vec3 shade(vec2 uv) {
     float h = hash(id + 17.0 * float(i));
     f -= (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.7;
     f = rot(h * 6.0) * f;
-    float on = step(1.0 - 0.10 * uSparks - 0.22 * uVoice.z, h);
+    float on = step(1.0 - 0.10 * uSparks - min(0.5 * uVoice.z, 0.8), h);
     e += on * smoothstep(0.075, 0.0, length(f * vec2(1.0, 1.9))) * (0.55 + 0.45 * sin(uClock * 5.0 + h * 90.0));
   }
   vec3 ember = texture(uPalette, vec2(0.92, 0.5)).rgb * 1.15;
   c = mix(c, ember, clamp(e, 0.0, 1.0) * 0.8);
   float l = dot(c, vec3(0.299, 0.587, 0.114));
-  return mix(vec3(l), c, uSaturation) * (1.0 + 0.10 * uVoice.y);
+  return mix(vec3(l), c, uSaturation) * (1.0 + min(0.18 * uVoice.y, 0.3));
 }
 
 void main() {

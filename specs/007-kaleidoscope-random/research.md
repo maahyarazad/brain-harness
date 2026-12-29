@@ -20,6 +20,8 @@ The shader works out a *tone*, a position on a palette, so any palette can recol
 
 - **Decision**: `audio/levels.js`, as the fluid and the dunes use, then low → swell, middle → pattern shift, bright → sparks, each eased over 0.12 s and exactly 0 in silence.
 - **Alternatives considered**: changing the playback speed; the user asked for a slight change of the kaleidoscope itself.
+- **Revised (FR-015)**: the user then asked for more sensitivity. Lower gate (−52 dBFS), quicker easing (0.04 s), a curve that lifts middling levels, and stronger effects; the numbers are in the contract, §4.
+- **Measured**: `imageDiff` from the silent picture after 40 steps in the GPU tests. First version: 8.02 for a full voice, 3.83 for a middling one (0.6 after a second at 0.9). The test requires at least twice that. With syllable-like speech on a graphics card the average difference went from 9.5 to 17.2, and from frame to frame from 1.3 to 2.3 (silent: 1.1).
 
 ## R4. How Random changes the visualization
 
