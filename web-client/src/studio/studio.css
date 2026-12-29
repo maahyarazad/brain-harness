@@ -1,9 +1,90 @@
-/* Visualization Playground (the studio). Uses the playground's CSS variables for light and dark themes. */
+/* Visualization Playground (the studio).
+   Its colors come from the magma palette of the logo and the pictures: rose on light paper, a peach glow on dark ink.
+   Its type is Instrument Sans (SIL Open Font License 1.1, see fonts/OFL.txt). Light and dark follow the system. */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./fonts/InstrumentSans-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- Colors and shared values ------------------------------------------------ */
 
 .studio {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
+  --bg: #f4f2ef;
+  --surface: #ffffff;
+  --surface-2: #efece8;
+  --surface-3: #e5e1dc;
+  --raised: #ffffff;
+  --text: #1a1720;
+  --muted: #665f6c;
+  --border: #e3ded8;
+  --border-strong: #d2ccc5;
+  --accent: #b5345f;
+  --accent-hover: #9f2b52;
+  --accent-text: #ffffff;
+  --accent-soft: #f7e3ea;
+  --accent-ink: #922a4e;
+  --danger: #b8322b;
+  --danger-bg: #fbe9e7;
+  --success: #2c7d4d;
+  --canvas: #0e0d11;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgb(26 23 32 / 0.05), 0 6px 20px -8px rgb(26 23 32 / 0.12);
+  --font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  .studio {
+    --bg: #121016;
+    --surface: #1b1820;
+    --surface-2: #25212b;
+    --surface-3: #2f2a36;
+    --raised: #38323f;
+    --text: #efecf2;
+    --muted: #a9a3b0;
+    --border: #2e2a35;
+    --border-strong: #423c4a;
+    --accent: #fd9668;
+    --accent-hover: #feab86;
+    --accent-text: #1c1016;
+    --accent-soft: rgb(253 150 104 / 0.15);
+    --accent-ink: #fdae8a;
+    --danger: #ff7a70;
+    --danger-bg: #3a1f1d;
+    --success: #5fcf8a;
+    --canvas: #0b0a0e;
+    --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  }
+}
+
+/* The page behind the studio, past its edges (overscroll). */
+html:has(.studio),
+html:has(.studio) body {
+  background: #f4f2ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(.studio),
+  html:has(.studio) body {
+    background: #121016;
+  }
+}
+
+/* ---- Base ------------------------------------------------------------------------ */
+
+.studio {
+  min-height: 100vh;
+  padding: 0 max(16px, calc((100% - 1280px) / 2)) 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 .studio-loading {
@@ -25,21 +106,188 @@
   flex: 1;
 }
 
-.muted {
+.studio .muted {
   color: var(--muted);
 }
+
+.studio :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.studio ::selection {
+  background: var(--accent-soft);
+}
+
+/* ---- Buttons ------------------------------------------------------------------- */
+
+.studio .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.studio .btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.studio .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio .btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.studio .btn-primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.studio .btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.studio .btn-quiet:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.studio .btn-small {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 13.5px;
+}
+
+.studio .btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.studio .btn-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.studio .icon {
+  flex: none;
+}
+
+.studio .tool-btn .icon {
+  color: var(--muted);
+}
+
+.studio .tool-btn:hover:not(:disabled) .icon {
+  color: var(--text);
+}
+
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent-ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .studio .btn {
+    min-height: 44px;
+  }
+  .studio .btn-small {
+    min-height: 40px;
+  }
+}
+
+/* ---- Fields ---------------------------------------------------------------------- */
+
+.studio select,
+.studio input[type="text"],
+.studio input[type="search"],
+.studio textarea {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14.5px;
+}
+
+.studio select {
+  cursor: pointer;
+}
+
+.studio textarea {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 13px;
+  resize: vertical;
+}
+
+.studio :is(select, input, textarea):hover {
+  border-color: var(--muted);
+}
+
+.studio-notice {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.studio-notice-block,
+.viewer-error {
+  padding: 32px 0;
+}
+
+/* ---- Header ---------------------------------------------------------------------- */
 
 .studio-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 16px 0 12px;
+  gap: 12px 20px;
+  padding: 18px 0 22px;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin-right: auto;
 }
 
 .studio-header h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .studio-header h1 a {
@@ -53,99 +301,158 @@
 .app-logo {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 9px;
   flex: none;
 }
 
 .app-byline {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
-.studio-header .btn,
-a.btn {
+/* The studio's two pages, as one segmented control; the current page is raised. */
+.studio-nav {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.studio-nav a {
+  padding: 6px 14px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 470;
   text-decoration: none;
-  color: inherit;
+  white-space: nowrap;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.studio-nav a:hover {
+  color: var(--text);
+}
+
+.studio-nav a[aria-current="page"] {
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 560;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .motion,
 .speed {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   color: var(--muted);
   font-size: 14px;
 }
 
-.studio select,
-.studio input[type="text"],
-.studio input[type="search"],
-.studio textarea {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 8px;
-  min-width: 0;
-}
-
-.studio textarea {
-  width: 100%;
-  font-family: var(--mono);
-  font-size: 13px;
-  resize: vertical;
-}
-
-.studio :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.btn-small {
-  padding: 4px 10px;
-  font-size: 13px;
-}
-
-.btn-danger {
-  color: var(--danger);
-  border-color: var(--danger);
-}
-
-.linklike {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--accent);
-  cursor: pointer;
-  text-decoration: underline;
-  font: inherit;
-}
-
-.studio-notice {
+.motion select,
+.speed select {
   color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin: 8px 0;
-  font-size: 14px;
 }
 
-.studio-notice-block {
-  padding: 24px 0;
+.motion select {
+  field-sizing: content;
 }
 
-/* ---- Catalog ---------------------------------------------------------------- */
+/* ---- Catalog: search and categories --------------------------------------------- */
 
 .catalog-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: center;
-  margin: 8px 0 4px;
+  display: grid;
+  gap: 14px;
+  margin: 0 0 4px;
 }
 
-.search input {
-  width: min(320px, 100%);
+.catalog-lede {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--muted);
+  font-size: 16px;
+  text-wrap: pretty;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 680px;
+}
+
+.studio .search-field input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 48px 10px 46px;
+  border-radius: 13px;
+  background: var(--surface);
+  font-size: 16px;
+  box-shadow: var(--shadow);
+}
+
+.search-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.search-key {
+  position: absolute;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 500 13px/1 var(--font-ui);
+  pointer-events: none;
+}
+
+.search-field input:focus ~ .search-key {
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .search-key {
+    display: none;
+  }
 }
 
 .chips,
@@ -156,29 +463,95 @@ a.btn {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 13px;
   border: 1px solid var(--border);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--text);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 470;
+  line-height: 1.2;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .chip:hover {
+  border-color: var(--border-strong);
   background: var(--surface-2);
 }
 
-.chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
+.chip-count {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
-.catalog-section h2,
-.mine h2 {
-  font-size: 16px;
-  margin: 24px 0 10px;
+.chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 560;
+}
+
+.chip.active .chip-count {
+  color: inherit;
+}
+
+/* A category with nothing that matches the search: still there, quieter. */
+.chip-empty:not(.active) {
+  color: var(--muted);
+}
+
+.chip-empty:not(.active) .chip-count {
+  opacity: 0.7;
+}
+
+@media (pointer: coarse) {
+  .chip {
+    min-height: 40px;
+  }
+}
+
+.catalog-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.catalog-empty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Catalog: sections and cards ----------------------------------------------- */
+
+.catalog-section {
+  margin-top: 40px;
+}
+
+.catalog-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.catalog-section h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.catalog-section-count {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .cards {
@@ -186,52 +559,56 @@ a.btn {
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 28px 18px;
 }
 
+/* A card is its picture, then its name and one line on what it shows. */
 .card {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   height: 100%;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 12px;
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.15s, transform 0.15s;
 }
 
-.card:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+.card:focus-visible {
+  outline: none;
 }
 
 .card-thumb {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
-  border-radius: 8px;
+  margin-bottom: 9px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--canvas);
+  color: rgb(255 255 255 / 0.92);
   font-size: 40px;
-  color: rgba(255, 255, 255, 0.92);
-  margin-bottom: 4px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+.card:focus-visible .card-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 /* The sample picture covers the symbol once it has loaded. */
-.card-thumb {
-  position: relative;
-  overflow: hidden;
-}
-
 .card-thumb img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: inherit;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.card:hover .card-thumb img {
+  transform: scale(1.04);
 }
 
 .cat-number-patterns .card-thumb { background: linear-gradient(135deg, #3e4989, #1f9e89); }
@@ -239,23 +616,59 @@ a.btn {
 .cat-simulation .card-thumb { background: linear-gradient(135deg, #123570, #8a8779); }
 .cat-geometry-dynamics .card-thumb { background: linear-gradient(135deg, #6b0000, #f48c06); }
 .cat-algorithms .card-thumb { background: linear-gradient(135deg, #26828e, #b5de2b); }
+.cat-sync-audio-visual .card-thumb { background: linear-gradient(135deg, #180f3d, #9e2f7f); }
 
 .card-name {
+  font-size: 15.5px;
   font-weight: 600;
+  line-height: 1.3;
+  transition: color 0.15s;
+}
+
+.card:hover .card-name {
+  color: var(--accent-ink);
 }
 
 .card-summary {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
-/* ---- My visualizations ---------------------------------------------------- */
+/* ---- My visualizations ---------------------------------------------------------- */
+
+.mine {
+  margin: 0 0 32px;
+}
+
+.mine h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
 
 .section-head {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.mine-empty {
+  max-width: 62ch;
+  margin: 0 0 12px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.mine-empty strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .mine-list {
@@ -263,14 +676,14 @@ a.btn {
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 12px;
 }
 
 .mine-item {
   display: flex;
-  gap: 10px;
-  padding: 8px;
+  gap: 12px;
+  padding: 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -282,9 +695,9 @@ a.btn {
   aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 9px;
   overflow: hidden;
-  background: #0f0f12;
+  background: var(--canvas);
   cursor: pointer;
 }
 
@@ -326,46 +739,58 @@ a.btn {
   margin-top: auto;
 }
 
-/* ---- Viewer ----------------------------------------------------------------- */
+/* ---- Viewer: title bar ---------------------------------------------------------- */
 
 .viewer-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 10px 12px;
+  margin: 0 0 16px;
+}
+
+.studio .back-btn {
+  padding-left: 9px;
+  margin-left: -9px;
 }
 
 .viewer-toolbar h2 {
+  min-width: 0;
   margin: 0;
-  font-size: 18px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 .viewer-sub {
   color: var(--muted);
-  font-weight: 400;
-  font-size: 14px;
+  font-weight: 450;
+  font-size: 15px;
+  letter-spacing: 0;
 }
 
 .share {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
   align-items: center;
+  gap: 6px;
 }
 
 .rec-dot {
   display: inline-block;
   width: 9px;
   height: 9px;
-  margin-right: 6px;
   border-radius: 50%;
   background: #e5484d;
-  vertical-align: 1px;
+}
+
+.studio .tool-btn.recording {
+  border-color: #e5484d;
 }
 
 .share-msg {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
@@ -375,11 +800,20 @@ a.btn {
   font-size: 12px;
 }
 
+/* ---- Viewer: picture, controls and readouts ------------------------------------- */
+
 .viewer-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
   align-items: start;
+}
+
+.viewer-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .canvas-wrap {
@@ -387,7 +821,7 @@ a.btn {
   width: 100%;
   border-radius: var(--radius);
   overflow: hidden;
-  background: #0f0f12;
+  background: var(--canvas);
   line-height: 0;
 }
 
@@ -409,33 +843,46 @@ a.btn {
   line-height: 1;
 }
 
-.zoom-controls button {
+.zoom-controls button,
+.fullscreen-btn {
   width: 36px;
   height: 36px;
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
-  background: rgba(20, 20, 26, 0.72);
-  color: #f2f2f5;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 9px;
+  background: rgb(18 16 22 / 0.72);
+  color: #f2f0f5;
   font: inherit;
   font-size: 20px;
+  line-height: 1;
   cursor: pointer;
+  backdrop-filter: blur(6px);
 }
 
-.zoom-controls button:hover {
-  background: rgba(40, 40, 52, 0.9);
+.zoom-controls button:hover,
+.fullscreen-btn:hover {
+  background: rgb(46 41 54 / 0.9);
 }
 
-.zoom-controls button:focus-visible {
+.zoom-controls button:focus-visible,
+.fullscreen-btn:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--accent);
 }
 
+/* Full screen button: bottom right of the canvas. */
+.fullscreen-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+
 @media (pointer: coarse) {
-  .zoom-controls button {
+  .zoom-controls button,
+  .fullscreen-btn {
     width: 44px;
     height: 44px;
   }
@@ -456,7 +903,7 @@ a.btn {
   right: 0;
   bottom: 0;
   height: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgb(255 255 255 / 0.12);
 }
 
 .progress-bar {
@@ -465,39 +912,208 @@ a.btn {
   transition: width 0.15s;
 }
 
-.playback {
+/* A plain-language message over the picture, for example when graphics acceleration is missing. */
+.canvas-message {
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
   align-items: center;
-  margin-top: 10px;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #e9e6ee;
+  background: rgb(14 13 17 / 0.92);
+  line-height: 1.5;
 }
 
-.viewer-status {
-  margin-top: 8px;
+.canvas-message p {
+  margin: 0;
+  max-width: 34em;
 }
 
-.stats {
+/* showMessage({ backdrop: "soft" }): only the text gets a panel, so the picture under it stays visible */
+.canvas-message-soft {
+  background: transparent;
+}
+
+.canvas-message-soft p {
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: rgb(14 13 17 / 0.72);
+}
+
+/* While the canvas is full screen it fills the screen and centres the picture. */
+.canvas-wrap:fullscreen {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+}
+
+.canvas-wrap:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+}
+
+.canvas-wrap:fullscreen .viz-canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.canvas-wrap:-webkit-full-screen .viz-canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Playback and the module's own actions in one bar under the picture. */
+.control-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 4px 0;
-  font-size: 13px;
+  align-items: center;
+  gap: 10px 14px;
 }
 
-.stats div {
+.playback,
+.actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
 }
 
-.stats dt {
-  color: var(--muted);
+.playback + .actions {
+  padding-left: 14px;
+  border-left: 1px solid var(--border-strong);
 }
 
-.stats dd {
-  margin: 0;
-  font-family: var(--mono);
+.studio .play-btn {
+  min-width: 96px;
 }
+
+.speed select {
+  min-height: 36px;
+}
+
+/* The status line: a notice when there is one, then the live counters. */
+.viewer-status {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Live numbers as tiles: label on top, value under it (see MetricTiles.jsx). The columns depend only on the
+   width available, so a value changing length never moves a label; long text takes two columns. */
+.metrics {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 9px 12px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.metric-wide {
+  grid-column: span 2;
+}
+
+@container (max-width: 15.5rem) {
+  .metric-wide {
+    grid-column: auto;
+  }
+}
+
+.metric dt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.metric dt::first-letter {
+  text-transform: uppercase;
+}
+
+.metric dd {
+  margin: auto 0 0;
+  padding-top: 3px;
+  font-size: 20px;
+  font-weight: 560;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metric-text dd {
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: 0;
+}
+
+.metric-unit {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 470;
+  letter-spacing: 0;
+}
+
+/* The counters stand on the page, so their tiles are cards; inside a panel they are wells. */
+.viewer-status .metric {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* A module's details panel (ctx.reportDetails): title, what the numbers are, then the tiles. */
+.viewer-details {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.metrics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 2px 10px;
+}
+
+.metrics-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.metrics-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---- Viewer: the side panels (how it works, presets, settings) -------------------- */
 
 .viewer-side {
   display: flex;
@@ -506,15 +1122,16 @@ a.btn {
 }
 
 .panel {
+  padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: 10px 12px;
 }
 
 .panel h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 600;
 }
 
 .panel-head {
@@ -530,15 +1147,53 @@ a.btn {
 }
 
 .how summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  list-style: none;
   cursor: pointer;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 14.5px;
+}
+
+.how summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The disclosure triangle, turned down while open. */
+.how summary::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-block: 4.5px solid transparent;
+  border-inline-start: 6px solid currentColor;
+  transition: transform 0.15s;
+}
+
+.how[open] summary::before {
+  transform: rotate(90deg);
+}
+
+@media (pointer: coarse) {
+  .how summary {
+    min-height: 44px;
+  }
 }
 
 .how p {
   margin: 8px 0 0;
   font-size: 14px;
+  line-height: 1.55;
   color: var(--muted);
+  text-wrap: pretty;
+}
+
+.preset-list .chip {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 13.5px;
 }
 
 .knob-group {
@@ -548,18 +1203,18 @@ a.btn {
 }
 
 .knob-group legend {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  margin: 14px 0 2px;
+  padding: 0;
   color: var(--muted);
-  margin: 10px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .knob {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 7px 0;
+  gap: 5px;
+  padding: 9px 0;
   border-bottom: 1px solid var(--surface-2);
 }
 
@@ -578,11 +1233,13 @@ a.btn {
   gap: 8px;
 }
 
-.knob-number {
+.studio .knob-number {
   width: 92px;
+  min-height: 32px;
+  padding: 4px 8px;
   text-align: right;
-  font-family: var(--mono);
-  font-size: 13px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .knob input[type="range"] {
@@ -593,7 +1250,7 @@ a.btn {
 .knob-toggle {
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .knob-toggle input {
@@ -610,7 +1267,7 @@ a.btn {
 .knob-help,
 .knob-error {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .knob-note,
@@ -637,28 +1294,30 @@ a.btn {
 .palette-swatch {
   flex: none;
   width: 48px;
-  height: 18px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
 
-/* ---- Dialogs ---------------------------------------------------------------- */
+/* ---- Dialogs ---------------------------------------------------------------------- */
 
 .dialog {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
-  padding: 16px 18px;
+  padding: 18px 20px;
   width: min(440px, calc(100vw - 32px));
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.4);
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: rgb(10 8 14 / 0.5);
 }
 
 .dialog h3 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+  font-size: 17px;
 }
 
 .dialog label {
@@ -675,108 +1334,10 @@ a.btn {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
-/* ---- Narrow screens --------------------------------------------------------- */
-
-@media (max-width: 900px) {
-  .viewer-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 520px) {
-  .cards {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-  .card-thumb {
-    font-size: 30px;
-  }
-  .mine-list {
-    grid-template-columns: 1fr;
-  }
-  .mine-open {
-    width: 88px;
-  }
-  .viewer-toolbar h2 {
-    width: 100%;
-    order: -1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .progress-bar {
-    transition: none;
-  }
-}
-
-/* Full screen button: bottom right of the canvas, same dark glass look as the zoom buttons. */
-.fullscreen-btn {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
-  background: rgba(20, 20, 26, 0.72);
-  color: #f2f2f5;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.fullscreen-btn:hover {
-  background: rgba(40, 40, 52, 0.9);
-}
-
-.fullscreen-btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--accent);
-}
-
-@media (pointer: coarse) {
-  .fullscreen-btn {
-    width: 44px;
-    height: 44px;
-  }
-}
-
-/* While the canvas is full screen it fills the screen and centres the picture. */
-.canvas-wrap:fullscreen {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  display: grid;
-  place-items: center;
-  background: #0f0f12;
-}
-
-.canvas-wrap:-webkit-full-screen {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  display: grid;
-  place-items: center;
-  background: #0f0f12;
-}
-
-.canvas-wrap:fullscreen .viz-canvas {
-  max-width: 100%;
-  max-height: 100%;
-}
-
-.canvas-wrap:-webkit-full-screen .viz-canvas {
-  max-width: 100%;
-  max-height: 100%;
-}
-
-/* ---- Animated sweep: mark the settings the sweep is moving ---------------- */
+/* ---- Animated sweep: mark the settings the sweep is moving ------------------------ */
 
 .sweeping .knob {
   border-left: 2px solid var(--accent);
@@ -787,7 +1348,7 @@ a.btn {
   display: inline-block;
   line-height: 1.5;
   margin-top: 6px;
-  padding: 1px 8px;
+  padding: 1px 9px;
   border-radius: 999px;
   font-size: 12px;
   color: var(--accent-text);
@@ -809,6 +1370,7 @@ a.btn {
   height: 16px;
   margin: 0;
   cursor: pointer;
+  accent-color: var(--accent);
 }
 
 .sweep-toggle .sweep-badge {
@@ -834,14 +1396,14 @@ a.btn {
   font-size: 12px;
   line-height: 1.5;
   cursor: pointer;
-  color: #f2f2f5;
-  background: rgba(20, 20, 26, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f2f0f5;
+  background: rgb(18 16 22 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.22);
 }
 
 .sweep-badge-zoom.sweep-badge-off {
-  color: rgba(242, 242, 245, 0.8);
-  background: rgba(20, 20, 26, 0.72);
+  color: rgb(242 240 245 / 0.8);
+  background: rgb(18 16 22 / 0.72);
   border-style: dashed;
 }
 
@@ -868,7 +1430,149 @@ a.btn {
   }
 }
 
+/* ---- Development pages (catalog pictures, frame-time bench) --------------------- */
+
+.bench-list {
+  padding-left: 20px;
+}
+
+/* ---- Narrower screens --------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .viewer-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .studio-header {
+    gap: 10px 12px;
+    padding: 12px 0 18px;
+  }
+  .brand {
+    width: 100%;
+  }
+  .studio-header h1 {
+    font-size: 17px;
+  }
+  .studio-nav a {
+    padding: 5px 9px;
+    font-size: 13.5px;
+  }
+  .motion {
+    gap: 5px;
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .motion select {
+    max-width: 9.5rem;
+    padding-left: 8px;
+    font-size: 13.5px;
+  }
+  .catalog-lede {
+    font-size: 15px;
+  }
+  /* The categories as one row that scrolls sideways, running to the screen's edges. */
+  .catalog-filters .chips {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding: 2px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 16px;
+  }
+  .catalog-filters .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: none;
+  }
+  .catalog-section {
+    margin-top: 32px;
+  }
+  .catalog-section h2,
+  .mine h2 {
+    font-size: 18px;
+  }
+  /* The viewer's title bar: back, name and Save on the first row, the sharing tools as one row of equal tiles. */
+  .viewer-toolbar .spacer {
+    display: none;
+  }
+  .viewer-toolbar h2 {
+    flex: 1 1 0;
+    font-size: 19px;
+  }
+  .share {
+    order: 5;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .studio .share .tool-btn {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 7px 4px;
+    font-size: 12.5px;
+    white-space: normal;
+    text-align: center;
+  }
+  .share:has(.share-msg, .share-url) {
+    flex-wrap: wrap;
+  }
+  .share-msg,
+  .share-url {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .playback + .actions {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .viewer-body {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+  .card-thumb {
+    font-size: 30px;
+    margin-bottom: 7px;
+  }
+  .card-name {
+    font-size: 14.5px;
+  }
+  .card-summary {
+    font-size: 13px;
+  }
+  .mine-list {
+    grid-template-columns: 1fr;
+  }
+  .mine-open {
+    width: 88px;
+  }
+  .metrics {
+    grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .how summary::before,
+  .card-thumb img,
+  .progress-bar,
+  .studio .btn,
+  .chip,
+  .card-name {
+    transition: none;
+  }
+  .card:hover .card-thumb img {
+    transform: none;
+  }
   .sweep-badge {
     animation: none;
   }

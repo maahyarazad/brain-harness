@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useNav } from "../Root.jsx";
 import { findEntry, CATEGORIES } from "./catalog.js";
 import { getSaved } from "./core/storage.js";
@@ -16,10 +16,52 @@ function parse(path) {
   return { kind: "viz", id: decodeURIComponent(sub) };
 }
 
+/**
+ * The title bar: the site's name, the studio's two pages (the current one marked), and the motion preference.
+ * Memoized: it changes only with the current page and the motion preference.
+ */
+const StudioHeader = memo(function StudioHeader({ current, reducedMotion, onMotionChange, navigate }) {
+  // A plain click stays in the page; a click with a modifier (new tab, new window) is left to the browser.
+  const go = (to) => (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(to);
+  };
+  return (
+    <header className="studio-header">
+      <div className="brand">
+        <h1>
+          <a href="/studio" onClick={go("/studio")}>
+            <img className="app-logo" src={LOGO_PATH} alt="" width={32} height={32} />
+            {APP_NAME}
+          </a>
+        </h1>
+        <span className="app-byline">by {AUTHOR}</span>
+      </div>
+      <nav className="studio-nav" aria-label="Studio">
+        <a href="/studio" aria-current={current === "catalog" ? "page" : undefined} onClick={go("/studio")}>
+          Catalog
+        </a>
+        <a href="/studio?view=mine" aria-current={current === "mine" ? "page" : undefined} onClick={go("/studio?view=mine")}>
+          My visualizations
+        </a>
+      </nav>
+      <label className="motion">
+        <span>Motion</span>
+        <select value={reducedMotion} onChange={(e) => onMotionChange(e.target.value)}>
+          <option value="system">System</option>
+          <option value="on">Reduce (start paused)</option>
+          <option value="off">Full</option>
+        </select>
+      </label>
+    </header>
+  );
+});
+
 export default function StudioPage({ active }) {
   const { path, search, navigate } = useNav();
-  const params = new URLSearchParams(search);
-  const route = parse(path);
+  const params = useMemo(() => new URLSearchParams(search), [search]);
+  const route = useMemo(() => parse(path), [path]);
   const [prefs, setPrefs] = useState(loadPrefs);
   const [handoff, setHandoff] = useState(null); // { vizId, config, nonce } from openVisualization
   const [savedVersion, setSavedVersion] = useState(0);
@@ -37,12 +79,18 @@ export default function StudioPage({ active }) {
     document.title = pageTitle(titleName);
   }, [titleName]);
 
-  const setFilter = (q, cat) => {
-    const p = new URLSearchParams();
-    if (q) p.set("q", q);
-    if (cat) p.set("category", cat);
-    navigate(`/studio${p.toString() ? `?${p}` : ""}`, { replace: true });
-  };
+  // Handlers handed to memoized children keep their identity, so a redraw of this page does not redraw them.
+  const setFilter = useCallback(
+    (q, cat) => {
+      const p = new URLSearchParams();
+      if (q) p.set("q", q);
+      if (cat) p.set("category", cat);
+      navigate(`/studio${p.toString() ? `?${p}` : ""}`, { replace: true });
+    },
+    [navigate]
+  );
+  const onQuery = useCallback((q) => setFilter(q, category), [setFilter, category]);
+  const onCategory = useCallback((c) => setFilter(query, c), [setFilter, query]);
 
   const openViz = useCallback(
     (vizId, partial) => {
@@ -51,36 +99,17 @@ export default function StudioPage({ active }) {
     },
     [navigate]
   );
-
-  const header = (
-    <div className="studio-header">
-      <h1>
-        <a href="/studio" onClick={(e) => { e.preventDefault(); navigate("/studio"); }}>
-          <img className="app-logo" src={LOGO_PATH} alt="" width={32} height={32} />
-          {APP_NAME}
-        </a>
-      </h1>
-      <span className="app-byline">by {AUTHOR}</span>
-      <span className="spacer" />
-      <a
-        href="/studio?view=mine"
-        className="btn"
-        onClick={(e) => {
-          e.preventDefault();
-          navigate("/studio?view=mine");
-        }}
-      >
-        My visualizations
-      </a>
-      <label className="motion">
-        <span>Motion</span>
-        <select value={prefs.reducedMotion} onChange={(e) => setPrefs({ ...prefs, reducedMotion: e.target.value })}>
-          <option value="system">System</option>
-          <option value="on">Reduce (start paused)</option>
-          <option value="off">Full</option>
-        </select>
-      </label>
-    </div>
+  const openSaved = useCallback((id) => navigate(`/studio/saved/${id}`), [navigate]);
+  const goCatalog = useCallback(() => navigate("/studio"), [navigate]);
+  const onMotionChange = useCallback((reducedMotion) => setPrefs((p) => ({ ...p, reducedMotion })), []);
+  // After saving a freshly opened visualization, go to its saved copy.
+  const onSavedFromViz = useCallback((r) => navigate(`/studio/saved/${r.id}`), [navigate]);
+  const onSavedFromSaved = useCallback(
+    (r) => {
+      if (r.id !== route.id) navigate(`/studio/saved/${r.id}`);
+      else setSavedVersion((v) => v + 1);
+    },
+    [navigate, route.id]
   );
 
   let body;
@@ -90,7 +119,13 @@ export default function StudioPage({ active }) {
     body = !entry ? (
       <div className="studio-notice-block" role="alert">
         <p>That saved visualization isn't in this browser. Saved visualizations stay in the browser they were saved in.</p>
-        <a href="/studio" onClick={(e) => { e.preventDefault(); navigate("/studio"); }}>
+        <a
+          href="/studio"
+          onClick={(e) => {
+            e.preventDefault();
+            goCatalog();
+          }}
+        >
           Go to the catalog
         </a>
       </div>
@@ -102,12 +137,9 @@ export default function StudioPage({ active }) {
         saved={record}
         active={active}
         motionPref={prefs.reducedMotion}
-        onBack={() => navigate("/studio")}
+        onBack={goCatalog}
         onOpenViz={openViz}
-        onSaved={(r) => {
-          if (r.id !== route.id) navigate(`/studio/saved/${r.id}`);
-          else setSavedVersion((v) => v + 1);
-        }}
+        onSaved={onSavedFromSaved}
       />
     );
   } else if (route.kind === "viz" && findEntry(route.id)) {
@@ -121,9 +153,9 @@ export default function StudioPage({ active }) {
         sharePayload={params.get("c")}
         active={active}
         motionPref={prefs.reducedMotion}
-        onBack={() => navigate("/studio")}
+        onBack={goCatalog}
         onOpenViz={openViz}
-        onSaved={(r) => navigate(`/studio/saved/${r.id}`)}
+        onSaved={onSavedFromViz}
       />
     );
   } else {
@@ -132,37 +164,40 @@ export default function StudioPage({ active }) {
         <>
           <div className="viewer-toolbar">
             <a
-              className="btn"
+              className="btn btn-quiet back-btn"
               href="/studio"
               aria-label="Back to catalog"
               onClick={(e) => {
                 if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
-                navigate("/studio");
+                goCatalog();
               }}
             >
               ← Catalog
             </a>
           </div>
-          <MyVisualizations onOpen={(id) => navigate(`/studio/saved/${id}`)} showEmpty />
+          <MyVisualizations onOpen={openSaved} showEmpty />
         </>
       ) : (
         <CatalogGrid
           query={query}
           category={category}
-          onQuery={(q) => setFilter(q, category)}
-          onCategory={(c) => setFilter(query, c)}
-          onOpen={(id) => openViz(id)}
+          onQuery={onQuery}
+          onCategory={onCategory}
+          onOpen={openViz}
           notice={route.kind === "viz" ? "That visualization doesn't exist. Pick one from the catalog." : null}
         >
-          <MyVisualizations onOpen={(id) => navigate(`/studio/saved/${id}`)} />
+          <MyVisualizations onOpen={openSaved} />
         </CatalogGrid>
       );
   }
 
+  // The header marks the page it links to: the catalog, or My visualizations (a viewer is neither).
+  const current = route.kind === "saved" || (route.kind === "viz" && findEntry(route.id)) ? null : view === "mine" ? "mine" : "catalog";
+
   return (
     <div className="studio">
-      {header}
+      <StudioHeader current={current} reducedMotion={prefs.reducedMotion} onMotionChange={onMotionChange} navigate={navigate} />
       <main>{body}</main>
     </div>
   );

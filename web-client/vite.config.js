@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { configDefaults } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { openGraph } from "./build/openGraph.js";
 import { bootAssets } from "./build/bootAssets.js";
@@ -63,16 +64,25 @@ function thumbnailWriter() {
 
 export default defineConfig({
   plugins: [react(), thumbnailWriter(), bootAssets(), openGraph()],
+  build: {
+    // The audio capture worklet (src/studio/audio/capture.worklet.js) must stay a real file: audioWorklet.addModule()
+    // is not reliable with the data: URL Vite would otherwise inline a small file as.
+    assetsInlineLimit: (file) => (file.endsWith(".worklet.js") ? false : undefined),
+  },
   server: {
     proxy: {
       "/api": SERVER,
       "/health": SERVER,
+      // The audio analysis WebSocket (specs/006-sync-audio-visual/contracts/fft-websocket.md)
+      "/fft": { target: SERVER.replace(/^http/, "ws"), ws: true },
     },
   },
   test: {
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/__tests__/setup.js",
+    // The GPU tests run in a real browser (`npm run test:gpu`, vitest.gpu.config.js).
+    exclude: [...configDefaults.exclude, "**/*.gpu.test.js"],
     // The suite is CPU-bound (kernels run on the main thread under jsdom) and its
     // files run in parallel, so allow more than the 5 s default per test.
     testTimeout: 15000,

@@ -2,16 +2,17 @@
 //
 // The canvas never shows two views at once (FR-030, research.md R14):
 // 1. Every view change draws the most recent finished picture, scaled and
-//    shifted to the new view, in one drawImage call.
-// 2. A quarter-resolution pass computes the whole view and replaces it in one call.
+//    shifted to the new view, in one draw.
+// 2. A quarter-resolution pass computes the whole view and replaces it in one draw.
 // 3. Once the view has been still for SETTLE_MS, a full-resolution pass is
-//    assembled off-screen and swapped in with one call.
-import { escapeBand } from "./kernel.js";
-import { registerKernel, poolSize } from "../../core/workerPool.js";
-import { BG, BG_RGB } from "../_shared/instance.js";
-import { clear } from "../_shared/draw.js";
-
-registerKernel("escapeBand", escapeBand);
+//    assembled off-screen and swapped in with one draw.
+//
+// The passes and pictures come from one of two back ends with the same shape (runPass, keep, show, destroy): the
+// graphics card's (escapeGpu.js: perturbation in GLSL; specs/006-sync-audio-visual/contracts/fractals-webgl2.md §1)
+// when WebGL 2 is there, otherwise the processor's (escapeCpu.js: the kernel in the worker pool), exactly as before.
+import { createEscapeCpu } from "./escapeCpu.js";
+import { createEscapeGpu } from "./escapeGpu.js";
+import { openGpu } from "../_shared/gpu/index.js";
 
 export const MAX_ZOOM = 1e13;
 export const SETTLE_MS = 150;
@@ -29,16 +30,8 @@ export function validateView(view, defaults) {
   return { value: out, replaced };
 }
 
-function makeBuffer(w, h) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return c;
-}
-
 /** Creates an escape-time instance. getC(values) returns null (Mandelbrot) or [re, im] (Julia). */
 export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onShiftClick }) {
-  const g = canvas.getContext("2d");
   let cfg = config;
   let view = { ...config.view };
   let drag = null;
@@ -49,10 +42,8 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
   // version and geometry it was computed for.
   let version = 0;
   // The picture currently used as the source for the screen:
-  // { buf, x0, y0, dx, version, full } (x0/y0: world coords of its top-left pixel).
+  // { source, x0, y0, dx, version, full } (x0/y0: world coords of its top-left pixel).
   let best = null;
-  const lowBuf = makeBuffer(1, 1);
-  const fullBuf = makeBuffer(1, 1);
 
   let previewTasks = null; // running quarter-resolution pass
   let previewWanted = false; // view changed while it ran
@@ -63,6 +54,24 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
   const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb) => setTimeout(cb, 0);
   const caf = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : clearTimeout;
 
+  const values = () => cfg.values;
+  const gpu = openGpu(canvas, { need: ["webgl2"], ctx });
+  const backend = gpu
+    ? createEscapeGpu(canvas, gpu, ctx, {
+        values,
+        hooks: {
+          // The pictures went with the context; the passes were cancelled. Draw again once it is back.
+          lost: () => {
+            best = null;
+            cancelFull();
+            previewTasks = null;
+            previewWanted = false;
+          },
+          restored: () => !destroyed && renderNow(),
+        },
+      })
+    : createEscapeCpu(canvas, ctx, { values });
+
   function geometry() {
     const { width: w, height: h } = canvas;
     const dx = span / view.zoom / Math.min(w, h);
@@ -71,91 +80,39 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
 
   // --- Drawing ---
 
-  /** Draws the best finished picture mapped onto the current view, in one call. */
+  /** Draws the best finished picture mapped onto the current view, in one draw. */
   function drawPreview() {
-    clear(g, BG);
-    if (!best) return;
-    const cur = geometry();
-    const s = best.dx / cur.dx;
-    const left = (best.x0 - cur.x0) / cur.dx;
-    const top = (cur.y0 - best.y0) / cur.dx;
-    const { width: bw, height: bh } = best.buf;
-    if (s === 1 && left === 0 && top === 0) {
-      g.drawImage(best.buf, 0, 0);
-      return;
-    }
-    g.imageSmoothingEnabled = true;
-    g.drawImage(best.buf, 0, 0, bw, bh, left, top, bw * s, bh * s);
-  }
-
-  function colorize(counts, img, offset) {
-    const { iterations, palette, smooth } = cfg.values;
-    const lut = ctx.palette(palette);
-    const d = img.data;
-    const logMax = Math.log(iterations + 1);
-    for (let i = 0; i < counts.length; i++) {
-      const v = counts[i];
-      const p = (offset + i) * 4;
-      if (v < 0) {
-        d[p] = BG_RGB[0]; d[p + 1] = BG_RGB[1]; d[p + 2] = BG_RGB[2];
-      } else {
-        let t = smooth ? Math.log(v + 1) / logMax : v / iterations;
-        t = Math.sqrt(Math.min(1, t));
-        const k = Math.round(t * 255) * 3;
-        d[p] = lut[k]; d[p + 1] = lut[k + 1]; d[p + 2] = lut[k + 2];
-      }
-      d[p + 3] = 255;
-    }
+    backend.show(best, geometry());
   }
 
   // --- Passes ---
 
   /**
-   * Computes the whole current view at 1/factor resolution, split into one row
-   * chunk per worker. Resolves with a picture record, or rejects if cancelled.
+   * Computes the whole current view at 1/factor resolution. Resolves with a picture record, or rejects if cancelled.
    */
   function runPass(factor, onChunk) {
     const cur = geometry();
-    const pw = Math.ceil(cur.w / factor);
-    const ph = Math.ceil(cur.h / factor);
-    const dx = cur.dx * factor;
     const { iterations, smooth } = cfg.values;
-    const juliaC = getC(cfg.values);
-    const chunks = Math.max(1, Math.min(poolSize(), ph));
-    const rowsPer = Math.ceil(ph / chunks);
-    const img = g.createImageData(pw, ph);
-    const tasks = [];
-    for (let rowStart = 0; rowStart < ph; rowStart += rowsPer) {
-      const t = ctx.runKernel("escapeBand", {
-        x0: cur.x0, y0: cur.y0, dx, width: pw, rowStart, rowEnd: Math.min(ph, rowStart + rowsPer),
-        maxIter: iterations, smooth, juliaC,
-      });
-      tasks.push(t);
-    }
-    let done = 0;
-    const promise = Promise.all(
-      tasks.map((t) =>
-        t.promise.then((band) => {
-          colorize(band.counts, img, band.rowStart * pw);
-          done++;
-          onChunk?.(done / tasks.length);
-        })
-      )
-    ).then(() => ({ img, x0: cur.x0, y0: cur.y0, dx, pw, ph }));
-    promise.catch(() => {});
-    return { tasks, promise, cancel: () => tasks.forEach((t) => t.cancel()) };
+    return backend.runPass(
+      {
+        x0: cur.x0,
+        y0: cur.y0,
+        dx: cur.dx * factor,
+        pw: Math.ceil(cur.w / factor),
+        ph: Math.ceil(cur.h / factor),
+        maxIter: iterations,
+        smooth,
+        juliaC: getC(cfg.values),
+        full: factor === 1,
+      },
+      onChunk
+    );
   }
 
   /** Makes `pic` (computed for version v) the screen source if nothing newer is shown. */
   function accept(pic, v, full) {
     if (best && (v < best.version || (v === best.version && best.full && !full))) return false;
-    const buf = full ? fullBuf : lowBuf;
-    if (buf.width !== pic.pw || buf.height !== pic.ph) {
-      buf.width = pic.pw;
-      buf.height = pic.ph;
-    }
-    buf.getContext("2d").putImageData(pic.img, 0, 0);
-    best = { buf, x0: pic.x0, y0: pic.y0, dx: pic.dx, version: v, full };
+    best = { source: backend.keep(pic, full), x0: pic.x0, y0: pic.y0, dx: pic.dx, version: v, full };
     return true;
   }
 
@@ -177,7 +134,7 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
         else if (then && v === version) then();
       },
       () => {
-        previewTasks = null;
+        if (previewTasks === pass) previewTasks = null;
       }
     );
   }
@@ -195,7 +152,9 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
         if (accept(pic, v, true)) drawPreview();
         ctx.reportProgress(1);
       },
-      () => {}
+      () => {
+        if (fullTasks === pass) fullTasks = null;
+      }
     );
   }
 
@@ -309,6 +268,8 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
   renderNow();
 
   return {
+    // "gpu" makes the viewer give a restart a fresh canvas: a canvas with a WebGL context cannot become a 2D one.
+    path: gpu ? "gpu" : undefined,
     update(c, _changed, meta) {
       cfg = c;
       if (c.view) {
@@ -329,6 +290,7 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
       frame = null;
       previewTasks?.cancel();
       previewTasks = null;
+      backend.destroy();
     },
     pointer(ev) {
       const { dx } = geometry();
@@ -387,5 +349,6 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
         return true;
       }
     },
+    __debug: gpu ? { gpu, stats: backend.debug.stats } : undefined,
   };
 }

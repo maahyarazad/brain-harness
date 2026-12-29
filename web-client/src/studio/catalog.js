@@ -1,22 +1,28 @@
 // Metadata for every visualization. Modules are loaded lazily with import().
 import { withSweep } from "./core/sweep.js";
+import { withQuality } from "./core/quality.js";
 
 export const CATEGORIES = [
+  // First, above "Simulation and emergence" (specs/006-sync-audio-visual FR-013).
+  { id: "sync-audio-visual", name: "Sync Audio Visual" },
+  { id: "simulation", name: "Simulation and emergence" },
   { id: "number-patterns", name: "Number patterns" },
   { id: "fractals", name: "Fractals" },
-  { id: "simulation", name: "Simulation and emergence" },
   { id: "geometry-dynamics", name: "Geometry and dynamics" },
   { id: "algorithms", name: "Algorithm visualizations" },
 ];
 
-// Every load adds the shell's sweep knobs and preset (core/sweep.js), so the viewer,
-// file import and share links all validate against the same knob list.
+// Every load adds the shell's sweep knobs and preset (core/sweep.js) and, for modules that
+// declare what Low, Medium and High mean for them, the Quality knob (core/quality.js), so the
+// viewer, file import and share links all validate against the same knob list.
 const e = (id, name, category, glyph, summary, load) => ({
   id, name, category, glyph, summary,
-  load: () => load().then((mod) => ({ ...mod, default: withSweep(mod.default) })),
+  load: () => load().then((mod) => ({ ...mod, default: withQuality(withSweep(mod.default)) })),
 });
 
 export const CATALOG = [
+  e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", "Speak or sing into your microphone: the server analyses your voice with FFTW and the fluid moves with it.", () => import("./visualizations/audioFluid/index.js")),
+  e("audio-dunes", "Audio-reactive dunes", "sync-audio-visual", "∽", "Speak or sing into your microphone: your voice flies you over glowing sand dunes, analysed on the server with FFTW.", () => import("./visualizations/audioDunes/index.js")),
   e("collatz-coral", "Collatz coral", "number-patterns", "⟲", "Trace each number's Collatz path back from 1, bending one way on even steps and the other on odd steps.", () => import("./visualizations/collatz/index.js")),
   e("ulam-spiral", "Ulam spiral", "number-patterns", "▦", "Write the integers in a spiral and mark the primes. Unexplained diagonal lines appear.", () => import("./visualizations/ulam/index.js")),
   e("recaman", "Recamán's sequence", "number-patterns", "◠", "Go back n if you can, otherwise forward n. Drawn as arcs it looks like nested rainbows.", () => import("./visualizations/recaman/index.js")),
@@ -33,6 +39,7 @@ export const CATALOG = [
   e("boids", "Boids", "simulation", "➤", "Separation, alignment and cohesion produce a realistic flock.", () => import("./visualizations/boids/index.js")),
   e("langtons-ant", "Langton's ant", "simulation", "✳", "An ant turns by the color of its cell. After chaos, it builds a highway.", () => import("./visualizations/langton/index.js")),
   e("dla", "Diffusion-limited aggregation", "simulation", "❄", "Random walkers stick when they touch the cluster, growing frost and lightning shapes.", () => import("./visualizations/dla/index.js")),
+  e("fluid-simulation", "Fluid simulation", "simulation", "≋", "Drag to stir colored ink through a fluid. A simplified Navier–Stokes simulation that runs on your graphics card.", () => import("./visualizations/fluid/index.js")),
   e("lorenz", "Lorenz attractor", "geometry-dynamics", "∞", "A 3-D butterfly traced by a chaotic weather model. Two close starts drift apart.", () => import("./visualizations/lorenz/index.js")),
   e("double-pendulum", "Double pendulum", "geometry-dynamics", "⚲", "Two linked pendulums swing chaotically and trace wild paths.", () => import("./visualizations/doublePendulum/index.js")),
   e("voronoi", "Voronoi and Delaunay", "geometry-dynamics", "⬡", "Split the plane by nearest seed point, and connect neighboring seeds.", () => import("./visualizations/voronoi/index.js")),

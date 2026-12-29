@@ -1,10 +1,10 @@
-# Loading screen files (served at /boot/ and /tetris-loop.lottie)
+# Loading screen files (served at /boot/)
 
-The server puts the Tetris loading screen into every page it sends (`src/site/page.js`).
+The server puts the loading screen into every page it sends (`src/site/page.js`): a percentage of the
+first screen's assets loaded, shown from the first byte until the app is ready.
 
-- `index.js`, `loader.js`, `progress.js`: the loading screen's own code (plain browser JavaScript).
-- `dotlottie-wc.js`: the Lottie player, copied from `@lottiefiles/dotlottie-wc@0.12.2` (`dist/dotlottie-wc.js`, a standalone file).
-- `dotlottie-player.wasm`: its WebAssembly renderer, copied from `@lottiefiles/dotlottie-web@0.83.2` (`dist/dotlottie-player.wasm`). The player is told to load it from here, never from a CDN.
-- `../tetris-loop.lottie`: the animation.
+- `index.js`: the entry; starts the loader with the asset list the page carries (`window.__BOOT_ASSETS__`).
+- `loader.js`: updates the percentage and removes the screen when the app has loaded.
+- `progress.js`: the progress arithmetic (no side effects, so it can be tested).
 
-To update the player, copy both files from the matching npm packages and keep these versions in step.
+All three are plain browser JavaScript with no build step and no third-party code.

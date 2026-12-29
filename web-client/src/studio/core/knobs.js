@@ -1,5 +1,5 @@
 // Validation of knob values and whole configurations (see data-model.md).
-import { PALETTE_NAMES } from "./palettes.js";
+import { paletteOptionsFor } from "./palettes.js";
 import { isValidSeed } from "./rng.js";
 
 function decimals(step) {
@@ -51,7 +51,7 @@ export function validateValue(knob, value) {
         ? { value, replaced: false }
         : { value: knob.default, replaced: true };
     case "palette":
-      return PALETTE_NAMES.includes(value) ? { value, replaced: false } : { value: knob.default, replaced: true };
+      return paletteOptionsFor(knob).some((o) => o.value === value) ? { value, replaced: false } : { value: knob.default, replaced: true };
     default:
       return { value: knob.default, replaced: true };
   }
