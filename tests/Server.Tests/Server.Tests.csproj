@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>BrainHarness.Server.Tests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <Import Project="../../native/fftw/Fftw.targets" />
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../server/BrainHarness.Server.csproj" />
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+    <!-- The example of docs/adding-a-tool.md, really compiled -->
+    <Compile Include="../../server/Mcp/Tools/EchoTool.cs.example" Link="EchoTool.cs" />
+    <Compile Remove="Site/**;Recorded/**" />
+  </ItemGroup>
+</Project>

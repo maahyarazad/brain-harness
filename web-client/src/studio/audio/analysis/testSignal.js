@@ -2,8 +2,8 @@
 // can be compared with the real program bin by bin (specs/006-sync-audio-visual/contracts/audio-analysis.md
 // § testSignal.js, research R24).
 //
-// NO IMPORTS: the server's fixture test (server/test/native/fftFixture.test.js) and deploy-fft.yml load this file
-// with Node built-ins only.
+// NO IMPORTS: web-client/scripts/makeFftFixture.js loads this file with Node built-ins only, and
+// tests/Shared/TestSignal.cs makes the same signal in C#.
 //
 // Deterministic everywhere: only + − × ÷, comparisons, Math.imul and Math.floor of exact values, and numeric-literal
 // constants. No Math.sin, cos, exp, log, pow or random, whose last bits can differ between JavaScript engines. Basic

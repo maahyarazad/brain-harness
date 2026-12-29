@@ -32,7 +32,7 @@ Every error is `{"error":{"code","message"}}`. Status 500 and above are logged.
 | | No prompt | `body must have required property 'prompt'` |
 | | An entry of `history` is not an object | `body/history/0 must be object` |
 | | `arguments` is not an object | `body/arguments must be object` |
-| | Empty prompt; history that is not a list | `Prompt must be a non-empty string.` · `History must be an array.` |
+| | Empty prompt | `Prompt must be a non-empty string.` |
 | 400 `conversation_full` | 20 exchanges | `This conversation has reached 20 exchanges. Clear to start a new one.` |
 | 404 `unknown_capability` | | `No tool named "x".` · `No prompt template named "x".` |
 | 422 `refusal` | Claude declined (Claude tools) | `Claude declined this request (category).` |
@@ -78,10 +78,10 @@ Checks of the request, and "no such tool or prompt", come before the check for t
 
 `JsTime.Format(Instant, string zone)`: English long date, `h:mm:ss AM/PM` with plain spaces, then the zone's short name:
 
-1. `UTC` for UTC, GMT, Zulu and their other names; any use of capitals is accepted.
-2. `EST`/`EDT`, `CST`/`CDT`, `MST`/`MDT`, `PST`/`PDT`, `AST`/`ADT`, `AKST`/`AKDT`, `HST` only for the zones for which the recording has them.
-3. Everything else: `GMT`, `GMT+4`, `GMT+5:30`.
-4. `+04:00`, Windows names, unknown and empty names are invalid.
+1. `UTC` for UTC, GMT, Zulu and their other names (`Greenwich` alone gives `GMT`); any use of capitals is accepted.
+2. `EST`/`EDT`, `CST`/`CDT`, `MST`/`MDT`, `PST`/`PDT`, `AST`/`ADT`, `AKST`/`AKDT`, `HAST`/`HADT`, `HST` only for the zones for which the recording has them.
+3. Everything else: `GMT`, `GMT+4`, `GMT+5:30`. Ten zones around Portugal, the Canary Islands and Morocco say `GMT+0` instead of `GMT`, as in the recording.
+4. Fixed offsets are accepted as Node does: `+04`, `+0400` and `+04:00` give `GMT+4`. Windows names, `GMT+4`, unknown and empty names are invalid.
 
 `zones.json` holds the text of every zone at four moments, and the test compares them all.
 
@@ -110,6 +110,11 @@ Nothing in the web client depends on these.
 | An unknown tool called directly on `/mcp` | A tool result with `isError` | A JSON-RPC error −32602 |
 | Other API errors in the chat | Status and the whole JSON | Claude's error text only |
 | Format of `ETag`; order of JSON fields; `$schema` in tool schemas; the capabilities list in MCP's `initialize` | | Different, same meaning |
+| Broken JSON on `/mcp` | 500 `internal_error` | 400 with a JSON-RPC error |
+| Titles in the lists of MCP | `title` | `title`, and the same again in `annotations`; `prompts/get` also has the description |
+| Wording of MCP's own errors | `Method not found` | `Method 'x' is not available.`; the 406 answer says `charset=utf-8` |
+| Cache-Control of the answers on `/mcp` | `no-cache, no-transform` | `no-store, no-cache` |
+| Time zone data | 2026e, inside Node | 2026f, inside NodaTime: Cuba keeps summer time in the winter of 2026 |
 | `runtime` in server info | `Node v22…` | `.NET 11…` |
 | `Vary: Origin` | On every answer when CORS is on | Where ASP.NET Core adds it |
 

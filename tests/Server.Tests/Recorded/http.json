@@ -1,0 +1,1162 @@
+[
+  {
+    "name": "health: GET",
+    "request": {
+      "method": "GET",
+      "path": "/health",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"status\":\"ok\"}"
+    }
+  },
+  {
+    "name": "health: HEAD",
+    "request": {
+      "method": "HEAD",
+      "path": "/health",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": ""
+    }
+  },
+  {
+    "name": "health: POST",
+    "request": {
+      "method": "POST",
+      "path": "/health",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route POST:/health not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "health: trailing slash",
+    "request": {
+      "method": "GET",
+      "path": "/health/",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "mcp: GET",
+    "request": {
+      "method": "GET",
+      "path": "/mcp",
+      "headers": {}
+    },
+    "response": {
+      "status": 405,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"Method not allowed.\"},\"id\":null}"
+    }
+  },
+  {
+    "name": "mcp: DELETE",
+    "request": {
+      "method": "DELETE",
+      "path": "/mcp",
+      "headers": {}
+    },
+    "response": {
+      "status": 405,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"Method not allowed.\"},\"id\":null}"
+    }
+  },
+  {
+    "name": "mcp: PUT",
+    "request": {
+      "method": "PUT",
+      "path": "/mcp",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route PUT:/mcp not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "fft: without upgrade",
+    "request": {
+      "method": "GET",
+      "path": "/fft",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {},
+      "body": ""
+    }
+  },
+  {
+    "name": "api: unknown address",
+    "request": {
+      "method": "GET",
+      "path": "/api/nope",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/api/nope not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "api: GET chat",
+    "request": {
+      "method": "GET",
+      "path": "/api/chat",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/api/chat not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "api: capabilities",
+    "request": {
+      "method": "GET",
+      "path": "/api/capabilities",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"server\":{\"name\":\"brain-harness\",\"version\":\"1.0.0\"},\"tools\":[{\"kind\":\"tool\",\"name\":\"add\",\"title\":\"Add numbers\",\"description\":\"Add two numbers together and return the sum.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\",\"description\":\"First number\"},\"b\":{\"type\":\"number\",\"description\":\"Second number\"}},\"required\":[\"a\",\"b\"],\"$schema\":\"http://json-schema.org/draft-07/schema#\"}},{\"kind\":\"tool\",\"name\":\"get_time\",\"title\":\"Get current time\",\"description\":\"Return the current date and time for an IANA timezone.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"timezone\":{\"default\":\"UTC\",\"description\":\"IANA timezone, e.g. 'Asia/Dubai' or 'America/New_York'\",\"type\":\"string\"}},\"$schema\":\"http://json-schema.org/draft-07/schema#\"}},{\"kind\":\"tool\",\"name\":\"summarize_text\",\"title\":\"Summarize text\",\"description\":\"Summarize a piece of text using Claude. Useful for long documents or articles.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The text to summarize\"},\"style\":{\"default\":\"bullets\",\"description\":\"Output format of the summary\",\"type\":\"string\",\"enum\":[\"bullets\",\"paragraph\",\"one-line\"]}},\"required\":[\"text\"],\"$schema\":\"http://json-schema.org/draft-07/schema#\"}},{\"kind\":\"tool\",\"name\":\"ask_claude\",\"title\":\"Ask Claude\",\"description\":\"Send a free-form question or task to Claude and return its answer.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"question\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The question or task for Claude\"}},\"required\":[\"question\"],\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}],\"prompts\":[{\"kind\":\"prompt\",\"name\":\"summarize\",\"title\":\"Summarize text\",\"description\":\"Ask the model to summarize a piece of text\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\",\"description\":\"Text to summarize\"}},\"required\":[\"text\"]}}]}"
+    }
+  },
+  {
+    "name": "chat: broken JSON",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\": \"hi\""
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"internal_error\",\"message\":\"Something went wrong on the server.\"}}"
+    }
+  },
+  {
+    "name": "chat: no body",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {}
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body must be object\"}}"
+    }
+  },
+  {
+    "name": "chat: empty JSON body",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": ""
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"internal_error\",\"message\":\"Something went wrong on the server.\"}}"
+    }
+  },
+  {
+    "name": "chat: plain text",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": "hello"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body must be object\"}}"
+    }
+  },
+  {
+    "name": "chat: XML",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/xml"
+      },
+      "body": "<prompt>hi</prompt>"
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"internal_error\",\"message\":\"Something went wrong on the server.\"}}"
+    }
+  },
+  {
+    "name": "chat: an array",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "[\"hi\"]"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body must be object\"}}"
+    }
+  },
+  {
+    "name": "chat: no prompt",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{}"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body must have required property 'prompt'\"}}"
+    }
+  },
+  {
+    "name": "chat: empty prompt",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\":\"   \"}"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"Prompt must be a non-empty string.\"}}"
+    }
+  },
+  {
+    "name": "chat: a number as prompt",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\":5}"
+    },
+    "response": {
+      "status": 503,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"missing_api_key\",\"message\":\"ANTHROPIC_API_KEY is not set on the server.\"}}"
+    }
+  },
+  {
+    "name": "chat: a text as history",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\":\"hi\",\"history\":\"nope\"}"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body/history/0 must be object\"}}"
+    }
+  },
+  {
+    "name": "chat: a number inside history",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\":\"hi\",\"history\":[5]}"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body/history/0 must be object\"}}"
+    }
+  },
+  {
+    "name": "chat: over 1 MiB",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "large": {
+        "before": "{\"prompt\":\"",
+        "repeat": "x",
+        "count": 1048576,
+        "after": "\"}"
+      }
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"internal_error\",\"message\":\"Something went wrong on the server.\"}}"
+    }
+  },
+  {
+    "name": "chat: 20 exchanges",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\":\"one more\",\"history\":[{\"role\":\"user\",\"content\":\"q0\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a0\"}]},{\"role\":\"user\",\"content\":\"q1\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a1\"}]},{\"role\":\"user\",\"content\":\"q2\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a2\"}]},{\"role\":\"user\",\"content\":\"q3\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a3\"}]},{\"role\":\"user\",\"content\":\"q4\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a4\"}]},{\"role\":\"user\",\"content\":\"q5\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a5\"}]},{\"role\":\"user\",\"content\":\"q6\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a6\"}]},{\"role\":\"user\",\"content\":\"q7\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a7\"}]},{\"role\":\"user\",\"content\":\"q8\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a8\"}]},{\"role\":\"user\",\"content\":\"q9\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a9\"}]},{\"role\":\"user\",\"content\":\"q10\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a10\"}]},{\"role\":\"user\",\"content\":\"q11\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a11\"}]},{\"role\":\"user\",\"content\":\"q12\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a12\"}]},{\"role\":\"user\",\"content\":\"q13\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a13\"}]},{\"role\":\"user\",\"content\":\"q14\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a14\"}]},{\"role\":\"user\",\"content\":\"q15\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a15\"}]},{\"role\":\"user\",\"content\":\"q16\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a16\"}]},{\"role\":\"user\",\"content\":\"q17\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a17\"}]},{\"role\":\"user\",\"content\":\"q18\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a18\"}]},{\"role\":\"user\",\"content\":\"q19\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a19\"}]}]}"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"conversation_full\",\"message\":\"This conversation has reached 20 exchanges. Clear to start a new one.\"}}"
+    }
+  },
+  {
+    "name": "chat: no key",
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"prompt\":\"hi\",\"history\":[]}"
+    },
+    "response": {
+      "status": 503,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"missing_api_key\",\"message\":\"ANTHROPIC_API_KEY is not set on the server.\"}}"
+    }
+  },
+  {
+    "name": "tool: add 2 + 3",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"a\":2,\"b\":3}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"5\",\"isError\":false}"
+    }
+  },
+  {
+    "name": "tool: add 0.1 + 0.2",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"a\":0.1,\"b\":0.2}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"0.30000000000000004\",\"isError\":false}"
+    }
+  },
+  {
+    "name": "tool: add 1e21 + 1",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"a\":1e+21,\"b\":1}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"1e+21\",\"isError\":false}"
+    }
+  },
+  {
+    "name": "tool: add with a wrong type",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"a\":\"2\",\"b\":3}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"MCP error -32602: Input validation error: Invalid arguments for tool add: Invalid input: expected number, received string at a\",\"isError\":true}"
+    }
+  },
+  {
+    "name": "tool: add with a missing argument",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"a\":2}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"MCP error -32602: Input validation error: Invalid arguments for tool add: Invalid input: expected number, received undefined at b\",\"isError\":true}"
+    }
+  },
+  {
+    "name": "tool: add with no body",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {}
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body must be object\"}}"
+    }
+  },
+  {
+    "name": "tool: add with arguments as text",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/add",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":\"x\"}"
+    },
+    "response": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"invalid_request\",\"message\":\"body/arguments must be object\"}}"
+    }
+  },
+  {
+    "name": "tool: get_time",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/get_time",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"Tuesday, December 29, 2026 at 5:17:20 PM UTC\",\"isError\":false}"
+    }
+  },
+  {
+    "name": "tool: get_time for Asia/Dubai",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/get_time",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"timezone\":\"Asia/Dubai\"}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"Tuesday, December 29, 2026 at 9:17:20 PM GMT+4\",\"isError\":false}"
+    }
+  },
+  {
+    "name": "tool: get_time for a wrong zone",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/get_time",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"timezone\":\"Mars/Base\"}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"Invalid timezone: Mars/Base\",\"isError\":true}"
+    }
+  },
+  {
+    "name": "tool: summarize_text with a wrong style",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/summarize_text",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"text\":\"A long article.\",\"style\":\"poem\"}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"MCP error -32602: Input validation error: Invalid arguments for tool summarize_text: Invalid option: expected one of \\\"bullets\\\"|\\\"paragraph\\\"|\\\"one-line\\\" at style\",\"isError\":true}"
+    }
+  },
+  {
+    "name": "tool: summarize_text without a key",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/summarize_text",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"text\":\"A long article.\"}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"Summarization failed: ANTHROPIC_API_KEY is not set on the server.\",\"isError\":true}"
+    }
+  },
+  {
+    "name": "tool: ask_claude with an empty question",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/ask_claude",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"question\":\"\"}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"output\":\"MCP error -32602: Input validation error: Invalid arguments for tool ask_claude: Too small: expected string to have >=1 characters at question\",\"isError\":true}"
+    }
+  },
+  {
+    "name": "tool: unknown",
+    "request": {
+      "method": "POST",
+      "path": "/api/tools/nope",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{}}"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"unknown_capability\",\"message\":\"No tool named \\\"nope\\\".\"}}"
+    }
+  },
+  {
+    "name": "prompt: summarize without a key",
+    "request": {
+      "method": "POST",
+      "path": "/api/prompts/summarize",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{\"text\":\"A long article.\"}}"
+    },
+    "response": {
+      "status": 503,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"missing_api_key\",\"message\":\"ANTHROPIC_API_KEY is not set on the server.\"}}"
+    }
+  },
+  {
+    "name": "prompt: summarize without its text",
+    "request": {
+      "method": "POST",
+      "path": "/api/prompts/summarize",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{}}"
+    },
+    "response": {
+      "status": 503,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"missing_api_key\",\"message\":\"ANTHROPIC_API_KEY is not set on the server.\"}}"
+    }
+  },
+  {
+    "name": "prompt: unknown",
+    "request": {
+      "method": "POST",
+      "path": "/api/prompts/nope",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"arguments\":{}}"
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"unknown_capability\",\"message\":\"No prompt template named \\\"nope\\\".\"}}"
+    }
+  },
+  {
+    "name": "site: /",
+    "request": {
+      "method": "GET",
+      "path": "/",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /studio",
+    "request": {
+      "method": "GET",
+      "path": "/studio",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /studio/",
+    "request": {
+      "method": "GET",
+      "path": "/studio/",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /studio/julia",
+    "request": {
+      "method": "GET",
+      "path": "/studio/julia",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Julia set (stand-in)</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /studio/julia?p=1&x=a%20b",
+    "request": {
+      "method": "GET",
+      "path": "/studio/julia?p=1&x=a%20b",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Julia set (stand-in)</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /playground",
+    "request": {
+      "method": "GET",
+      "path": "/playground",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /apix",
+    "request": {
+      "method": "GET",
+      "path": "/apix",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n    <style>\n      #boot-loader {\n        position: fixed;\n        inset: 0;\n        z-index: 1000;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        gap: 8px;\n        background: #f7f7f5;\n        color: #1d1d1b;\n        transition: opacity 0.3s;\n      }\n      #boot-status {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      #boot-percent {\n        font: 14px system-ui, sans-serif;\n        font-variant-numeric: tabular-nums;\n      }\n      .boot-loader--done {\n        opacity: 0;\n        pointer-events: none;\n      }\n\n      /* The spinner next to the percentage: Chrome's modern-web-guidance \"Loading spinner\"\n         (developer.chrome.com/docs/modern-web-guidance/guides/ui-components/spinner). A native\n         <progress> with no value (indeterminate), drawn as a ring with conic-gradient(). Sized for\n         the 14px text beside it and coloured like the site (styles.css --accent and --border). */\n      progress.loading-spinner:indeterminate::-webkit-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-webkit-progress-value {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::-moz-progress-bar {\n        display: none;\n        background: none;\n      }\n      progress.loading-spinner:indeterminate::slider-fill {\n        display: none;\n        background: none;\n      }\n      @property --arc-start {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      @property --arc-end {\n        syntax: \"<angle>\";\n        inherits: false;\n        initial-value: 0deg;\n      }\n      /* Includes the dash animation only where @property is supported */\n      @property --progress-dash-animation {\n        syntax: \"*\";\n        inherits: false;\n        initial-value: , progress-dash 3s ease-in-out infinite;\n      }\n      progress.loading-spinner:indeterminate {\n        --_from: calc(90deg + var(--arc-start, 0deg));\n        --_to: calc(90deg + var(--arc-end, 158deg));\n        --size: 18px;\n        --thickness: 2px;\n        --spinner-color: #4b5bd6;\n        --track-color: #e2e0da;\n        --spinner-duration: 1.5s;\n        --_used-spinner-duration: var(--spinner-duration);\n        position: relative;\n        flex: none;\n        width: var(--size);\n        height: var(--size);\n        margin: 0;\n        padding: 0;\n        border-radius: 50%;\n        -webkit-appearance: none;\n        appearance: none;\n        background: conic-gradient(from var(--_from), var(--spinner-color) calc(var(--_to) - var(--_from)), transparent 0) var(--track-color);\n        animation: progress-spin var(--_used-spinner-duration) linear infinite var(--progress-dash-animation, );\n      }\n      @supports (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          background-clip: border-area;\n          border: var(--thickness) solid transparent;\n          background-origin: border-box;\n        }\n      }\n      @supports not (background-clip: border-area) {\n        progress.loading-spinner:indeterminate {\n          --clip-boundary: calc(100% - var(--thickness));\n          -webkit-mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          mask-image: radial-gradient(farthest-side, transparent var(--clip-boundary), black var(--clip-boundary));\n          border: 0;\n        }\n      }\n      @keyframes progress-spin {\n        to {\n          rotate: 1turn;\n        }\n      }\n      @keyframes progress-dash {\n        from {\n          --arc-start: 0deg;\n          --arc-end: 3deg;\n        }\n        50% {\n          --arc-start: 100deg;\n          --arc-end: 358deg;\n        }\n        to {\n          --arc-start: 360deg;\n          --arc-end: 363deg;\n        }\n      }\n\n      @media (prefers-color-scheme: dark) {\n        #boot-loader {\n          background: #161615;\n          color: #ececea;\n        }\n        progress.loading-spinner:indeterminate {\n          --spinner-color: #8b97ff;\n          --track-color: #3a3a37;\n        }\n      }\n      @media (forced-colors: active) {\n        /* Forced colours remove the gradient; keep it, drawn in system colours */\n        progress.loading-spinner:indeterminate {\n          forced-color-adjust: none;\n          --spinner-color: CanvasText;\n          --track-color: Canvas;\n        }\n      }\n      @media (prefers-reduced-motion: reduce) {\n        /* Slower, not stopped, so it still reads as busy; the arc keeps a fixed length */\n        progress.loading-spinner:indeterminate {\n          --_used-spinner-duration: 6s;\n          --progress-dash-animation: ;\n          --arc-end: 158deg;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div id=\"boot-loader\" role=\"status\" aria-live=\"polite\" aria-label=\"Loading\">\n      <div id=\"boot-status\">\n        <progress aria-label=\"Loading\" class=\"loading-spinner\"></progress>\n        <span id=\"boot-percent\">Loading assets 0%</span>\n      </div>\n    </div>\n    <div id=\"root\"></div>\n    <script>window.__BOOT_ASSETS__=[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?\\u003cb>\",\"size\":31}]</script>\n    <script type=\"module\" src=\"/boot/index.js\"></script>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /studio//x",
+    "request": {
+      "method": "GET",
+      "path": "/studio//x",
+      "headers": {}
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"internal_error\",\"message\":\"Something went wrong on the server.\"}}"
+    }
+  },
+  {
+    "name": "site: /studio/a.b",
+    "request": {
+      "method": "GET",
+      "path": "/studio/a.b",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/studio/a.b not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "site: /boot/index.js",
+    "request": {
+      "method": "GET",
+      "path": "/boot/index.js",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0",
+        "content-type": "application/javascript; charset=utf-8"
+      },
+      "body": "// Entry of the loading screen. The server puts it in every page it sends (src/site/page.js),\r\n// before the app's own scripts, so the screen starts before the app's code has downloaded.\r\n// It is plain browser JavaScript, served as it is (no build step). The screen shows the\r\n// percentage of the first screen's assets loaded; there is no animation.\r\nimport { startLoader } from \"./loader.js\";\r\n\r\nstartLoader({ assets: window.__BOOT_ASSETS__ ?? [] });\r\n"
+    }
+  },
+  {
+    "name": "site: /logo.png",
+    "request": {
+      "method": "GET",
+      "path": "/logo.png",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0",
+        "content-type": "image/png"
+      },
+      "bodyBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    }
+  },
+  {
+    "name": "site: /index.html",
+    "request": {
+      "method": "GET",
+      "path": "/index.html",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Stand-in site</title>\n    <link rel=\"stylesheet\" href=\"/assets/app-12345678.css\" />\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/assets/app-12345678.js\"></script>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "name": "site: /boot-assets.json",
+    "request": {
+      "method": "GET",
+      "path": "/boot-assets.json",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "[{\"url\":\"/assets/app-12345678.js\",\"size\":58},{\"url\":\"/assets/app-12345678.css?<b>\",\"size\":31}]\n"
+    }
+  },
+  {
+    "name": "site: /robots.txt",
+    "request": {
+      "method": "GET",
+      "path": "/robots.txt",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=0",
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "body": "User-agent: *\nAllow: /\n"
+    }
+  },
+  {
+    "name": "site: /assets/app-12345678.js",
+    "request": {
+      "method": "GET",
+      "path": "/assets/app-12345678.js",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable",
+        "content-type": "application/javascript; charset=utf-8"
+      },
+      "body": "document.getElementById(\"root\").textContent = \"stand-in\";\n"
+    }
+  },
+  {
+    "name": "site: /assets/app-12345678.css",
+    "request": {
+      "method": "GET",
+      "path": "/assets/app-12345678.css",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable",
+        "content-type": "text/css; charset=utf-8"
+      },
+      "body": "body { font-family: sans-serif; }\n"
+    }
+  },
+  {
+    "name": "site: /assets/app-12345678.svg",
+    "request": {
+      "method": "GET",
+      "path": "/assets/app-12345678.svg",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable",
+        "content-type": "image/svg+xml"
+      },
+      "body": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"><rect width=\"1\" height=\"1\" /></svg>\n"
+    }
+  },
+  {
+    "name": "site: /assets/missing.js",
+    "request": {
+      "method": "GET",
+      "path": "/assets/missing.js",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "site: /../package.json",
+    "request": {
+      "method": "GET",
+      "path": "/../package.json",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/package.json not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "site: /%2e%2e/package.json",
+    "request": {
+      "method": "GET",
+      "path": "/%2e%2e/package.json",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/package.json not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "site: /assets/..%2f..%2fpackage.json",
+    "request": {
+      "method": "GET",
+      "path": "/assets/..%2f..%2fpackage.json",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route GET:/assets/..%2f..%2fpackage.json not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "site: HEAD /studio",
+    "request": {
+      "method": "HEAD",
+      "path": "/studio",
+      "headers": {}
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache",
+        "content-type": "text/html; charset=utf-8"
+      },
+      "body": ""
+    }
+  },
+  {
+    "name": "site: POST /studio",
+    "request": {
+      "method": "POST",
+      "path": "/studio",
+      "headers": {}
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"message\":\"Route POST:/studio not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
+  },
+  {
+    "name": "site: /logo.png with a range",
+    "request": {
+      "method": "GET",
+      "path": "/logo.png",
+      "headers": {
+        "range": "bytes=0-9"
+      }
+    },
+    "response": {
+      "status": 206,
+      "headers": {
+        "cache-control": "public, max-age=0",
+        "content-range": "bytes 0-9/68",
+        "content-type": "image/png"
+      },
+      "bodyBase64": "iVBORw0KGgoAAA=="
+    }
+  },
+  {
+    "name": "cors: preflight",
+    "cors": "https://app.example",
+    "request": {
+      "method": "OPTIONS",
+      "path": "/api/chat",
+      "headers": {
+        "origin": "https://app.example",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type"
+      }
+    },
+    "response": {
+      "status": 204,
+      "headers": {
+        "access-control-allow-headers": "content-type",
+        "access-control-allow-methods": "GET,HEAD,POST",
+        "access-control-allow-origin": "https://app.example"
+      },
+      "body": ""
+    }
+  },
+  {
+    "name": "cors: the allowed origin",
+    "cors": "https://app.example",
+    "request": {
+      "method": "GET",
+      "path": "/health",
+      "headers": {
+        "origin": "https://app.example"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://app.example",
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"status\":\"ok\"}"
+    }
+  },
+  {
+    "name": "cors: another origin",
+    "cors": "https://app.example",
+    "request": {
+      "method": "GET",
+      "path": "/health",
+      "headers": {
+        "origin": "https://evil.example"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"status\":\"ok\"}"
+    }
+  }
+]

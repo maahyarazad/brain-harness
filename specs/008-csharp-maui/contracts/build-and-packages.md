@@ -44,6 +44,7 @@ dotnet test --project tests/Server.Tests                one project
 | `android-arm64` | Android NDK 27.1 toolchain file | `-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON` | `libfftw3f.so`, about 0.7 MB after `llvm-strip --strip-unneeded` |
 | `android-x64` (emulator) | the same | `-DANDROID_ABI=x86_64`, the two SSE options and the last two above | `libfftw3f.so`, about 1.5 MB |
 
+   Found while building: FFTW's own CMake file still names version 3.3.10, so the finished library says `fftw-3.3.10` although it is 3.3.11 (the checksum of the source proves it). It also tests SSE2 with a flag that Microsoft's x64 compiler refuses, so the Windows file has no hand-written SSE2 code; [measurements.md](../measurements.md) shows that it does not matter.
 3. The Android files must have 16 KB alignment (`llvm-readelf -l`: every `LOAD` has `0x4000`).
 4. Tools are looked for in the usual places and in `ANDROID_HOME`, `ANDROID_NDK_HOME`. A missing tool gives a message that names it. No path of a particular computer is written into the script.
 5. `native/fftw/Fftw.targets`, imported by the server, the tests and the app, puts the right file beside the program. When it is missing, the build stops with the command to run. On Linux nothing is copied: Ubuntu's `libfftw3-single3` is used.
@@ -51,7 +52,7 @@ dotnet test --project tests/Server.Tests                one project
 
 ## Server deploy (`.github/workflows/deploy-server.yml`)
 
-1. Starts on a push to `main` that touches `server/**`, `audio/**`, `global.json`, `Directory.*.props`, `deploy/**` or the workflow, and by hand from any branch. For a pull request only the tests run. They have FFTW and ffmpeg there, so every test counts.
+1. Starts on a push to `main` that touches `server/**`, `audio/**`, `global.json`, `Directory.*.props`, `deploy/**` or the workflow, and by hand from any branch. For a pull request that touches these, `tests/**`, `BrainHarness.slnx` or `native/fftw/Fftw.targets`, only the tests run. They have FFTW and ffmpeg there, so every test counts.
 2. Test: install `libfftw3-single3` and `ffmpeg`, then `REQUIRE_NATIVE=1 dotnet test --solution BrainHarness.slnx`.
 3. Ask the instance, changing nothing: `uname -m`, `free -m`, `df -h`, Ubuntu version. `x86_64` gives `linux-x64`, `aarch64` gives `linux-arm64`; anything else stops the deploy.
 4. Publish: `dotnet publish server -c Release -r <rid> --self-contained -p:PublishReadyToRun=true`.
@@ -66,7 +67,7 @@ dotnet test --project tests/Server.Tests                one project
 | Keep the unit file as `.prev`; stop the service; `server` → `server.prev`, `server.next` → `server`; new unit; start | go back |
 | `/health` on port 3000 within 30 seconds | go back: old folder, old unit, start, check, fail the deploy |
 
-7. `/var/www/brain-harness/deploy/swap.sh --back` does the last step by hand.
+7. `/var/www/brain-harness/deploy/swap.sh --back` exchanges `server` and `server.prev` and their unit files by hand; a second time it goes forward again. A version that failed is left in `server.next`.
 8. The unit runs `/var/www/brain-harness/server/BrainHarness.Server` as `ubuntu`, reads the same `.env`, and has `TimeoutStopSec=10`.
 9. nginx keeps its rules. Only comments that name Node change.
 10. Node, `server.prev` and `/var/www/brain-harness/fft` stay on the instance.

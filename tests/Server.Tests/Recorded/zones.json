@@ -1,0 +1,3142 @@
+{
+  "instants": [
+    "2026-01-15T12:00:00Z",
+    "2026-03-29T01:30:00Z",
+    "2026-07-15T00:05:09Z",
+    "2026-12-29T17:17:20Z"
+  ],
+  "zones": {
+    "Africa/Abidjan": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Accra": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Addis_Ababa": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Algiers": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Asmera": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Bamako": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Bangui": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Banjul": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Bissau": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Blantyre": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Brazzaville": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Bujumbura": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Cairo": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Casablanca": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Africa/Ceuta": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Conakry": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Dakar": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Dar_es_Salaam": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Djibouti": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Douala": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/El_Aaiun": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Africa/Freetown": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Gaborone": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Harare": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Johannesburg": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Juba": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Kampala": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Khartoum": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Kigali": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Kinshasa": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Lagos": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Libreville": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Lome": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Luanda": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Lubumbashi": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Lusaka": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Malabo": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Maputo": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Maseru": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Mbabane": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Mogadishu": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Monrovia": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Nairobi": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Africa/Ndjamena": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Niamey": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Nouakchott": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Ouagadougou": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Porto-Novo": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Sao_Tome": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Africa/Tripoli": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Africa/Tunis": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Africa/Windhoek": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "America/Adak": [
+      "Thursday, January 15, 2026 at 2:00:00 AM HAST",
+      "Saturday, March 28, 2026 at 4:30:00 PM HADT",
+      "Tuesday, July 14, 2026 at 3:05:09 PM HADT",
+      "Tuesday, December 29, 2026 at 7:17:20 AM HAST"
+    ],
+    "America/Anchorage": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "America/Anguilla": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Antigua": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Araguaina": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/La_Rioja": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/Rio_Gallegos": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/Salta": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/San_Juan": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/San_Luis": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/Tucuman": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Argentina/Ushuaia": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Aruba": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Asuncion": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Bahia": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Bahia_Banderas": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Barbados": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Belem": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Belize": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Blanc-Sablon": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Boa_Vista": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Bogota": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "America/Boise": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Buenos_Aires": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Cambridge_Bay": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Campo_Grande": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Cancun": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Caracas": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Catamarca": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Cayenne": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Cayman": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Chicago": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Chihuahua": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Ciudad_Juarez": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Coral_Harbour": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Cordoba": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Costa_Rica": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Coyhaique": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Creston": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 6:30:00 PM MST",
+      "Tuesday, July 14, 2026 at 5:05:09 PM MST",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Cuiaba": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Curacao": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Danmarkshavn": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "America/Dawson": [
+      "Thursday, January 15, 2026 at 5:00:00 AM GMT-7",
+      "Saturday, March 28, 2026 at 6:30:00 PM GMT-7",
+      "Tuesday, July 14, 2026 at 5:05:09 PM GMT-7",
+      "Tuesday, December 29, 2026 at 10:17:20 AM GMT-7"
+    ],
+    "America/Dawson_Creek": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 6:30:00 PM MST",
+      "Tuesday, July 14, 2026 at 5:05:09 PM MST",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Denver": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Detroit": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Dominica": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Edmonton": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM MDT"
+    ],
+    "America/Eirunepe": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "America/El_Salvador": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Fort_Nelson": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 6:30:00 PM MST",
+      "Tuesday, July 14, 2026 at 5:05:09 PM MST",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Fortaleza": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Glace_Bay": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Godthab": [
+      "Thursday, January 15, 2026 at 10:00:00 AM GMT-2",
+      "Sunday, March 29, 2026 at 12:30:00 AM GMT-1",
+      "Tuesday, July 14, 2026 at 11:05:09 PM GMT-1",
+      "Tuesday, December 29, 2026 at 3:17:20 PM GMT-2"
+    ],
+    "America/Goose_Bay": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Grand_Turk": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Grenada": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Guadeloupe": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Guatemala": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Guayaquil": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "America/Guyana": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Halifax": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Havana": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "America/Hermosillo": [
+      "Thursday, January 15, 2026 at 5:00:00 AM GMT-7",
+      "Saturday, March 28, 2026 at 6:30:00 PM GMT-7",
+      "Tuesday, July 14, 2026 at 5:05:09 PM GMT-7",
+      "Tuesday, December 29, 2026 at 10:17:20 AM GMT-7"
+    ],
+    "America/Indiana/Knox": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Indiana/Marengo": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Indiana/Petersburg": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Indiana/Tell_City": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Indiana/Vevay": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Indiana/Vincennes": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Indiana/Winamac": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Indianapolis": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Inuvik": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM MDT"
+    ],
+    "America/Iqaluit": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Jamaica": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Jujuy": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Juneau": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "America/Kentucky/Monticello": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Kralendijk": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/La_Paz": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Lima": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "America/Los_Angeles": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 9:17:20 AM PST"
+    ],
+    "America/Louisville": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Lower_Princes": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Maceio": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Managua": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Manaus": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Marigot": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Martinique": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Matamoros": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Mazatlan": [
+      "Thursday, January 15, 2026 at 5:00:00 AM GMT-7",
+      "Saturday, March 28, 2026 at 6:30:00 PM GMT-7",
+      "Tuesday, July 14, 2026 at 5:05:09 PM GMT-7",
+      "Tuesday, December 29, 2026 at 10:17:20 AM GMT-7"
+    ],
+    "America/Mendoza": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Menominee": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Merida": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Metlakatla": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "America/Mexico_City": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Miquelon": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 11:30:00 PM GMT-2",
+      "Tuesday, July 14, 2026 at 10:05:09 PM GMT-2",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Moncton": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Monterrey": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Montevideo": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Montserrat": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Nassau": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/New_York": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Nome": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "America/Noronha": [
+      "Thursday, January 15, 2026 at 10:00:00 AM GMT-2",
+      "Saturday, March 28, 2026 at 11:30:00 PM GMT-2",
+      "Tuesday, July 14, 2026 at 10:05:09 PM GMT-2",
+      "Tuesday, December 29, 2026 at 3:17:20 PM GMT-2"
+    ],
+    "America/North_Dakota/Beulah": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/North_Dakota/Center": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/North_Dakota/New_Salem": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Nuuk": [
+      "Thursday, January 15, 2026 at 10:00:00 AM GMT-2",
+      "Sunday, March 29, 2026 at 12:30:00 AM GMT-1",
+      "Tuesday, July 14, 2026 at 11:05:09 PM GMT-1",
+      "Tuesday, December 29, 2026 at 3:17:20 PM GMT-2"
+    ],
+    "America/Ojinaga": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Panama": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Paramaribo": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Phoenix": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 6:30:00 PM MST",
+      "Tuesday, July 14, 2026 at 5:05:09 PM MST",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "America/Port-au-Prince": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Port_of_Spain": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Porto_Velho": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "America/Puerto_Rico": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Punta_Arenas": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Rankin_Inlet": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Recife": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Regina": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Resolute": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Rio_Branco": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "America/Santarem": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Santiago": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Santo_Domingo": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Sao_Paulo": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "America/Scoresbysund": [
+      "Thursday, January 15, 2026 at 10:00:00 AM GMT-2",
+      "Sunday, March 29, 2026 at 12:30:00 AM GMT-1",
+      "Tuesday, July 14, 2026 at 11:05:09 PM GMT-1",
+      "Tuesday, December 29, 2026 at 3:17:20 PM GMT-2"
+    ],
+    "America/Sitka": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "America/St_Barthelemy": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/St_Johns": [
+      "Thursday, January 15, 2026 at 8:30:00 AM GMT-3:30",
+      "Saturday, March 28, 2026 at 11:00:00 PM GMT-2:30",
+      "Tuesday, July 14, 2026 at 9:35:09 PM GMT-2:30",
+      "Tuesday, December 29, 2026 at 1:47:20 PM GMT-3:30"
+    ],
+    "America/St_Kitts": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/St_Lucia": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/St_Thomas": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/St_Vincent": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Swift_Current": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Tegucigalpa": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "America/Thule": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Tijuana": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 9:17:20 AM PST"
+    ],
+    "America/Toronto": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "America/Tortola": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 9:30:00 PM AST",
+      "Tuesday, July 14, 2026 at 8:05:09 PM AST",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "America/Vancouver": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM PDT"
+    ],
+    "America/Whitehorse": [
+      "Thursday, January 15, 2026 at 5:00:00 AM GMT-7",
+      "Saturday, March 28, 2026 at 6:30:00 PM GMT-7",
+      "Tuesday, July 14, 2026 at 5:05:09 PM GMT-7",
+      "Tuesday, December 29, 2026 at 10:17:20 AM GMT-7"
+    ],
+    "America/Winnipeg": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM CDT"
+    ],
+    "America/Yakutat": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "Antarctica/Casey": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Antarctica/Davis": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Antarctica/DumontDUrville": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Antarctica/Macquarie": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Antarctica/Mawson": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Antarctica/McMurdo": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Antarctica/Palmer": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "Antarctica/Rothera": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "Antarctica/Syowa": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Antarctica/Troll": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Antarctica/Vostok": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Arctic/Longyearbyen": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Asia/Aden": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Almaty": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Amman": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Anadyr": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Asia/Aqtau": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Aqtobe": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Ashgabat": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Atyrau": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Baghdad": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Bahrain": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Baku": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Asia/Bangkok": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Barnaul": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Beirut": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Asia/Bishkek": [
+      "Thursday, January 15, 2026 at 6:00:00 PM GMT+6",
+      "Sunday, March 29, 2026 at 7:30:00 AM GMT+6",
+      "Wednesday, July 15, 2026 at 6:05:09 AM GMT+6",
+      "Tuesday, December 29, 2026 at 11:17:20 PM GMT+6"
+    ],
+    "Asia/Brunei": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Calcutta": [
+      "Thursday, January 15, 2026 at 5:30:00 PM GMT+5:30",
+      "Sunday, March 29, 2026 at 7:00:00 AM GMT+5:30",
+      "Wednesday, July 15, 2026 at 5:35:09 AM GMT+5:30",
+      "Tuesday, December 29, 2026 at 10:47:20 PM GMT+5:30"
+    ],
+    "Asia/Chita": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Colombo": [
+      "Thursday, January 15, 2026 at 5:30:00 PM GMT+5:30",
+      "Sunday, March 29, 2026 at 7:00:00 AM GMT+5:30",
+      "Wednesday, July 15, 2026 at 5:35:09 AM GMT+5:30",
+      "Tuesday, December 29, 2026 at 10:47:20 PM GMT+5:30"
+    ],
+    "Asia/Damascus": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Dhaka": [
+      "Thursday, January 15, 2026 at 6:00:00 PM GMT+6",
+      "Sunday, March 29, 2026 at 7:30:00 AM GMT+6",
+      "Wednesday, July 15, 2026 at 6:05:09 AM GMT+6",
+      "Tuesday, December 29, 2026 at 11:17:20 PM GMT+6"
+    ],
+    "Asia/Dili": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Dubai": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Asia/Dushanbe": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Famagusta": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Asia/Gaza": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Asia/Hebron": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Asia/Ho_Chi_Minh": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Hong_Kong": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Hovd": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Irkutsk": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Jakarta": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Jayapura": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Jerusalem": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Asia/Kabul": [
+      "Thursday, January 15, 2026 at 4:30:00 PM GMT+4:30",
+      "Sunday, March 29, 2026 at 6:00:00 AM GMT+4:30",
+      "Wednesday, July 15, 2026 at 4:35:09 AM GMT+4:30",
+      "Tuesday, December 29, 2026 at 9:47:20 PM GMT+4:30"
+    ],
+    "Asia/Kamchatka": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Asia/Karachi": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Kathmandu": [
+      "Thursday, January 15, 2026 at 5:45:00 PM GMT+5:45",
+      "Sunday, March 29, 2026 at 7:15:00 AM GMT+5:45",
+      "Wednesday, July 15, 2026 at 5:50:09 AM GMT+5:45",
+      "Tuesday, December 29, 2026 at 11:02:20 PM GMT+5:45"
+    ],
+    "Asia/Katmandu": [
+      "Thursday, January 15, 2026 at 5:45:00 PM GMT+5:45",
+      "Sunday, March 29, 2026 at 7:15:00 AM GMT+5:45",
+      "Wednesday, July 15, 2026 at 5:50:09 AM GMT+5:45",
+      "Tuesday, December 29, 2026 at 11:02:20 PM GMT+5:45"
+    ],
+    "Asia/Khandyga": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Kolkata": [
+      "Thursday, January 15, 2026 at 5:30:00 PM GMT+5:30",
+      "Sunday, March 29, 2026 at 7:00:00 AM GMT+5:30",
+      "Wednesday, July 15, 2026 at 5:35:09 AM GMT+5:30",
+      "Tuesday, December 29, 2026 at 10:47:20 PM GMT+5:30"
+    ],
+    "Asia/Krasnoyarsk": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Kuala_Lumpur": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Kuching": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Kuwait": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Macau": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Magadan": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Asia/Makassar": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Manila": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Muscat": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Asia/Nicosia": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Asia/Novokuznetsk": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Novosibirsk": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Omsk": [
+      "Thursday, January 15, 2026 at 6:00:00 PM GMT+6",
+      "Sunday, March 29, 2026 at 7:30:00 AM GMT+6",
+      "Wednesday, July 15, 2026 at 6:05:09 AM GMT+6",
+      "Tuesday, December 29, 2026 at 11:17:20 PM GMT+6"
+    ],
+    "Asia/Oral": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Phnom_Penh": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Pontianak": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Pyongyang": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Qatar": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Qostanay": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Qyzylorda": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Rangoon": [
+      "Thursday, January 15, 2026 at 6:30:00 PM GMT+6:30",
+      "Sunday, March 29, 2026 at 8:00:00 AM GMT+6:30",
+      "Wednesday, July 15, 2026 at 6:35:09 AM GMT+6:30",
+      "Tuesday, December 29, 2026 at 11:47:20 PM GMT+6:30"
+    ],
+    "Asia/Riyadh": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Asia/Saigon": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Sakhalin": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Asia/Samarkand": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Seoul": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Shanghai": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Singapore": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Srednekolymsk": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Asia/Taipei": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Tashkent": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Tbilisi": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Asia/Tehran": [
+      "Thursday, January 15, 2026 at 3:30:00 PM GMT+3:30",
+      "Sunday, March 29, 2026 at 5:00:00 AM GMT+3:30",
+      "Wednesday, July 15, 2026 at 3:35:09 AM GMT+3:30",
+      "Tuesday, December 29, 2026 at 8:47:20 PM GMT+3:30"
+    ],
+    "Asia/Thimphu": [
+      "Thursday, January 15, 2026 at 6:00:00 PM GMT+6",
+      "Sunday, March 29, 2026 at 7:30:00 AM GMT+6",
+      "Wednesday, July 15, 2026 at 6:05:09 AM GMT+6",
+      "Tuesday, December 29, 2026 at 11:17:20 PM GMT+6"
+    ],
+    "Asia/Tokyo": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Tomsk": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Ulaanbaatar": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Asia/Urumqi": [
+      "Thursday, January 15, 2026 at 6:00:00 PM GMT+6",
+      "Sunday, March 29, 2026 at 7:30:00 AM GMT+6",
+      "Wednesday, July 15, 2026 at 6:05:09 AM GMT+6",
+      "Tuesday, December 29, 2026 at 11:17:20 PM GMT+6"
+    ],
+    "Asia/Ust-Nera": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Asia/Vientiane": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Asia/Vladivostok": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Asia/Yakutsk": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Asia/Yangon": [
+      "Thursday, January 15, 2026 at 6:30:00 PM GMT+6:30",
+      "Sunday, March 29, 2026 at 8:00:00 AM GMT+6:30",
+      "Wednesday, July 15, 2026 at 6:35:09 AM GMT+6:30",
+      "Tuesday, December 29, 2026 at 11:47:20 PM GMT+6:30"
+    ],
+    "Asia/Yekaterinburg": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Asia/Yerevan": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Atlantic/Azores": [
+      "Thursday, January 15, 2026 at 11:00:00 AM GMT-1",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT+0",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT+0",
+      "Tuesday, December 29, 2026 at 4:17:20 PM GMT-1"
+    ],
+    "Atlantic/Bermuda": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "Atlantic/Canary": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Atlantic/Cape_Verde": [
+      "Thursday, January 15, 2026 at 11:00:00 AM GMT-1",
+      "Sunday, March 29, 2026 at 12:30:00 AM GMT-1",
+      "Tuesday, July 14, 2026 at 11:05:09 PM GMT-1",
+      "Tuesday, December 29, 2026 at 4:17:20 PM GMT-1"
+    ],
+    "Atlantic/Faeroe": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Atlantic/Faroe": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Atlantic/Madeira": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Atlantic/Reykjavik": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Atlantic/South_Georgia": [
+      "Thursday, January 15, 2026 at 10:00:00 AM GMT-2",
+      "Saturday, March 28, 2026 at 11:30:00 PM GMT-2",
+      "Tuesday, July 14, 2026 at 10:05:09 PM GMT-2",
+      "Tuesday, December 29, 2026 at 3:17:20 PM GMT-2"
+    ],
+    "Atlantic/St_Helena": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Atlantic/Stanley": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "Australia/ACT": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/Adelaide": [
+      "Thursday, January 15, 2026 at 10:30:00 PM GMT+10:30",
+      "Sunday, March 29, 2026 at 12:00:00 PM GMT+10:30",
+      "Wednesday, July 15, 2026 at 9:35:09 AM GMT+9:30",
+      "Wednesday, December 30, 2026 at 3:47:20 AM GMT+10:30"
+    ],
+    "Australia/Brisbane": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Australia/Broken_Hill": [
+      "Thursday, January 15, 2026 at 10:30:00 PM GMT+10:30",
+      "Sunday, March 29, 2026 at 12:00:00 PM GMT+10:30",
+      "Wednesday, July 15, 2026 at 9:35:09 AM GMT+9:30",
+      "Wednesday, December 30, 2026 at 3:47:20 AM GMT+10:30"
+    ],
+    "Australia/Darwin": [
+      "Thursday, January 15, 2026 at 9:30:00 PM GMT+9:30",
+      "Sunday, March 29, 2026 at 11:00:00 AM GMT+9:30",
+      "Wednesday, July 15, 2026 at 9:35:09 AM GMT+9:30",
+      "Wednesday, December 30, 2026 at 2:47:20 AM GMT+9:30"
+    ],
+    "Australia/Eucla": [
+      "Thursday, January 15, 2026 at 8:45:00 PM GMT+8:45",
+      "Sunday, March 29, 2026 at 10:15:00 AM GMT+8:45",
+      "Wednesday, July 15, 2026 at 8:50:09 AM GMT+8:45",
+      "Wednesday, December 30, 2026 at 2:02:20 AM GMT+8:45"
+    ],
+    "Australia/Hobart": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/Lindeman": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Australia/Lord_Howe": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:35:09 AM GMT+10:30",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/Melbourne": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/NSW": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/North": [
+      "Thursday, January 15, 2026 at 9:30:00 PM GMT+9:30",
+      "Sunday, March 29, 2026 at 11:00:00 AM GMT+9:30",
+      "Wednesday, July 15, 2026 at 9:35:09 AM GMT+9:30",
+      "Wednesday, December 30, 2026 at 2:47:20 AM GMT+9:30"
+    ],
+    "Australia/Perth": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Australia/Queensland": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Australia/South": [
+      "Thursday, January 15, 2026 at 10:30:00 PM GMT+10:30",
+      "Sunday, March 29, 2026 at 12:00:00 PM GMT+10:30",
+      "Wednesday, July 15, 2026 at 9:35:09 AM GMT+9:30",
+      "Wednesday, December 30, 2026 at 3:47:20 AM GMT+10:30"
+    ],
+    "Australia/Sydney": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/Tasmania": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/Victoria": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Australia/West": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Brazil/Acre": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "Brazil/East": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 9:05:09 PM GMT-3",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "Brazil/West": [
+      "Thursday, January 15, 2026 at 8:00:00 AM GMT-4",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 1:17:20 PM GMT-4"
+    ],
+    "CET": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "CST6CDT": [
+      "Thursday, January 15, 2026 at 6:00:00 AM GMT-6",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 11:17:20 AM GMT-6"
+    ],
+    "Canada/Atlantic": [
+      "Thursday, January 15, 2026 at 8:00:00 AM AST",
+      "Saturday, March 28, 2026 at 10:30:00 PM ADT",
+      "Tuesday, July 14, 2026 at 9:05:09 PM ADT",
+      "Tuesday, December 29, 2026 at 1:17:20 PM AST"
+    ],
+    "Canada/Central": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM CDT"
+    ],
+    "Canada/Eastern": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "Canada/Mountain": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM MDT"
+    ],
+    "Canada/Newfoundland": [
+      "Thursday, January 15, 2026 at 8:30:00 AM GMT-3:30",
+      "Saturday, March 28, 2026 at 11:00:00 PM GMT-2:30",
+      "Tuesday, July 14, 2026 at 9:35:09 PM GMT-2:30",
+      "Tuesday, December 29, 2026 at 1:47:20 PM GMT-3:30"
+    ],
+    "Canada/Pacific": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM PDT"
+    ],
+    "Canada/Saskatchewan": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "Canada/Yukon": [
+      "Thursday, January 15, 2026 at 5:00:00 AM GMT-7",
+      "Saturday, March 28, 2026 at 6:30:00 PM GMT-7",
+      "Tuesday, July 14, 2026 at 5:05:09 PM GMT-7",
+      "Tuesday, December 29, 2026 at 10:17:20 AM GMT-7"
+    ],
+    "Chile/Continental": [
+      "Thursday, January 15, 2026 at 9:00:00 AM GMT-3",
+      "Saturday, March 28, 2026 at 10:30:00 PM GMT-3",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 2:17:20 PM GMT-3"
+    ],
+    "Chile/EasterIsland": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 6:05:09 PM GMT-6",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "Cuba": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "EET": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "EST": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "EST5EDT": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 9:30:00 PM GMT-4",
+      "Tuesday, July 14, 2026 at 8:05:09 PM GMT-4",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "EUROPE/PARIS": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Egypt": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Eire": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Etc/GMT": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Etc/GMT+0": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Etc/GMT+12": [
+      "Thursday, January 15, 2026 at 12:00:00 AM GMT-12",
+      "Saturday, March 28, 2026 at 1:30:00 PM GMT-12",
+      "Tuesday, July 14, 2026 at 12:05:09 PM GMT-12",
+      "Tuesday, December 29, 2026 at 5:17:20 AM GMT-12"
+    ],
+    "Etc/GMT+5": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 7:05:09 PM GMT-5",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "Etc/GMT-0": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Etc/GMT-1": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Etc/GMT-14": [
+      "Friday, January 16, 2026 at 2:00:00 AM GMT+14",
+      "Sunday, March 29, 2026 at 3:30:00 PM GMT+14",
+      "Wednesday, July 15, 2026 at 2:05:09 PM GMT+14",
+      "Wednesday, December 30, 2026 at 7:17:20 AM GMT+14"
+    ],
+    "Etc/GMT0": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Etc/Greenwich": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Etc/UCT": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Etc/UTC": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Etc/Universal": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Etc/Zulu": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Europe/Amsterdam": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Andorra": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Astrakhan": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Europe/Athens": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Belgrade": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Berlin": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Bratislava": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Brussels": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Bucharest": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Budapest": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Busingen": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Chisinau": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Copenhagen": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Dublin": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Europe/Gibraltar": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Guernsey": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Europe/Helsinki": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Isle_of_Man": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Europe/Istanbul": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Europe/Jersey": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Europe/Kaliningrad": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Kiev": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Kirov": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Europe/Kyiv": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Lisbon": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Europe/Ljubljana": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/London": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Europe/Luxembourg": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Madrid": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Malta": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Mariehamn": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Minsk": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Europe/Monaco": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Moscow": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Europe/Oslo": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Paris": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Podgorica": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Prague": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Riga": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Rome": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Samara": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Europe/San_Marino": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Sarajevo": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Saratov": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Europe/Simferopol": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Europe/Skopje": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Sofia": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Stockholm": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Tallinn": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Tirane": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Ulyanovsk": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Europe/Vaduz": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Vatican": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Vienna": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Vilnius": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Europe/Volgograd": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Europe/Warsaw": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Zagreb": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Europe/Zurich": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "GB": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "GMT": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "GMT+0": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "GMT-0": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "GMT0": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Greenwich": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "HST": [
+      "Thursday, January 15, 2026 at 2:00:00 AM HST",
+      "Saturday, March 28, 2026 at 3:30:00 PM HST",
+      "Tuesday, July 14, 2026 at 2:05:09 PM HST",
+      "Tuesday, December 29, 2026 at 7:17:20 AM HST"
+    ],
+    "Hongkong": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Iceland": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT",
+      "Sunday, March 29, 2026 at 1:30:00 AM GMT",
+      "Wednesday, July 15, 2026 at 12:05:09 AM GMT",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT"
+    ],
+    "Indian/Antananarivo": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Indian/Chagos": [
+      "Thursday, January 15, 2026 at 6:00:00 PM GMT+6",
+      "Sunday, March 29, 2026 at 7:30:00 AM GMT+6",
+      "Wednesday, July 15, 2026 at 6:05:09 AM GMT+6",
+      "Tuesday, December 29, 2026 at 11:17:20 PM GMT+6"
+    ],
+    "Indian/Christmas": [
+      "Thursday, January 15, 2026 at 7:00:00 PM GMT+7",
+      "Sunday, March 29, 2026 at 8:30:00 AM GMT+7",
+      "Wednesday, July 15, 2026 at 7:05:09 AM GMT+7",
+      "Wednesday, December 30, 2026 at 12:17:20 AM GMT+7"
+    ],
+    "Indian/Cocos": [
+      "Thursday, January 15, 2026 at 6:30:00 PM GMT+6:30",
+      "Sunday, March 29, 2026 at 8:00:00 AM GMT+6:30",
+      "Wednesday, July 15, 2026 at 6:35:09 AM GMT+6:30",
+      "Tuesday, December 29, 2026 at 11:47:20 PM GMT+6:30"
+    ],
+    "Indian/Comoro": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Indian/Kerguelen": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Indian/Mahe": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Indian/Maldives": [
+      "Thursday, January 15, 2026 at 5:00:00 PM GMT+5",
+      "Sunday, March 29, 2026 at 6:30:00 AM GMT+5",
+      "Wednesday, July 15, 2026 at 5:05:09 AM GMT+5",
+      "Tuesday, December 29, 2026 at 10:17:20 PM GMT+5"
+    ],
+    "Indian/Mauritius": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Indian/Mayotte": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "Indian/Reunion": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "Iran": [
+      "Thursday, January 15, 2026 at 3:30:00 PM GMT+3:30",
+      "Sunday, March 29, 2026 at 5:00:00 AM GMT+3:30",
+      "Wednesday, July 15, 2026 at 3:35:09 AM GMT+3:30",
+      "Tuesday, December 29, 2026 at 8:47:20 PM GMT+3:30"
+    ],
+    "Israel": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "Jamaica": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 8:30:00 PM EST",
+      "Tuesday, July 14, 2026 at 7:05:09 PM EST",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "Japan": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Kwajalein": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Libya": [
+      "Thursday, January 15, 2026 at 2:00:00 PM GMT+2",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 7:17:20 PM GMT+2"
+    ],
+    "MET": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "MST": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 6:30:00 PM MST",
+      "Tuesday, July 14, 2026 at 5:05:09 PM MST",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "MST7MDT": [
+      "Thursday, January 15, 2026 at 5:00:00 AM GMT-7",
+      "Saturday, March 28, 2026 at 7:30:00 PM GMT-6",
+      "Tuesday, July 14, 2026 at 6:05:09 PM GMT-6",
+      "Tuesday, December 29, 2026 at 10:17:20 AM GMT-7"
+    ],
+    "Mexico/BajaNorte": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 9:17:20 AM PST"
+    ],
+    "Mexico/General": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 7:30:00 PM CST",
+      "Tuesday, July 14, 2026 at 6:05:09 PM CST",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "NZ": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "NZ-CHAT": [
+      "Friday, January 16, 2026 at 1:45:00 AM GMT+13:45",
+      "Sunday, March 29, 2026 at 3:15:00 PM GMT+13:45",
+      "Wednesday, July 15, 2026 at 12:50:09 PM GMT+12:45",
+      "Wednesday, December 30, 2026 at 7:02:20 AM GMT+13:45"
+    ],
+    "Navajo": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "PRC": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "PST8PDT": [
+      "Thursday, January 15, 2026 at 4:00:00 AM GMT-8",
+      "Saturday, March 28, 2026 at 6:30:00 PM GMT-7",
+      "Tuesday, July 14, 2026 at 5:05:09 PM GMT-7",
+      "Tuesday, December 29, 2026 at 9:17:20 AM GMT-8"
+    ],
+    "Pacific/Apia": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 1:05:09 PM GMT+13",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Pacific/Auckland": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Pacific/Bougainville": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Pacific/Chatham": [
+      "Friday, January 16, 2026 at 1:45:00 AM GMT+13:45",
+      "Sunday, March 29, 2026 at 3:15:00 PM GMT+13:45",
+      "Wednesday, July 15, 2026 at 12:50:09 PM GMT+12:45",
+      "Wednesday, December 30, 2026 at 7:02:20 AM GMT+13:45"
+    ],
+    "Pacific/Easter": [
+      "Thursday, January 15, 2026 at 7:00:00 AM GMT-5",
+      "Saturday, March 28, 2026 at 8:30:00 PM GMT-5",
+      "Tuesday, July 14, 2026 at 6:05:09 PM GMT-6",
+      "Tuesday, December 29, 2026 at 12:17:20 PM GMT-5"
+    ],
+    "Pacific/Efate": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Pacific/Enderbury": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 1:05:09 PM GMT+13",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Pacific/Fakaofo": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 1:05:09 PM GMT+13",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Pacific/Fiji": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Funafuti": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Galapagos": [
+      "Thursday, January 15, 2026 at 6:00:00 AM GMT-6",
+      "Saturday, March 28, 2026 at 7:30:00 PM GMT-6",
+      "Tuesday, July 14, 2026 at 6:05:09 PM GMT-6",
+      "Tuesday, December 29, 2026 at 11:17:20 AM GMT-6"
+    ],
+    "Pacific/Gambier": [
+      "Thursday, January 15, 2026 at 3:00:00 AM GMT-9",
+      "Saturday, March 28, 2026 at 4:30:00 PM GMT-9",
+      "Tuesday, July 14, 2026 at 3:05:09 PM GMT-9",
+      "Tuesday, December 29, 2026 at 8:17:20 AM GMT-9"
+    ],
+    "Pacific/Guadalcanal": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Pacific/Guam": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Pacific/Honolulu": [
+      "Thursday, January 15, 2026 at 2:00:00 AM HST",
+      "Saturday, March 28, 2026 at 3:30:00 PM HST",
+      "Tuesday, July 14, 2026 at 2:05:09 PM HST",
+      "Tuesday, December 29, 2026 at 7:17:20 AM HST"
+    ],
+    "Pacific/Kanton": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 1:05:09 PM GMT+13",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Pacific/Kiritimati": [
+      "Friday, January 16, 2026 at 2:00:00 AM GMT+14",
+      "Sunday, March 29, 2026 at 3:30:00 PM GMT+14",
+      "Wednesday, July 15, 2026 at 2:05:09 PM GMT+14",
+      "Wednesday, December 30, 2026 at 7:17:20 AM GMT+14"
+    ],
+    "Pacific/Kosrae": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Pacific/Kwajalein": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Majuro": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Marquesas": [
+      "Thursday, January 15, 2026 at 2:30:00 AM GMT-9:30",
+      "Saturday, March 28, 2026 at 4:00:00 PM GMT-9:30",
+      "Tuesday, July 14, 2026 at 2:35:09 PM GMT-9:30",
+      "Tuesday, December 29, 2026 at 7:47:20 AM GMT-9:30"
+    ],
+    "Pacific/Midway": [
+      "Thursday, January 15, 2026 at 1:00:00 AM GMT-11",
+      "Saturday, March 28, 2026 at 2:30:00 PM GMT-11",
+      "Tuesday, July 14, 2026 at 1:05:09 PM GMT-11",
+      "Tuesday, December 29, 2026 at 6:17:20 AM GMT-11"
+    ],
+    "Pacific/Nauru": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Niue": [
+      "Thursday, January 15, 2026 at 1:00:00 AM GMT-11",
+      "Saturday, March 28, 2026 at 2:30:00 PM GMT-11",
+      "Tuesday, July 14, 2026 at 1:05:09 PM GMT-11",
+      "Tuesday, December 29, 2026 at 6:17:20 AM GMT-11"
+    ],
+    "Pacific/Norfolk": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Noumea": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Pacific/Pago_Pago": [
+      "Thursday, January 15, 2026 at 1:00:00 AM GMT-11",
+      "Saturday, March 28, 2026 at 2:30:00 PM GMT-11",
+      "Tuesday, July 14, 2026 at 1:05:09 PM GMT-11",
+      "Tuesday, December 29, 2026 at 6:17:20 AM GMT-11"
+    ],
+    "Pacific/Palau": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Pacific/Pitcairn": [
+      "Thursday, January 15, 2026 at 4:00:00 AM GMT-8",
+      "Saturday, March 28, 2026 at 5:30:00 PM GMT-8",
+      "Tuesday, July 14, 2026 at 4:05:09 PM GMT-8",
+      "Tuesday, December 29, 2026 at 9:17:20 AM GMT-8"
+    ],
+    "Pacific/Ponape": [
+      "Thursday, January 15, 2026 at 11:00:00 PM GMT+11",
+      "Sunday, March 29, 2026 at 12:30:00 PM GMT+11",
+      "Wednesday, July 15, 2026 at 11:05:09 AM GMT+11",
+      "Wednesday, December 30, 2026 at 4:17:20 AM GMT+11"
+    ],
+    "Pacific/Port_Moresby": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Pacific/Rarotonga": [
+      "Thursday, January 15, 2026 at 2:00:00 AM GMT-10",
+      "Saturday, March 28, 2026 at 3:30:00 PM GMT-10",
+      "Tuesday, July 14, 2026 at 2:05:09 PM GMT-10",
+      "Tuesday, December 29, 2026 at 7:17:20 AM GMT-10"
+    ],
+    "Pacific/Saipan": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Pacific/Samoa": [
+      "Thursday, January 15, 2026 at 1:00:00 AM GMT-11",
+      "Saturday, March 28, 2026 at 2:30:00 PM GMT-11",
+      "Tuesday, July 14, 2026 at 1:05:09 PM GMT-11",
+      "Tuesday, December 29, 2026 at 6:17:20 AM GMT-11"
+    ],
+    "Pacific/Tahiti": [
+      "Thursday, January 15, 2026 at 2:00:00 AM GMT-10",
+      "Saturday, March 28, 2026 at 3:30:00 PM GMT-10",
+      "Tuesday, July 14, 2026 at 2:05:09 PM GMT-10",
+      "Tuesday, December 29, 2026 at 7:17:20 AM GMT-10"
+    ],
+    "Pacific/Tarawa": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Tongatapu": [
+      "Friday, January 16, 2026 at 1:00:00 AM GMT+13",
+      "Sunday, March 29, 2026 at 2:30:00 PM GMT+13",
+      "Wednesday, July 15, 2026 at 1:05:09 PM GMT+13",
+      "Wednesday, December 30, 2026 at 6:17:20 AM GMT+13"
+    ],
+    "Pacific/Truk": [
+      "Thursday, January 15, 2026 at 10:00:00 PM GMT+10",
+      "Sunday, March 29, 2026 at 11:30:00 AM GMT+10",
+      "Wednesday, July 15, 2026 at 10:05:09 AM GMT+10",
+      "Wednesday, December 30, 2026 at 3:17:20 AM GMT+10"
+    ],
+    "Pacific/Wake": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Pacific/Wallis": [
+      "Friday, January 16, 2026 at 12:00:00 AM GMT+12",
+      "Sunday, March 29, 2026 at 1:30:00 PM GMT+12",
+      "Wednesday, July 15, 2026 at 12:05:09 PM GMT+12",
+      "Wednesday, December 30, 2026 at 5:17:20 AM GMT+12"
+    ],
+    "Poland": [
+      "Thursday, January 15, 2026 at 1:00:00 PM GMT+1",
+      "Sunday, March 29, 2026 at 3:30:00 AM GMT+2",
+      "Wednesday, July 15, 2026 at 2:05:09 AM GMT+2",
+      "Tuesday, December 29, 2026 at 6:17:20 PM GMT+1"
+    ],
+    "Portugal": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "ROC": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "ROK": [
+      "Thursday, January 15, 2026 at 9:00:00 PM GMT+9",
+      "Sunday, March 29, 2026 at 10:30:00 AM GMT+9",
+      "Wednesday, July 15, 2026 at 9:05:09 AM GMT+9",
+      "Wednesday, December 30, 2026 at 2:17:20 AM GMT+9"
+    ],
+    "Singapore": [
+      "Thursday, January 15, 2026 at 8:00:00 PM GMT+8",
+      "Sunday, March 29, 2026 at 9:30:00 AM GMT+8",
+      "Wednesday, July 15, 2026 at 8:05:09 AM GMT+8",
+      "Wednesday, December 30, 2026 at 1:17:20 AM GMT+8"
+    ],
+    "Turkey": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "UCT": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "US/Alaska": [
+      "Thursday, January 15, 2026 at 3:00:00 AM AKST",
+      "Saturday, March 28, 2026 at 5:30:00 PM AKDT",
+      "Tuesday, July 14, 2026 at 4:05:09 PM AKDT",
+      "Tuesday, December 29, 2026 at 8:17:20 AM AKST"
+    ],
+    "US/Aleutian": [
+      "Thursday, January 15, 2026 at 2:00:00 AM HAST",
+      "Saturday, March 28, 2026 at 4:30:00 PM HADT",
+      "Tuesday, July 14, 2026 at 3:05:09 PM HADT",
+      "Tuesday, December 29, 2026 at 7:17:20 AM HAST"
+    ],
+    "US/Arizona": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 6:30:00 PM MST",
+      "Tuesday, July 14, 2026 at 5:05:09 PM MST",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "US/Central": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "US/East-Indiana": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "US/Eastern": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "US/Hawaii": [
+      "Thursday, January 15, 2026 at 2:00:00 AM HST",
+      "Saturday, March 28, 2026 at 3:30:00 PM HST",
+      "Tuesday, July 14, 2026 at 2:05:09 PM HST",
+      "Tuesday, December 29, 2026 at 7:17:20 AM HST"
+    ],
+    "US/Indiana-Starke": [
+      "Thursday, January 15, 2026 at 6:00:00 AM CST",
+      "Saturday, March 28, 2026 at 8:30:00 PM CDT",
+      "Tuesday, July 14, 2026 at 7:05:09 PM CDT",
+      "Tuesday, December 29, 2026 at 11:17:20 AM CST"
+    ],
+    "US/Michigan": [
+      "Thursday, January 15, 2026 at 7:00:00 AM EST",
+      "Saturday, March 28, 2026 at 9:30:00 PM EDT",
+      "Tuesday, July 14, 2026 at 8:05:09 PM EDT",
+      "Tuesday, December 29, 2026 at 12:17:20 PM EST"
+    ],
+    "US/Mountain": [
+      "Thursday, January 15, 2026 at 5:00:00 AM MST",
+      "Saturday, March 28, 2026 at 7:30:00 PM MDT",
+      "Tuesday, July 14, 2026 at 6:05:09 PM MDT",
+      "Tuesday, December 29, 2026 at 10:17:20 AM MST"
+    ],
+    "US/Pacific": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 9:17:20 AM PST"
+    ],
+    "US/Samoa": [
+      "Thursday, January 15, 2026 at 1:00:00 AM GMT-11",
+      "Saturday, March 28, 2026 at 2:30:00 PM GMT-11",
+      "Tuesday, July 14, 2026 at 1:05:09 PM GMT-11",
+      "Tuesday, December 29, 2026 at 6:17:20 AM GMT-11"
+    ],
+    "UTC": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "Universal": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "W-SU": [
+      "Thursday, January 15, 2026 at 3:00:00 PM GMT+3",
+      "Sunday, March 29, 2026 at 4:30:00 AM GMT+3",
+      "Wednesday, July 15, 2026 at 3:05:09 AM GMT+3",
+      "Tuesday, December 29, 2026 at 8:17:20 PM GMT+3"
+    ],
+    "WET": [
+      "Thursday, January 15, 2026 at 12:00:00 PM GMT+0",
+      "Sunday, March 29, 2026 at 2:30:00 AM GMT+1",
+      "Wednesday, July 15, 2026 at 1:05:09 AM GMT+1",
+      "Tuesday, December 29, 2026 at 5:17:20 PM GMT+0"
+    ],
+    "Zulu": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ],
+    "asia/dubai": [
+      "Thursday, January 15, 2026 at 4:00:00 PM GMT+4",
+      "Sunday, March 29, 2026 at 5:30:00 AM GMT+4",
+      "Wednesday, July 15, 2026 at 4:05:09 AM GMT+4",
+      "Tuesday, December 29, 2026 at 9:17:20 PM GMT+4"
+    ],
+    "us/pacific": [
+      "Thursday, January 15, 2026 at 4:00:00 AM PST",
+      "Saturday, March 28, 2026 at 6:30:00 PM PDT",
+      "Tuesday, July 14, 2026 at 5:05:09 PM PDT",
+      "Tuesday, December 29, 2026 at 9:17:20 AM PST"
+    ],
+    "utc": [
+      "Thursday, January 15, 2026 at 12:00:00 PM UTC",
+      "Sunday, March 29, 2026 at 1:30:00 AM UTC",
+      "Wednesday, July 15, 2026 at 12:05:09 AM UTC",
+      "Tuesday, December 29, 2026 at 5:17:20 PM UTC"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# The scripts run on Linux
+*.sh text eol=lf
+*.f32 binary
+# Recorded answers and the stand-in website are compared with what a Linux server sends
+tests/*/Recorded/*.json text eol=lf
+tests/Server.Tests/Site/** text=auto eol=lf
+*.png binary

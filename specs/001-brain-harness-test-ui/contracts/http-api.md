@@ -1,5 +1,7 @@
 # HTTP Contract: Brain Harness server
 
+> **2026-12-30:** the server is written in C# now. What holds is [server-http.md](../../008-csharp-maui/contracts/server-http.md); this text describes the Node server it replaced, and the files it names are gone.
+
 **Feature**: [spec.md](../spec.md) | **Data model**: [data-model.md](../data-model.md)
 
 Base URL in development: `http://127.0.0.1:3000`. The web client reaches it through the Vite proxy using relative paths (research R6). All bodies are JSON.

@@ -1,5 +1,5 @@
 [Unit]
-Description=Brain Harness MCP server
+Description=Brain Harness server
 After=network.target
 
 [Service]
@@ -8,8 +8,9 @@ WorkingDirectory=/var/www/brain-harness/server
 # Written by the "Deploy server" GitHub workflow (the leading "-" means
 # the service still starts before the first deploy has created it)
 EnvironmentFile=-/var/www/brain-harness/server/.env
-Environment=NODE_ENV=production
-ExecStart=/usr/bin/node src/index.js
+ExecStart=/var/www/brain-harness/server/BrainHarness.Server
+# Listeners on /fft get a goodbye first; that takes 5 seconds at most
+TimeoutStopSec=10
 Restart=on-failure
 RestartSec=3
 

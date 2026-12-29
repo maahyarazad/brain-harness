@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>BrainHarness.Server</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- The website's files and media.config.jsonc are listed below; nothing else here is content -->
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <!-- The Node server's packages may still be on a developer's disk -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**</DefaultItemExcludes>
+    <!-- "dotnet run" from any folder uses this folder's .env, media.config.jsonc and public/ -->
+    <RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
+  </PropertyGroup>
+  <Import Project="../native/fftw/Fftw.targets" />
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <PackageReference Include="NodaTime" />
+    <ProjectReference Include="../audio/BrainHarness.Audio.csproj" />
+    <Content Include="media.config.jsonc;public/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Site/loader.css;Site/loader.html" LogicalName="%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Server.Tests" />
+  </ItemGroup>
+</Project>

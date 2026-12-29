@@ -1,0 +1,37 @@
+<Project>
+  <!--
+    Puts the FFTW library beside each program that analyses sound. Imported by the server, the tests and the app
+    (and by audio/, which only needs the constant and sets FftwFiles to false).
+
+    -p:UseFftw=false builds without FFTW: the C# FFT is used instead, and nothing of FFTW is in the result.
+    Linux gets no file: Ubuntu's package libfftw3-single3 is used there.
+  -->
+  <PropertyGroup>
+    <UseFftw Condition="'$(UseFftw)' == ''">true</UseFftw>
+    <DefineConstants Condition="'$(UseFftw)' == 'true'">$(DefineConstants);USE_FFTW</DefineConstants>
+    <FftwOut>$(MSBuildThisFileDirectory)out/</FftwOut>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UseFftw)' == 'true' and '$(FftwFiles)' != 'false'">
+    <FftwForAndroid Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">true</FftwForAndroid>
+    <FftwForWindows Condition="'$(FftwForAndroid)' != 'true' and ($(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))))">true</FftwForWindows>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(FftwForWindows)' == 'true'">
+    <FftwNeeded Include="$(FftwOut)windows/fftw3f.dll" Command="native/fftw/build.ps1 windows" />
+    <None Include="$(FftwOut)windows/fftw3f.dll" Link="fftw3f.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- RuntimeIdentifiers says which processors the package is for: ARM64, and x64 for the emulator -->
+  <ItemGroup Condition="'$(FftwForAndroid)' == 'true'">
+    <FftwAndroid Include="arm64" Condition="$(RuntimeIdentifiers.Contains('android-arm64')) or '$(RuntimeIdentifier)' == 'android-arm64'" Abi="arm64-v8a" />
+    <FftwAndroid Include="x64" Condition="$(RuntimeIdentifiers.Contains('android-x64')) or '$(RuntimeIdentifier)' == 'android-x64'" Abi="x86_64" />
+    <FftwNeeded Include="@(FftwAndroid->'$(FftwOut)android-%(Identity)/libfftw3f.so')" Command="native/fftw/build.ps1 android-%(FftwAndroid.Identity)" />
+    <AndroidNativeLibrary Include="@(FftwAndroid->'$(FftwOut)android-%(Identity)/libfftw3f.so')" Abi="%(FftwAndroid.Abi)" />
+  </ItemGroup>
+
+  <Target Name="CheckFftw" BeforeTargets="BeforeBuild;AssignTargetPaths">
+    <Error Condition="'@(FftwNeeded)' != '' and !Exists('%(FftwNeeded.FullPath)')"
+           Text="FFTW has not been built for this system yet. Run this once: %(FftwNeeded.Command)   (or build without FFTW: -p:UseFftw=false)" />
+  </Target>
+</Project>

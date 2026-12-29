@@ -1,0 +1,10 @@
+{
+  "size": 512,
+  "hop": 256,
+  "spectra": 172,
+  "bins": 257,
+  "sha256": "86fbf7a128b4ed3c8613c1fbe15da79b169279fa00a3b764a2cc4cf92701fc23",
+  "signal": "paritySignal@1",
+  "signalSha256": "9218ae7a233f297a33bf25830963c4c06533769e7c4c0db98fe31ffa2ae3a9f4",
+  "fftC": "3174985d998574e619785d4f6ccc54bbf9b97e506ab224891fd2c16d8f3396e5"
+}

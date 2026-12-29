@@ -1,7 +1,6 @@
 // Audio-reactive fluid: the "Sync Audio Visual" section's first visualization (specs/006-sync-audio-visual/
 // contracts/audio-fluid-module.md). The fluid simulation from "Simulation and emergence", driven by the
-// microphone: the browser analyses the sound itself (on the fluid's own WebGL 2 context when it can, on the CPU
-// otherwise; contracts/audio-analysis.md) and the fluid reacts to voice only. Its only setting is the palette.
+// microphone: the browser sends the sound to the server's /fft, gets its spectra back, and the fluid reacts to voice only. Its only setting is the palette.
 // Listening starts only from an action, never in create().
 import { openGpu } from "../_shared/gpu/index.js";
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS } from "../../core/palettes.js";

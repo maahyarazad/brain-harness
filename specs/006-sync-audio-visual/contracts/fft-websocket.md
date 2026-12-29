@@ -1,5 +1,7 @@
 # Contract: the `/fft` WebSocket
 
+> **2026-12-30:** the server is written in C# now. What holds is [server-fft.md](../../008-csharp-maui/contracts/server-fft.md); this text describes the Node server it replaced, and the files it names are gone.
+
 **Implements**: spec FR-001 to FR-012 · **Decisions**: research R2, R4–R7 · **Code**: `server/src/routes/fft.js`, `server/src/audio/{config,fftSession,reframer}.js`
 
 > **Changed 2026-12-29.** Every audio setting is now in `server/media.config.js`. The analysis runs at 22,050 Hz with a window of 512 and a hop of 256: 257 values (1,028 bytes) per spectrum, and 1,024-byte client messages. The frequency step (43 Hz) and the rate (86 spectra a second) are the same as at 44,100 / 1024 / 512, so the features keep their meaning; sounds above 11,025 Hz are no longer analysed. Numbers below that differ describe the earlier sizes.

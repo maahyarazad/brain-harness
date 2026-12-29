@@ -1,6 +1,6 @@
 # Loading screen files (served at /boot/)
 
-The server puts the loading screen into every page it sends (`src/site/page.js`): a percentage of the
+The server puts the loading screen into every page it sends (`server/Site/PageBuilder.cs`): a percentage of the
 first screen's assets loaded, shown from the first byte until the app is ready.
 
 - `index.js`: the entry; starts the loader with the asset list the page carries (`window.__BOOT_ASSETS__`).
