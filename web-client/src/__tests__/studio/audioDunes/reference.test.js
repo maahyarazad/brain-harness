@@ -1,11 +1,11 @@
 // The CPU reference for passes 1–3 (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §12; task T130).
 import { describe, expect, test } from "vitest";
 import * as C from "../../../studio/visualizations/audioDunes/config.js";
-import { createCamera, createView, CALM_DRIVE } from "../../../studio/visualizations/audioDunes/camera.js";
+import { createCamera, createView } from "../../../studio/visualizations/audioDunes/camera.js";
 import { columnRows, horizon, surfaceStep, surfaceStepLinear, encodeRow, decodeRow } from "../../../studio/visualizations/audioDunes/reference.js";
 import { createRng } from "../../../studio/core/rng.js";
 
-/** Frames from a camera flown to random places, with random swells. */
+/** Frames from a camera flown to random places. */
 function frames(count, seed, view) {
   const rng = createRng(seed);
   const cam = createCamera(C, seed);
@@ -13,10 +13,8 @@ function frames(count, seed, view) {
   for (let i = 0; i < count; i++) {
     cam.z += rng() * 500;
     cam.x += (rng() - 0.5) * 200;
-    cam.t += rng() * 100;
-    for (let s = 0; s < 30; s++) cam.advance({ ...CALM_DRIVE, speed: 4, swell: 1 + 0.25 * rng() });
-    const swell = 1 + 0.25 * rng();
-    out.push(cam.frameValues(view, { ...CALM_DRIVE, swell }));
+    for (let s = 0; s < 30; s++) cam.advance();
+    out.push(cam.frameValues(view));
   }
   return out;
 }
@@ -33,7 +31,7 @@ describe("columnRows", () => {
       const z = C.stepDepth(k);
       const xc = (((c + 0.5) * C.CELL - view.cx) * z) / view.focal;
       let h = 0;
-      for (let i = 0; i < 4; i++) h += C.W_AMP[i] * frame.uAudio[2] * Math.sin(frame.uPhase[i] + C.W_KX[i] * xc + C.W_KZ[i] * z);
+      for (let i = 0; i < 4; i++) h += C.W_AMP[i] * Math.sin(frame.uPhase[i] + C.W_KX[i] * xc + C.W_KZ[i] * z);
       expect(rows[k]).toBeCloseTo(view.horizon - ((h - frame.uCam[1]) * view.focal) / z, 9);
     }
     // far steps crowd toward the horizon row

@@ -18,11 +18,13 @@ const STOPS = {
   "vibrant-luxury": ["#240046", "#5A189A", "#9D4EDD", "#FF6D00", "#FFBA08"],
   "fresh-organic": ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#BC4749"],
   "digital-future": ["#00F0FF", "#00D084", "#7B2CFF", "#FF2E63", "#171738"],
-  // The audio-reactive dunes' own palette (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §2, §5): the
-  // blueprint's dusk, from night navy through deep violet and dusk purple to rose and pale sand. The dunes sample
-  // it at fixed positions (sky 0.05 → 0.55, haze 0.45, shadow 0.15, lit sand 0.70, dust 0.95). Offered by the
-  // dunes only (DUSK_OPTION), so no other module's list changes.
-  dusk: ["#0A0F24", "#1C1F45", "#33356A", "#4E4F86", "#6F6A9E", "#B07C9C", "#F2CBB0"],
+  // The audio-reactive dunes' own palettes (specs/007-kaleidoscope-random, FR-014), always dark. The dunes sample them
+  // at fixed positions: sky 0.05 → 0.55, haze 0.45, shadow 0.15 and lit sand 0.70 are all near black to deep slate;
+  // only the last stop, which the dust uses (0.95), is lighter. Offered by the dunes only (DARK_DUNE_OPTIONS).
+  dusk: ["#05070F", "#0A0D1C", "#12162B", "#1B2038", "#262A42", "#3A3A4C", "#B9A48C"],
+  midnight: ["#03050C", "#060B1A", "#0B142A", "#11203B", "#18304F", "#264058", "#9DB2C4"],
+  charcoal: ["#060606", "#0C0C0D", "#141415", "#1E1E20", "#2A2A2C", "#3A3A3C", "#B4B2AE"],
+  umber: ["#080504", "#120B08", "#1E130D", "#2C1D14", "#3B281C", "#4D3728", "#C2A283"],
   // The kaleidoscope's own palette (specs/007-kaleidoscope-random): near-black maroon, dusty purple, deep red, burnt orange
   // and cream, taken from the sample video. Its shader picks colours by position. Offered by the kaleidoscope only.
   ember: ["#1b0209", "#2a040d", "#451019", "#54213a", "#5d1c2b", "#8a1a18", "#a8241a", "#b9381a", "#c4501f", "#d9713a", "#efe0c4"],
@@ -94,8 +96,13 @@ export const VIVID_PALETTE_OPTIONS = [
 ];
 export const VIVID_PALETTES = new Set(VIVID_PALETTE_OPTIONS.map((o) => o.value));
 
-/** The dunes' palette, offered first by the audio-reactive dunes only (not in PALETTE_OPTIONS or VIVID_PALETTE_OPTIONS). */
-export const DUSK_OPTION = { value: "dusk", label: "Dusk" };
+/** The dunes' dark palettes, offered by the audio-reactive dunes only (not in PALETTE_OPTIONS or VIVID_PALETTE_OPTIONS). */
+export const DARK_DUNE_OPTIONS = [
+  { value: "dusk", label: "Dusk" },
+  { value: "midnight", label: "Midnight" },
+  { value: "charcoal", label: "Charcoal" },
+  { value: "umber", label: "Umber" },
+];
 
 /** The kaleidoscope's palette, offered first by Kaleidoscope custom only. */
 export const EMBER_OPTION = { value: "ember", label: "Ember (original)" };

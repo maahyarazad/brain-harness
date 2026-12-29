@@ -4,6 +4,16 @@
 
 Added on 2026-12-12. The blueprint describes a page background that is scroll-driven and sits over CSS layers. This module keeps the blueprint's passes, numbers and checks, and adapts them to the studio's module rules (research R26). The voice drives it, through the same microphone pipeline and voice detector as the audio-reactive fluid.
 
+> **Changed 2026-12-29** (`specs/007-kaleidoscope-random`, Stories 4 and 5). This note overrides the sections below where they differ:
+>
+> - **Drive (§9)**: `{ lift, burst, sparkle, bands, voiced }`. `speed`, `swell` and `tint` are gone. `lift` is 0.05 → 1 from `max(mid, 0.7 · bass)`.
+> - **Camera (§8, §10)**: `camera.advance(dt)` takes no drive. It moves `LANDSCAPE_SPEED` (0.6 units/s) along +z at the constant `CAMERA_HEIGHT` (3.4), above the highest possible sand (2.39).
+> - **Constants (§4)**: `W_SPEED`, `FOLLOW_*`, `CALM_SPEED`, `MAX_SPEED`, `SPEED_EASE_S` and `TINT_SHIFT` are gone. The waves do not drift.
+> - **Frame block (§5)**: `uAudio.z` and `uAudio.w` are unused (0). `palette(t)` samples at `t`, unshifted.
+> - **Palettes (§2, §5)**: the knob offers `DARK_DUNE_OPTIONS` only: `dusk` (default, darkened), `midnight`, `charcoal`, `umber`. Up to `PAL_LIT`, their luma stays at or under 70 of 255 with the sheen; only the dust is lighter.
+> - **Texts (§1, §2)**: see `catalog.js` and `index.js`.
+> - **Tests**: a loud and a silent run draw the same terrain bytes; no sky or sand pixel is over a luma of 70 in any palette.
+
 ## 1. Catalog
 
 ```js

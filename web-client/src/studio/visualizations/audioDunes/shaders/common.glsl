@@ -13,26 +13,25 @@ layout(std140) uniform Frame {
   vec4 uDelta;   // camera travel dX and dZ this step, SURF width, SURF height
   vec4 uCanvas;  // drawing-buffer width and height
   uvec4 uInts;   // step counter, seed
-  vec4 uAudio;   // burst (0–1), sparkle (0–1), swell (1–1.25), tint (0–1)
+  vec4 uAudio;   // burst (0–1), sparkle (0–1), unused, unused
 };
 
 uniform sampler2D uPalette;   // the chosen palette, 256 × 1, linear
 
-/** The palette at t, shifted by the tint (how bright the voice is) and clamped to [0, 1]. */
+/** The palette at t, clamped to [0, 1]. Sound never changes the colours. */
 vec3 palette(float t) {
-  float u = clamp(t + (uAudio.w - 0.5) * TINT_SHIFT, 0.0, 1.0);
+  float u = clamp(t, 0.0, 1.0);
   return texture(uPalette, vec2((0.5 + u * 255.0) / 256.0, 0.5)).rgb;   // texel centres: u = 0 and 1 hit the ends
 }
 
 /**
  * The terrain at the camera-relative point p = (x, z): height, dh/dx and dh/dz, from one vec4 sin and one vec4 cos
- * (four waves at once; BP §4). The amplitudes swell with low voices.
+ * (four waves at once; BP §4). Sound never changes it.
  */
 vec3 terrain(vec2 p) {
   vec4 a = uPhase + W_KX * p.x + W_KZ * p.y;
-  vec4 amp = W_AMP * uAudio.z;
   vec4 c = cos(a);
-  return vec3(dot(amp, sin(a)), dot(amp * W_KX, c), dot(amp * W_KZ, c));
+  return vec3(dot(W_AMP, sin(a)), dot(W_AMP * W_KX, c), dot(W_AMP * W_KZ, c));
 }
 
 /** Soft diffuse light from the slopes, and a crest sheen with exponent SHEEN_POWER (BP §4). */

@@ -8,20 +8,19 @@ import * as C from "./config.js";
  * S(c, k) for one screen column: the row (px from the top) where depth step k of column c lands,
  * horizonRow − (height(x_c, z_k) − cameraY)·f / z_k, with the column's centre at (c + 0.5)·CELL px.
  * @param {object} config the dunes' constants (config.js)
- * @param {object} frame the Frame values (camera.frameValues): uPhase, uView, uCam, uAudio
+ * @param {object} frame the Frame values (camera.frameValues): uPhase, uView, uCam
  * @param {number} c the column
  */
 export function columnRows(config, frame, c) {
   const [, , f, horizonRow] = frame.uView;
   const [cx, camY] = frame.uCam;
-  const swell = frame.uAudio[2];
   const x = (c + 0.5) * config.CELL;
   const out = new Float64Array(config.STEPS);
   for (let k = 0; k < config.STEPS; k++) {
     const z = config.stepDepth(k);
     const xc = ((x - cx) * z) / f;
     let h = 0;
-    for (let i = 0; i < 4; i++) h += config.W_AMP[i] * swell * Math.sin(frame.uPhase[i] + config.W_KX[i] * xc + config.W_KZ[i] * z);
+    for (let i = 0; i < 4; i++) h += config.W_AMP[i] * Math.sin(frame.uPhase[i] + config.W_KX[i] * xc + config.W_KZ[i] * z);
     out[k] = horizonRow - ((h - camY) * f) / z;
   }
   return out;

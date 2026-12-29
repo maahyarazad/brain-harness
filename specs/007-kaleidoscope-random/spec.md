@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Built, awaiting the user's judgement of the likeness (SC-001)
+**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005)
 
 **Input**: "I've added a file on the root named kaleidoscope_sample.mp4. Add a new section to Sync Audio Visual and name it Kaleidoscope: one default version like the video, and another version where the user can change the parameters. Also add another section named Random: it switches randomly between the available visuals every 3–5 minutes, and the user cannot change the preset in this mode; the default settings are chosen for each visual."
 
@@ -16,6 +16,8 @@
 - Q: What does the voice do? → A: It changes the kaleidoscope slightly.
 - Q: What does Random choose from? → A: The fluid, the dunes and the Kaleidoscope.
 - Q: What is a "section"? → A: A card inside Sync Audio Visual.
+
+- Q (added by the user after the build): How should the audio-reactive dunes behave? → A: "The dunes itself should not bounce. Dunes are the background landscape and the particles are reactive to the sound, and the landscape move is steady. Remove the flashy colors; the dune colors should be always dark."
 
 ## User Scenarios & Testing
 
@@ -54,6 +56,30 @@ A visitor opens Random and leaves it running. Every 3 to 5 minutes the visualiza
 2. **Given** the microphone is on, or the picture is full screen or being recorded, **When** the visualization changes, **Then** that carries on.
 3. **Given** Random is open, **Then** no settings or presets are offered, and each visualization runs with its own defaults.
 
+### User Story 4 - A steady landscape with dust that reacts (Priority: P1)
+
+A visitor opens Audio-reactive dunes. The landscape glides past at one steady speed, like a background. Only the dust reacts when they speak. This replaces the flight and swell rules of `specs/006-sync-audio-visual` (Story 8, FR-042).
+
+**Independent Test**: Run the dunes twice from the same seed, once silent and once with a loud voice. The terrain is pixel for pixel the same at every step; the dust is not.
+
+**Acceptance Scenarios**:
+
+1. **Given** any sound or none, **Then** the landscape's speed, height, shape and the camera's height never change, and the view does not bob over the dunes.
+2. **Given** the microphone is on, **When** the visitor speaks, **Then** dust rises with low and middle sounds, each syllable kicks up a puff, and bright sounds make glints sparkle.
+3. **Given** the visitor stops, **Then** the dust settles.
+
+### User Story 5 - Always dark dunes (Priority: P2)
+
+The sand and the sky are always dark, whatever palette is chosen, and the voice does not change their colours.
+
+**Independent Test**: Draw the dunes with each palette offered, silent and loud, and measure the brightness of the sky and the terrain.
+
+**Acceptance Scenarios**:
+
+1. **Given** any palette on offer, **Then** no sky or terrain pixel is brighter than 70 of 255 (luma), and no vivid palette is offered.
+2. **Given** a voice of any brightness, **Then** the colours do not shift.
+3. **Given** an old link or saved item with a palette that is no longer offered, **Then** it opens with the default palette and the studio's usual notice.
+
 ### Edge Cases
 
 - Paused, or in a hidden tab: the time does not count towards the change.
@@ -74,8 +100,15 @@ A visitor opens Random and leaves it running. Every 3 to 5 minutes the visualiza
 - **FR-009**: Random MUST choose from the fluid, the dunes and the Kaleidoscope. A test MUST fail when the section gains a visualization that Random does not know.
 - **FR-010**: One microphone session, full screen and recording MUST survive a change.
 
+- **FR-011**: The dunes' landscape MUST move at one constant speed. Sound MUST NOT change its speed, height, shape or colour.
+- **FR-012**: The camera MUST keep one height, above the highest possible sand, and the dunes' shape MUST NOT drift.
+- **FR-013**: Only the dust MUST react to the voice: lift (low and middle sounds), a puff per syllable, sparkle (bright sounds) and the left-to-right spectrum.
+- **FR-014**: The sky and the terrain MUST stay at or under a luma of 70 of 255 with every palette offered. The dunes MUST offer dark palettes only, with "Dusk" still the default.
+
 ## Success Criteria
 
 - **SC-001**: The user accepts the side-by-side pictures as similar to the video.
 - **SC-002**: Both kaleidoscopes run at 60 fps in the page on an integrated graphics chip.
 - **SC-003**: The unit, GPU and catalog-wide contract tests pass.
+- **SC-004**: With the same seed, the terrain pass gives identical bytes for a silent run and a loud run at every step compared.
+- **SC-005**: The user accepts the dunes as steady and dark.

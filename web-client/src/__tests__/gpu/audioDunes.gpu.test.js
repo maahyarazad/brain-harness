@@ -11,6 +11,7 @@ import { columnRows, horizon, surfaceStep } from "../../studio/visualizations/au
 import { createAudioController } from "../../studio/audio/audioController.js";
 import { openGpu } from "../../studio/visualizations/_shared/gpu/index.js";
 import { createModuleContext } from "../../studio/core/moduleContext.js";
+import { DARK_DUNE_OPTIONS } from "../../studio/core/palettes.js";
 import { configFor, makeCanvas, runGpu } from "./gpuHarness.js";
 
 const W = 320;
@@ -222,9 +223,8 @@ describe("the voice", () => {
     t.run(54, () => [loud()]);
     t.run(120); // 2 s of silence
     const after = layerAlpha(t.dbg);
-    // "Calm" for the second comparison is the same scene under a calm drive: the voice sped the flight up, and how
-    // much dust shows depends on the dunes in view, the camera's height over them and where the grains and motes
-    // happen to be. So a second instance that stayed calm for as long is given this one's camera, motes and
+    // "Calm" for the second comparison is the same scene under a calm drive: how much dust shows depends on the
+    // dunes in view and where the grains and motes happen to be. So a second instance that stayed calm for as long is given this one's camera, motes and
     // particles, and drawn: the two pictures differ only by what the voice still does 2 s after it stopped. The
     // same comparison at the onset shows that it does see the voice.
     const ref = start({ stub: true });
@@ -239,6 +239,46 @@ describe("the voice", () => {
     expect(onset / calm).toBeGreaterThan(2);
     expect(onset / calmAtOnset).toBeGreaterThan(2);
     expect(Math.abs(after / calmHere - 1)).toBeLessThanOrEqual(0.2);
+  });
+});
+
+describe("the landscape is a dark, steady background (specs/007 FR-011 to FR-014)", () => {
+  test("9. a loud run and a silent run draw the same terrain, byte for byte, while the dust differs", LONG, () => {
+    const a = start({ stub: true });
+    const b = start({ stub: true });
+    let done = 0;
+    for (const until of [1, 30, 120, 300]) {
+      a.run(until - done, (i) => [loud({ voiceOnset: (done + i) % 30 === 0 })]);
+      b.run(until - done);
+      done = until;
+      const diff = (x, y) => x.reduce((n, v, i) => n + (v !== y[i] ? 1 : 0), 0);
+      expect(diff(a.dbg.renderer.readColumns(), b.dbg.renderer.readColumns()), `columns at step ${until}`).toBe(0);
+      expect(diff(a.dbg.renderer.readSurface().data, b.dbg.renderer.readSurface().data), `surface at step ${until}`).toBe(0);
+      if (until === 120) {
+        const ratio = layerAlpha(a.dbg) / layerAlpha(b.dbg);
+        notes.push(`dust, loud over silent: ×${ratio.toFixed(2)}`);
+        expect(ratio).toBeGreaterThan(1.5);
+      }
+    }
+  });
+
+  test("10. with every palette offered, silent and loud, no sky or sand is brighter than a luma of 70", LONG, () => {
+    const luma = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    expect(dunes.knobs[0].options).toEqual(DARK_DUNE_OPTIONS);
+    for (const { value } of dunes.knobs[0].options) {
+      const t = start({ stub: true, values: { palette: value } });
+      let brightest = 0;
+      for (const frames of [() => [], (i) => [loud({ voiceOnset: i % 20 === 0 })]]) {
+        t.run(40, frames);
+        const { data } = t.dbg.renderer.readSurface();
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3]) brightest = Math.max(brightest, luma(data, i));
+      }
+      const lut = t.handle.ctx.palette(value);
+      for (let i = Math.floor(255 * C.PAL_SKY_TOP); i <= Math.ceil(255 * C.PAL_SKY_HORIZON); i++) brightest = Math.max(brightest, luma(lut, i * 3));
+      notes.push(`${value}: brightest sky or sand ${brightest.toFixed(0)}`);
+      expect(brightest).toBeGreaterThan(5);
+      expect(brightest, value).toBeLessThanOrEqual(70);
+    }
   });
 });
 
@@ -263,9 +303,8 @@ describe("the picture", () => {
     // The top row: the sky at row 0.5, under the vignette (present.frag.glsl), wherever no dust covers it.
     const layer = t.dbg.renderer.readLayer().data;
     const lut = t.handle.ctx.palette("dusk");
-    const tint = t.dbg.drive.tint;
     const pal = (u) => {
-      const v = Math.min(1, Math.max(0, u + (tint - 0.5) * C.TINT_SHIFT)) * 255;
+      const v = Math.min(1, Math.max(0, u)) * 255;
       const i0 = Math.floor(v);
       const i1 = Math.min(255, i0 + 1);
       const f = v - i0;
