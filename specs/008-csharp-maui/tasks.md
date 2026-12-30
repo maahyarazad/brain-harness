@@ -12,7 +12,7 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request.
 
-**Status**: Phases 1 to 7 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4). **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
+**Status**: Phases 1 to 8 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5). The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -233,12 +233,12 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Independent test**: both packages start on devices without developer tools.
 
-- [ ] T094 [P] [US5] Write `app/licences.txt`: the texts for everything that is really in the two packages. Take the list from `dotnet list app/Maui package --include-transitive`, from the unpacked packages and from `web-client/package.json`. FFTW's GPL text and the address of its source come first.
-- [ ] T095 [P] [US5] Add `LICENCES` to `WEB/studio/core/wording.js` (`null`) and `WEB/app/wording.js`, and `WEB/studio/components/Licences.jsx`: a small link at the bottom of the studio that opens the text in a dialog, only in the app. Test in `WTESTS/app/licences.test.jsx`, and that the website shows nothing.
-- [ ] T096 [US5] Write `app/pack.ps1` as in `build-and-packages.md` § Packages. For Android the passwords go to the build as `env:ANDROID_KEYSTORE_PASSWORD`, never as text. It ends with `app/checks/package.mjs`, or for Windows a start from the unpacked zip in another folder.
-- [ ] T097 [P] [US5] Write `docs/app.md`: building and starting both apps, the check mode, making the key with `keytool` and where to keep it, `pack.ps1`, installing on Windows (the "unknown publisher" warning) and on a phone, updates and version numbers, and the decision about FFTW's licence with both ways out (research R4).
-- [ ] T098 [US5] Write `.github/workflows/app.yml` as in § App workflow. Uploading depends on the repository variable `PUBLISH_PACKAGES`. If GitHub's Windows machine cannot show the app's window, keep building and testing there, and say in the workflow that the check runs only on a computer.
-- [ ] T099 [US5] Build both packages with `-p:UseFftw=false` through `app/pack.ps1`, start them, and check that nothing of FFTW is inside. The numbers themselves were compared in T018 and T077.
+- [X] T094 [P] [US5] Write `app/licences.txt`: the texts for everything that is really in the two packages. Take the list from `dotnet list app/Maui package --include-transitive`, from the unpacked packages and from `web-client/package.json`. FFTW's GPL text and the address of its source come first.
+- [X] T095 [P] [US5] Add `LICENCES` to `WEB/studio/core/wording.js` (`null`) and `WEB/app/wording.js`, and `WEB/studio/components/Licences.jsx`: a small link at the bottom of the studio that opens the text in a dialog, only in the app. Test in `WTESTS/app/licences.test.jsx`, and that the website shows nothing.
+- [X] T096 [US5] Write `app/pack.ps1` as in `build-and-packages.md` § Packages. For Android the passwords go to the build as `env:ANDROID_KEYSTORE_PASSWORD`, never as text. It ends with `app/checks/package.mjs`, or for Windows a start from the unpacked zip in another folder.
+- [X] T097 [P] [US5] Write `docs/app.md`: building and starting both apps, the check mode, making the key with `keytool` and where to keep it, `pack.ps1`, installing on Windows (the "unknown publisher" warning) and on a phone, updates and version numbers, and the decision about FFTW's licence with both ways out (research R4).
+- [X] T098 [US5] Write `.github/workflows/app.yml` as in § App workflow. Uploading depends on the repository variable `PUBLISH_PACKAGES`. If GitHub's Windows machine cannot show the app's window, keep building and testing there, and say in the workflow that the check runs only on a computer.
+- [X] T099 [US5] Build both packages with `-p:UseFftw=false` through `app/pack.ps1`, start them, and check that nothing of FFTW is inside. The numbers themselves were compared in T018 and T077.
 - [ ] T100 [US5] **(user)** Make the signing key after `docs/app.md`, build both packages, install them on another Windows computer and on the phone, and update the phone's app once: `specs/008-csharp-maui/quickstart.md` § Story 5 (SC-008).
 - [ ] T101 [US5] **(user)** Decide about FFTW's licence (research R4 in `specs/008-csharp-maui/research.md`): only own devices, the app's source under the GPL, a paid licence, or the build without FFTW. Until then `PUBLISH_PACKAGES` stays unset.
 
@@ -287,4 +287,4 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 2. **Story 2** gives the first app. It includes Phase 4, which all later stories use.
 3. **Story 3** adds what Android does differently: the microphone, saving, Back and the screen.
 4. **Stories 4 and 5** complete the apps. Story 5 may also come before Story 4, for a package without the video progress.
-5. After every phase: run its tests, tell the user what was checked and what only they can check, and commit only when they say so.
+5. After every phase: run its tests, tell the user what was checked and what only they can check, and commit. Pushing, installing and deploying need their word.

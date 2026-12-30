@@ -57,7 +57,7 @@ By hand, with the network off:
 native/fftw/build.ps1 android-arm64                once; android-x64 for the emulator
 dotnet build app/Maui -f net11.0-android -t:Run    on the connected phone or emulator
 node app/checks/android.mjs                        the same check in the emulator, which it starts when none runs
-node app/checks/package.mjs                        reads the Release package: permissions, FFTW, no key, no check mode
+node app/checks/package.mjs --test-key             reads the Release package: permissions, FFTW, no key, no check mode
 ```
 
 By hand, on the phone in flight mode:
@@ -90,8 +90,10 @@ On both systems, by hand:
 
 ```text
 app/pack.ps1 windows
-app/pack.ps1 android                               needs the signing key (docs/app.md)
+app/pack.ps1 android                               needs the signing key (docs/app.md); -TestKey makes one only for tests
 ```
+
+The packages are in `app/packages/`, already checked.
 
 1. Unpack the zip on another Windows computer without .NET. Start the program.
 2. Copy the APK to the phone, install, save a visualization. Install a second build with a higher version: the saved visualization is still there.

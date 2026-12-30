@@ -16,6 +16,7 @@ const TEXTS = {
     "WebSocket /fft (PCM)",
   CONNECTION_NOTE:
     "Audio sent to this site's server for analysis, and the spectra that came back.",
+  LICENCES: null, // only the apps show licences
   GESTURE_TEXT:
     "The browser is waiting for a click to start listening.",
   SAVED_NOT_HERE:

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { appPage, CONTENT_POLICY, expectedFiles, withAppHead } from "../../../build/appBuild.js";
+import { appLicences, appPage, CONTENT_POLICY, expectedFiles, withAppHead } from "../../../build/appBuild.js";
 import { checkAppBuild, checkText, FORBIDDEN } from "../../../build/checkAppBuild.js";
 
 describe("the page", () => {
@@ -37,6 +37,16 @@ test("the catalog and the fonts that must be there", () => {
   expect(fonts).toBeGreaterThan(0);
 });
 
+test("the licences: FFTW's are left out for an app without FFTW", () => {
+  const text = readFileSync("../app/licences.txt", "utf8").replaceAll("\r\n", "\n");
+  const titles = (t) => [...t.matchAll(/^={100}\n(.+)\n={100}$/gm)].map((m) => m[1]);
+  expect(appLicences(text, true)).toBe(text);
+  const without = appLicences(text.replaceAll("\n", "\r\n"), false);
+  expect(without).not.toMatch(/fftw/i);
+  expect(titles(without)).toEqual(titles(text).slice(1));
+  expect(() => appLicences("nothing", false)).toThrow(/FFTW/);
+});
+
 describe("the check", () => {
   let folder;
   const expected = { ids: ["julia"], fonts: 1 };
@@ -47,6 +57,7 @@ describe("the check", () => {
   beforeEach(() => {
     folder = mkdtempSync(path.join(tmpdir(), "app-build-"));
     write("index.html", "<title>x</title>");
+    write("licences.txt", "Everybody may, see https://example.com. It runs in the browser.");
     write("assets/a.js", 'const a = "https://visualization-playground.space"; const ns = "http://www.w3.org/2000/svg"; const t = "the table is a tablet";');
     write("assets/a.woff2");
     write("thumbs/julia.webp");
@@ -70,10 +81,12 @@ describe("the check", () => {
     write("assets/capture.worklet-12345678.js");
     rmSync(path.join(folder, "thumbs/julia.webp"));
     rmSync(path.join(folder, "assets/a.woff2"));
+    rmSync(path.join(folder, "licences.txt"));
     expect(checkAppBuild(folder, expected).sort()).toEqual([
       "1 fonts were expected, 0 are there",
       "assets/capture.worklet-12345678.js belongs to the website",
       "boot-assets.json belongs to the website",
+      "licences.txt is missing",
       "og/studio.html belongs to the website",
       "thumbs/julia.webp is missing",
     ]);

@@ -49,6 +49,7 @@ dotnet test --project tests/Server.Tests                one project
 4. Tools are looked for in the usual places and in `ANDROID_HOME`, `ANDROID_NDK_HOME`. A missing tool gives a message that names it. No path of a particular computer is written into the script.
 5. `native/fftw/Fftw.targets`, imported by the server, the tests and the app, puts the right file beside the program. When it is missing, the build stops with the command to run. On Linux nothing is copied: Ubuntu's `libfftw3-single3` is used.
 6. `-p:UseFftw=false` leaves out the file and the two FFTW classes.
+7. `native/fftw/short-paths.cmake` takes the source folder out of FFTW's error texts, because it may contain the name of the person who built it. The script refuses a library that still contains it.
 
 ## Server deploy (`.github/workflows/deploy-server.yml`)
 
@@ -96,15 +97,16 @@ Debug builds add the emulator's `android-x64` and the **check mode** (research R
 
 ## Packages
 
-1. `app/pack.ps1 windows` → `app/packages/VisualizationPlayground-<version>-windows-x64.zip`. `app/pack.ps1 android` → `app/packages/VisualizationPlayground-<version>.apk`. The folder is ignored by git.
-2. The script builds what is missing: FFTW, `dist-app`, then `dotnet publish -c Release`. The version comes from `app/Maui/BrainHarness.App.csproj`; Android's version number must grow with every release.
-3. The signing key is made once by the owner with `keytool` and kept outside the repository. The script reads `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`, and never prints them. **Whoever loses the key cannot update the installed app.**
-4. The script checks the APK: signed, permissions as above, FFTW inside with 16 KB alignment, no key-like text (`sk-ant-`).
-5. Both packages contain `app/licences.txt` as `wwwroot/licences.txt`, with the texts for FFTW, .NET, MAUI, NAudio, the Windows App SDK, WebView2, React, d3-delaunay and the fonts. The app shows it under "Licences".
+1. `app/pack.ps1 windows` → `app/packages/VisualizationPlayground-<version>-windows-x64.zip`, with one folder inside. `app/pack.ps1 android` → `app/packages/VisualizationPlayground-<version>.apk`. The folder is ignored by git.
+2. The script builds FFTW if it is missing, then always `dist-app` and `dotnet publish -c Release`, in `bin/pack/<system>/`, apart from other builds and without files for a debugger. The version comes from `app/Maui/BrainHarness.App.csproj`; Android's version number must grow with every release.
+3. The signing key is made once by the owner with `keytool` and kept outside the repository. The script reads `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`, and never prints them. The build gets the password as `env:ANDROID_KEYSTORE_PASSWORD`. **Whoever loses the key cannot update the installed app.** `-TestKey` signs with the computer's key for tests; such a file is named `…-test-key.apk`.
+4. A package gets into `app/packages/` only after its check. Both: FFTW and its licence inside, no key-like text (`sk-ant-`), no check mode, no folder of this computer. The APK (`package.mjs`): signed, permissions as above, 16 KB alignment. The zip (`windowsPackage.mjs`): unpacked into another folder and started with an empty `PATH`; every library that is loaded comes from that folder, Windows or WebView2; a visualization and the licences open.
+5. `node app/licences.mjs` writes `app/licences.txt` from the packages that the apps are really built with, and stops at one it does not know. The studio's build puts the file into both apps, which show it under "Licences". On Windows `pack.ps1` stops when the file no longer fits.
+6. `-WithoutFftw` builds without FFTW, and nothing in the package names it: the studio is built with `VITE_USE_FFTW=false`, which changes five texts and leaves out FFTW's licence. The file's name gets `-without-fftw`. A C# build warns when the studio in `dist-app` was made for the other kind.
 
 ## App workflow (`.github/workflows/app.yml`)
 
 1. Runs for pull requests and pushes that touch `app/**`, `audio/**`, `native/**`, `web-client/**`, `server/media.config.jsonc` or the workflow, and by hand.
-2. Jobs: `windows` on `windows-latest` and `android` on `ubuntu-latest`. Each builds FFTW (kept in a cache), runs `App.Tests` and `Audio.Tests`, builds the web part and the package. `windows` also starts the app and runs `app/checks/windows.mjs`.
+2. Jobs: `windows` on `windows-latest` and `android` on `ubuntu-latest`. Each builds FFTW (kept in a cache), runs `App.Tests` and `Audio.Tests`, builds the web part and the package. `windows` also starts the app and runs `app/checks/windows.mjs`. The workloads have the version of the owner's computer, because the licences name it.
 3. **Uploading is off.** It runs only when the repository variable `PUBLISH_PACKAGES` is `yes`, which the owner sets after deciding about FFTW's licence (FR-027). The repository is public, so an uploaded package is open to anyone signed in to GitHub.
-4. For a signed APK the key comes from the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them the APK is only built and tested.
+4. For a signed APK the key comes from the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them, and always for a pull request, the APK is only built and tested, with a key for tests.

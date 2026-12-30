@@ -70,5 +70,11 @@
   <Target Name="CheckStudio" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('../../web-client/dist-app/index.html')"
            Text="The studio has not been built for the app yet. Run this in web-client/: npm ci, then npm run build:app" />
+    <!-- app/pack.ps1 -WithoutFftw leaves a studio that does not name FFTW -->
+    <PropertyGroup>
+      <StudioWithFftw>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../web-client/dist-app/licences.txt').Contains('https://fftw.org/'))</StudioWithFftw>
+    </PropertyGroup>
+    <Warning Condition="'$(StudioWithFftw)' != '$(UseFftw)'"
+             Text="The studio was built for an app with FFTW: $(StudioWithFftw), but this is one with FFTW: $(UseFftw). Its texts and licences do not fit. Run this in web-client/: npm run build:app" />
   </Target>
 </Project>

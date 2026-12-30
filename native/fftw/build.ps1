@@ -116,7 +116,7 @@ $ninja = Find-BuildTool 'ninja'
 $options = @(
     '-S', $source, '-B', $build, '-G', 'Ninja', "-DCMAKE_MAKE_PROGRAM=$ninja",
     '-DCMAKE_BUILD_TYPE=Release', '-DENABLE_FLOAT=ON', '-DBUILD_TESTS=OFF', '-DBUILD_SHARED_LIBS=ON',
-    '-DCMAKE_POLICY_VERSION_MINIMUM=3.5'
+    '-DCMAKE_POLICY_VERSION_MINIMUM=3.5', "-DCMAKE_PROJECT_INCLUDE=$(Join-Path $PSScriptRoot 'short-paths.cmake')"
 )
 if ($Target -ne 'android-arm64') { $options += '-DENABLE_SSE=ON', '-DENABLE_SSE2=ON' }
 if ($Target -eq 'windows') {
@@ -154,6 +154,8 @@ else {
         throw "$name is not built for 16 KB pages:`n$($segments -join "`n")"
     }
 }
+$text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($result)).Replace('\', '/')
+if ($text.Contains($source.Replace('\', '/'))) { throw "$name contains the name of the folder it was built in." }
 foreach ($function in $functions) {
     if (-not ($exports | Where-Object { $_ -match "\s$function\s*$" })) { throw "$name does not export $function." }
 }

@@ -3,15 +3,18 @@
 import { platform } from "./bridge.js";
 
 const ANDROID = platform() === "android";
+/** An app without FFTW must not name it: its studio is built with VITE_USE_FFTW=false (app/pack.ps1 -WithoutFftw). */
+const FFTW = import.meta.env.VITE_USE_FFTW !== "false";
+const SPLITTER = FFTW ? "The FFTW library" : "The app";
+const WITH_FFTW = FFTW ? " with FFTW" : "";
 
-export const SOUND_PATH_RATE = "The FFTW library splits the sound into frequencies 86 times a second, on this device. Nothing is sent or stored.";
-export const SOUND_PATH = "The FFTW library splits the sound into frequencies, on this device. Nothing is sent or stored.";
+export const SOUND_PATH_RATE = `${SPLITTER} splits the sound into frequencies 86 times a second, on this device. Nothing is sent or stored.`;
+export const SOUND_PATH = `${SPLITTER} splits the sound into frequencies, on this device. Nothing is sent or stored.`;
 
-export const FLUID_SUMMARY = "Speak or sing into your microphone: your voice is analysed on this device with FFTW and the fluid moves with it.";
-export const DUNES_SUMMARY =
-  "Speak or sing into your microphone: your voice, analysed on this device with FFTW, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.";
+export const FLUID_SUMMARY = `Speak or sing into your microphone: your voice is analysed on this device${WITH_FFTW} and the fluid moves with it.`;
+export const DUNES_SUMMARY = `Speak or sing into your microphone: your voice, analysed on this device${WITH_FFTW}, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.`;
 
-export const CONNECTION_TITLE = "FFTW on this device";
+export const CONNECTION_TITLE = FFTW ? "FFTW on this device" : "Sound analysis on this device";
 export const CONNECTION_NOTE = "Sound analysed by the app, and the spectra the picture received.";
 export const GESTURE_TEXT = "Press Play to start listening.";
 
@@ -41,6 +44,9 @@ export const MINE_EMPTY =
 export const SAVE_HELP = "Saved in this app only. Use Export to move it to another device.";
 export const STORAGE_FULL = "This app's storage is full. Delete some saved visualizations or export this one to a file.";
 export const STORAGE_BLOCKED = "This app can't save on this device. Export to a file instead.";
+
+/** The studio's build puts app/licences.txt there (build/appBuild.js). */
+export const LICENCES = "/licences.txt";
 
 export const FULLSCREEN_REFUSED = "Full screen isn't available right now.";
 export const RECORD_UNSUPPORTED = "This device can't record video.";

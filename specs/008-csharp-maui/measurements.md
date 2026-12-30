@@ -151,3 +151,27 @@ The files were played in the app's own web view, and ffmpeg read them too: H.264
 `window.AppFiles`, the quick way on Android, works in the trimmed Release build: no piece went through messages.
 
 **A fault in the Windows app of Phase 5, found and mended here**: after full screen, the first time the window was minimised and brought back, it was empty (5 of 5 starts, now 0 of 5). WinUI gives the content the size of the minimised window and does not correct it. The app now does (`WindowsScreen.FillSoon`), also for a maximised window. `windows.mjs` had not seen it, because the page still believed in its old size; only the step with the crash failed now and then. It has a step of its own now, which fails on the old build, and a click that does not reach its button is an error.
+
+## Packages (Phase 8), 2026-12-30
+
+Made with `app/pack.ps1`, each checked by the script itself:
+
+| | With FFTW | With `-WithoutFftw` |
+|---|---|---|
+| Windows zip | 121.6 MB, 834 files, 317 MB unpacked | 121.2 MB, 833 files |
+| Unpacked into a folder named "studio paket ü …", started with an empty `PATH` | the page answers after 2.5 s; all 178 libraries come from the folder, Windows or WebView2 | 2.4 s, the same |
+| APK for ARM64 phones | 20.4 MB | 19.9 MB |
+| The APK itself in the emulator, which translates ARM programs | starts and shows the catalog | the same |
+| All steps of `android.mjs`, trimmed build for the emulator's processor | see Phase 6 | passed; the test signal differs by 3.1% of what is allowed |
+| Parts under "Licences" | 16 | 15, and no file of the studio names FFTW |
+
+**An update on Android** was tried with a throwaway key: a visualization saved in version 1 is still there after version 2 was installed over it, and a package with another key is refused (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). That key is not in any finished package.
+
+Mended on the way:
+
+- **The Windows app's window could begin so low that its lower edge was below the screen** (2 of 3 starts on a screen of 1536 × 960). It is now moved, or made smaller, until all of it can be seen. `windows.mjs` looks for it.
+- FFTW's libraries contained the folder they were built in. They were built again without it, and all tests with FFTW ran again.
+
+`package.mjs` once did not end, after it had printed its result: Node waited for ever inside `process.exit()`. It did not come back in 12 more runs. The two package checks now end without that call. The cause is not known.
+
+Not checked: another Windows computer, a real phone (both T100), and the workflow "App", which runs only after a push.

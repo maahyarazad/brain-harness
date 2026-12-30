@@ -1,14 +1,15 @@
 // Reads a finished Android package and says what is wrong with it:
-//   node app/checks/package.mjs [the APK] [--without-fftw]
+//   node app/checks/package.mjs [the APK] [--test-key] [--without-fftw]
 // Needs the Android SDK with its build tools, and the NDK that FFTW was built with.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { inflateRawSync, zstdDecompressSync } from "node:zlib";
+import { zstdDecompressSync } from "node:zlib";
 import { findSdk } from "./sdk.mjs";
 import { createReport, expect } from "./studio.mjs";
+import { contains, unzip } from "./zip.mjs";
 
 const ID = "space.visualizationplayground.studio";
 const OWN = "VisualizationPlayground.dll"; // the app's own program inside the package
@@ -32,23 +33,6 @@ const buildTools = newest(path.join(sdk, "build-tools"));
 const ndkTools = path.join(newest(path.join(newest(path.join(sdk, "ndk")), "toolchains/llvm/prebuilt")), "bin");
 const run = (program, ...args) => execFileSync(program, args, { maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] }).toString();
 
-/** The files in a zip, unpacked. */
-function unzip(bytes) {
-  const files = new Map();
-  let end = bytes.length - 22;
-  while (bytes.readUInt32LE(end) !== 0x06054b50) end--;
-  let at = bytes.readUInt32LE(end + 16);
-  for (let left = bytes.readUInt16LE(end + 10); left > 0; left--) {
-    const [method, size, nameLength, extraLength, commentLength] = [bytes.readUInt16LE(at + 10), bytes.readUInt32LE(at + 20), ...[28, 30, 32].map((o) => bytes.readUInt16LE(at + o))];
-    const local = bytes.readUInt32LE(at + 42);
-    const start = local + 30 + bytes.readUInt16LE(local + 26) + bytes.readUInt16LE(local + 28);
-    const data = bytes.subarray(start, start + size);
-    files.set(bytes.toString("utf8", at + 46, at + 46 + nameLength), method === 0 ? data : inflateRawSync(data));
-    at += 46 + nameLength + extraLength + commentLength;
-  }
-  return files;
-}
-
 /** The C# programs, which .NET puts into one library: "XAZS", a number, the size, then the program packed with zstd. */
 function programs(store) {
   const found = [];
@@ -58,8 +42,6 @@ function programs(store) {
   }
   return found;
 }
-
-const contains = (bytes, text) => bytes.includes(text) || bytes.includes(Buffer.from(text, "utf16le"));
 
 const report = createReport();
 const { step } = report;
@@ -87,7 +69,9 @@ await step("name, version and Android versions", () => {
 
 await step("it is signed", () => {
   const signer = run("java", "-jar", path.join(buildTools, "lib/apksigner.jar"), "verify", "--print-certs", "--min-sdk-version", "24", apk);
-  return signer.match(/certificate DN: (.*)/)?.[1].includes("Android Debug") ? "with the key for tests: only for this computer's own use" : "";
+  const forTests = signer.match(/certificate DN: (.*)/)?.[1].includes("Android Debug");
+  expect(!forTests || process.argv.includes("--test-key"), "only with the key for tests (--test-key allows it)");
+  return forTests ? "with the key for tests: a real version cannot update this one" : "with the owner's key";
 });
 
 await step("only for 64-bit ARM phones", () => {
@@ -97,6 +81,13 @@ await step("only for 64-bit ARM phones", () => {
 
 await step(withFftw ? "FFTW is in it" : "FFTW is not in it", () => {
   expect(libraries.some((name) => name.endsWith("/libfftw3f.so")) === withFftw, withFftw ? "it is missing" : "it is there");
+  const licences = files.get("assets/wwwroot/licences.txt")?.toString();
+  expect(licences?.includes(".NET MAUI"), "the licences are missing");
+  expect(licences.includes("https://fftw.org/") === withFftw, "the licences do not fit");
+  if (withFftw) return;
+  // Our own programs know its name, for the case that it is missing. Nothing the person sees may name it
+  const page = [...files].filter(([name, bytes]) => name.startsWith("assets/wwwroot/") && /fftw/i.test(bytes.toString("latin1")));
+  expect(!page.length, `the studio names it: ${page.map(([name]) => name).join(", ")}`);
 });
 
 await step("ready for phones with 16 KB pages", () => {
@@ -121,10 +112,10 @@ await step("no key and no check mode inside", () => {
   // Proof that the search can see into the app's own program
   expect(inside.some((bytes) => contains(bytes, OWN) && contains(bytes, "media.config.jsonc")), "the app's own program was not found, so nothing could be searched");
   const all = [...files.values(), ...inside];
-  for (const text of ["sk-ant-", "BH_TONE", "BH_FILES", "CheckMode"]) expect(!all.some((bytes) => contains(bytes, text)), `it contains ${text}`);
+  for (const text of ["sk-ant-", "BH_TONE", "BH_FILES", "CheckMode", homedir()]) expect(!all.some((bytes) => contains(bytes, text)), `it contains ${text === homedir() ? "the name of a folder of this computer" : text}`);
   return `${files.size} files and ${inside.length} programs searched`;
 });
 
 const size = readFileSync(apk).length / 1e6;
 console.log(report.failed.length ? `\n${report.failed.length} failed: ${report.failed.join(", ")}` : `\nEverything passed: ${size.toFixed(1)} MB.`);
-process.exit(report.failed.length ? 1 : 0);
+process.exitCode = report.failed.length ? 1 : 0; // process.exit() once left Node waiting for ever

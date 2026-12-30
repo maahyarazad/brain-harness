@@ -18,6 +18,7 @@ export const FORBIDDEN = [
 
 const ADDRESSES = [/^https:\/\/visualization-playground\.space(\/|$)/, /^http:\/\/www\.w3\.org\//, /^https:\/\/reactjs\.org\/docs\/error-decoder\.html/];
 const TEXT_FILES = /\.(html|js|css|json|svg|txt|map)$/;
+const LICENCES = "licences.txt"; // other people's words, and full of addresses. The page shows it as text only
 
 /** `folder`'s files, with forward slashes. */
 export function listFiles(folder) {
@@ -46,13 +47,13 @@ export function checkText(name, text) {
  */
 export function checkAppBuild(folder, { ids, fonts }) {
   const files = listFiles(folder);
-  const problems = files.filter((f) => TEXT_FILES.test(f)).flatMap((f) => checkText(f, readFileSync(path.join(folder, f), "utf8")));
+  const problems = files.filter((f) => TEXT_FILES.test(f) && f !== LICENCES).flatMap((f) => checkText(f, readFileSync(path.join(folder, f), "utf8")));
   for (const f of files) {
     if (f.startsWith("og/") || f === "boot-assets.json" || f.includes("capture.worklet")) problems.push(`${f} belongs to the website`);
   }
   for (const id of ids) if (!files.includes(`thumbs/${id}.webp`)) problems.push(`thumbs/${id}.webp is missing`);
   const found = files.filter((f) => /\.woff2?$/.test(f)).length;
   if (found < fonts) problems.push(`${fonts} fonts were expected, ${found} are there`);
-  if (!files.includes("index.html")) problems.push("index.html is missing");
+  for (const f of ["index.html", LICENCES]) if (!files.includes(f)) problems.push(`${f} is missing`);
   return problems;
 }

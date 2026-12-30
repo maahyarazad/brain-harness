@@ -1,3 +1,4 @@
+using BrainHarness.App.Screen;
 using Microsoft.Maui.Platform;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
@@ -25,6 +26,15 @@ internal static class WindowsScreen
     public static AppWindow? Of(Window? window) => (window?.Handler?.PlatformView as Microsoft.UI.Xaml.Window)?.GetAppWindow();
 
     public static bool IsFull(AppWindow window) => window.Presenter.Kind == AppWindowPresenterKind.FullScreen;
+
+    /// <summary>Moves a new window until all of it can be seen.</summary>
+    public static void KeepOnScreen(AppWindow window)
+    {
+        var (area, at, size) = (DisplayArea.GetFromWindowId(window.Id, DisplayAreaFallback.Nearest).WorkArea, window.Position, window.Size);
+        var now = new WindowPlace(at.X, at.Y, size.Width, size.Height);
+        var place = now.Within(new WindowPlace(area.X, area.Y, area.Width, area.Height));
+        if (place != now) window.MoveAndResize(new Windows.Graphics.RectInt32(place.X, place.Y, place.Width, place.Height));
+    }
 
     /// <summary>
     /// Makes the content as large as the window, after WinUI's own turn. When a window was in full screen and is minimised,

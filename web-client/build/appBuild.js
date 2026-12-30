@@ -1,5 +1,5 @@
 // Builds the studio for the Windows and Android apps (specs/008-csharp-maui/contracts/app-web-build.md): five modules
-// are replaced by the app's versions, and the page loses what only the website needs.
+// are replaced by the app's versions, the page loses what only the website needs, and the licences are added.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +51,15 @@ export function expectedFiles() {
   };
 }
 
+/** app/licences.txt for the app. FFTW's part is the first one; an app without FFTW leaves it out. */
+export function appLicences(text, withFftw) {
+  const whole = text.replaceAll("\r\n", "\n");
+  if (withFftw) return whole;
+  const without = whole.replace(/^={100}\nFFTW .+\n={100}\n[^]*?(?=^={100}\n)/m, "");
+  if (without === whole || /fftw/i.test(without)) throw new Error("FFTW's part of app/licences.txt was not found.");
+  return without;
+}
+
 export function appBuild() {
   const swaps = new Map(Object.entries(SWAPS).map(([from, to]) => [SRC + from, SRC + to]));
   let outDir;
@@ -68,6 +77,13 @@ export function appBuild() {
       name: "app-page",
       enforce: "post",
       transformIndexHtml: { order: "post", handler: withAppHead },
+    },
+    {
+      name: "app-licences",
+      generateBundle() {
+        const text = readFileSync(`${SRC}../../app/licences.txt`, "utf8");
+        this.emitFile({ type: "asset", fileName: "licences.txt", source: appLicences(text, process.env.VITE_USE_FFTW !== "false") });
+      },
     },
     {
       name: "app-check",

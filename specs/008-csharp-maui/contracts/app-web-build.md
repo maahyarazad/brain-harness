@@ -47,7 +47,9 @@ Only in the app: `main.jsx` (starts the bridge, then the studio), `bridge.js`, `
 | `AUDIO_MESSAGES` | The table in `messages.js` | The same codes, with the system's settings instead of the browser's (below) |
 | `SAVED_NOT_HERE`, `MINE_UNAVAILABLE`, `MINE_EMPTY`, `SAVE_HELP`, `STORAGE_FULL`, `STORAGE_BLOCKED` | Today's texts | "this app" and "this device" instead of "this browser" |
 | `FULLSCREEN_REFUSED`, `RECORD_UNSUPPORTED`, `RECORD_HIDDEN`, `NO_WEBGL`, `NO_WEBGL2_DUNES`, `GESTURE_TEXT` | Today's texts | The same without "browser" and "tab" |
-| `LICENCES` | `null` | `/licences.txt`: the studio shows a small "Licences" link at the bottom |
+| `LICENCES` | `null` | `/licences.txt`: the catalog and "My visualizations" show a small "Licences" link at the bottom, which opens the text in a dialog |
+
+With `VITE_USE_FFTW=false` the app's texts do not name FFTW, and its part is left out of `licences.txt`.
 
 The app's microphone messages:
 
@@ -80,4 +82,4 @@ At its end, `npm run build:app` reads every file in `dist-app/` and fails unless
 1. None of these texts appears, in any capitalisation: `googletagmanager`, `dataLayer`, `this site`, `this browser`, `the browser`, `your browser`, `the tab`, `audio analysis server` (the texts of `fftClient.js`), `/api/chat`. All of them are in the website's build today, so the test really looks for something.
 2. The only web addresses are `https://visualization-playground.space`, `http://www.w3.org/…` (names, never loaded) and `https://reactjs.org/docs/error-decoder.html` (in React's error texts).
 3. There is no `og/`, no `boot-assets.json` and no `capture.worklet` file.
-4. All 29 catalog pictures and the fonts are there.
+4. All 29 catalog pictures, the fonts and `licences.txt` are there. The first two rules do not hold for `licences.txt`, which is only shown as text.

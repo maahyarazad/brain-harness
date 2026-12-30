@@ -1348,6 +1348,45 @@ html:has(.studio) body {
   margin-top: 16px;
 }
 
+/* ---- Licences: only in the apps ---------------------------------------------------- */
+
+.studio-footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.dialog-wide {
+  width: min(760px, calc(100vw - 32px));
+  text-align: start;
+}
+
+.licences {
+  max-height: 65vh;
+  overflow: auto;
+  padding-inline-end: 10px;
+}
+
+.licences p {
+  margin-top: 0;
+}
+
+.licences details {
+  border-top: 1px solid var(--border);
+}
+
+.licences summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.licences pre {
+  margin: 0 0 16px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---- Animated sweep: mark the settings the sweep is moving ------------------------ */
 
 .sweeping .knob {

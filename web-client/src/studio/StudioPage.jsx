@@ -7,6 +7,7 @@ import { loadPrefs, savePrefs } from "./core/prefs.js";
 import CatalogGrid from "./components/CatalogGrid.jsx";
 import MyVisualizations from "./components/MyVisualizations.jsx";
 import Viewer from "./components/Viewer.jsx";
+import Licences from "./components/Licences.jsx";
 import { APP_NAME, AUTHOR, LOGO_PATH, pageTitle } from "../site.js";
 import "./studio.css";
 
@@ -200,6 +201,7 @@ export default function StudioPage({ active }) {
     <div className="studio">
       <StudioHeader current={current} reducedMotion={prefs.reducedMotion} onMotionChange={onMotionChange} navigate={navigate} />
       <main>{body}</main>
+      {current && <Licences />}
     </div>
   );
 }

@@ -72,7 +72,9 @@ public sealed partial class StudioPage
         // Also when the page notices it first
         platform.SizeChanged += (_, _) => WindowsScreen.FillSoon(platform);
         SizeChanged += (_, _) => WindowsScreen.FillSoon(platform);
-        platform.GetAppWindow()!.Changed += (sender, e) =>
+        var appWindow = platform.GetAppWindow()!;
+        WindowsScreen.KeepOnScreen(appWindow);
+        appWindow.Changed += (sender, e) =>
         {
             if (e.DidPresenterChange) _bridge.ScreenChanged(WindowsScreen.IsFull(sender));
         };

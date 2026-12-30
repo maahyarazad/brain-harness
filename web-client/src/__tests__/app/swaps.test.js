@@ -32,6 +32,19 @@ test("the website's connection, worklet and chat are not in the app", () => {
   expect(modules).toContain("studio/StudioPage.jsx");
 });
 
+test("without FFTW the app's texts do not name it", async () => {
+  const texts = async () => {
+    vi.resetModules();
+    return Object.values(await import("../../app/wording.js")).filter((t) => typeof t === "string");
+  };
+  expect((await texts()).filter((t) => t.includes("FFTW"))).toHaveLength(5);
+  vi.stubEnv("VITE_USE_FFTW", "false");
+  const without = await texts();
+  vi.unstubAllEnvs();
+  expect(without.join()).not.toMatch(/fftw|undefined/i);
+  expect(without).toContain("The app splits the sound into frequencies, on this device. Nothing is sent or stored.");
+});
+
 test("the app starts the bridge before the studio, which is loaded later", () => {
   const html = readFileSync(path.join(folder, "index.html"), "utf8");
   const entry = readFileSync(path.join(folder, html.match(/<script type="module"[^>]* src="\/([^"]+)"/)[1]), "utf8");

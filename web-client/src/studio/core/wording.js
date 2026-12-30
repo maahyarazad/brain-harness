@@ -39,6 +39,8 @@ export const STORAGE_BLOCKED = "This browser doesn't allow saving here (private 
 export const FULLSCREEN_REFUSED = "Full screen isn't available here, or the browser blocked it.";
 export const RECORD_UNSUPPORTED = "Video recording is not supported in this browser.";
 export const RECORD_HIDDEN = "Recording cancelled: the tab was hidden.";
+/** Where the licences of the app's libraries are. The website has none to show. */
+export const LICENCES = null;
 export const NO_WEBGL =
   "This visualization needs graphics acceleration (WebGL), which isn't available in this browser or on this device. The other visualizations still work.";
 export const NO_WEBGL2_DUNES = "The dunes need WebGL 2, which this browser or device doesn't offer. The other visualizations still work.";

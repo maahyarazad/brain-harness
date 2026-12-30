@@ -22,6 +22,11 @@ console.log(program);
 
 await withApp(program, TONE, async (o) => {
   console.log(`  the page answers after ${(o.startedAfter / 1000).toFixed(1)} s`);
+  await step("all of the window is on the screen", async () => {
+    const place = await o.page.run(() => ({ left: screenX - screen.availLeft, top: screenY - screen.availTop, right: screenX + outerWidth - screen.availLeft, bottom: screenY + outerHeight - screen.availTop, width: screen.availWidth, height: screen.availHeight }));
+    expect(place.left >= 0 && place.top >= 0 && place.right <= place.width && place.bottom <= place.height, JSON.stringify(place));
+    return `it ends ${place.height - place.bottom} above the lower edge`;
+  });
   await checkStudio({ ...o, step });
 
   const SW_MINIMIZE = 6;

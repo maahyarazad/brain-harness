@@ -24,14 +24,15 @@ export function findProgram(named) {
   process.exit(2);
 }
 
-/** Runs `work` with the app and its own folder for files and for the web view. The app is stopped afterwards. */
-export async function withApp(program, tone, work) {
+/** Runs `work` with the app and its own folder for files and for the web view. The app is stopped afterwards. `env`: more variables. */
+export async function withApp(program, tone, work, env = {}) {
   const folder = mkdtempSync(path.join(tmpdir(), "studio-check-"));
   const port = await freePort();
   const from = Date.now();
   const app = spawn(program, [], {
     env: {
-      ...process.env,
+      ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !Object.keys(env).some((n) => n.toUpperCase() === name.toUpperCase()))),
+      ...env,
       BH_TONE: String(tone),
       BH_FILES: folder,
       WEBVIEW2_USER_DATA_FOLDER: path.join(folder, "web"),
