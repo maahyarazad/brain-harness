@@ -12,7 +12,7 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request.
 
-**Status**: Phases 1 to 8 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5). The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
+**Status**: All phases are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5), and T103, which waits for their answer. The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -248,11 +248,11 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 ## Phase 9: Polish
 
-- [ ] T102 [P] Add the apps to `README.md` (what they are, folders, commands), and to `docs/adding-a-visualization.md` what a new visualization needs so that it also works in the app: texts through `wording.js`, no address from outside, a run of `npm run build:app`.
+- [X] T102 [P] Add the apps to `README.md` (what they are, folders, commands), and to `docs/adding-a-visualization.md` what a new visualization needs so that it also works in the app: texts through `wording.js`, no address from outside, a run of `npm run build:app`.
 - [ ] T103 [P] Ask the user, then correct "23 generative and algorithmic visualizations in your browser" to 29 in `WEB/site.js`. It is in the website's link previews, so it changes the website (FR-001).
-- [ ] T104 Compare everything with SC-001 to SC-008 in `specs/008-csharp-maui/spec.md` and complete `specs/008-csharp-maui/measurements.md`. Report what is not reached, with its number.
-- [ ] T105 Look through all new files for what must not be in a public repository: keys, email addresses, paths of a computer, packages, FFTW's binaries. Remove code that is not used. Run `git status --ignored` and check that `.gitignore` covers what the builds leave behind.
-- [ ] T106 Run everything once more: `dotnet test --solution BrainHarness.slnx`, `npm run test:all`, `npm run build` and `npm run build:app` in `web-client/`, and the scripts in `app/checks/`. Report each failure with its output.
+- [X] T104 Compare everything with SC-001 to SC-008 in `specs/008-csharp-maui/spec.md` and complete `specs/008-csharp-maui/measurements.md`. Report what is not reached, with its number.
+- [X] T105 Look through all new files for what must not be in a public repository: keys, email addresses, paths of a computer, packages, FFTW's binaries. Remove code that is not used. Run `git status --ignored` and check that `.gitignore` covers what the builds leave behind.
+- [X] T106 Run everything once more: `dotnet test --solution BrainHarness.slnx`, `npm run test:all`, `npm run build` and `npm run build:app` in `web-client/`, and the scripts in `app/checks/`. Report each failure with its output.
 
 ---
 

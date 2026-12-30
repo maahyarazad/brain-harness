@@ -2,6 +2,21 @@
 
 What was measured, where, and how to repeat it. Goals: SC-001 to SC-008 in [spec.md](./spec.md).
 
+## Goals
+
+**Reached** means measured on this computer and in the Android emulator. No real phone, no real voice and no deployed server has been part of it yet.
+
+| Goal | Result | Still open |
+|---|---|---|
+| SC-001: same answers as the Node server | reached: 17 answers differ, each in a way that the contract lists | |
+| SC-002: spectra equal to `fft.c`'s within 1e-4 + 1e-6 × value | reached: at most 7.6e-6 on Windows and Linux; in both apps the test signal stays within 5.4% of what is allowed | an ARM phone (T087) |
+| SC-003: ten listeners for a minute, the 17th refused, memory within 10% | reached: no spectrum lost | the server in the cloud (T050) |
+| SC-004: the website is away for less than 10 seconds during the switch | **not measured**: only tried in a temporary folder with stand-ins | the deploy (T050) |
+| SC-005: latency below 100 ms, 85 to 87 spectra a second | reached: median 13 to 15 ms on Windows, 15 to 81 ms in the emulator; 85.6 to 86.7 a second. Single spectra in the emulator took up to 230 ms | a real microphone (T078, T087) |
+| SC-006: all 29 open with the network off | reached in the emulator, which was in flight mode. On Windows all 29 open and nothing is asked from outside, but the network was on | Windows with the network off (T078) |
+| SC-007: a 60-second video is saved within 30 seconds on the phone, and plays | reached in the emulator: 4.8 s | the phone (T093) |
+| SC-008: each package is installed in under 5 minutes | **not measured** | the user, with `docs/app.md` (T100) |
+
 ## Sound library (SC-002), 2026-12-30
 
 `tests/Audio.Tests` with `REQUIRE_NATIVE=1`, 86 tests, all passed in each of the three builds. Windows 11 x64 and Ubuntu 24.04 (WSL) on the same computer, Debug builds; the Linux one self-contained.
@@ -141,7 +156,7 @@ Not checked: Android 7 to 15 (only the image of Android 16 is installed), among 
 |---|---|---|
 | 10 seconds of the kaleidoscope | MP4, 10.2 MB, 1752 × 1184, 10.1 s long | MP4, 10.4 MB, 760 × 570, 9.9 s long |
 | Up to the limit (SC-007: saved within 30 s) | 59.4 MB, 60.0 s long, saved in 3.8 s | 64.4 MB, 59.8 s long, saved in 4.8 s |
-| A file of 60 MB with the same SHA-256 | 3.1 to 3.6 s, 16.5 to 19.5 MB/s | 4.6 to 6.3 s, 9.5 to 13.2 MB/s |
+| A file of 60 MB with the same SHA-256 | 3.1 to 4.0 s, 14.9 to 19.5 MB/s | 4.6 to 6.9 s, 8.6 to 13.2 MB/s |
 | Longest time without a new picture while it is saved | 17 to 50 ms | 67 to 117 ms |
 | Cancelled in the middle, another page in the middle, left while recording | no file is left | no file is left |
 | Where they are | the folder of the check | `Movies/Visualization Playground`, and Android's list of videos has them |
@@ -175,3 +190,18 @@ Mended on the way:
 `package.mjs` once did not end, after it had printed its result: Node waited for ever inside `process.exit()`. It did not come back in 12 more runs. The two package checks now end without that call. The cause is not known.
 
 Not checked: another Windows computer, a real phone (both T100), and the workflow "App", which runs only after a push.
+
+## Everything once more (T106), 2026-12-30
+
+| Check | Result |
+|---|---|
+| `dotnet test --solution BrainHarness.slnx`, FFTW and ffmpeg required | 474 passed, none skipped |
+| `npm test` | 1,508 passed |
+| `npm run test:gpu` | 751 passed with `--maxWorkers=4`. Without that option, seven tests ran into their limit of 120 s in the only run; no picture was wrong. Probably too many files at once share the one software renderer |
+| `npm run build`, `npm run build:app` | built |
+| `deploy/swap.test.sh` | passed |
+| `app/pack.ps1 windows`, `app/pack.ps1 android -TestKey` | made, all their checks passed |
+| `windows.mjs`, `video.mjs windows` | all 18 and 5 steps passed |
+| `android.mjs`, `video.mjs android` | all 20 and 6 steps passed |
+
+Not run: the workflows "App" and "Deploy server" on GitHub, which need a push.

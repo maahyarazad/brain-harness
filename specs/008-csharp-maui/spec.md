@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Draft. Only these documents exist: nothing is installed and no code is written.
+**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md).
 
 **Input**: "Create Windows and Android Native application that manage all the FFTW and encoding inside itself using the .NET MAUI - if this change the entire application to Csharp - so change the server from Javascript and fastify to csharp using latest stable dotnet and then start implementing the native application using .NET MAUI"
 

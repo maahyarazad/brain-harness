@@ -21,7 +21,7 @@ const TEXT_FILES = /\.(html|js|css|json|svg|txt|map)$/;
 const LICENCES = "licences.txt"; // other people's words, and full of addresses. The page shows it as text only
 
 /** `folder`'s files, with forward slashes. */
-export function listFiles(folder) {
+function listFiles(folder) {
   return readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((f) => f.isFile())
     .map((f) => path.relative(folder, path.join(f.parentPath, f.name)).replaceAll("\\", "/"));

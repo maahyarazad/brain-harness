@@ -7,6 +7,9 @@ const RECORDED = new URL("../../tests/Server.Tests/Recorded/fft-512.f32", import
 
 export const TONE = 1000; // Hz, for BH_TONE in the first part
 
+/** How many visualizations the studio has: one line e("id", …) each. */
+export const CARDS = [...readFileSync(new URL("../../web-client/src/studio/catalog.js", import.meta.url), "utf8").matchAll(/\be\("[a-z0-9-]+"/g)].length;
+
 /** Collects the results and prints each at once. */
 export function createReport() {
   const failed = [];
@@ -94,13 +97,13 @@ export async function checkStudio({ page, seen, step, files }) {
 
   await step("the studio starts", async () => {
     ids = await page.until(() => (document.querySelectorAll("ul.cards a[href^='/studio/']").length ? true : null), "the catalog").then(() => page.run(card));
-    expect(ids.length === 29, `${ids.length} cards instead of 29`);
+    expect(CARDS > 0 && ids.length === CARDS, `${ids.length} cards instead of ${CARDS}`);
     const fonts = await page.run(async () => {
       await document.fonts.ready;
       return [...document.fonts].filter((f) => f.status === "loaded").length;
     });
     expect(fonts > 0, "no font was loaded");
-    return "29 cards";
+    return `${CARDS} cards`;
   });
 
   await step("every visualization opens", async () => {
@@ -250,7 +253,7 @@ export async function checkCrash({ page: old, port, step }) {
   await step("a page whose program crashed is opened again", async () => {
     old.send("Page.crash").catch(() => {}); // never answers
     const page = await connect(port, { after: old });
-    await page.until(() => document.querySelectorAll("ul.cards a").length === 29, "the catalog");
+    await page.until((cards) => document.querySelectorAll("ul.cards a").length === cards, "the catalog", {}, CARDS);
     await page.open("/studio/audio-dunes");
     await page.click("Microphone");
     await page.until(() => [...document.querySelectorAll("dd")].some((dd) => dd.textContent.trim() === "open"), "listening");

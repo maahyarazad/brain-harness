@@ -204,6 +204,18 @@ Add one line to `web-client/src/studio/catalog.js` with the id, name, category, 
 card, a one-line summary, and `load: () => import("./visualizations/spiral/index.js")`. Then
 generate its catalog picture (see "Catalog picture" above).
 
+### In the Windows and Android apps
+
+The apps show the same studio, so a new visualization is in them without more work, if it keeps to this:
+
+- **Texts that name where it runs** ("this browser", "the server", "this site") go into `core/wording.js`, with the app's
+  version under the same name in `web-client/src/app/wording.js`. Import them from `core/wording.js`.
+- **Nothing from outside**: no font, picture, script or data from another address. The apps have no network and refuse it.
+  Put files beside the module and import them.
+- **Files and copying** go through `saveFile` and `copyText` of `core/host.js`, not through a link or `navigator.clipboard`.
+
+`npm run build:app` stops when one of the website's phrases or a foreign address is in the app's build.
+
 ## 4. Test it
 
 Add `web-client/src/__tests__/studio/kernels/spiral.test.js` with a few known answers. The
@@ -212,4 +224,5 @@ automatically from the catalog. Then run:
 
 ```bash
 cd web-client && npm test
+npm run build:app             # the check for the apps
 ```
