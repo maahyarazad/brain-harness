@@ -7,7 +7,8 @@ public sealed record SaveFolder(string Path, string Shown);
 /// <summary>Saves into ordinary folders: on Windows, and on Android before version 10.</summary>
 /// <param name="folderFor">From a type such as "image/png".</param>
 /// <param name="freeSpace">Bytes free where a path is. For tests.</param>
-public sealed class FolderFileSaver(Func<string, SaveFolder> folderFor, Func<string, long>? freeSpace = null) : IFileSaver
+/// <param name="saved">Gets the path of each finished file.</param>
+public sealed class FolderFileSaver(Func<string, SaveFolder> folderFor, Func<string, long>? freeSpace = null, Action<string>? saved = null) : IFileSaver
 {
     private readonly Func<string, long> _freeSpace = freeSpace ?? FreeSpace;
 
@@ -17,7 +18,7 @@ public sealed class FolderFileSaver(Func<string, SaveFolder> folderFor, Func<str
         var folder = folderFor(type);
         Directory.CreateDirectory(folder.Path);
         if (_freeSpace(folder.Path) < size) throw new FileSaveException(FileProblem.NoSpace);
-        return Task.FromResult<IUnfinishedFile>(new UnfinishedFile(folder, name));
+        return Task.FromResult<IUnfinishedFile>(new UnfinishedFile(folder, name, saved));
     }
 
     private static long FreeSpace(string path)
@@ -36,14 +37,16 @@ public sealed class FolderFileSaver(Func<string, SaveFolder> folderFor, Func<str
     {
         private readonly SaveFolder _folder;
         private readonly string _name;
+        private readonly Action<string>? _saved;
         private readonly string _temporary;
         private readonly FileStream _stream;
         private bool _finished;
 
-        public UnfinishedFile(SaveFolder folder, string name)
+        public UnfinishedFile(SaveFolder folder, string name, Action<string>? saved)
         {
             _folder = folder;
             _name = name;
+            _saved = saved;
             _temporary = Path.Combine(folder.Path, $"{name}.{Guid.NewGuid().ToString("N")[..8]}.part");
             _stream = new FileStream(_temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.Asynchronous);
         }
@@ -61,6 +64,7 @@ public sealed class FolderFileSaver(Func<string, SaveFolder> folderFor, Func<str
                 {
                     File.Move(_temporary, path, overwrite: false);
                     _finished = true;
+                    _saved?.Invoke(path);
                     return _folder.Shown;
                 }
                 catch (IOException) when (Path.Exists(path))

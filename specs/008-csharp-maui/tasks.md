@@ -12,7 +12,7 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request.
 
-**Status**: Phases 1 to 5 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), and the Android part of T051, which comes with Phase 6. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
+**Status**: Phases 1 to 6 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3). **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -137,7 +137,7 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Purpose**: the studio gets an app version without changing the website, and the app's logic exists and is tested before there is a window.
 
-- [ ] T051 **(user)** After a yes from the user, install what `app/Maui` needs: `dotnet workload install maui-windows maui-android` (administrator rights), and, when the project exists (T069), the Android platform and its licences with `dotnet build app/Maui -f net11.0-android -t:InstallAndroidDependencies` and the paths of the Android SDK and a JDK 21. *Both workloads are installed (2026-12-30); the Android platform and its licences are still to do, in Phase 6.*
+- [X] T051 **(user)** After a yes from the user, install what `app/Maui` needs: `dotnet workload install maui-windows maui-android` (administrator rights), and, when the project exists (T069), the Android platform and its licences with `dotnet build app/Maui -f net11.0-android -t:InstallAndroidDependencies` and the paths of the Android SDK and a JDK 21.
 
 ### Room for a second version in the studio (the website stays as it is)
 
@@ -196,14 +196,14 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Independent test**: `node app/checks/android.mjs` passes in the emulator in flight mode, and the user tries it on a phone.
 
-- [ ] T079 [US3] Add Android to `app/Maui/BrainHarness.App.csproj` (ARM64 only in Release, also x64 in Debug) and write `app/Maui/Platforms/Android/AndroidManifest.xml` (permissions as in `build-and-packages.md` § App; `INTERNET` only in Debug, for the debugger), `MainActivity.cs` (as in MAUI's template, with the fixed name `space.visualizationplayground.studio.MainActivity`) and `MainApplication.cs`.
-- [ ] T080 [P] [US3] Write `app/Maui/Platforms/Android/AudioRecordMicrophone.cs` (research R19): asks for the permission, opens `AudioRecord` with the rate from `media.config.jsonc`, reads floats on its own thread, takes the capture time from `GetTimestamp`. Refused → `mic-denied`, cannot be opened → `busy`, read error → `lost`. `Stop` returns only when the thread has ended.
-- [ ] T081 [P] [US3] Write `app/Maui/Platforms/Android/MediaStoreFileSaver.cs`: Android 10 and later through `MediaStore` with `IS_PENDING`, Android 7 to 9 into the public folder after the storage permission, then the media scanner (`data-model.md` § 6).
-- [ ] T082 [P] [US3] Write `app/Maui/Platforms/Android/AndroidScreen.cs`: full screen hides the system bars and uses the area around the camera hole; otherwise the page stays clear of both; `screen` is sent when Android brings the bars back. The screen stays on only while the app is visible.
-- [ ] T083 [US3] In `app/Maui/StudioPage.cs`, override `OnBackButtonPressed` after `app-bridge.md` § Back: ask the page, then the web view's history, then `MoveTaskToBack(true)`.
-- [ ] T084 [US3] Write `app/checks/android.mjs`: installs the Debug app in the running emulator (or starts one, and stops only that one at the end), turns flight mode on, starts it with `am start -e BH_TONE 1000`, forwards the web view's debugging port, runs `studio.mjs`, then the Back button in a dialog, in the settings panel, in full screen, in a visualization and on the first page. It looks for the saved picture with `adb shell content query`.
-- [ ] T085 [US3] Write `app/checks/package.mjs`: reads a finished APK with `aapt2` and `llvm-readelf`: exactly the allowed permissions, ARM64 only, FFTW inside, 16 KB alignment, no `sk-ant-`, no names of the check mode.
-- [ ] T086 [US3] Run T084 and T085 in `app/checks/`. Then start the trimmed Release app in the emulator (built once for x64) and try every button, because trimming can break what works in Debug. Write the numbers into `specs/008-csharp-maui/measurements.md` (SC-002, SC-005, SC-006).
+- [X] T079 [US3] Add Android to `app/Maui/BrainHarness.App.csproj` (ARM64 only in Release, also x64 in Debug) and write `app/Maui/Platforms/Android/AndroidManifest.xml` (permissions as in `build-and-packages.md` § App; `INTERNET` only in Debug, for the debugger), `MainActivity.cs` (as in MAUI's template, with the fixed name `space.visualizationplayground.studio.MainActivity`) and `MainApplication.cs`.
+- [X] T080 [P] [US3] Write `app/Maui/Platforms/Android/AudioRecordMicrophone.cs` (research R19): asks for the permission, opens `AudioRecord` with the rate from `media.config.jsonc`, reads floats on its own thread, takes the capture time from `GetTimestamp`. Refused → `mic-denied`, cannot be opened → `busy`, read error → `lost`. `Stop` returns only when the thread has ended.
+- [X] T081 [P] [US3] Write `app/Maui/Platforms/Android/MediaStoreFileSaver.cs`: Android 10 and later through `MediaStore` with `IS_PENDING`, Android 7 to 9 into the public folder after the storage permission, then the media scanner (`data-model.md` § 6).
+- [X] T082 [P] [US3] Write `app/Maui/Platforms/Android/AndroidScreen.cs`: full screen hides the system bars and uses the area around the camera hole; otherwise the page stays clear of both; `screen` is sent when Android brings the bars back. The screen stays on only while the app is visible.
+- [X] T083 [US3] In `app/Maui/Platforms/Android/AndroidWebView.cs`, the Android part of `StudioPage`, override `OnBackButtonPressed` after `app-bridge.md` § Back: ask the page, then the web view's history, then `MoveTaskToBack(true)`.
+- [X] T084 [US3] Write `app/checks/android.mjs`: installs the Debug app in the running emulator (or starts one, and stops only that one at the end), turns flight mode on, starts it with `am start -e BH_TONE 1000`, forwards the web view's debugging port, runs `studio.mjs`, then the Back button in a dialog, in the settings panel, in full screen, in a visualization and on the first page. It looks for the saved picture with `adb shell content query`.
+- [X] T085 [US3] Write `app/checks/package.mjs`: reads a finished APK with `aapt2` and `llvm-readelf`: exactly the allowed permissions, ARM64 only, FFTW inside, 16 KB alignment, no `sk-ant-`, no names of the check mode.
+- [X] T086 [US3] Run T084 and T085 in `app/checks/`. Then start the trimmed Release app in the emulator (built once for x64) and try every button, because trimming can break what works in Debug. Write the numbers into `specs/008-csharp-maui/measurements.md` (SC-002, SC-005, SC-006).
 - [ ] T087 [US3] **(user)** Try it on a real phone in flight mode: `specs/008-csharp-maui/quickstart.md` § Story 3, steps 1 to 8.
 
 **Checkpoint**: the studio works on a phone without a network.

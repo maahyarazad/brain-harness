@@ -95,3 +95,40 @@ The kaleidoscope's lower number in Edge comes from a single run and was not look
 **The kaleidoscope's first opening is slow on this computer, in the app and in the browser**: 11.8 s in the app and 12.3 s in Edge with a new profile, and the page does not answer meanwhile. The second time it takes 0.5 s and 0.2 s. Probably the graphics driver translates the shader once and keeps the result. The website has the same wait, so it is not a fault of the app.
 
 SC-006 is half shown: nothing is asked from outside, but the network was on. T078 is done with it off, and with a real microphone.
+
+## The Android app (Phase 6), 2026-12-30
+
+All in the emulator, with a phone of Android 16, WebView 133 and an x64 processor, in flight mode. **No real phone yet**: that is T087.
+
+`node app/checks/android.mjs`, 20 steps. A generated sound replaces the microphone.
+
+| Check | Debug build | Trimmed Release build with the check mode |
+|---|---|---|
+| Steps passed | 20 of 20 | 20 of 20, in the second run (see below) |
+| Visualizations opened without an error | 29 of 29 | 29 of 29 |
+| Spectra a second (SC-005: 85 to 87) | 85.6 to 86.7 | 86.3 to 86.5 |
+| Latency, median of a run (SC-005: below 100 ms) | 15 to 81 ms, highest 129 ms | 23 to 75 ms, highest 183 ms |
+| Test signal against `fft-512.f32`, largest difference | 5.4% of what is allowed | the same |
+| Requests to another address (SC-006) | none; a request, a new window and a page from outside are refused | the same |
+| Put away, and back | listening pauses and goes on by itself | the same |
+| Back | closes full screen, a dialog and the panel, then goes back, then puts the app away | the same |
+| Android builds the window again (another text size) | one page, none left behind | the same |
+| The page's program crashes | the studio opens again | the same |
+| Page answers after the start | about 10 s | about 8 s; 15 s right after the emulator's own start |
+
+`node app/checks/package.mjs` on the Release package, for ARM64 phones and with the key for tests:
+
+| | With FFTW | With `-p:UseFftw=false` |
+|---|---|---|
+| Size | 20.2 MB | 19.8 MB |
+| Permissions | 3: the microphone, storage up to Android 9, and the app's own one for its receivers; no network | the same |
+| 16 KB pages | 10 libraries, all ready | 9 libraries, all ready |
+| Key or check mode inside | none | none |
+
+The script refuses the build with the check mode, as it should.
+
+**With Android's real parts**, on the trimmed build: refusing the microphone shows what to do, and allowing it gives sound (437 and 484 spectra in about 5 s, median latency 45 and 75 ms, highest 230 ms). The emulator had no sound from the computer, so nobody has spoken into it yet. Saving, the clipboard and the file picker work. Looked at on screenshots: a camera cutout, sideways, full screen, dark mode, the keyboard, larger text, and the page that asks for a newer WebView.
+
+**The emulator stood still twice.** Once for 43 s in the first run on the trimmed build: other programs of Android stood still too, and the last step failed because of it. In the same run, a message of a page that was being left did not arrive, which the check counted as an error; it no longer does. With a new emulator, all 20 steps passed. The other time, the app's window stood still for 11.5 s while a visualization opened. That did not come back in 13 more tries. Whether the rest of Android stood still as well was not recorded, so **the cause is not known**, and T087 should watch for it.
+
+Not checked: Android 7 to 15 (only the image of Android 16 is installed), among them the storage permission of Android 7 to 9; phones with an ARM processor; speed on a phone.

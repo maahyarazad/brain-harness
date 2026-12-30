@@ -9,7 +9,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<StudioApplication>();
         builder.Services.AddSingleton(_ => ReadSettings());
-#if DEBUG
+#if CHECKS
         builder.Services.AddHybridWebViewDeveloperTools();
 #endif
         return builder.Build();

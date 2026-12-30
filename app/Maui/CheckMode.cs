@@ -1,4 +1,4 @@
-#if DEBUG
+#if CHECKS
 using System.Globalization;
 using BrainHarness.App.Bridge;
 using BrainHarness.App.Files;
@@ -9,7 +9,7 @@ namespace BrainHarness.App;
 
 /// <summary>
 /// For the scripts in app/checks/ (research R24): a tone in place of the microphone, and a folder in place of the person's
-/// own. Not in Release builds; tests/App.Tests/ReleaseTests.cs looks for the names of the variables there.
+/// own. Not in Release builds; tests/App.Tests/ReleaseTests.cs and app/checks/package.mjs look for the names of the variables there.
 /// </summary>
 internal static class CheckMode
 {

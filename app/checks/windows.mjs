@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connect, sleep, until } from "./devtools.mjs";
-import { TONE, checkSignal, checkStudio, createReport, watch } from "./studio.mjs";
+import { TONE, checkCrash, checkHiding, checkSignal, checkStudio, createReport, watch } from "./studio.mjs";
 
 const PROGRAM = fileURLToPath(new URL("../Maui/bin/Debug/net11.0-windows10.0.19041.0/win-x64/VisualizationPlayground.exe", import.meta.url));
 const program = process.argv[2] ?? PROGRAM;
@@ -85,36 +85,10 @@ await withApp(TONE, async (o) => {
   console.log(`  the page answers after ${(o.startedAfter / 1000).toFixed(1)} s`);
   await checkStudio({ ...o, step });
 
-  await step("Minimised, it stops listening, and goes on by itself", async () => {
-    const { page, app } = o;
-    await page.open("/studio/audio-dunes");
-    await page.run(() => {
-      window.states = [];
-      window.addEventListener("HybridWebViewMessageReceived", ({ detail }) => {
-        const m = JSON.parse(detail.message);
-        if (m.t === "mic.state") window.states.push([m.state, m.why].filter(Boolean).join(" "));
-      });
-    });
-    await page.click("Microphone");
-    await page.until(() => window.states.at(-1) === "on", "listening");
-    const SW_MINIMIZE = 6;
-    const SW_RESTORE = 9;
-    showWindow(app, SW_MINIMIZE);
-    await page.until(() => window.states.at(-1) === "paused hidden", "the pause while it is minimised");
-    showWindow(app, SW_RESTORE);
-    await page.until(() => window.states.at(-1) === "on", "listening again");
-    return (await page.run(() => window.states)).join(", ");
-  });
-
-  await step("a page whose program crashed is opened again", async () => {
-    o.page.send("Page.crash").catch(() => {}); // never answers
-    const page = await connect(o.port, { after: o.page });
-    await page.until(() => document.querySelectorAll("ul.cards a").length === 29, "the catalog");
-    await page.open("/studio/audio-dunes");
-    await page.click("Microphone");
-    await page.until(() => [...document.querySelectorAll("dd")].some((dd) => dd.textContent.trim() === "open"), "listening");
-    page.close();
-  });
+  const SW_MINIMIZE = 6;
+  const SW_RESTORE = 9;
+  await checkHiding({ ...o, step, hide: () => showWindow(o.app, SW_MINIMIZE), show: () => showWindow(o.app, SW_RESTORE) });
+  await checkCrash({ ...o, step });
 
   await step("the app is still running", async () => {
     if (o.ended()) throw new Error(o.ended());

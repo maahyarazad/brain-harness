@@ -82,9 +82,11 @@ dotnet test --project tests/Server.Tests                one project
 | Built for | `net11.0-windows10.0.19041.0`, unpackaged, `WindowsAppSDKSelfContained` | API 37, trimmed |
 | Permissions | the microphone setting for desktop apps | `RECORD_AUDIO`; `WRITE_EXTERNAL_STORAGE` only up to API 28. No `INTERNET` in Release |
 | Web view data | `%LOCALAPPDATA%\Visualization Playground` | the app's own storage |
-| Extra needs | WebView2 Runtime (part of Windows 11) | Android System WebView |
+| Extra needs | WebView2 Runtime (part of Windows 11) | Android System WebView 111 or later, the version Vite builds for |
+| Without them | a page says what to install | the same |
+| Backup | | off: what is saved in the studio is not copied to the person's Google account. "Export all" takes it along |
 
-Debug builds add the emulator's `android-x64` and the **check mode** (research R24), which release builds do not contain:
+Debug builds add the emulator's `android-x64` and the **check mode** (research R24), which release builds do not contain. For the checks only: `-p:AndroidFor=android-x64` builds for one kind of processor, and `-c Release -p:Checks=true` puts the check mode into a trimmed build. `app/checks/package.mjs` refuses such a package.
 
 | Variable (Windows: environment; Android: `adb shell am start -e NAME value`) | Effect |
 |---|---|

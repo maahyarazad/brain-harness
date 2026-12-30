@@ -1,7 +1,7 @@
 // The steps of the check, the same for Windows and Android (specs/008-csharp-maui/quickstart.md). The scripts for the two
 // systems start the app in its check mode, with BH_TONE and BH_FILES, and give the steps a page and the app's folder.
 import { readFileSync } from "node:fs";
-import { sleep, until } from "./devtools.mjs";
+import { connect, sleep, until } from "./devtools.mjs";
 
 const RECORDED = new URL("../../tests/Server.Tests/Recorded/fft-512.f32", import.meta.url);
 
@@ -25,7 +25,7 @@ export function createReport() {
   };
 }
 
-function expect(condition, message) {
+export function expect(condition, message) {
   if (!condition) throw new Error(message);
 }
 
@@ -33,7 +33,13 @@ function expect(condition, message) {
 export function watch(page) {
   const seen = { errors: [], outside: [] };
   page.on("Runtime.exceptionThrown", ({ exceptionDetails: d }) => seen.errors.push(d.exception?.description ?? d.text));
-  page.on("Runtime.consoleAPICalled", ({ type, args }) => type === "error" && seen.errors.push(args.map((a) => a.value ?? a.description).join(" ")));
+  page.on("Runtime.consoleAPICalled", ({ type, args }) => {
+    if (type !== "error") return;
+    const text = args.map((a) => a.value ?? a.description).join(" ");
+    // The last message of a page that is being left may not arrive. The app starts afresh with the next page
+    if (page.leaving && text.startsWith("HybridWebView: failed to send message to .NET host")) return;
+    seen.errors.push(text);
+  });
   page.on("Log.entryAdded", ({ entry }) => entry.level === "error" && seen.errors.push(`${entry.text} ${entry.url ?? ""}`));
   page.on("Network.requestWillBeSent", ({ request }) => {
     if (!/^(https:\/\/0\.0\.0\.1\/|blob:|data:)/.test(request.url)) seen.outside.push(request.url);
@@ -216,6 +222,40 @@ export async function checkStudio({ page, seen, step, files }) {
   });
 
   await step("no error in the page", async () => expect(!seen.errors.length, [...new Set(seen.errors)].join("\n        ")));
+}
+
+/** The person leaves the app and comes back. `hide` and `show` do what the system's own buttons do. */
+export async function checkHiding({ page, step, hide, show }) {
+  await step("out of sight it stops listening, and goes on by itself", async () => {
+    await page.open("/studio/audio-dunes");
+    await page.run(() => {
+      window.states = [];
+      window.addEventListener("HybridWebViewMessageReceived", ({ detail }) => {
+        const m = JSON.parse(detail.message);
+        if (m.t === "mic.state") window.states.push([m.state, m.why].filter(Boolean).join(" "));
+      });
+    });
+    await page.click("Microphone");
+    await page.until(() => window.states.at(-1) === "on", "listening");
+    await hide();
+    await page.until(() => window.states.at(-1) === "paused hidden", "the pause while it cannot be seen");
+    await show();
+    await page.until(() => window.states.at(-1) === "on", "listening again");
+    return (await page.run(() => window.states)).join(", ");
+  });
+}
+
+/** Ends the program behind the page. Afterwards `page` is of no use. */
+export async function checkCrash({ page: old, port, step }) {
+  await step("a page whose program crashed is opened again", async () => {
+    old.send("Page.crash").catch(() => {}); // never answers
+    const page = await connect(port, { after: old });
+    await page.until(() => document.querySelectorAll("ul.cards a").length === 29, "the catalog");
+    await page.open("/studio/audio-dunes");
+    await page.click("Microphone");
+    await page.until(() => [...document.querySelectorAll("dd")].some((dd) => dd.textContent.trim() === "open"), "listening");
+    page.close();
+  });
 }
 
 /** The second part, with BH_TONE=signal: the app's spectra against the ones fft.c made. */

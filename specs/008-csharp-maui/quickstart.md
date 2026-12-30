@@ -56,7 +56,8 @@ By hand, with the network off:
 ```text
 native/fftw/build.ps1 android-arm64                once; android-x64 for the emulator
 dotnet build app/Maui -f net11.0-android -t:Run    on the connected phone or emulator
-node app/checks/android.mjs                        the same check in the emulator
+node app/checks/android.mjs                        the same check in the emulator, which it starts when none runs
+node app/checks/package.mjs                        reads the Release package: permissions, FFTW, no key, no check mode
 ```
 
 By hand, on the phone in flight mode:

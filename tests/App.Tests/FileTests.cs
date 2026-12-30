@@ -34,6 +34,21 @@ public sealed class FileTests : IDisposable
         return DoneAsync(id);
     }
 
+    [Fact]
+    public async Task The_path_of_a_finished_file_is_told_but_not_of_a_cancelled_one()
+    {
+        var told = new List<string>();
+        var saver = new FolderFileSaver(_ => new(_folder, "Pictures/Studio"), saved: told.Add);
+        await using (var cancelled = await saver.CreateAsync("a.png", "image/png", 1, CancellationToken.None)) await cancelled.WriteAsync(new byte[1]);
+        Assert.Empty(told);
+        for (var i = 0; i < 2; i++)
+        {
+            await using var file = await saver.CreateAsync("a.png", "image/png", 1, CancellationToken.None);
+            await file.FinishAsync();
+        }
+        Assert.Equal([Path.Combine(_folder, "a.png"), Path.Combine(_folder, "a (2).png")], told); // Android's gallery needs the real name
+    }
+
     [Theory]
     [InlineData("julia-20261229-181500.png", "julia-20261229-181500.png")]
     [InlineData(@"..\..\x", "x")]

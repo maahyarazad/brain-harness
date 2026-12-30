@@ -11,7 +11,8 @@ internal static class PageRequests
         {
             case PageAddresses.Answer.Page:
                 request.Handled = true;
-                request.SetResponse(200, "OK", "text/html; charset=utf-8", FileSystem.OpenAppPackageFileAsync("wwwroot/index.html")!);
+                // Without a charset: Android would show the source. The page names its own
+                request.SetResponse(200, "OK", "text/html", FileSystem.OpenAppPackageFileAsync("wwwroot/index.html")!);
                 break;
             case PageAddresses.Answer.Refuse:
                 request.Handled = true;

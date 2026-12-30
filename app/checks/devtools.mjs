@@ -55,6 +55,8 @@ export async function connect(port, { within = 30000, after } = {}) {
 
   const page = {
     id: target.id,
+    /** Another page is being loaded in place of this one. */
+    leaving: false,
     send(method, params = {}) {
       const id = ++lastId;
       return new Promise((resolve, reject) => {
@@ -80,12 +82,14 @@ export async function connect(port, { within = 30000, after } = {}) {
       if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
       return result.value;
     },
-    /** Waits until a function in the page gives something. */
-    until: (fn, what, options, ...args) => until(() => page.run(fn, ...args).catch(() => null), what, options),
+    /** Waits until a function in the page gives something. An element counts, but cannot be sent from there. */
+    until: (fn, what, options, ...args) => until(() => page.run(`(...args) => Boolean((${fn})(...args))`, ...args).catch(() => null), what, options),
     async open(path) {
       const loaded = new Promise((resolve) => listeners.push({ method: "Page.loadEventFired", fn: resolve }));
+      page.leaving = true;
       await page.send("Page.navigate", { url: `https://0.0.0.1${path}` });
       await loaded;
+      page.leaving = false;
     },
     /** A real click, in the middle of the button with this name, once it has stopped moving. */
     async click(name) {

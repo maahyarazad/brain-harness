@@ -22,7 +22,7 @@ public sealed partial class StudioPage : ContentPage, IPage
         var microphone = CreateMicrophone(settings);
         var saver = CreateSaver();
         IDevice device = new MauiDevice(this);
-#if DEBUG
+#if CHECKS
         CheckMode.Replace(ref microphone, ref saver, ref device);
 #endif
         _bridge = new AppBridge(this, device, microphone, saver, settings);
@@ -37,6 +37,9 @@ public sealed partial class StudioPage : ContentPage, IPage
 
     /// <summary>Sets up what only this system's web view has.</summary>
     partial void Prepare(HybridWebView web);
+
+    /// <summary>Ends what the system still keeps of a web view that was removed.</summary>
+    static partial void End(object? view);
 
     /// <summary>Connects what tells whether the app can be seen.</summary>
     partial void Watch(Window window);
@@ -75,9 +78,16 @@ public sealed partial class StudioPage : ContentPage, IPage
         _ = _bridge.ResetAsync();
         var old = _web;
         Content = _web = CreateWebView();
+        Remove(old);
+    }
+
+    private static void Remove(HybridWebView web)
+    {
         try
         {
-            old.Handler?.DisconnectHandler();
+            var view = web.Handler?.PlatformView;
+            web.Handler?.DisconnectHandler();
+            End(view);
         }
         catch
         {
@@ -89,5 +99,6 @@ public sealed partial class StudioPage : ContentPage, IPage
     {
         _closed = true;
         _ = _bridge.ResetAsync();
+        Remove(_web); // Android may open a new window in the same program, and this page would go on unseen
     }
 }
