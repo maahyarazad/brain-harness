@@ -41,7 +41,7 @@ dotnet build app/Maui -f net11.0-windows10.0.19041.0 -t:Run
 node app/checks/windows.mjs                        starts the app in check mode (generated tone, own folder) and presses its buttons
 ```
 
-Expected from the check: 85 to 87 spectra a second, the highest value at the tone's place, latency below 100 ms, a saved picture on disk, full screen on and off, 29 visualizations opened without an error.
+Expected from the check: 85 to 87 spectra a second, the highest value at the tone's place, latency below 100 ms, the test signal's spectra equal to the recorded ones and its voice heard, a saved picture on disk, full screen on and off, listening paused while minimised, 29 visualizations opened without an error. The program is `VisualizationPlayground.exe`; another build of it can be given as an argument.
 
 By hand, with the network off:
 

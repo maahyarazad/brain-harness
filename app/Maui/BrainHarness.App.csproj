@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Windows and Android apps (specs/008-csharp-maui/contracts/build-and-packages.md § App). Not in BrainHarness.slnx,
+    because it needs the workloads maui-windows and maui-android. First build the studio: npm run build:app in web-client/.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>BrainHarness.App</RootNamespace>
+    <!-- The program's name on Windows: VisualizationPlayground.exe -->
+    <AssemblyName>VisualizationPlayground</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+
+    <ApplicationTitle>Visualization Playground</ApplicationTitle>
+    <ApplicationId>space.visualizationplayground.studio</ApplicationId>
+    <!-- The version people see, and Android's number, which must grow with every release -->
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- An ordinary program in a folder, with everything it needs beside it: no installer, no .NET on the computer -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="../../native/fftw/Fftw.targets" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="NAudio.Wasapi" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
+    <ProjectReference Include="../Core/BrainHarness.App.Core.csproj" />
+    <!-- The test signal of the recordings, for the check mode -->
+    <Compile Include="../../tests/Shared/TestSignal.cs" Link="TestSignal.cs" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources/AppIcon/appicon.png" Color="#58197e" />
+    <MauiSplashScreen Include="Resources/Splash/splash.png" Color="#121016" BaseSize="160,160" />
+    <!-- The studio, and the sound settings that the server uses too -->
+    <MauiAsset Include="../../web-client/dist-app/**" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <MauiAsset Include="../../server/media.config.jsonc" LogicalName="media.config.jsonc" />
+  </ItemGroup>
+
+  <Target Name="CheckStudio" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('../../web-client/dist-app/index.html')"
+           Text="The studio has not been built for the app yet. Run this in web-client/: npm ci, then npm run build:app" />
+  </Target>
+</Project>

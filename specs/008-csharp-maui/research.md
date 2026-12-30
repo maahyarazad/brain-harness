@@ -273,7 +273,7 @@ async resolveId(source, importer, options) {
 **Windows microphone** (`using NAudio.Wave;`):
 
 ```csharp
-var recorder = new WasapiRecorderBuilder().WithDefaultDeviceStreamRouting().WithSharedMode().WithEventSync().WithRawMode().Build();
+var recorder = await new WasapiRecorderBuilder().WithDefaultDeviceStreamRouting().WithSharedMode().WithEventSync().WithRawMode().BuildAsync(); // not Build(): following the default device needs BuildAsync
 recorder.DataAvailable += (ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long devicePosition, long qpcPosition) => …;
 recorder.RecordingStopped += (sender, e) => …;          // e.Exception says why
 recorder.WaveFormat;                                    // SampleRate, Channels, BitsPerSample, Encoding

@@ -6,5 +6,7 @@ import { appBuild } from "./build/appBuild.js";
 
 export default defineConfig({
   plugins: [appBuild(), react()],
+  // Windows' resource tool reads "kernel.worker-abc.js" as a name with a qualifier, so no second dot
+  worker: { rollupOptions: { output: { entryFileNames: ({ name }) => `assets/${name.replaceAll(".", "-")}-[hash].js` } } },
   build: { outDir: "dist-app", emptyOutDir: true },
 });

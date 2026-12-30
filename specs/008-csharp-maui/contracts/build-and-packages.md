@@ -90,7 +90,7 @@ Debug builds add the emulator's `android-x64` and the **check mode** (research R
 |---|---|
 | `BH_TONE=1000` | The microphone is replaced by a tone of 1,000 Hz. The real one is never opened |
 | `BH_TONE=signal` | The same with the test signal of the recordings, once, at 22,050 Hz. Its spectra must equal `fft-512.f32` |
-| `BH_FILES=<folder>` | Files are saved there instead of in the person's folders, and the clipboard is replaced by a stand-in |
+| `BH_FILES=<folder>` | Files are saved there instead of in the person's folders, and the clipboard (`clipboard.txt`) and the file picker (`pick.json`) are files there too |
 
 ## Packages
 

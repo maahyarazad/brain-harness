@@ -62,3 +62,36 @@ While the GPU tests ran beside it, the same measurement gave 84.1: the browser i
 | All C# tests: `dotnet test --solution BrainHarness.slnx` | 437 passed, none skipped |
 
 Not checked yet: the real web view, microphone and folders. They come with `app/Maui` (Phase 5).
+
+## The Windows app (Phase 5), 2026-12-30
+
+`node app/checks/windows.mjs` on the Debug build, all 16 steps passed, with FFTW and with `-p:UseFftw=false`. A generated sound replaces the microphone.
+
+| Check | With FFTW | Without FFTW |
+|---|---|---|
+| Visualizations opened without an error | 29 of 29 | 29 of 29 |
+| Spectra a second (SC-005: 85 to 87) | 86.1 to 86.3 | 86.1 to 86.3 |
+| Latency, median (SC-005: below 100 ms) | 13 to 15 ms, highest 40 ms | 14 to 15 ms, highest 35 ms |
+| Test signal against `fft-512.f32`, largest difference | 4.6% of what is allowed | 3.1% of what is allowed |
+| Requests to another address | none; a request, a new window and a page from outside are refused | the same |
+| Minimised | listening pauses and goes on by itself | the same |
+| The page's program crashes | the studio opens again | the same |
+
+Bass, mid and treble stay at 0 with the steady tone: the studio reacts only to a voice, and a steady sound is background to it. The voice in the test signal brings all three to 0.99.
+
+Also checked: closing the window while listening ends the app with code 0 (three times), settings survive a restart, the Release build starts, shows 29 cards and has no check mode in it, and without the WebView2 Runtime the app says what to install. The published folder has 303 MB.
+
+**Speed against Edge 159** on the same computer: the same window size (1268 × 822 at 2.5), 4 seconds each, one run, Debug build. The screen shows 60 pictures a second, so more cannot be seen.
+
+| | App: pictures a second, 95% of them within | Edge |
+|---|---|---|
+| Audio-reactive fluid | 60, 16.9 ms | 60, 16.8 ms |
+| Audio-reactive dunes | 60, 17.0 ms | 59, 16.8 ms |
+| Kaleidoscope | 60, 16.8 ms | 49.6, 33.4 ms |
+| Mandelbrot set, zooming | 60, 16.8 ms | 60, 16.8 ms |
+
+The kaleidoscope's lower number in Edge comes from a single run and was not looked into; it does not show that the app is faster.
+
+**The kaleidoscope's first opening is slow on this computer, in the app and in the browser**: 11.8 s in the app and 12.3 s in Edge with a new profile, and the page does not answer meanwhile. The second time it takes 0.5 s and 0.2 s. Probably the graphics driver translates the shader once and keeps the result. The website has the same wait, so it is not a fault of the app.
+
+SC-006 is half shown: nothing is asked from outside, but the network was on. T078 is done with it off, and with a real microphone.

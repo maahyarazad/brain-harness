@@ -37,6 +37,15 @@ public static class MicrophoneProblem
     public const string Lost = "lost";
     /// <summary>The sound analysis is missing or broken.</summary>
     public const string Unreachable = "unreachable";
+
+    /// <summary>What an error of Windows' sound system means for the person.</summary>
+    public static string OfWindows(Exception error) => unchecked((uint)error.HResult) switch
+    {
+        0x80070005 => Denied, // E_ACCESSDENIED: the switch for desktop apps in Windows' settings
+        0x80070490 => Missing, // ERROR_NOT_FOUND: there is no default microphone
+        0x8889000A => Busy, // AUDCLNT_E_DEVICE_IN_USE
+        _ => Lost,
+    };
 }
 
 /// <param name="code">One of <see cref="MicrophoneProblem"/>.</param>
