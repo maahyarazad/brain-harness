@@ -8,8 +8,9 @@ import { createAudioController } from "../../audio/audioController.js";
 import { createDunesRenderer } from "./renderer.js";
 import { createDunesInstance } from "./instance.js";
 import { HORIZON_FRAC, PAL_SKY_TOP, PAL_SKY_HORIZON } from "./config.js";
+import { NO_WEBGL2_DUNES, SOUND_PATH_RATE } from "../../core/wording.js";
 
-export const UNSUPPORTED_TEXT = "The dunes need WebGL 2, which this browser or device doesn't offer. The other visualizations still work.";
+export const UNSUPPORTED_TEXT = NO_WEBGL2_DUNES;
 
 /** The palette's colour at t (0–1) as a CSS colour. */
 function cssAt(lut, t) {
@@ -62,7 +63,7 @@ export default {
   name: "Audio-reactive dunes",
   howItWorks:
     "Press Microphone, allow access, and speak or sing: your voice moves the dust over the dunes. " +
-    "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
+    `${SOUND_PATH_RATE} ` +
     "Only voice counts: fans, hum, claps and hiss are ignored, and when you are quiet the dust settles. " +
     "The dunes are a dark, steady background that sound never changes. Low sounds bounce a few big grains close to you, middle sounds the sand at a middle distance, and bright 's' and 't' sounds the fine sand far away and the glints. " +
     "The dunes are drawn one screen column at a time from a horizon that hides whatever lies behind a nearer crest, " +

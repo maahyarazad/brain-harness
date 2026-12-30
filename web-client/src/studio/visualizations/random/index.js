@@ -7,6 +7,7 @@ import { createRng, randomSeed } from "../../core/rng.js";
 import { ACTIONS } from "../kaleidoscope/create.js";
 import { createRandomInstance } from "./instance.js";
 import { VISUALS } from "./visuals.js";
+import { SOUND_PATH } from "../../core/wording.js";
 
 export default {
   id: "audio-random",
@@ -16,7 +17,7 @@ export default {
     "Each stays for a random three to five minutes and then fades into another, never the same one twice in a row. " +
     "Every visualization runs with its own default settings, so there is nothing to set here; open one from the catalog to change it. " +
     "Press Microphone once and it keeps listening through every change. Pause stops the picture, the listening and the clock. " +
-    "The sound is sent to this site's server, where the FFTW library splits it into frequencies; nothing is stored there.",
+    SOUND_PATH,
   animated: true,
   random: false, // no Seed control: every visit is a new order
   interactive: true,

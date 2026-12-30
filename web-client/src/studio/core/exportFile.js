@@ -2,6 +2,7 @@
 // (contracts/persistence-formats.md §3–5).
 import { findEntry } from "../catalog.js";
 import { validateConfig } from "./knobs.js";
+import { saveFile } from "./host.js";
 
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
@@ -22,16 +23,9 @@ export function makeThumbnail(canvas, w = 160, h = 120) {
   }
 }
 
-export function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  // Revoke after the click has been handled; Safari needs a little time.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+/** Saves a file. → what host.saveFile says: { ok, message } (message: null when there is nothing to tell). */
+export function downloadBlob(blob, filename, options) {
+  return saveFile(blob, filename, options);
 }
 
 /** yyyymmdd-hhmmss in local time, used in downloaded file names. */
@@ -44,11 +38,11 @@ export function pngFilename(vizId, date) {
   return `${vizId}-${fileStamp(date)}.png`;
 }
 
+/** → downloadBlob's result, or null when the canvas gave no picture. */
 export function downloadPng(canvas, vizId) {
   return new Promise((resolve) => {
     canvas.toBlob((blob) => {
-      if (blob) downloadBlob(blob, pngFilename(vizId));
-      resolve(Boolean(blob));
+      resolve(blob ? downloadBlob(blob, pngFilename(vizId)) : null);
     }, "image/png");
   });
 }
@@ -69,7 +63,7 @@ export function buildExport(items) {
 export function exportSaved(items, filename) {
   const data = buildExport(items);
   const name = filename ?? (items.length === 1 ? slugify(items[0].name) : "my-visualizations");
-  downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), `${name}.vizstudio.json`);
+  return downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), `${name}.vizstudio.json`);
 }
 
 /**

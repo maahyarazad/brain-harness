@@ -1,6 +1,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { encodeConfig, buildShareUrl } from "../core/shareLink.js";
 import { downloadPng, exportSaved, downloadBlob } from "../core/exportFile.js";
+import { copyText } from "../core/host.js";
+import { RECORD_HIDDEN } from "../core/wording.js";
 import { canRecordVideo, startRecording, videoFilename } from "../core/videoRecorder.js";
 import Icon from "./Icon.jsx";
 
@@ -44,14 +46,19 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
   }, [active]);
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") cancelRecording("Recording cancelled: the tab was hidden.");
+      if (document.visibilityState === "hidden") cancelRecording(RECORD_HIDDEN);
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  /** Where a file went, or what went wrong (the app only: a browser shows its downloads itself). */
+  const tell = (result) => {
+    if (result?.message) setMessage(result.message);
+  };
+
   function save(result) {
-    if (result) downloadBlob(result.blob, videoFilename(vizId, result.ext));
+    return result ? downloadBlob(result.blob, videoFilename(vizId, result.ext)) : null;
   }
 
   async function toggleRecording() {
@@ -59,8 +66,8 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
       const rec = recording.current;
       recording.current = null;
       setElapsed(null);
-      save(await rec.stop());
-      setMessage("Video saved.");
+      const saved = await save(await rec.stop());
+      setMessage(saved?.message ?? "Video saved.");
       return;
     }
     const canvas = canvasRef.current;
@@ -72,8 +79,10 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
         onLimit: (result) => {
           recording.current = null;
           setElapsed(null);
-          save(result);
-          setMessage(`Recording stopped at the ${MAX_SECONDS}-second limit.`);
+          const saving = save(result);
+          const limit = `Recording stopped at the ${MAX_SECONDS}-second limit.`;
+          setMessage(limit);
+          saving?.then((saved) => saved?.message && setMessage(`${limit} ${saved.message}`));
         },
       });
     } catch (err) {
@@ -94,7 +103,7 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
     }
     const url = buildShareUrl(vizId, r.payload);
     try {
-      await navigator.clipboard.writeText(url);
+      await copyText(url);
       setMessage("Link copied.");
     } catch {
       setFallbackUrl(url);
@@ -108,11 +117,11 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
         <Icon name="link" />
         Copy link
       </button>
-      <button type="button" className="btn tool-btn" onClick={() => canvasRef.current && downloadPng(canvasRef.current, vizId)}>
+      <button type="button" className="btn tool-btn" onClick={async () => canvasRef.current && tell(await downloadPng(canvasRef.current, vizId))}>
         <Icon name="image" />
         Download image
       </button>
-      <button type="button" className="btn tool-btn" onClick={() => exportSaved([{ name, config }])}>
+      <button type="button" className="btn tool-btn" onClick={async () => tell(await exportSaved([{ name, config }]))}>
         <Icon name="settings" />
         Export settings
       </button>

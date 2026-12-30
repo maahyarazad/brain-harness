@@ -76,7 +76,7 @@ The page is the studio in the app's web view. The app is the C# program around i
 ## Files
 
 1. `file.start` → the app opens a temporary file and answers `file.next` with `index: 0`, or `done` with an error.
-2. The page sends one piece at a time and waits for `file.next`. A piece has 786,432 bytes (a multiple of 3); the last one has the rest.
+2. The page sends one piece at a time and waits for `file.next`, which the app sends after every piece it took, the last one too. When nothing is left to send, the page answers it with `file.end`. A piece has 786,432 bytes (a multiple of 3); the last one has the rest.
 3. `file.end` → the app checks the size, gives the file its name, and answers `done` with `where`, for example `Pictures\Visualization Playground`.
 4. Places and names: [data-model.md § 6](../data-model.md). The app uses only the last part of `name` and replaces characters the system does not allow.
 5. Errors: `no-space`, `denied` (storage permission refused), `write-failed`, `cancelled`. After any of them no file is left.
@@ -85,7 +85,8 @@ The page is the studio in the app's web view. The app is the C# program around i
 ## Clipboard, picker, screen
 
 1. `copy` → `done`. When it fails, the page shows the link in a text field, as on the website.
-2. `pick` → `done` with `name` and `text`, or `error: "cancelled"`, or `error: "too-large"` above 2 MB.
+2. `pick` → `done` with `name` and `text`, or `error: "cancelled"`, or `error: "too-large"` above 2 MB (2,097,152 bytes).
+   When the system refuses `copy` or `pick` for another reason, the error is `failed`.
 3. `screen` → the app hides or shows the window frame or the system bars, then answers `screen`. The page changes its look only then.
 4. `awake` is sent when a visualization starts or stops playing. The app also lets the screen sleep when it is not visible.
 

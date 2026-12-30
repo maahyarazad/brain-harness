@@ -1,0 +1,89 @@
+// Builds the studio for the Windows and Android apps (specs/008-csharp-maui/contracts/app-web-build.md): five modules
+// are replaced by the app's versions, and the page loses what only the website needs.
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkAppBuild } from "./checkAppBuild.js";
+
+const SRC = fileURLToPath(new URL("../src/", import.meta.url)).replaceAll("\\", "/");
+
+/** Website module → the app's version, both below src/. They export the same names (__tests__/app/swaps.test.js). */
+export const SWAPS = {
+  "studio/core/host.js": "app/host.js",
+  "studio/core/wording.js": "app/wording.js",
+  "studio/core/fullscreen.js": "app/fullscreen.js",
+  "studio/audio/audioSession.js": "app/nativeSession.js",
+  "App.jsx": "app/NoPlayground.jsx",
+};
+
+export const CONTENT_POLICY =
+  "default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; " +
+  "img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'";
+
+const HEAD = `
+    <meta http-equiv="Content-Security-Policy" content="${CONTENT_POLICY}" />
+    <script src="/_framework/hybridwebview.js"></script>`;
+
+function replaceOnce(html, part, by) {
+  const parts = html.split(part);
+  if (parts.length !== 2) throw new Error(`index.html should contain ${part} exactly once`);
+  return parts.join(by);
+}
+
+/** index.html without the website's title, tags and Google script, and with the app's entry. */
+export function appPage(html) {
+  const page = replaceOnce(html, "/src/main.jsx", "/src/app/main.jsx").replace(
+    /<!--.*?-->\s*<!--og:start-->.*?<!--og:end-->/s,
+    '<title>Visualization Playground</title>\n    <link rel="icon" type="image/png" href="/logo.png" />'
+  );
+  return page.replace(/[ \t]*<script async src="https:\/\/www\.googletagmanager\.com.*?<\/script>\s*<script>.*?<\/script>\s*/s, "");
+}
+
+/** Before every other tag in the head. In one step: two steps would end in the wrong order. */
+export const withAppHead = (html) => replaceOnce(html, "<head>", `<head>${HEAD}`);
+
+/** The catalog's ids and the fonts, which the finished build must contain. */
+export function expectedFiles() {
+  const catalog = readFileSync(`${SRC}studio/catalog.js`, "utf8");
+  return {
+    ids: [...catalog.matchAll(/\be\("([a-z0-9-]+)"/g)].map((m) => m[1]),
+    fonts: readdirSync(`${SRC}studio/fonts`).filter((f) => /\.woff2?$/.test(f)).length,
+  };
+}
+
+export function appBuild() {
+  const swaps = new Map(Object.entries(SWAPS).map(([from, to]) => [SRC + from, SRC + to]));
+  let outDir;
+  return [
+    {
+      name: "app-modules",
+      enforce: "pre",
+      async resolveId(source, importer, options) {
+        const found = await this.resolve(source, importer, { ...options, skipSelf: true });
+        return swaps.get(found?.id.replaceAll("\\", "/")) ?? found;
+      },
+      transformIndexHtml: { order: "pre", handler: appPage },
+    },
+    {
+      name: "app-page",
+      enforce: "post",
+      transformIndexHtml: { order: "post", handler: withAppHead },
+    },
+    {
+      name: "app-check",
+      apply: "build",
+      configResolved(config) {
+        outDir = path.resolve(config.root, config.build.outDir);
+      },
+      closeBundle: {
+        order: "post",
+        sequential: true,
+        handler(error) {
+          if (error) return;
+          const problems = checkAppBuild(outDir, expectedFiles());
+          if (problems.length) throw new Error(`The app's build is not clean:\n  ${problems.join("\n  ")}`);
+        },
+      },
+    },
+  ];
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createSaved, updateSaved } from "../core/storage.js";
 import { makeThumbnail, exportSaved } from "../core/exportFile.js";
+import { SAVE_HELP } from "../core/wording.js";
 
 export default function SaveDialog({ defaultName, saved, config, canvas, onClose, onSaved }) {
   const [name, setName] = useState(defaultName);
@@ -27,6 +28,11 @@ export default function SaveDialog({ defaultName, saved, config, canvas, onClose
     else setError(r.reason);
   }
 
+  async function exportInstead() {
+    const saved = await exportSaved([{ name: name || defaultName, config }]);
+    if (saved?.message) setError(saved.message);
+  }
+
   return (
     <dialog ref={ref} className="dialog" aria-labelledby="save-title" onCancel={onClose} onClose={onClose}>
       <form
@@ -39,11 +45,11 @@ export default function SaveDialog({ defaultName, saved, config, canvas, onClose
         <h3 id="save-title">{saved ? "Save changes" : "Save visualization"}</h3>
         <label htmlFor="save-name">Name</label>
         <input id="save-name" type="text" maxLength={80} required autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        <p className="knob-help">Saved in this browser only. Use Export to move it to another device.</p>
+        <p className="knob-help">{SAVE_HELP}</p>
         {error && (
           <div className="knob-error" role="alert">
             <p>{error}</p>
-            <button type="button" className="btn btn-small" onClick={() => exportSaved([{ name: name || defaultName, config }])}>
+            <button type="button" className="btn btn-small" onClick={exportInstead}>
               Export file instead
             </button>
           </div>

@@ -6,9 +6,9 @@ import { BG } from "../_shared/instance.js";
 import { paletteKnob } from "../../core/palettes.js";
 import { createFluidInstance } from "./gpu.js";
 import { levelValues } from "./kernel.js";
+import { NO_WEBGL } from "../../core/wording.js";
 
-export const UNSUPPORTED_TEXT =
-  "This visualization needs graphics acceleration (WebGL), which isn't available in this browser or on this device. The other visualizations still work.";
+export const UNSUPPORTED_TEXT = NO_WEBGL;
 
 /**
  * What a module that could not start looks like to the shell: it answers every call as a no-op, paints the

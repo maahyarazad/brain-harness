@@ -1,6 +1,8 @@
 <Solution>
+  <Project Path="app/Core/BrainHarness.App.Core.csproj" />
   <Project Path="audio/BrainHarness.Audio.csproj" />
   <Project Path="server/BrainHarness.Server.csproj" />
+  <Project Path="tests/App.Tests/App.Tests.csproj" />
   <Project Path="tests/Audio.Tests/Audio.Tests.csproj" />
   <Project Path="tests/Server.Tests/Server.Tests.csproj" />
 </Solution>

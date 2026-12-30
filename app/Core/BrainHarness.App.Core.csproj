@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the Windows and Android apps do, without a window: testable on every system. app/Maui is the rest. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>BrainHarness.App</RootNamespace>
+    <!-- Android's release build is trimmed; this also switches the compiler's warnings about it on -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../audio/BrainHarness.Audio.csproj" />
+  </ItemGroup>
+</Project>

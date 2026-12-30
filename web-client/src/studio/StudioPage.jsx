@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useNav } from "../Root.jsx";
 import { findEntry, CATEGORIES } from "./catalog.js";
 import { getSaved } from "./core/storage.js";
+import { SAVED_NOT_HERE } from "./core/wording.js";
 import { loadPrefs, savePrefs } from "./core/prefs.js";
 import CatalogGrid from "./components/CatalogGrid.jsx";
 import MyVisualizations from "./components/MyVisualizations.jsx";
@@ -118,7 +119,7 @@ export default function StudioPage({ active }) {
     const entry = record && findEntry(record.config.vizId);
     body = !entry ? (
       <div className="studio-notice-block" role="alert">
-        <p>That saved visualization isn't in this browser. Saved visualizations stay in the browser they were saved in.</p>
+        <p>{SAVED_NOT_HERE}</p>
         <a
           href="/studio"
           onClick={(e) => {

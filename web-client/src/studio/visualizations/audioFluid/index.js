@@ -8,13 +8,14 @@ import { createFluidInstance } from "../fluid/gpu.js";
 import { createUnsupported } from "../fluid/index.js";
 import { createAudioController } from "../../audio/audioController.js";
 import { createAudioFluidInstance, withFluidValues } from "./instance.js";
+import { SOUND_PATH_RATE } from "../../core/wording.js";
 
 export default {
   id: "audio-fluid",
   name: "Audio-reactive fluid",
   howItWorks:
     "Press Microphone, allow access, and speak or sing: the fluid moves with your voice. " +
-    "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
+    `${SOUND_PATH_RATE} ` +
     "Only voice moves the fluid: steady noise such as a fan or hum, hiss, and short sounds such as claps and taps are ignored, " +
     "and when you are quiet nothing is added, so the fluid settles and empties. " +
     "Low voices make surges of ink rise from the bottom as each word starts, the middle of the voice keeps a swirl turning, " +

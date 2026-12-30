@@ -49,3 +49,16 @@ Not measured yet: the real server in the cloud (T050).
 | Audio-reactive dunes with Chromium's fake microphone, 20 s | 86.1 spectra a second (goal: 85 to 87), no drop notice |
 
 While the GPU tests ran beside it, the same measurement gave 84.1: the browser itself then sent only 84.6 messages a second.
+
+## The base for the apps (Phase 4), 2026-12-30
+
+| Check | Result |
+|---|---|
+| Website before and after T052 and T053 | the same 110 files, 761 texts and 82 addresses in `dist/` (names without their hashes) |
+| Web client: `npm test`, `npm run test:gpu` | 1,490 passed (1,422 before, none of them edited), 751 passed |
+| `npm run build:app` | clean. The nine forbidden texts are all in the website's build and none in the app's |
+| `dist-app/` in Chromium with a stand-in for the app | all pictures, no error, no request to another address; link, image, settings, listening and full screen work |
+| C# tests of the app's logic | 90 passed on Windows and on Linux; seven runs on Windows gave the same |
+| All C# tests: `dotnet test --solution BrainHarness.slnx` | 437 passed, none skipped |
+
+Not checked yet: the real web view, microphone and folders. They come with `app/Maui` (Phase 5).

@@ -1,6 +1,8 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { listSaved, subscribe, renameSaved, duplicateSaved, deleteSaved, addMany } from "../core/storage.js";
 import { exportSaved, parseImport, readFileText } from "../core/exportFile.js";
+import { pickSettingsFile } from "../core/host.js";
+import { MINE_EMPTY, MINE_UNAVAILABLE } from "../core/wording.js";
 import { findEntry } from "../catalog.js";
 
 function useSaved() {
@@ -20,9 +22,18 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
   async function onImport(e) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (file) await importFrom(() => readFileText(file));
+  }
+
+  /** In the app the system's own file picker is used (host.js); there is none on the website. */
+  async function pickAndImport() {
+    await importFrom(async () => (await pickSettingsFile())?.text);
+  }
+
+  async function importFrom(readText) {
     try {
-      const text = await readFileText(file);
+      const text = await readText();
+      if (text === undefined) return; // nothing was chosen
       const r = await parseImport(text, async (id) => (await findEntry(id).load()).default);
       if (!r.ok) {
         setMessage(r.reason);
@@ -59,7 +70,11 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
     const x = duplicateSaved(id);
     if (!x.ok) setMessage(x.reason);
   }, []);
-  const exportOne = useCallback((r) => exportSaved([r]), []);
+  const exportItems = useCallback(async (list) => {
+    const saved = await exportSaved(list);
+    if (saved?.message) setMessage(saved.message);
+  }, []);
+  const exportOne = useCallback((r) => exportItems([r]), [exportItems]);
 
   // On the catalog, nothing saved means no section: the header's "My visualizations" page explains saving and
   // offers Import.
@@ -70,17 +85,17 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
       <div className="section-head">
         <h2 id="mine-heading">My visualizations</h2>
         <span className="spacer" />
-        <button type="button" className="btn btn-small" onClick={() => fileRef.current?.click()}>
+        <button type="button" className="btn btn-small" onClick={() => (pickSettingsFile ? pickAndImport() : fileRef.current?.click())}>
           Import
         </button>
         {items.length > 0 && (
-          <button type="button" className="btn btn-small" onClick={() => exportSaved(items)}>
+          <button type="button" className="btn btn-small" onClick={() => exportItems(items)}>
             Export all
           </button>
         )}
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={onImport} aria-label="Import a .vizstudio.json file" />
       </div>
-      {unavailable && <p className="studio-notice">This browser doesn't allow saving here, so nothing can be listed.</p>}
+      {unavailable && <p className="studio-notice">{MINE_UNAVAILABLE}</p>}
       {skipped > 0 && <p className="studio-notice">{skipped} saved item(s) were damaged and are hidden.</p>}
       {message && (
         <p className="studio-notice" role="status">
@@ -89,8 +104,7 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
       )}
       {!items.length && (
         <p className="mine-empty">
-          <strong>Nothing saved yet.</strong> Open a visualization, change its settings, and press Save. Saved
-          visualizations stay in this browser. To bring them from another one, use Export there and Import here.
+          <strong>Nothing saved yet.</strong> {MINE_EMPTY}
         </p>
       )}
       <ul className="mine-list">

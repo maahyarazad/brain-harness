@@ -12,17 +12,16 @@ import { createAudioSession, browserAudioDeps, audioSupported } from "./audioSes
 import { messageFor } from "./messages.js";
 import { demoFrame } from "./demo.js";
 import { downloadBlob, fileStamp, slugify } from "../core/exportFile.js";
+import { CONNECTION_NOTE, CONNECTION_TITLE, GESTURE_TEXT } from "../core/wording.js";
 
+export { CONNECTION_NOTE, CONNECTION_TITLE, GESTURE_TEXT };
 export const NO_SOURCE = "off — press Microphone and speak";
 export const SOURCE_TITLE = "Microphone";
-export const CONNECTION_TITLE = "WebSocket /fft (PCM)";
 /** One line under each panel's title: what its numbers are. */
 export const SOURCE_NOTE = "What is listening, how late the picture runs, and the voice's levels from 0 to 1.";
-export const CONNECTION_NOTE = "Audio sent to this site's server for analysis, and the spectra that came back.";
 export const NOT_CONNECTED = "not connected";
 export const SKIPPED_NOTE = "Some audio was skipped to keep up; the picture stays in sync.";
 export const NO_DATA_NOTE = "No data yet: use the microphone first.";
-export const GESTURE_TEXT = "The browser is waiting for a click to start listening.";
 const DROP_NOTICE_MS = 10000;
 const ACTIVE = new Set(["preparing", "connecting", "playing", "paused"]);
 /** The connection, as the WebSocket panel names it, for each session state. */
@@ -190,14 +189,15 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
     ctx.showMessage({ text: messageFor("unsupported").text });
   }
 
-  function download() {
+  async function download() {
     const store = session?.store ?? lastStore;
     if (!store || !store.size()) {
       ctx.reportNotice(NO_DATA_NOTE);
       return;
     }
     const name = `sync-audio-visual-${slugify(store.meta.source?.label || "audio")}-${fileStamp()}.json`;
-    downloadBlob(new Blob([JSON.stringify(store.toJSON())], { type: "application/json" }), name);
+    const saved = await downloadBlob(new Blob([JSON.stringify(store.toJSON())], { type: "application/json" }), name);
+    if (saved?.message && !destroyed) ctx.reportNotice(saved.message);
   }
 
   function action(id) {

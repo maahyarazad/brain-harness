@@ -3,6 +3,7 @@
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS, EMBER_OPTION } from "../../core/palettes.js";
 import { ACTIONS, createKaleidoscope } from "./create.js";
 import { DEFAULTS } from "./instance.js";
+import { SOUND_PATH } from "../../core/wording.js";
 
 const range = (key, label, min, max, step, group, extra = {}) => ({ key, label, type: "range", min, max, step, default: DEFAULTS[key], group, ...extra });
 
@@ -14,7 +15,7 @@ export default {
     "Mirror segments sets how many times the picture repeats around the centre; Zoom, Rotation and Spin move the mirrors; " +
     "Warp bends the pattern inside them and Detail makes its fine lines denser. " +
     "Press Microphone to let your voice change it too: the three Voice settings say how strongly low, middle and bright sounds act, and 0 switches one off. " +
-    "The sound is sent to this site's server, where the FFTW library splits it into frequencies; nothing is stored there.",
+    SOUND_PATH,
   animated: true,
   random: false,
   interactive: true,

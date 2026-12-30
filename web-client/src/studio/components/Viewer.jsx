@@ -6,6 +6,8 @@ import { randomSeed } from "../core/rng.js";
 import { decodeConfig } from "../core/shareLink.js";
 import { prefersReducedMotion } from "../core/reducedMotion.js";
 import { fullscreenSupported, enterFullscreen, exitFullscreen, isFullscreen, FULLSCREEN_EVENTS } from "../core/fullscreen.js";
+import { keepAwake } from "../core/host.js";
+import { FULLSCREEN_REFUSED } from "../core/wording.js";
 import { createSweepDriver, sweptKeys, activeSweptKeys, isSweepKey, sweepOnKey } from "../core/sweep.js";
 import { QUALITY_KEY, effectiveLevel, hasAuto, scaleFor } from "../core/quality.js";
 import { createQualityGovernor } from "../core/qualityGovernor.js";
@@ -31,7 +33,6 @@ const stepsFor = (module, values) =>
 // In full screen the drawing area is limited to this many pixels (a 4K screen at 2x would be
 // 33 million, far too slow for the heavy visualizations); the browser scales it up to the screen.
 const MAX_FULLSCREEN_PIXELS = 4_000_000;
-const FULLSCREEN_REFUSED = "Full screen isn't available here, or the browser blocked it.";
 
 // The drawing area is never made smaller than this by a quality scale (device pixels per side).
 const MIN_SCALED_PIXELS = 160;
@@ -369,6 +370,12 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   useEffect(() => {
     if (!active) loopRef.current?.pause();
   }, [active]);
+
+  // The app keeps the screen on while a picture moves (host.js; nothing on the website).
+  useEffect(() => {
+    keepAwake(playing);
+  }, [playing]);
+  useEffect(() => () => void keepAwake(false), []);
 
   // 5. Full screen: follow the browser (Esc leaves it without telling us), and leave it when this viewer goes away.
   useEffect(() => {
