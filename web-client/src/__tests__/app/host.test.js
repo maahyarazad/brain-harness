@@ -4,7 +4,10 @@ import { installApp, removeApp, startPage } from "./fakeApp.js";
 
 let app;
 beforeEach(() => (app = installApp()));
-afterEach(removeApp);
+afterEach(() => {
+  removeApp();
+  delete window.AppFiles;
+});
 
 const load = async (platform) => {
   await startPage(app, { platform });
@@ -110,6 +113,72 @@ test("bytes that cannot be read any more end the file", async () => {
   };
   expect((await saveFile(blob, "a.png")).ok).toBe(false);
   expect(app.of("file.cancel")).toHaveLength(1);
+});
+
+/** Android's quick way. `spoil(index)` may return an error, or throw as Java does. */
+function quick(files, spoil = () => "") {
+  const taken = [];
+  window.AppFiles = {
+    piece(id, index, data) {
+      const error = spoil(index);
+      if (error) {
+        queueMicrotask(() => app.say({ t: "done", id, ok: false, error })); // the app has removed the file
+        return error;
+      }
+      taken.push(index);
+      files.get(id).push(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
+      return "";
+    },
+  };
+  return taken;
+}
+
+test("on Android a large file goes through window.AppFiles, and a small one as before", async () => {
+  const { saveFile, PIECE_BYTES } = await load("android");
+  const files = saver();
+  const taken = quick(files);
+  const bytes = Uint8Array.from({ length: PIECE_BYTES * 2 + 10 }, (_, i) => (i * 7) % 251);
+  const progress = [];
+  const result = await saveFile(new Blob([bytes], { type: "video/mp4" }), "a.mp4", { onProgress: (f) => progress.push(f) });
+  expect(result).toEqual({ ok: true, message: "Saved to Videos\\Visualization Playground." });
+  expect(taken).toEqual([0, 1, 2]);
+  expect(Buffer.concat([...files.values()][0]).equals(Buffer.from(bytes))).toBe(true);
+  expect(app.of("file.piece")).toEqual([]);
+  expect(app.sent.filter((m) => m.t.startsWith("file.")).map((m) => m.t)).toEqual(["file.start", "file.end"]);
+  expect(progress[0]).toBe(0);
+  expect(progress.at(-1)).toBe(1);
+  expect(progress).toEqual([...progress].sort((a, b) => a - b));
+
+  expect((await saveFile(new Blob([bytes.subarray(0, PIECE_BYTES)]), "b.png")).ok).toBe(true);
+  expect(taken).toHaveLength(3);
+  expect(app.of("file.piece")).toHaveLength(1);
+});
+
+test("an error of the quick way ends the file", async () => {
+  const { saveFile } = await load("android");
+  const files = saver();
+  const taken = quick(files, (index) => (index === 1 ? "no-space" : ""));
+  const big = new Blob([new Uint8Array(3_000_000)]);
+  expect(await saveFile(big, "a.mp4")).toEqual({ ok: false, message: "Not saved: there isn't enough free space on this device." });
+  await new Promise((r) => setTimeout(r, 20));
+  expect(taken).toEqual([0]);
+  expect(app.of("file.end")).toEqual([]);
+
+  quick(files, () => {
+    throw new Error("Java exception was raised during method invocation");
+  });
+  expect((await saveFile(big, "b.mp4")).ok).toBe(false);
+  expect(app.of("file.cancel").at(-1).id).toBe(app.of("file.start").at(-1).id);
+});
+
+test("cancelling ends the quick way, too", async () => {
+  const { saveFile } = await load("android");
+  const stop = new AbortController();
+  const taken = quick(saver(), (index) => void (index === 1 && stop.abort()));
+  expect(await saveFile(new Blob([new Uint8Array(5_000_000)]), "a.mp4", { signal: stop.signal })).toEqual({ ok: false, message: "Not saved: it was cancelled." });
+  await new Promise((r) => setTimeout(r, 20));
+  expect(taken).toEqual([0, 1]);
+  expect(app.of("file.end")).toEqual([]);
 });
 
 test("links lead to the website", async () => {

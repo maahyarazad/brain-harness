@@ -53,6 +53,8 @@
     <PackageReference Include="Microsoft.Maui.Controls" />
     <PackageReference Include="NAudio.Wasapi" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
     <ProjectReference Include="../Core/BrainHarness.App.Core.csproj" />
+    <!-- window.AppFiles, with a C# class made from it. MAUI does not look for Java files itself -->
+    <AndroidJavaSource Include="Platforms/Android/AppFiles.java" Bind="true" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
     <!-- The test signal of the recordings, for the check mode -->
     <Compile Include="../../tests/Shared/TestSignal.cs" Link="TestSignal.cs" Condition="'$(Checks)' == 'true'" />
   </ItemGroup>

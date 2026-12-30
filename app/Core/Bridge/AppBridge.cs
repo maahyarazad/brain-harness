@@ -40,6 +40,10 @@ public sealed class AppBridge(
         }
     }
 
+    /// <summary>A piece of a large file that did not come as a message (contracts/app-bridge.md § Files, 6).</summary>
+    /// <returns>Empty, or the error.</returns>
+    public Task<string> PieceAsync(long id, int index, string data) => _files.PieceAsync(new FilePiece(id, index, data));
+
     /// <summary>The app came to the front, or left the screen: then the microphone is closed and the screen may sleep.</summary>
     public void SetVisible(bool visible)
     {

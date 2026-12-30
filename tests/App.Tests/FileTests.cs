@@ -168,6 +168,44 @@ public sealed class FileTests : IDisposable
     }
 
     [Fact]
+    public async Task The_quick_way_answers_when_a_piece_is_written()
+    {
+        _receiver.Start(new(1, "a.mp4", "video/mp4", 6)); // the first piece may come before the file is open
+        Assert.Equal("", await _receiver.PieceAsync(new(1, 0, Base64("abc"))));
+        Assert.Equal("", await _receiver.PieceAsync(new(1, 1, Base64("def"))));
+        _receiver.End(new(1));
+        Assert.True((await DoneAsync(1)).Ok);
+        Assert.Equal([new FileNext(1, 0)], _inbox.Of<FileNext>());
+        Assert.Equal("abcdef", File.ReadAllText(Path.Combine(_folder, "Studio", "a.mp4")));
+    }
+
+    [Fact]
+    public async Task The_quick_way_says_what_went_wrong_and_the_file_still_gets_its_answer()
+    {
+        _receiver.Start(new(1, "a.mp4", "video/mp4", 6));
+        Assert.Equal("write-failed", await _receiver.PieceAsync(new(1, 5, Base64("abc"))));
+        Assert.Equal(Done.Failed(1, "write-failed"), await DoneAsync(1));
+        _receiver.Cancel(new(1)); // what the page sends then
+
+        _free = 5;
+        _receiver.Start(new(2, "a.mp4", "video/mp4", 6));
+        Assert.Equal("no-space", await _receiver.PieceAsync(new(2, 0, Base64("abc"))));
+
+        _free = long.MaxValue;
+        _receiver.Start(new(3, "a.mp4", "video/mp4", 6));
+        _receiver.Cancel(new(3));
+        Assert.Equal("cancelled", await _receiver.PieceAsync(new(3, 0, Base64("abc"))));
+        Assert.Equal("cancelled", await _receiver.PieceAsync(new(99, 0, ""))); // never begun
+
+        _receiver.Start(new(4, "a.mp4", "video/mp4", 6));
+        var reset = _receiver.ResetAsync();
+        Assert.Equal("cancelled", await _receiver.PieceAsync(new(4, 0, Base64("abc"))));
+        await reset;
+        Assert.Empty(Saved);
+        Assert.Equal(3, _inbox.Of<Done>().Count);
+    }
+
+    [Fact]
     public async Task Two_files_at_once_do_not_mix()
     {
         foreach (var id in new[] { 1, 2 }) _receiver.Start(new(id, $"{id}.png", "image/png", 200));

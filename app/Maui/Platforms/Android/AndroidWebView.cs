@@ -44,16 +44,18 @@ public sealed partial class StudioPage
     partial void Prepare(HybridWebView web)
     {
         SafeAreaEdges = AndroidScreen.EdgesFor(full: false);
+        AppFilesInterface? files = null;
         web.WebViewInitialized += (_, e) =>
         {
-            var settings = e.PlatformArgs!.Settings;
+            files = AppFilesInterface.AddTo(e.PlatformArgs!.Sender, _bridge);
+            var settings = e.PlatformArgs.Settings;
             settings.AllowFileAccess = false;
             settings.AllowContentAccess = false;
             settings.SetGeolocationEnabled(false);
         };
         web.HandlerChanged += (_, _) =>
         {
-            if (web.Handler is HybridWebViewHandler { PlatformView: { } view } handler) view.SetWebViewClient(new Client(this, handler));
+            if (web.Handler is HybridWebViewHandler { PlatformView: { } view } handler) view.SetWebViewClient(new Client(this, handler, files));
         };
     }
 
@@ -93,8 +95,14 @@ public sealed partial class StudioPage
     }
 
     /// <summary>MAUI's, which serves the app's files, and what WebView2 does with events on Windows.</summary>
-    private sealed class Client(StudioPage page, HybridWebViewHandler handler) : MauiHybridWebViewClient(handler)
+    private sealed class Client(StudioPage page, HybridWebViewHandler handler, AppFilesInterface? files) : MauiHybridWebViewClient(handler)
     {
+        public override void OnPageStarted(AWebView? view, string? url, Android.Graphics.Bitmap? favicon)
+        {
+            files?.PageStarted(url);
+            base.OnPageStarted(view, url, favicon);
+        }
+
         public override bool ShouldOverrideUrlLoading(AWebView? view, IWebResourceRequest? request) =>
             !(Uri.TryCreate(request?.Url?.ToString(), UriKind.Absolute, out var address) && PageAddresses.IsOwn(address));
 

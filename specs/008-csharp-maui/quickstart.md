@@ -73,6 +73,13 @@ By hand, on the phone in flight mode:
 
 ## Story 4: video
 
+```text
+node app/checks/video.mjs windows                  records 10 seconds, plays the file, saves 60 MB, cancels in the middle
+node app/checks/video.mjs android                  the same in the emulator
+```
+
+With `--minute` they also record up to the limit.
+
 On both systems, by hand:
 
 1. Record 10 seconds and Stop. The file plays in the system's own player.

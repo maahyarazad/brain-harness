@@ -69,6 +69,9 @@ public sealed partial class StudioPage
     {
         var platform = (Microsoft.UI.Xaml.Window)window.Handler!.PlatformView!;
         platform.VisibilityChanged += (_, e) => _bridge.SetVisible(e.Visible); // false while it is minimised
+        // Also when the page notices it first
+        platform.SizeChanged += (_, _) => WindowsScreen.FillSoon(platform);
+        SizeChanged += (_, _) => WindowsScreen.FillSoon(platform);
         platform.GetAppWindow()!.Changed += (sender, e) =>
         {
             if (e.DidPresenterChange) _bridge.ScreenChanged(WindowsScreen.IsFull(sender));

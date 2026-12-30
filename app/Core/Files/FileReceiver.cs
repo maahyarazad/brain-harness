@@ -29,12 +29,39 @@ public sealed class FileReceiver(IFileSaver saver, Action<AppMessage> send)
 
     public void Piece(FilePiece message) => Queue(message.Id, async file =>
     {
+        await WriteAsync(file, message);
+        Answer(file, new FileNext(message.Id, file.NextIndex));
+    });
+
+    /// <summary>The quick way on Android: the answer comes back at once instead of a "file.next".</summary>
+    /// <returns>Empty when the piece is written, otherwise a <see cref="FileProblem"/>. Then the file has ended.</returns>
+    public async Task<string> PieceAsync(FilePiece message)
+    {
+        Incoming? file;
+        Task work;
+        var written = false;
+        lock (_gate)
+        {
+            if (!_files.TryGetValue(message.Id, out file)) return FileProblem.Cancelled;
+            Queue(file, async () =>
+            {
+                await WriteAsync(file, message);
+                written = true;
+            });
+            work = file.Work;
+        }
+        await work;
+        return written ? "" : file.Problem ?? FileProblem.WriteFailed;
+    }
+
+    private static async Task WriteAsync(Incoming file, FilePiece message)
+    {
         var bytes = Convert.FromBase64String(message.Data);
         if (message.Index != file.NextIndex || bytes.Length > file.Start.Size - file.Received) throw new FileSaveException(FileProblem.WriteFailed);
         await file.Target!.WriteAsync(bytes);
         file.Received += bytes.Length;
-        Answer(file, new FileNext(message.Id, ++file.NextIndex));
-    });
+        file.NextIndex++;
+    }
 
     public void End(FileEnd message) => Queue(message.Id, async file =>
     {
@@ -98,6 +125,7 @@ public sealed class FileReceiver(IFileSaver saver, Action<AppMessage> send)
     private async Task CloseAsync(Incoming file, Done done)
     {
         file.Closed = true;
+        file.Problem = done.Error;
         try
         {
             if (file.Target is not null) await file.Target.DisposeAsync();
@@ -130,6 +158,8 @@ public sealed class FileReceiver(IFileSaver saver, Action<AppMessage> send)
         public int NextIndex { get; set; }
         public long Received { get; set; }
         public bool Closed { get; set; }
+        /// <summary>Why it ended, or null.</summary>
+        public string? Problem { get; set; }
         public bool Silent { get; set; }
     }
 }

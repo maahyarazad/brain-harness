@@ -12,7 +12,7 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request.
 
-**Status**: Phases 1 to 6 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3). **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
+**Status**: Phases 1 to 7 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4). **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -216,11 +216,11 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Independent test**: 10 seconds and 60 seconds on both systems, played in the system's own player.
 
-- [ ] T088 [P] [US4] Write the tests first: in `WTESTS/app/host.test.js` the quick way through `window.AppFiles` and its errors, and a new `WTESTS/app/shareMenu.test.jsx`: "Saving… 40%" while a video is saved, then where it is; an error text; no saving after a cancel.
-- [ ] T089 [US4] In `WEB/studio/components/ShareMenu.jsx`, wait for the result of `saveFile` and show its progress and message. On the website the texts and their order stay as they are, because `message` is null there.
-- [ ] T090 [P] [US4] Write `app/Maui/Platforms/Android/AppFiles.java` and `AppFilesInterface.cs`: `piece(id, index, data)` hands the bytes to `FileReceiver` and returns `""` or an error, only for the page's own origin. The class is added as `AndroidJavaSource` with `Bind="true"` and attached in `WebViewInitialized`. This binding was not tried before: check it in a trimmed Release build first.
-- [ ] T091 [US4] Use `window.AppFiles` in `WEB/app/host.js` for files above one piece, and check the free space for the whole `size` at `file.start`, in `app/Core/Files/FileReceiver.cs` and `MediaStoreFileSaver.cs` (`no-space`).
-- [ ] T092 [US4] Write `app/checks/video.mjs` for both systems: record 10 seconds of the kaleidoscope; the file begins with an MP4 or WebM header and plays in Chromium with the right length and size; save a generated 60 MB file and compare its SHA-256; cancel in the middle and find no file. Write the times into `specs/008-csharp-maui/measurements.md`.
+- [X] T088 [P] [US4] Write the tests first: in `WTESTS/app/host.test.js` the quick way through `window.AppFiles` and its errors, and a new `WTESTS/app/shareMenu.test.jsx`: "Saving… 40%" while a video is saved, then where it is; an error text; no saving after a cancel.
+- [X] T089 [US4] In `WEB/studio/components/ShareMenu.jsx`, wait for the result of `saveFile` and show its progress and message. On the website the texts and their order stay as they are, because `message` is null there.
+- [X] T090 [P] [US4] Write `app/Maui/Platforms/Android/AppFiles.java` and `AppFilesInterface.cs`: `piece(id, index, data)` hands the bytes to `FileReceiver` and returns `""` or an error, only for the page's own origin. The class is added as `AndroidJavaSource` with `Bind="true"` and attached in `WebViewInitialized`. This binding was not tried before: check it in a trimmed Release build first. *(It works there: 2026-12-30.)*
+- [X] T091 [US4] Use `window.AppFiles` in `WEB/app/host.js` for files above one piece, and check the free space for the whole `size` at `file.start`, in `app/Core/Files/FileReceiver.cs` and `MediaStoreFileSaver.cs` (`no-space`).
+- [X] T092 [US4] Write `app/checks/video.mjs` for both systems: record 10 seconds of the kaleidoscope; the file begins with an MP4 or WebM header and plays in Chromium with the right length and size; save a generated 60 MB file and compare its SHA-256; cancel in the middle and find no file. Write the times into `specs/008-csharp-maui/measurements.md`.
 - [ ] T093 [US4] **(user)** Record on the computer and on the phone: `specs/008-csharp-maui/quickstart.md` § Story 4, steps 1 to 3 (SC-007).
 
 **Checkpoint**: videos are made and saved on both systems.

@@ -80,7 +80,7 @@ The page is the studio in the app's web view. The app is the C# program around i
 3. `file.end` → the app checks the size, gives the file its name, and answers `done` with `where`, for example `Pictures\Visualization Playground`.
 4. Places and names: [data-model.md § 6](../data-model.md). The app uses only the last part of `name` and replaces characters the system does not allow.
 5. Errors: `no-space`, `denied` (storage permission refused), `write-failed`, `cancelled`. After any of them no file is left.
-6. On Android large files take a quicker way: when `window.AppFiles` exists, the page calls `AppFiles.piece(id, index, data)`, which returns `""` or an error, instead of `file.piece` and `file.next`. `file.start`, `file.end` and `done` stay the same. The interface is a small Java class in the app, because C#'s `[Export]` does not survive the trimming of a release build.
+6. On Android a file of more than one piece takes a quicker way: when `window.AppFiles` exists, the page waits for the first `file.next` and then calls `AppFiles.piece(id, index, data)` for one piece after the other. It returns `""` when the piece is written, otherwise an error of point 5. No `file.piece` and no more `file.next` are sent. `file.start`, `file.end`, `file.cancel` and `done` stay the same, also after an error. The interface is a small Java class in the app, because C#'s `[Export]` does not survive the trimming of a release build.
 
 ## Clipboard, picker, screen
 

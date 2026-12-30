@@ -132,3 +132,22 @@ The script refuses the build with the check mode, as it should.
 **The emulator stood still twice.** Once for 43 s in the first run on the trimmed build: other programs of Android stood still too, and the last step failed because of it. In the same run, a message of a page that was being left did not arrive, which the check counted as an error; it no longer does. With a new emulator, all 20 steps passed. The other time, the app's window stood still for 11.5 s while a visualization opened. That did not come back in 13 more tries. Whether the rest of Android stood still as well was not recorded, so **the cause is not known**, and T087 should watch for it.
 
 Not checked: Android 7 to 15 (only the image of Android 16 is installed), among them the storage permission of Android 7 to 9; phones with an ARM processor; speed on a phone.
+
+## Video (Phase 7), 2026-12-30
+
+`node app/checks/video.mjs windows --minute` on the Debug build, and `… android --minute` on the trimmed Release build in the emulator. All steps passed. **No real phone yet**: that is T093.
+
+| Check | Windows | Android (emulator) |
+|---|---|---|
+| 10 seconds of the kaleidoscope | MP4, 10.2 MB, 1752 × 1184, 10.1 s long | MP4, 10.4 MB, 760 × 570, 9.9 s long |
+| Up to the limit (SC-007: saved within 30 s) | 59.4 MB, 60.0 s long, saved in 3.8 s | 64.4 MB, 59.8 s long, saved in 4.8 s |
+| A file of 60 MB with the same SHA-256 | 3.1 to 3.6 s, 16.5 to 19.5 MB/s | 4.6 to 6.3 s, 9.5 to 13.2 MB/s |
+| Longest time without a new picture while it is saved | 17 to 50 ms | 67 to 117 ms |
+| Cancelled in the middle, another page in the middle, left while recording | no file is left | no file is left |
+| Where they are | the folder of the check | `Movies/Visualization Playground`, and Android's list of videos has them |
+
+The files were played in the app's own web view, and ffmpeg read them too: H.264, about 27 to 29 pictures a second. Not checked: the players of Windows and Android themselves.
+
+`window.AppFiles`, the quick way on Android, works in the trimmed Release build: no piece went through messages.
+
+**A fault in the Windows app of Phase 5, found and mended here**: after full screen, the first time the window was minimised and brought back, it was empty (5 of 5 starts, now 0 of 5). WinUI gives the content the size of the minimised window and does not correct it. The app now does (`WindowsScreen.FillSoon`), also for a maximised window. `windows.mjs` had not seen it, because the page still believed in its old size; only the step with the crash failed now and then. It has a step of its own now, which fails on the old build, and a click that does not reach its button is an error.

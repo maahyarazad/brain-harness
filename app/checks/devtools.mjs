@@ -91,18 +91,26 @@ export async function connect(port, { within = 30000, after } = {}) {
       await loaded;
       page.leaving = false;
     },
-    /** A real click, in the middle of the button with this name, once it has stopped moving. */
-    async click(name) {
+    /** A real click, in the middle of the button with this name, once it has stopped moving. `begins`: the name goes on. */
+    async click(name, { begins = false } = {}) {
+      const find = (n, begins) => {
+        const isIt = (button) => {
+          const text = (button?.getAttribute("aria-label") ?? button?.textContent ?? "").trim();
+          return begins ? text.startsWith(n) : text === n;
+        };
+        const button = [...document.querySelectorAll("button")].find((b) => isIt(b) && b.offsetParent !== null && !b.disabled);
+        if (!button) return null;
+        if (!window.isAwaited) window.addEventListener("click", (e) => (window.wasClicked ||= window.isAwaited(e.target.closest?.("button"))), true);
+        window.isAwaited = isIt;
+        window.wasClicked = false;
+        button.scrollIntoView({ block: "center" });
+        const box = button.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      };
       let before = null;
       const at = await until(
         async () => {
-          const now = await page.run((n) => {
-            const button = [...document.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent).trim() === n && b.offsetParent !== null && !b.disabled);
-            if (!button) return null;
-            button.scrollIntoView({ block: "center" });
-            const box = button.getBoundingClientRect();
-            return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-          }, name).catch(() => null);
+          const now = await page.run(find, name, begins).catch(() => null);
           const still = now && before?.x === now.x && before.y === now.y;
           before = now;
           return still ? now : null;
@@ -110,6 +118,8 @@ export async function connect(port, { within = 30000, after } = {}) {
         `the button "${name}"`
       );
       for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+      const missed = await page.run(() => window.wasClicked === false && `the page is ${innerWidth} × ${innerHeight}`).catch(() => false);
+      if (missed) throw new Error(`The button "${name}" at ${at.x.toFixed(0)}, ${at.y.toFixed(0)} did not get the click: ${missed}`);
     },
     async press(key, windowsVirtualKeyCode) {
       for (const type of ["keyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode });

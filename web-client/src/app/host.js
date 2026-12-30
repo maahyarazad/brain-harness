@@ -25,27 +25,34 @@ function toBase64(blob) {
 }
 
 /**
- * Sends the file to the app, one piece for each `file.next`.
+ * Sends the file to the app, one piece for each `file.next`. On Android, where messages are slow, a file of several
+ * pieces goes through window.AppFiles instead, which returns when a piece is written.
  * @param {{ onProgress?: (fraction: number) => void, signal?: AbortSignal }} [options]
  * @returns {Promise<{ ok: boolean, message: string }>}
  */
 export async function saveFile(blob, filename, { onProgress, signal } = {}) {
   if (signal?.aborted) return { ok: false, message: NOT_SAVED.cancelled };
   const { id, done } = request("file.start", { name: filename, type: blob.type, size: blob.size });
-  const off = on("file.next", async ({ id: forId, index }) => {
+  const quick = blob.size > PIECE_BYTES ? window.AppFiles : undefined;
+  const off = on("file.next", async ({ id: forId, index: asked }) => {
     if (forId !== id) return;
-    const from = index * PIECE_BYTES;
-    if (from >= blob.size) {
-      send({ t: "file.end", id });
-      return;
-    }
     try {
-      const data = await toBase64(blob.slice(from, from + PIECE_BYTES));
-      if (signal?.aborted) return;
-      onProgress?.(from / blob.size);
-      send({ t: "file.piece", id, index, data });
+      for (let index = asked; index * PIECE_BYTES < blob.size; index++) {
+        const from = index * PIECE_BYTES;
+        const data = await toBase64(blob.slice(from, from + PIECE_BYTES));
+        if (signal?.aborted) return;
+        onProgress?.(from / blob.size);
+        if (!quick) {
+          send({ t: "file.piece", id, index, data });
+          return; // until the next `file.next`
+        }
+        const error = quick.piece(id, index, data);
+        if (error) throw new Error(error);
+      }
+      send({ t: "file.end", id });
     } catch {
-      send({ t: "file.cancel", id }); // the bytes cannot be read any more
+      // The bytes cannot be read any more, or the app has ended the file and says why: then this changes nothing
+      send({ t: "file.cancel", id });
     }
   });
   const cancel = () => send({ t: "file.cancel", id });

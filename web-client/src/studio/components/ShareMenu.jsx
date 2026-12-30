@@ -57,8 +57,11 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
     if (result?.message) setMessage(result.message);
   };
 
-  function save(result) {
-    return result ? downloadBlob(result.blob, videoFilename(vizId, result.ext)) : null;
+  /** Saves a video. The app tells how far it is, in steps of 10% so that screen readers can keep up. */
+  function save(result, before = "") {
+    if (!result) return null;
+    const onProgress = (fraction) => setMessage(`${before}Saving… ${Math.floor(fraction * 10) * 10}%`);
+    return downloadBlob(result.blob, videoFilename(vizId, result.ext), { onProgress });
   }
 
   async function toggleRecording() {
@@ -79,8 +82,8 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
         onLimit: (result) => {
           recording.current = null;
           setElapsed(null);
-          const saving = save(result);
           const limit = `Recording stopped at the ${MAX_SECONDS}-second limit.`;
+          const saving = save(result, `${limit} `);
           setMessage(limit);
           saving?.then((saved) => saved?.message && setMessage(`${limit} ${saved.message}`));
         },
