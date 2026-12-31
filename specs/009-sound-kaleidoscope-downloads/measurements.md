@@ -66,3 +66,19 @@ The rest of the time those pieces are silent. On the user's recording of 3 Decem
 | Chromium, 1200 and 390 pixels wide | 28 cards, four in Sync Audio Visual; both addresses open "Kaleidoscope" with its settings; no error, nothing wider than the window |
 
 A preview of a link to the old address, in a chat for example, shows the site's own title and picture: the page with the texts for previews exists for the entries of the catalog only.
+
+## Everything once more, and the packages 1.0.1 (T029)
+
+On commit 67dbcfd; the packages and the corrected check on c7419bc, whose only difference is that check.
+
+| Check | Result |
+|---|---|
+| `npm test` | 1,649 passed, 119 files |
+| `dotnet test` | 488 passed, 3 skipped (ffmpeg) |
+| `npm run test:gpu` | 754 passed, 33 files, 9.3 minutes, on the second run. In the first, two tests of the fractals ran out of time ("still drawing after 120000 ms"). Alone they passed twice. This change touches no code of theirs |
+| `app/checks/windows.mjs`, Debug build | passed in 2 of 3 runs. In the third, "the test signal is heard as sound" saw no treble: a fresh app stalls for about a second in all at its first picture (measured in 7 of 7 starts, 0.5 to 0.7 s at once), and the signal's bright part was over by then. The check now waits for the picture; then no stall in 7 starts, 10 of 10 repeats and the whole check passed |
+| "a page whose program crashed is opened again" (it timed out once in Story 1) | passed in all 4 runs, 1.8 to 2.3 s |
+| `app/checks/video.mjs windows` | passed |
+| `app/pack.ps1 windows` | the `.msi` (96.3 MB) and the `.zip` (121.6 MB), with FFTW and its licence, passed their checks: it starts from another folder, opens a visualization, and asks for nothing from outside |
+
+Not tried by anyone yet: the real microphone in the installed app (T030), and the user's recording (T003, T017).
