@@ -38,7 +38,7 @@ dotnet test --project tests/Server.Tests                one project
 
 ## FFTW
 
-1. `native/fftw/build.ps1 <windows|android-arm64|android-x64|apple|macos>` downloads `https://fftw.org/pub/fftw/fftw-3.3.11.tar.gz`, checks SHA-256 `5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1`, builds, and writes to `native/fftw/out/<target>/`. Source and output are ignored by git. It runs in Windows PowerShell and in `pwsh` on GitHub's Windows, Linux and Mac machines.
+1. `native/fftw/build.ps1 <windows|android-arm64|android-x64|apple|macos>` downloads `https://fftw.org/pub/fftw/fftw-3.3.11.tar.gz`, checks SHA-256 `5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1`, builds, and writes to `native/fftw/out/<target>/`. Source and output are ignored by git. It runs in Windows PowerShell and in `pwsh` on Windows, Linux and Mac.
 2. CMake options for all: `-DCMAKE_BUILD_TYPE=Release -DENABLE_FLOAT=ON -DBUILD_TESTS=OFF -DBUILD_SHARED_LIBS=ON`, with Ninja.
 
 | Target | Tools | More options | Result |
@@ -66,7 +66,7 @@ dotnet test --project tests/Server.Tests                one project
 
 ## Server deploy (`.github/workflows/deploy-server.yml`)
 
-1. Starts on a push to `main` that touches `server/**`, `audio/**`, `global.json`, `Directory.*.props`, `deploy/**` or the workflow, and by hand from any branch. For a pull request that touches these, `tests/**`, `BrainHarness.slnx` or `native/fftw/Fftw.targets`, only the tests run. They have FFTW and ffmpeg there, so every test counts.
+1. Starts only by hand, from any branch: a push or a merge starts nothing. For a pull request that touches `server/**`, `audio/**`, `global.json`, `Directory.*.props`, `deploy/**`, the workflow, `tests/**`, `BrainHarness.slnx` or `native/fftw/Fftw.targets`, only the tests run. They have FFTW and ffmpeg there, so every test counts.
 2. Test: install `libfftw3-single3` and `ffmpeg`, then `REQUIRE_NATIVE=1 dotnet test --solution BrainHarness.slnx`.
 3. Ask the instance, changing nothing: `uname -m`, `free -m`, `df -h`, Ubuntu version. `x86_64` gives `linux-x64`, `aarch64` gives `linux-arm64`; anything else stops the deploy.
 4. Publish: `dotnet publish server -c Release -r <rid> --self-contained -p:PublishReadyToRun=true`.
@@ -140,18 +140,3 @@ On a Mac these are the environment of the program, in a simulator that of `xcrun
 4. A system with a new package gets only that; the others keep their entries. A file that is in the list of the last commit must not change: the script stops when its SHA-256 is another one.
 5. It publishes nothing. It prints `gh release create …`, or `gh release upload …` when the last commit's list has files of this version.
 6. `node app/release.mjs --check` downloads every file of the list and compares size and SHA-256. **Only then the list is committed**, so the website never points to a file that is not there.
-7. `PUBLISH_PACKAGES` (below) stays off. It has nothing to do with the website.
-
-## App workflow (`.github/workflows/app.yml`)
-
-1. Runs for pull requests and pushes that touch `app/**`, `audio/**`, `native/**`, `web-client/**`, `server/media.config.jsonc` or the workflow, and by hand.
-2. Jobs: `windows` on `windows-latest` and `android` on `ubuntu-latest`. Each builds FFTW (kept in a cache), runs `App.Tests` and `Audio.Tests`, builds the web part and the package. `windows` also starts the app and runs `app/checks/windows.mjs`. The workloads have the version of the owner's computer, because the licences name it.
-3. **Uploading is off.** It runs only when the repository variable `PUBLISH_PACKAGES` is `yes`, which the owner sets after deciding about FFTW's licence (FR-027). The repository is public, so an uploaded package is open to anyone signed in to GitHub.
-4. For a signed APK the key comes from the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them, and always for a pull request, the APK is only built and tested, with a key for tests.
-
-## Apple workflow (`.github/workflows/app-apple.yml`)
-
-1. Runs for the same paths as the App workflow, also for a push to a branch `apple/…`, and by hand. GitHub offers the last only when the file is on `main`.
-2. One Mac, the runner `xcode-27`. Xcode 27.3 is chosen by name, because the machine's own choice is another one, and .NET for iOS and Mac 27.3 needs exactly this version.
-3. It builds FFTW (kept in a cache), runs `Audio.Tests` and `App.Tests` with `REQUIRE_NATIVE=1`, and builds the studio. Building and driving the two apps is added with tasks T128 and T138.
-4. **No package is ever uploaded**, also not with `PUBLISH_PACKAGES`. Logs and pictures of a failed check may be.

@@ -32,11 +32,9 @@ FFTW's planner is not thread-safe, so making and destroying plans is behind one 
 
 ## R4. FFTW's licence decides who may get the apps
 
-**Decision**: Use FFTW, as the user asked, and keep a build without it (`-p:UseFftw=false`). GitHub builds the packages but does not offer them until the owner decides.
+**Decision**: Use FFTW, as the user asked, and keep a build without it (`-p:UseFftw=false`). No package is offered until the owner decides. *(At first GitHub built them too. Since 2026-12-31 only the owner does.)*
 
 **Rationale**: FFTW is under the GNU GPL ([licence](https://fftw.org/doc/License-and-Copyright.html)). On the owner's server and own devices that asks for nothing. Giving the app to others would mean offering the whole app's source under the GPL as well, and for Windows it is unclear whether that fits the terms of the [Windows App SDK](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.7.2/License), which every MAUI app contains. The way out is a paid licence from [MIT](https://tlo.mit.edu/technologies/fftw-fastest-fourier-transform-west) or the build with the C# FFT. This is a summary, not legal advice.
-
-The repository is public, so uploading a package as a workflow artifact already gives it to anyone signed in to GitHub.
 
 **Alternatives considered**: Another FFT library under a free licence (PFFFT, KissFFT): the C# FFT already gives the same numbers with nothing to build.
 
@@ -207,6 +205,8 @@ Apple's tools run only on a Mac. On Windows the C# code of both apps can still b
 **Alternatives considered**: An app for the Mac's own window system (AppKit): MAUI has no such target, so it would be a second app. Running the iPad app on a Mac: only on Apple processors and only from the store.
 
 ## R26. A Mac for building: the owner's, or GitHub's
+
+*(No longer used since 2026-12-31: the user removed the app builds from GitHub, so only the owner's own Mac is left. The rest is kept as it was found.)*
 
 **Decision**: Every step works on both. The workflow uses GitHub's runner `xcode-27`.
 

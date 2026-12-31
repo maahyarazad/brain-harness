@@ -157,15 +157,3 @@ A system without a new package keeps its old one, so the Mac's file can follow l
 **A published file never changes.** For a correction, raise both [versions](#versions) and release again; the script stops otherwise.
 
 **Taking a version back:** first remove its entries from `downloads.json` (or put `[]`) and bring that to `main`, then `gh release delete app-v<version> --cleanup-tag`. Whoever has the file keeps it.
-
-### GitHub
-
-The workflow "App" (`.github/workflows/app.yml`) builds and tests both apps, and **offers no download**. This repository is public: anyone signed in to GitHub could take what a workflow offers. After your decision, in **Settings → Secrets and variables → Actions**:
-
-| Kind | Name | Value |
-|---|---|---|
-| Variable | `PUBLISH_PACKAGES` | `yes` turns the downloads on, **with FFTW inside**. For packages without it, add `-WithoutFftw` to the two `app/pack.ps1` lines in the workflow first |
-| Secret | `ANDROID_KEYSTORE_BASE64` | the key file as text: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("<the file>"))` |
-| Secret | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | as above |
-
-Without the secrets the APK is built with a key for tests and not offered.

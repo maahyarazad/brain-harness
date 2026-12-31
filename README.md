@@ -22,7 +22,7 @@ The longer-term goal is a versatile MCP server that connects to services like Sl
 | `web-client/` | The playground and the Visualization Studio (Vite + React). Studio code is in `web-client/src/studio/`. |
 | `docs/` | Guides: [`docs/adding-a-tool.md`](docs/adding-a-tool.md), [`docs/adding-a-visualization.md`](docs/adding-a-visualization.md), [`docs/app.md`](docs/app.md), [`docs/deploy.md`](docs/deploy.md). |
 | `deploy/` | EC2 setup script, systemd service and nginx config (nginx just forwards to the server). |
-| `.github/workflows/` | GitHub Actions that deploy the server and the web client to EC2, and test and build the apps. |
+| `.github/workflows/` | GitHub Actions that deploy the server and the web client to EC2 when you start them, and run the tests for pull requests. The apps are built on your own computer. |
 | `specs/` | The feature specs, plans and tasks this was built from. |
 | `fft.c` | The analysis in C, the reference that the C# and the JavaScript versions are tested against. |
 
@@ -82,7 +82,7 @@ The website has a section "Get the app" (`/studio?view=apps`), which appears as 
 
 ## Deploy
 
-Pushing to `main` deploys to EC2 through GitHub Actions workflows. A new server is checked and tried before it takes over, and the old one comes back by itself if the new one does not answer. One-time setup and the required secrets are in [`docs/deploy.md`](docs/deploy.md).
+Two GitHub Actions workflows deploy to EC2. You start them by hand (**Actions → Run workflow**): a push or a merge deploys nothing. A new server is checked and tried before it takes over, and the old one comes back by itself if the new one does not answer. One-time setup and the required secrets are in [`docs/deploy.md`](docs/deploy.md).
 
 ## Tests
 

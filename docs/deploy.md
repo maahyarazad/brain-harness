@@ -1,13 +1,13 @@
 # Deploying Brain Harness to EC2
 
-Two GitHub Actions workflows deploy to `ubuntu@13.63.233.210`, under `/var/www/brain-harness`:
+Two GitHub Actions workflows deploy to `ubuntu@13.63.233.210`, under `/var/www/brain-harness`. **You start them by hand: a push or a merge deploys nothing.**
 
-| Workflow | Runs when | Does |
+| Workflow | Needed after a change in | Does |
 |---|---|---|
-| `.github/workflows/deploy-server.yml` | push to `main` touching the server, `audio/`, `deploy/` or the build settings, or run manually from any branch | tests → asks the instance for its processor → builds the C# server for it → uploads it to `server.next` beside the running one → writes its `.env` from secrets → runs `swap.sh` → installs the nginx site → checks `/health` |
-| `.github/workflows/deploy-web-client.yml` | push to `main` touching `web-client/**`, or run manually | tests → builds → uploads `dist/` to `/var/www/brain-harness/web-client` |
+| `.github/workflows/deploy-server.yml` | `server/`, `audio/`, `deploy/`, `global.json` or `Directory.*.props` | tests → asks the instance for its processor → builds the C# server for it → uploads it to `server.next` beside the running one → writes its `.env` from secrets → runs `swap.sh` → installs the nginx site → checks `/health` |
+| `.github/workflows/deploy-web-client.yml` | `web-client/` | tests → builds → uploads `dist/` to `/var/www/brain-harness/web-client` |
 
-For a pull request the server workflow only runs the tests.
+For a pull request the server workflow only runs the tests. The apps are not built on GitHub: [`app.md`](app.md).
 
 **The switch** (`deploy/swap.sh`, uploaded to `/var/www/brain-harness/deploy/`):
 
@@ -66,7 +66,7 @@ In the repository, go to **Settings → Secrets and variables → Actions**:
 
 ## 3. Deploy
 
-Push to `main`, or go to **Actions → Deploy server / Deploy web client → Run workflow**. On a new instance run the web client first, because the server's check looks for the website's files. Then open https://visualization-playground.space/.
+Merging into `main` changes nothing on the website. Go to **Actions → Deploy server / Deploy web client → Run workflow**, choose the branch (normally `main`), and start the one that the table above names, or both. On a new instance run the web client first, because the server's check looks for the website's files. Then open https://visualization-playground.space/.
 
 ## Troubleshooting (on the instance)
 

@@ -29,7 +29,7 @@ The user asked for the Mac and the iPhone app: "Implement the Maui MacOs and the
 - Q: Do iPhone and Mac stay out of scope, as written on 2026-12-29? → A: No. They are User Stories 6 and 7 now. Linux, app stores and automatic updates stay out.
 - Q: What is the Mac app made with? → A: The same .NET MAUI project, which builds for the Mac through Mac Catalyst. *(assumed)*
 - Q: Which systems? → A: macOS 14 and later, and iOS and iPadOS 17 and later (research R25). *(assumed)*
-- Q: Where is it built? → A: Only a Mac with Xcode can build these apps. GitHub offers one, free for this public repository. Which one is used is the user's decision (task T107).
+- Q: Where is it built? → A: Only a Mac with Xcode can build these apps. GitHub offers one, free for this public repository. Which one is used is the user's decision (task T107). *(Since then: only the owner's own Mac, see below.)*
 
 Later that day the user asked for downloads on the website: "add a section in the webclient and make sure the Maui dont get it for users to download the Windows installer or gzip files and android apk and the mac dmg". *Assumed* as above.
 
@@ -38,6 +38,12 @@ Later that day the user asked for downloads on the website: "add a section in th
 - Q: Where are the files? → A: In a release of this public repository on GitHub. They are too large for the web client's deploy, which also deletes what it does not know. *(assumed)*
 - Q: And the iPhone? → A: Not offered. An `.ipa` runs only on devices that its profile names. The user did not ask for it either.
 - Q: Does FR-001 forbid the section? → A: No. It is an addition that the user asked for; every address and answer of the server stays.
+
+Then the user took the apps off GitHub: "remove the native build and deploy using github", and "just remove the the deploy native apps jobs and then also remove the job execution on push".
+
+- Q: Which workflows go? → A: The two that built the apps. The deploys of the server and of the web client stay, and are started by hand. A push or a merge starts nothing.
+- Q: What about pull requests? → A: They still run the tests, and deploy nothing. *(assumed)*
+- Q: Who builds the apps? → A: The owner, on their own computer. For the Mac and the iPhone that must be a Mac.
 
 ## User Scenarios & Testing
 
@@ -116,7 +122,7 @@ A person records up to 60 seconds of a visualization. The app makes the file on 
 
 ### User Story 5 - Install the apps (Priority: P5)
 
-The owner makes a Windows package and an Android package with one command, or lets GitHub build them, and installs them on devices without developer tools.
+The owner makes a Windows package and an Android package with one command, and installs them on devices without developer tools.
 
 **Why this priority**: Until then the apps run only from the development computer.
 
@@ -126,7 +132,7 @@ The owner makes a Windows package and an Android package with one command, or le
 
 1. **Given** the Windows package on another computer, **When** it is unpacked and started, **Then** it runs without installing .NET.
 2. **Given** a newer Android package signed with the same key, **When** it is installed, **Then** saved visualizations are kept.
-3. **Given** no decision about FFTW's licence, **Then** GitHub builds and tests the apps but offers no download.
+3. **Given** no decision about FFTW's licence, **Then** the packages can be made and tested, and none is offered for download.
 
 ---
 
@@ -237,8 +243,8 @@ A visitor of the website opens "Get the app", finds the file for their system fi
 
 - **FR-024**: Record video MUST make the file on the device (up to 60 seconds, without sound, as on the website) and save it among the person's videos.
 - **FR-025**: One command MUST make the Windows package, and one the signed Android package. The signing key MUST stay outside the repository.
-- **FR-026**: A GitHub workflow MUST build and test both apps.
-- **FR-027**: Packages MUST NOT be offered for download until the owner has decided about FFTW's licence. The repository is public, so anyone signed in to GitHub can download what a workflow uploads. The apps MUST also build without FFTW, using a plain C# FFT that gives the same numbers.
+- **FR-026**: The owner MUST be able to build and check both apps on their own computer. No GitHub workflow builds them.
+- **FR-027**: Packages MUST NOT be offered for download until the owner has decided about FFTW's licence. The apps MUST also build without FFTW, using a plain C# FFT that gives the same numbers.
 - **FR-028**: The packages MUST contain the licence texts of the libraries they include.
 
 **Mac, iPhone and iPad (US6, US7)**
@@ -248,7 +254,7 @@ A visitor of the website opens "Get the app", finds the file for their system fi
 - **FR-031**: iOS and macOS have no permission that takes the network away from an app. The page's own policy, a rule in the web view that blocks every web address, and the app's check of each page change MUST do it, and the check scripts MUST prove each of them.
 - **FR-032**: On a Mac, files MUST go into Pictures, Movies and Downloads. On an iPhone and iPad, pictures and videos MUST go into Photos, for which the app asks only to add, and other files into the app's folder in Files.
 - **FR-033**: One command MUST make the Mac package, and one the iPhone package. Certificates, profiles and passwords MUST stay outside the repository.
-- **FR-034**: A GitHub workflow MUST build and test both apps on GitHub's Mac. FR-027 holds for their packages too.
+- **FR-034**: The owner MUST be able to build and check both apps on their own Mac. No GitHub workflow builds them. FR-027 holds for their packages too.
 
 **Downloads on the website (US8)**
 

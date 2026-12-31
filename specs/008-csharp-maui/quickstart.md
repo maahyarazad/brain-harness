@@ -9,7 +9,7 @@ How to see that each story works. Rules and numbers are in [contracts/](./contra
 | Server | .NET SDK 11.0.101; Node 22 for the web client |
 | FFTW on Windows | Visual Studio Build Tools with C++, CMake and Ninja (the Android SDK brings both) |
 | Apps | the workloads `maui-windows` and `maui-android`; JDK 21; Android platform 37, NDK 27.1, an emulator image |
-| Mac and iPhone apps | a Mac with macOS 26.6 or later and Xcode 27.3; the workloads `maui-maccatalyst` and `maui-ios`; PowerShell (`dotnet tool install --global PowerShell`), CMake and Ninja. Without a Mac, GitHub's builds and checks them (`.github/workflows/app-apple.yml`) |
+| Mac and iPhone apps | a Mac with macOS 26.6 or later and Xcode 27.3; the workloads `maui-maccatalyst` and `maui-ios`; PowerShell (`dotnet tool install --global PowerShell`), CMake and Ninja. |
 | By hand | a microphone, and an Android 7.0+ phone with USB debugging; for story 7 an iPhone or iPad with iOS 17 or later and an Apple account |
 
 Installing the SDK and the workloads changes the computer and asks for administrator rights, so the user says yes first.
@@ -99,7 +99,6 @@ The packages are in `app/packages/`, already checked.
 1. Unpack the zip on another Windows computer without .NET. Start the program.
 2. Copy the APK to the phone, install, save a visualization. Install a second build with a higher version: the saved visualization is still there.
 3. Open "Licences" in both.
-4. On GitHub, the workflow "App" is green and offers no download.
 
 ## Story 6: the Mac app
 

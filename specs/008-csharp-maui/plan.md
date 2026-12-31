@@ -113,7 +113,7 @@ web-client/
 ├── src/studio/components/Downloads.jsx    # only on the website, with downloads.css, core/downloadAddress.js, downloads.json
 └── src/app/                               # the app's versions, and the bridge
 deploy/swap.sh, swap.test.sh, brain-harness.service, nginx-brain-harness.conf, setup-ec2.sh
-.github/workflows/deploy-server.yml, app.yml, app-apple.yml   # deploy-fft.yml goes
+.github/workflows/deploy-server.yml, deploy-web-client.yml    # started by hand; no workflow builds the apps; deploy-fft.yml goes
 ```
 
 **Structure Decision**: The server stays in `server/`, so its paths, `.env` and deploy folder stay the same. Node and C# files live there side by side until the switch, when the Node files are deleted. `app/Core` holds everything that can be tested without a screen, and `app/Maui` only what needs one of the four systems. `fft.c` stays in the repository as the reference for the recorded numbers.
