@@ -69,7 +69,7 @@ app/pack.ps1 windows                                            a package to ins
 
 What to install first, the signing key, installing, updates, and what FFTW's licence means for giving the apps to others: [`docs/app.md`](docs/app.md).
 
-The website has a section "Get the app" (`/studio?view=apps`), which appears as soon as a package is published ([`docs/app.md` § Releasing](docs/app.md#releasing)). The apps are built without it.
+The website has a section "Get the app" (`/studio?view=apps`). It offers the packages that you copy to the server ([`docs/app.md` § Releasing](docs/app.md#releasing)). The apps are built without it.
 
 ## Endpoints
 

@@ -129,7 +129,7 @@ For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 
 
 ## Giving the apps to others
 
-**Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" is finished and appears with the first published package: [Releasing](#releasing).
+**Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" says so, until the first package is on the server: [Releasing](#releasing).
 
 FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice):
 
@@ -141,19 +141,24 @@ FFTW is under the GNU General Public License. On your own devices that asks for 
 
 ### Releasing
 
-The website offers what is in `web-client/src/studio/downloads.json`. An empty list (`[]`) means no section and no link. The apps never show it.
-
-**Keep this order.** The website must never point to a file that isn't there.
+The website offers the files in one folder of your server, `/var/www/brain-harness/downloads/`, and their list, `downloads.json` in the same folder. You copy them there yourself: no workflow does it, and no deploy touches the folder. Visitors see a new file at once. The apps never show the section.
 
 1. Make the packages, for example `app/pack.ps1 windows -WithoutFftw` and `app/pack.ps1 android -WithoutFftw`. For the APK you need [your own key](#your-signing-key-once): one with the key for tests is never offered.
-2. `node app/release.mjs` writes the list. After a decision for FFTW: `node app/release.mjs --with-fftw`. It says what is missing, and prints the command for step 4.
-3. Push the commit that the packages were made from.
-4. Run the printed `gh release create …`. **From now on everyone can download the files.** A release of a public repository is public at once.
-5. `node app/release.mjs --check` downloads every file and compares it.
-6. Commit `downloads.json` and bring it to `main`. The workflow "Deploy web client" puts it on the website.
+2. `node app/release.mjs` asks the live website what it offers already, and puts the new packages and the new list into `app/packages/website/`. It says what is missing, and prints the commands for step 4. After a decision for FFTW: `node app/release.mjs --with-fftw`.
+3. To see it first: `npm run dev` in `web-client/`, then http://localhost:5173/studio?view=apps.
+4. Run the printed `ssh` and `scp` commands in the project's folder, in their order, with your key's file in place of `<your-key.pem>`. **From now on everyone can download the files.** The list comes after the packages, so that the website never names a file that isn't there.
+5. `node app/release.mjs --check` downloads every file from the live website and compares it.
 
-A system without a new package keeps its old one, so the Mac's file can follow later: run steps 1 to 6 again, and step 2 prints `gh release upload …`.
+A system without a new package keeps its old one, so the Mac's file can follow later with the same steps.
 
 **A published file never changes.** For a correction, raise both [versions](#versions) and release again; the script stops otherwise.
 
-**Taking a version back:** first remove its entries from `downloads.json` (or put `[]`) and bring that to `main`, then `gh release delete app-v<version> --cleanup-tag`. Whoever has the file keeps it.
+**Taking files back:** the list first, then the file. Whoever has downloaded it keeps it. On the server (`ssh -i <your-key.pem> ubuntu@13.63.233.210`):
+
+```bash
+cd /var/www/brain-harness/downloads
+echo '[]' > downloads.json        # everything; for a single file, take its entry out with: nano downloads.json
+rm VisualizationPlayground-1.0.0-without-fftw-windows-x64.msi
+```
+
+**Old versions** stay on the server when a new one takes their place in the list. Remove them there with `rm`, a day later, so that nobody's download breaks off. `ls -lh` shows them, and `df -h /` the free space.

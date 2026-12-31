@@ -33,10 +33,13 @@ How it runs on the instance:
 
 ```text
 browser ──► nginx :80, :443 ──► BrainHarness.Server on 127.0.0.1:3000 (systemd: brain-harness)
-                                 ├─ /                    the website, from /var/www/brain-harness/web-client
-                                 ├─ /api, /health, /mcp
-                                 └─ /fft                 WebSocket: sound in, spectra out
+           │                     ├─ /                    the website, from /var/www/brain-harness/web-client
+           │                     ├─ /api, /health, /mcp
+           │                     └─ /fft                 WebSocket: sound in, spectra out
+           └─ /downloads/        the packages of the apps, which nginx sends itself, from /var/www/brain-harness/downloads
 ```
+
+**The packages of the apps** are copied into `/var/www/brain-harness/downloads` by hand ([`app.md` § Releasing](app.md#releasing)). No deploy touches that folder: it is beside `web-client/` and `server/`, whose content each deploy replaces. A Windows download has 96 to 121 MB. The instance had 20 GB free on 2026-12-31, and Amazon may charge for the traffic when many people download.
 
 nginx passes the WebSocket upgrade on for `/fft` (`location = /fft` in `deploy/nginx-brain-harness.conf`), with 120 s timeouts so the server's own 60 s idle limit decides when a quiet connection closes.
 

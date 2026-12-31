@@ -1,9 +1,11 @@
-// Where the published packages are: a release of the repository on GitHub, app-v<version>. Used by the website's section
-// "Get the app" (components/Downloads.jsx) and by app/release.mjs, which runs in Node. Not in the apps. NO IMPORTS.
+// Where the packages of the apps are: in a folder of the website's own server, into which the owner copies them (docs/app.md
+// § Releasing). Used by the section "Get the app" (components/Downloads.jsx) and by app/release.mjs, which runs in Node.
+// Not in the apps. NO IMPORTS.
 
-const REPOSITORY = "https://github.com/maahyarazad/brain-harness";
+const FOLDER = "/downloads/";
 
-export const releaseTag = (version) => `app-v${version}`;
+/** The list of the files, written by app/release.mjs: specs/008-csharp-maui/data-model.md § 9. */
+export const LIST_ADDRESS = `${FOLDER}downloads.json`;
 
-/** @param {{ version: string, name: string }} file an entry of downloads.json */
-export const downloadAddress = ({ version, name }) => `${REPOSITORY}/releases/download/${releaseTag(version)}/${name}`;
+/** @param {{ name: string }} file an entry of the list */
+export const downloadAddress = ({ name }) => FOLDER + name;

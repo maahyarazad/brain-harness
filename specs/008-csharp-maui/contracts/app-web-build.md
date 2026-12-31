@@ -22,7 +22,7 @@
 | `studio/components/Downloads.jsx` *(only the website offers the apps)* | `NoDownloads.jsx` | `default`, `HAS_DOWNLOADS`, `DOWNLOADS_LINK` |
 | `App.jsx` (the chat playground) | `NoPlayground.jsx` | `default` |
 
-Everything about the downloads is in `Downloads.jsx` or in a file that only it imports: `components/downloads.css`, `core/downloadAddress.js`, `downloads.json`. `StudioPage.jsx`, which is in the apps too, takes even the link's text from there. So the apps' files are the same, byte for byte, whatever the website offers.
+Everything about the downloads is in `Downloads.jsx` or in a file that only it imports: `components/downloads.css`, `core/downloadAddress.js`. `StudioPage.jsx`, which is in the apps too, takes even the link's text from there. So the apps' files are the same, byte for byte, whatever the website offers.
 
 Only in the app: `main.jsx` (starts the bridge, then the studio), `bridge.js`, `back.js`, `app.css`.
 
@@ -82,7 +82,7 @@ All five offer Try again. The system is known from `hello`.
 
 At its end, `npm run build:app` reads every file in `dist-app/` and fails unless:
 
-1. None of these texts appears, in any capitalisation: `googletagmanager`, `dataLayer`, `this site`, `this browser`, `the browser`, `your browser`, `the tab`, `audio analysis server` (the texts of `fftClient.js`), `/api/chat`, `get the app`, `releases/download`. All of them are in the website's build today, so the test really looks for something.
+1. None of these texts appears, in any capitalisation: `googletagmanager`, `dataLayer`, `this site`, `this browser`, `the browser`, `your browser`, `the tab`, `audio analysis server` (the texts of `fftClient.js`), `/api/chat`, `get the app`, `downloads.json` (the address of the list). All of them are in the website's build today, so the test really looks for something.
 2. The only web addresses are `https://visualization-playground.space`, `http://www.w3.org/…` (names, never loaded) and `https://reactjs.org/docs/error-decoder.html` (in React's error texts).
 3. There is no `og/`, no `boot-assets.json` and no `capture.worklet` file.
 4. All 29 catalog pictures, the fonts and `licences.txt` are there. The first two rules do not hold for `licences.txt`, which is only shown as text.

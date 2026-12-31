@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md). User Stories 6 and 7 (Mac, iPhone and iPad) were added on 2026-12-31 and are not built yet. User Story 8 (downloads on the website) was added on the same day: the section is built, and it stays hidden until the first package is published.
+**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md). User Stories 6 and 7 (Mac, iPhone and iPad) were added on 2026-12-31 and are not built yet. User Story 8 (downloads on the website) was added on the same day: the section is built, and it says that the apps can't be downloaded yet until the owner copies the first package to the server.
 
 **Input**: "Create Windows and Android Native application that manage all the FFTW and encoding inside itself using the .NET MAUI - if this change the entire application to Csharp - so change the server from Javascript and fastify to csharp using latest stable dotnet and then start implementing the native application using .NET MAUI"
 
@@ -35,7 +35,7 @@ Later that day the user asked for downloads on the website: "add a section in th
 
 - Q: Does this change who gets the apps? → A: Yes. So far they were for the user's own devices; now visitors of the website get them. That makes the decision about FFTW's licence (FR-027, task T101) necessary before the first file is offered. The section can be built before it.
 - Q: Which "gzip files"? → A: The Windows ZIP that `app/pack.ps1` already makes beside the installer. Windows opens it without another program, which is not so for `.gz` on Windows 10. *(assumed)*
-- Q: Where are the files? → A: In a release of this public repository on GitHub. They are too large for the web client's deploy, which also deletes what it does not know. *(assumed)*
+- Q: Where are the files? → A: In a release of this public repository on GitHub. They are too large for the web client's deploy, which also deletes what it does not know. *(assumed, and changed the same day: on the owner's server, see below)*
 - Q: And the iPhone? → A: Not offered. An `.ipa` runs only on devices that its profile names. The user did not ask for it either.
 - Q: Does FR-001 forbid the section? → A: No. It is an addition that the user asked for; every address and answer of the server stays.
 
@@ -44,6 +44,8 @@ Then the user took the apps off GitHub: "remove the native build and deploy usin
 - Q: Which workflows go? → A: The two that built the apps. The deploys of the server and of the web client stay, and are started by hand. A push or a merge starts nothing.
 - Q: What about pull requests? → A: They still run the tests, and deploy nothing. *(assumed)*
 - Q: Who builds the apps? → A: The owner, on their own computer. For the Mac and the iPhone that must be a Mac.
+- Q: And the downloads? → A: "I will copy the build by my self to the remote server - and add the Download Section to the web client". So the files are in a folder of the website's own server, beside those that the deploys replace. The section is always there, and shows what the folder's list names.
+- Q: What about the apps? → A: "mak sure the download section is hidden in the native applications". They are built without it, as before (FR-036). The build and the checks of the running apps look for it.
 
 ## User Scenarios & Testing
 
@@ -186,9 +188,9 @@ A visitor of the website opens "Get the app", finds the file for their system fi
 
 **Acceptance Scenarios**:
 
-1. **Given** published files, **When** a visitor opens the studio, **Then** the header has a third link, "Get the app", which leads to `/studio?view=apps`.
+1. **When** a visitor opens the studio, **Then** the header has a third link, "Get the app", which leads to `/studio?view=apps`.
 2. **Given** the section, **Then** Windows offers the installer and the ZIP, Android the APK and the Mac the disk image, each with version, size and oldest system. The visitor's own system comes first.
-3. **Given** a system without a published file, **Then** it is not shown. **Given** no file at all, **Then** there is neither the link nor the section.
+3. **Given** a system without a published file, **Then** it is not shown. **Given** no file at all, **Then** the section says that the apps can't be downloaded yet. **Given** a list that cannot be loaded, **Then** it says so and offers to try again.
 4. **Given** the Windows, Android, Mac or iPhone app, **Then** there is no link, `/studio?view=apps` shows the catalog, and the app's files contain neither the section's texts nor its addresses.
 5. **Given** a downloaded file, **Then** its SHA-256 is the one on the page, and the page says which warning the system shows and why.
 
@@ -260,8 +262,8 @@ A visitor of the website opens "Get the app", finds the file for their system fi
 
 - **FR-035**: The website MUST have a section "Get the app" at `/studio?view=apps`, linked in the header, with the Windows installer and ZIP, the Android APK and the Mac disk image. Each MUST show its version, size, oldest system, SHA-256 and how to install it.
 - **FR-036**: The studio built for the apps MUST NOT contain the section, its link, its texts or its addresses, on any of the four systems. The build MUST fail when it does.
-- **FR-037**: Only published files MUST be shown. Until the decision of FR-027 the list is empty, and the website then shows no link and no section.
-- **FR-038**: The section MUST load nothing from another server. GitHub is contacted only when the visitor presses a download.
+- **FR-037**: Only files that are on the server MUST be shown: the list is copied after them. Until the decision of FR-027 there is no list, and the section says that the apps can't be downloaded yet. New files MUST appear without a deploy of the website, and no deploy may remove them.
+- **FR-038**: The section MUST load nothing from another server. The files come from the website's own server too. A broken or changed list MUST NOT lead to a link that points anywhere else.
 - **FR-039**: A package signed with the key for tests, or one with FFTW against the decision of FR-027, MUST NOT get into the list.
 
 ### Key Entities

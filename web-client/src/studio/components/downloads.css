@@ -12,6 +12,14 @@
   margin: 6px 0 20px;
 }
 
+.downloads-status {
+  margin: 0 0 12px;
+}
+
+.downloads-status:empty {
+  display: none;
+}
+
 .downloads-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));

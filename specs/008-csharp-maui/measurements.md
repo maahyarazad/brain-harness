@@ -223,3 +223,21 @@ The installers ran without their window. Not checked: a double-click on the file
 | `android.mjs`, `video.mjs android` | all 20 and 6 steps passed |
 
 Not run: the workflows "App" and "Deploy server" on GitHub, which need a push.
+
+## The downloads from the owner's server (T182), 2026-12-31
+
+| Check | Result |
+|---|---|
+| The studio for the apps, before and after the change | 81 files, every byte the same |
+| The same build with the website's section left in | stops, and names three of its texts |
+| `windows.mjs` | all 19 steps passed: 4 pages without a link or a text of the downloads |
+| `android.mjs`, in the emulator | all 21 steps passed, the same 4 pages. In the first run "Back on the first page" failed: the check itself pressed Back at most 40 times and had opened 41 pages. It now follows the page's history |
+| `npm test` | 1,571 passed |
+| `npm run test:gpu`, in two halves with 2 workers each | 751 passed |
+| `dotnet test --solution BrainHarness.slnx` | 488 passed, 3 skipped (no ffmpeg on this computer) |
+| `npm run build`, `npm run build:app` | built |
+| nginx 1.24 with the site file of `deploy/` | 120 MB arrive complete, also in two parts; a missing file gives 404, the folder itself 403; no way out of the folder was found |
+| The section in Chromium: 320, 360, 720 and 1280 pixels, light and dark, each while loading, with files, without, and after a failure | nothing runs off the page, nobody else is asked, Try again works |
+| `app/release.mjs` with the two Windows packages | the folder and the commands; the ZIP downloaded from the development server has the SHA-256 on the page |
+
+Against the specification: FR-035 to FR-039 hold. SC-011 needs the live website (T180). Not checked: the server's own nginx 1.28, copying to it, and an APK signed with the owner's key.

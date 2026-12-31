@@ -1,13 +1,12 @@
 // @vitest-environment node
 // app/release.mjs, which writes the list of the downloads on the website (specs/008-csharp-maui/tasks.md T150).
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { check, choose, publishCommand, release } from "../../../../app/release.mjs";
+import { check, choose, collect, copyCommands, publishedList, release } from "../../../../app/release.mjs";
 import { downloadAddress } from "../../studio/core/downloadAddress.js";
-import published from "../../studio/downloads.json";
 
 const P = "VisualizationPlayground-1.0.0";
 const FREE = [`${P}-without-fftw-windows-x64.msi`, `${P}-without-fftw-windows-x64.zip`, `${P}-without-fftw.apk`, `${P}-without-fftw-mac.dmg`];
@@ -93,14 +92,65 @@ describe("the list", () => {
   });
 });
 
-test("the command to publish: a new release, or more files for one that is there", () => {
-  const file = (name, version = "1.0.0") => ({ name, version });
-  const [msi, , , dmg] = FREE;
-  const create = publishCommand({ version: "1.0.0", before: [], added: [file(msi)], commit: "abc123" });
-  expect(create).toMatch(/^gh release create app-v1\.0\.0 "app\/packages\/VisualizationPlayground-1\.0\.0-without-fftw-windows-x64\.msi" --target abc123 --title /);
-  expect(publishCommand({ version: "1.0.0", before: [file(msi)], added: [file(dmg)], commit: "abc123" })).toBe(`gh release upload app-v1.0.0 "app/packages/${dmg}"`);
-  expect(publishCommand({ version: "1.0.1", before: [file(msi)], added: [file("x.apk", "1.0.1")], commit: "abc123" })).toMatch(/^gh release create app-v1\.0\.1 /);
-  expect(publishCommand({ version: "1.0.0", before: [file(msi)], added: [], commit: "abc123" })).toBeNull();
+const SITE = "https://visualization-playground.space";
+
+describe("what the website offers already", () => {
+  const get = (...answer) => vi.fn(async () => new Response(...answer));
+
+  test("comes from the live website", async () => {
+    const online = get(JSON.stringify([{ name: "a" }]));
+    expect(await publishedList(online)).toEqual([{ name: "a" }]);
+    expect(online.mock.calls[0][0]).toBe(`${SITE}/downloads/downloads.json`);
+  });
+
+  test("no list there: nothing is published yet", async () => {
+    expect(await publishedList(get("", { status: 404 }))).toEqual([]);
+  });
+
+  // An empty list in place of an unknown one would take the other systems off the website
+  test.each([
+    ["the server's error", get("", { status: 502 }), /status 502/],
+    ["a page", get("<!doctype html>"), /not a list/],
+    ["something else than a list", get("{}"), /not a list/],
+    ["no network", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))), /cannot be reached: fetch failed/],
+  ])("%s stops the script", async (_, online, message) => {
+    await expect(publishedList(online)).rejects.toThrow(message);
+  });
+});
+
+describe("the folder to copy", () => {
+  let packages;
+  let folder;
+  beforeEach(() => {
+    packages = mkdtempSync(path.join(tmpdir(), "packages-"));
+    folder = path.join(packages, "website");
+  });
+  afterEach(() => rmSync(packages, { recursive: true }));
+
+  test("has the new packages and the whole list, and nothing of the last time", () => {
+    const entry = (name) => ({ system: "windows", kind: "zip", version: "1.0.0", name, bytes: 1, sha256: "a" });
+    mkdirSync(folder);
+    writeFileSync(path.join(folder, "VisualizationPlayground-0.9.0-without-fftw.apk"), "old");
+    writeFileSync(path.join(folder, "notes.txt"), "the owner's");
+    writeFileSync(path.join(packages, FREE[0]), "new");
+    const list = [entry(FREE[0]), entry(FREE[2])];
+    collect({ packages, folder, list, added: [list[0]] });
+    expect(readdirSync(folder).sort()).toEqual([FREE[0], "downloads.json", "notes.txt"].sort());
+    expect(readFileSync(path.join(folder, FREE[0]), "utf8")).toBe("new");
+    expect(JSON.parse(readFileSync(path.join(folder, "downloads.json"), "utf8"))).toEqual(list);
+  });
+});
+
+test("the commands copy the packages first, and the list after them", () => {
+  const commands = copyCommands([{ name: FREE[0] }, { name: FREE[2] }]);
+  const on = "ubuntu@13.63.233.210", there = "/var/www/brain-harness/downloads";
+  expect(commands).toEqual([
+    `ssh -i "<your-key.pem>" ${on} "mkdir -p ${there}"`,
+    `scp -i "<your-key.pem>" "app/packages/website/${FREE[0]}" "app/packages/website/${FREE[2]}" ${on}:${there}/`,
+    `scp -i "<your-key.pem>" "app/packages/website/downloads.json" ${on}:${there}/`,
+    `ssh -i "<your-key.pem>" ${on} "chmod -R a+rX ${there}"`,
+  ]);
+  expect(copyCommands([]).filter((c) => c.startsWith("scp"))).toEqual([commands[2]]);
 });
 
 test("--check compares what can really be downloaded", async () => {
@@ -112,18 +162,6 @@ test("--check compares what can really be downloaded", async () => {
     return text === undefined ? new Response("", { status: 404 }) : new Response(text);
   });
   expect(await check(list, get)).toEqual(["other.zip has another SHA-256 than the list", "longer.zip has 7 bytes instead of 5", "gone.zip cannot be downloaded: status 404"]);
-  expect(get.mock.calls.map(([address]) => address)).toEqual(list.map(downloadAddress));
-  expect(downloadAddress(list[0])).toBe("https://github.com/maahyarazad/brain-harness/releases/download/app-v1.0.0/good.zip");
-});
-
-test("the list in the repository is one that this script could have written", () => {
-  const order = ["windows installer", "windows zip", "android apk", "mac dmg"];
-  const kinds = published.map((f) => `${f.system} ${f.kind}`);
-  expect(kinds).toEqual(order.filter((k) => kinds.includes(k)));
-  for (const f of published) {
-    expect(Object.keys(f)).toEqual(["system", "kind", "version", "name", "bytes", "sha256"]);
-    expect(f.name.startsWith(`VisualizationPlayground-${f.version}`) && !f.name.includes("test-key"), f.name).toBe(true);
-    expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(Number.isInteger(f.bytes) && f.bytes > 1e6, f.name).toBe(true);
-  }
+  expect(get.mock.calls.map(([address]) => address)).toEqual(list.map((f) => SITE + downloadAddress(f)));
+  expect(downloadAddress(list[0])).toBe("/downloads/good.zip");
 });

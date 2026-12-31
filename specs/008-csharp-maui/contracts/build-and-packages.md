@@ -83,7 +83,7 @@ dotnet test --project tests/Server.Tests                one project
 
 7. `/var/www/brain-harness/deploy/swap.sh --back` exchanges `server` and `server.prev` and their unit files by hand; a second time it goes forward again. A version that failed is left in `server.next`.
 8. The unit runs `/var/www/brain-harness/server/BrainHarness.Server` as `ubuntu`, reads the same `.env`, and has `TimeoutStopSec=10`.
-9. nginx keeps its rules. Only comments that name Node change.
+9. nginx keeps its rules, and has one more for the downloads (§ Downloads). Its site is installed after the switch, and the old one is put back when nginx refuses the new one.
 10. Node, `server.prev` and `/var/www/brain-harness/fft` stay on the instance.
 
 ## App
@@ -134,9 +134,17 @@ On a Mac these are the environment of the program, in a simulator that of `xcrun
 
 ## Downloads
 
-1. The files are in a release of this repository: `https://github.com/maahyarazad/brain-harness/releases/download/app-v<version>/<name>`. The address is written in one place, `web-client/src/studio/core/downloadAddress.js`.
-2. The website's list is `web-client/src/studio/downloads.json` ([data-model.md § 9](../data-model.md)). Only `app/release.mjs` writes it. `[]` means that the website shows no link and no section.
-3. `node app/release.mjs` takes the packages of the project's version from `app/packages/`, only those without FFTW. `--with-fftw` takes only those with it, after the decision of FR-027. A package signed with the key for tests is never taken. The script names each kind it found nothing for, and why.
-4. A system with a new package gets only that; the others keep their entries. A file that is in the list of the last commit must not change: the script stops when its SHA-256 is another one.
-5. It publishes nothing. It prints `gh release create …`, or `gh release upload …` when the last commit's list has files of this version.
-6. `node app/release.mjs --check` downloads every file of the list and compares size and SHA-256. **Only then the list is committed**, so the website never points to a file that is not there.
+1. The files are on the website's server in `/var/www/brain-harness/downloads/`, and are answered at `/downloads/<name>`. No deploy touches the folder. The addresses are written in one place, `web-client/src/studio/core/downloadAddress.js`.
+2. `/downloads/downloads.json` is the list ([data-model.md § 9](../data-model.md)). Only `app/release.mjs` writes it. The section "Get the app" asks for it when it opens:
+
+| Answer | The section |
+|---|---|
+| a list | a card for each system that has a file. An entry that is not complete, or whose name does not match `^VisualizationPlayground-[0-9A-Za-z.-]+$`, is left out |
+| 404, or a list with nothing to show | "The apps can't be downloaded yet." |
+| anything else, or none | "The list of downloads couldn't be loaded.", with **Try again** |
+
+3. nginx (`deploy/nginx-brain-harness.conf`) sends the folder itself: `.json`, `.zip` and `.apk` with their types and everything else as `application/octet-stream`, `Cache-Control: no-cache`, `X-Content-Type-Options: nosniff`, parts of files (`Range`), and no listing of the folder. In development Vite answers the same addresses from `app/packages/website/`.
+4. `node app/release.mjs` takes the packages of the project's version from `app/packages/`, only those without FFTW. `--with-fftw` takes only those with it, after the decision of FR-027. A package signed with the key for tests is never taken. The script names each kind it found nothing for, and why.
+5. It compares with the list of the live website. A system with a new package gets only that; the others keep their entries. A file that is published must not change: the script stops when its SHA-256 is another one, and when the live list cannot be read. 404 means that nothing is published.
+6. It writes the new packages and the whole list into `app/packages/website/` (ignored by git) and removes the packages of the last time there. **It copies nothing to the server.** It prints the commands: make the folder, copy the packages, copy the list, make all of it readable for nginx. The order matters: the website never names a file that is not there.
+7. `node app/release.mjs --check` compares the live list with the one in `app/packages/website/`, if there is one, then downloads every file and compares size and SHA-256.
