@@ -99,9 +99,9 @@ No tasks: the three stories share no new code.
 
 **Independent Test**: Download from the live page on another computer, install, and try Story 1.
 
-- [ ] T026 [P] [US3] In `app/Maui/BrainHarness.App.csproj` set `ApplicationDisplayVersion` to `1.0.1` and `ApplicationVersion` to `2`.
-- [ ] T027 [P] [US3] In `docs/app.md` replace "Not decided yet" by the decision: with FFTW, under the GPL, and what that asks for with each version (tag, public source). Use `--with-fftw` in § Releasing, name 1.0.1 in the examples, and say that a version without the list is not shown.
-- [ ] T028 [P] [US3] In `README.md` correct the number of visualizations (28), the section Sync Audio Visual (sounds and music, one Kaleidoscope) and "ignore other sounds".
+- [X] T026 [P] [US3] In `app/Maui/BrainHarness.App.csproj` set `ApplicationDisplayVersion` to `1.0.1` and `ApplicationVersion` to `2`.
+- [X] T027 [P] [US3] In `docs/app.md` replace "Not decided yet" by the decision: with FFTW, under the GPL, and what that asks for with each version (tag, public source). Use `--with-fftw` in § Releasing, name 1.0.1 in the examples, and say that a version without the list is not shown.
+- [X] T028 [P] [US3] In `README.md` correct the number of visualizations (28), the section Sync Audio Visual (sounds and music, one Kaleidoscope) and "ignore other sounds".
 - [ ] T029 [US3] Run everything once more, as in `specs/009-sound-kaleidoscope-downloads/quickstart.md`, on the last commit. Then make the packages with `app/pack.ps1 windows`. Its own checks must pass, and `app/packages/` must hold the `.msi` and `.zip` of 1.0.1 with FFTW and its licence.
 - [ ] T030 [US3] **(user)** Install `app/packages/VisualizationPlayground-1.0.1-windows-x64.msi` over 1.0.0 and try `quickstart.md` § Story 1 with the real microphone (SC-004). It closes T078 of `specs/008-csharp-maui/tasks.md` as far as it says the same. If something fails: back to T017, then T029.
 - [ ] T031 [US3] **(user)** After a yes: push the branch, open the pull request, merge. If the merge changes any file of the app, make the packages again from `main` (T029). Tag that commit `v1.0.1` and push the tag.
@@ -116,8 +116,8 @@ No tasks: the three stories share no new code.
 
 ## Phase 6: Polish
 
-- [ ] T036 [P] Bring `specs/007-kaleidoscope-random/quickstart.md` and `specs/008-csharp-maui/quickstart.md` in line: four cards, one Kaleidoscope, sounds and music, version 1.0.1.
-- [ ] T037 Read the whole difference to `main` once more: no leftover "voice only", no unused code or texts, no sound files, no recording of the user. Set the status in `specs/009-sound-kaleidoscope-downloads/spec.md`.
+- [X] T036 [P] Bring `specs/007-kaleidoscope-random/quickstart.md` and `specs/008-csharp-maui/quickstart.md` in line: four cards, one Kaleidoscope, sounds and music, version 1.0.1.
+- [X] T037 Read the whole difference to `main` once more: no leftover "voice only", no unused code or texts, no sound files, no recording of the user. Set the status in `specs/009-sound-kaleidoscope-downloads/spec.md`.
 
 T036 and the reading in T037 are best done before T029, so that the tagged source has them.
 

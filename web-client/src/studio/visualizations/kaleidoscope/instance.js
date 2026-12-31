@@ -1,5 +1,6 @@
 // The kaleidoscope instance (specs/007-kaleidoscope-random/contracts/kaleidoscope-module.md §2), the same for both
-// versions: the Kaleidoscope passes its knobs (custom.js), and Random's passes none, so everything is at DEFAULTS (index.js).
+// versions: the Kaleidoscope passes its knobs (custom.js), and Random's passes none, so everything is at DEFAULTS
+// (index.js).
 // The renderer and the controller are passed in, so this runs in jsdom tests with fakes.
 import { createKaleidoscopeMapping, soundGateFor } from "./mapping.js";
 import { lookAt, CYCLE_S } from "./looks.js";

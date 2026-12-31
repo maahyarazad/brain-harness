@@ -53,9 +53,9 @@ The scripts replace the microphone by a generated tone and use a folder of their
 ## Make the packages
 
 ```text
-app/pack.ps1 windows                        app/packages/VisualizationPlayground-1.0.0-windows-x64.msi, the installer, and .zip
+app/pack.ps1 windows                        app/packages/VisualizationPlayground-1.0.1-windows-x64.msi, the installer, and .zip
 app/pack.ps1 windows -TryInstall            the same, and tries the installer on this computer
-app/pack.ps1 android                        app/packages/VisualizationPlayground-1.0.0.apk, signed with your key
+app/pack.ps1 android                        app/packages/VisualizationPlayground-1.0.1.apk, signed with your key
 app/pack.ps1 android -TestKey               the same without your key, only for tests
 ```
 
@@ -95,7 +95,7 @@ In `app/Maui/BrainHarness.App.csproj`:
 
 | Setting | For | Rule |
 |---|---|---|
-| `ApplicationDisplayVersion` | what people see, `1.0.0`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
+| `ApplicationDisplayVersion` | what people see, `1.0.1`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
 | `ApplicationVersion` | Android | **a whole number that must grow with every version you give to a phone** |
 
 After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` and `app/licence.fftw.txt` again; `app/pack.ps1` stops when one of them no longer fits.
@@ -119,7 +119,7 @@ Windows 10 may lack the WebView2 Runtime. The app then says where to get it.
 
 For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 2017).
 
-**By cable:** turn on **USB debugging** in the phone's developer options, then `adb install -r app/packages/VisualizationPlayground-1.0.0.apk`. `adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+**By cable:** turn on **USB debugging** in the phone's developer options, then `adb install -r app/packages/VisualizationPlayground-1.0.1.apk`. `adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
 
 **Without a cable:** copy the APK to the phone and open it. Android asks whether this source may install apps; allow it for this once.
 
@@ -130,27 +130,27 @@ For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 
 
 ## Giving the apps to others
 
-**Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" says so, until the first package is on the server: [Releasing](#releasing).
+**Decided on 2026-12-31: with FFTW, under the GPL.** So each published version needs its source on GitHub, under a tag of its own, before its packages go to the server: [Releasing](#releasing). The website's section "Get the app" shows what the list `downloads.json` on the server names. Without that list it says that the apps can't be downloaded yet, even when the packages are there.
 
 FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice). `FFTW-LICENCE.txt` in the Windows packages is needed for the second one, but does not replace offering the source:
 
 | Way | What it means |
 |---|---|
-| Without FFTW | `app/pack.ps1 windows -WithoutFftw`. The FFT in C# gives the same numbers and is fast enough. Nothing of FFTW is inside. **The simplest way** |
-| With FFTW, under the GPL | You offer the source of the whole app under the GPL as well: `LICENSE` in the repository, the link under "Get the app", and a tag for each published version. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
+| Without FFTW | `app/pack.ps1 windows -WithoutFftw`. The FFT in C# gives the same numbers and is fast enough. Nothing of FFTW is inside |
+| **With FFTW, under the GPL (chosen)** | You offer the source of the whole app under the GPL as well: `LICENSE` in the repository, the link under "Get the app", and a tag for each published version. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
 | With FFTW, under a paid licence | From [MIT](https://tlo.mit.edu/technologies/fftw-fastest-fourier-transform-west) |
 
 ### Releasing
 
 The website offers the files in one folder of your server, `/var/www/brain-harness/downloads/`, and their list, `downloads.json` in the same folder. You copy them there yourself: no workflow does it, and no deploy touches the folder. Visitors see a new file at once. The apps never show the section.
 
-1. Make the packages, for example `app/pack.ps1 windows -WithoutFftw` and `app/pack.ps1 android -WithoutFftw`. For the APK you need [your own key](#your-signing-key-once): one with the key for tests is never offered.
-2. `node app/release.mjs` asks the live website what it offers already, and puts the new packages and the new list into `app/packages/website/`. It says what is missing, and prints the commands for step 4. After a decision for FFTW: `node app/release.mjs --with-fftw`.
+1. Make the packages: `app/pack.ps1 windows`, and `app/pack.ps1 android` for phones. For the APK you need [your own key](#your-signing-key-once): one with the key for tests is never offered.
+2. `node app/release.mjs --with-fftw` asks the live website what it offers already, and puts the new packages and the new list into `app/packages/website/`. It says what is missing, and prints the commands for step 4.
 3. To see it first: `npm run dev` in `web-client/`, then http://localhost:5173/studio?view=apps.
 4. Run the printed `ssh` and `scp` commands in the project's folder, in their order, with your key's file in place of `<your-key.pem>`. **From now on everyone can download the files.** The list comes after the packages, so that the website never names a file that isn't there.
 5. `node app/release.mjs --check` downloads every file from the live website and compares it.
 
-Before step 4, the source of exactly this version must be on GitHub, because the page leads there: commit everything, make the packages from that commit, then `git tag v1.0.0` and `git push origin v1.0.0` with the version's number.
+Before step 4, the source of exactly this version must be on GitHub, because the page leads there: commit everything, make the packages from that commit, then `git tag v1.0.1` and `git push origin v1.0.1` with the version's number.
 
 A system without a new package keeps its old one, so the Mac's file can follow later with the same steps.
 
@@ -161,7 +161,7 @@ A system without a new package keeps its old one, so the Mac's file can follow l
 ```bash
 cd /var/www/brain-harness/downloads
 echo '[]' > downloads.json        # everything; for a single file, take its entry out with: nano downloads.json
-rm VisualizationPlayground-1.0.0-without-fftw-windows-x64.msi
+rm VisualizationPlayground-1.0.1-windows-x64.msi
 ```
 
 **Old versions** stay on the server when a new one takes their place in the list. Remove them there with `rm`, a day later, so that nobody's download breaks off. `ls -lh` shows them, and `df -h /` the free space.

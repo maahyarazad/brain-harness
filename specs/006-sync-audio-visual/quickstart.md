@@ -66,10 +66,10 @@ Open http://localhost:5173 with headphones on and the server **stopped**.
 | # | Do | Expect |
 |---|---|---|
 | 1 | Load the catalog | **Sync Audio Visual** is the first chip and the first section, with "Audio-reactive fluid" then "Audio-reactive dunes", each with its picture. The fluid's summary does not mention the server. |
-| 2 | Open the fluid | Still and empty. The Microphone panel says `off — press Microphone and speak`. The Analysis panel says `not started`. |
+| 2 | Open the fluid | Still and empty. The Microphone panel says `off — press Microphone and play or say something`. The Analysis panel says `not started`. |
 | 3 | **Microphone** → Allow → speak | The fluid moves with your voice, as before this revision. The Analysis panel shows `GPU (GLSL)` on a WebGL 2 device with float targets. `analysed` and `onGpu` grow by about 86 per second, and `inFlight` stays at 0–2. |
 | 4 | Look at DevTools → Network → WS | No `/fft` connection (SC-016) |
-| 5 | Stay quiet for 5 s; then clap, and run a fan | Still and empty each time: voice only, unchanged |
+| 5 | Stay quiet for 5 s; then clap; then run a fan | Still and empty while it is quiet. The clap moves it. The fan moves it at first, and no longer after at most 15 s |
 | 6 | Pause, wait, Play | Listening stops and resumes, and the levels follow |
 | 7 | **Download data** | A JSON file in the format of [feature-dataset.md](./contracts/feature-dataset.md), with `"engine": "gpu-glsl"` |
 | 8 | **Stop**, then leave the visualization | The microphone indicator turns off. Reopening the fluid starts cleanly. |
@@ -82,7 +82,7 @@ Open http://localhost:5173 with headphones on and the server **stopped**.
 | 2 | Compare with the blueprint's Figure 4 (`dunes-glsl-architecture.pdf`, page 5) | The same composition: sky gradient, blurred dunes, dust over them, darker corners. Tune the starting values in `config.js` until it matches. |
 | 3 | **Microphone** → Allow → talk steadily | The flight speeds up, each syllable kicks up a puff of dust, and the dust stays aloft while you talk. "S" and "t" sounds make glints sparkle, and a low voice swells the dunes slightly. A brighter voice shifts the colours. |
 | 4 | Stop talking | The dust settles within 2 s, and the flight is back to the calm glide within 3 s (SC-015) |
-| 5 | Fan, hum, claps, a hiss | The dunes stay calm |
+| 5 | A fan or a hiss that goes on; then music | The dunes are calm again after at most 15 s; music moves the dust to its end |
 | 6 | Change the palette while talking | The colours change at once. The flight and the microphone continue. |
 | 7 | Record video for 5 s, and save a PNG | Both show the sky, the dunes, the dust and the vignette (FR-041) |
 | 8 | Open `…/studio/audio-dunes?gpu=off` | A still sky and the WebGL 2 message. No action buttons. |
@@ -122,7 +122,7 @@ google-chrome --user-data-dir="$(mktemp -d)" \
   http://localhost:5173/studio/audio-dunes
 ```
 
-Press **Microphone**. The file arrives as microphone input, with no permission prompt. Use a voice recording, because the visualizations react to voice only. For latency, use a recording with short spoken syllables ("ta ta ta") rather than clicks, since the voice detector ignores clicks.
+Press **Microphone**. The file arrives as microphone input, with no permission prompt. Use speech or music: a steady noise becomes background. For latency, use a recording with short spoken syllables ("ta ta ta") rather than clicks, because a sound counts from its third frame on (35 ms), and a click is shorter.
 
 ## 8. The server's `/fft` (kept for other clients; unchanged)
 

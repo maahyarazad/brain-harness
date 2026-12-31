@@ -42,11 +42,11 @@ dotnet build app/Maui -f net11.0-windows10.0.19041.0 -t:Run
 node app/checks/windows.mjs                        starts the app in check mode (generated tone, own folder) and presses its buttons
 ```
 
-Expected from the check: 85 to 87 spectra a second, the highest value at the tone's place, latency below 100 ms, the test signal's spectra equal to the recorded ones and its voice heard, a saved picture on disk, full screen on and off, listening paused while minimised, 29 visualizations opened without an error. The program is `VisualizationPlayground.exe`; another build of it can be given as an argument.
+Expected from the check: 85 to 87 spectra a second, the highest value at the tone's place, latency below 100 ms, the test signal's spectra equal to the recorded ones and heard as sound, a saved picture on disk, full screen on and off, listening paused while minimised, 28 visualizations opened without an error. The program is `VisualizationPlayground.exe`; another build of it can be given as an argument.
 
-By hand, with the network off:
+By hand, with the network off (the sound itself in more detail: [specs/009](../009-sound-kaleidoscope-downloads/quickstart.md)):
 
-1. Press Microphone and speak, in the fluid, the dunes and the kaleidoscope.
+1. Press Microphone, speak and play music, in the fluid, the dunes and the kaleidoscope.
 2. Turn off "Let desktop apps access your microphone" in Windows' settings, press Microphone: the message says where to allow it. Turn it on, press Try again.
 3. Unplug a USB microphone while listening.
 4. Download image, Export settings, Import, Download data, Copy link. Open the copied link in a browser.
@@ -160,7 +160,7 @@ Without publishing anything:
 ```text
 cd web-client; npm test                            also: the apps contain nothing of the section
 npm run build:app                                  stops when they do
-node app/release.mjs                               the files and their list, in app/packages/website/; it prints the commands to copy them
+node app/release.mjs --with-fftw                   the files and their list, in app/packages/website/; it prints the commands to copy them
 npm run dev                                        in web-client/: the section with these files, at /studio?view=apps
 ```
 

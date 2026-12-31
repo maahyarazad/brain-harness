@@ -1,6 +1,6 @@
 // The "Audio-reactive fluid" instance (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §4): the
-// fluid simulation, driven by the microphone: it reacts to every sound over the room's noise. With no source, or when it is quiet,
-// nothing is added, so the fluid settles and empties. (The demonstration pulse runs only for the catalog
+// fluid simulation, driven by the microphone: it reacts to every sound over the room's noise. With no source, or when
+// it is quiet, nothing is added, so the fluid settles and empties. (The demonstration pulse runs only for the catalog
 // picture, through the hidden `demo` setting.)
 //
 // Since 2026-12-12 the session, the actions, the messages and the two panels belong to the shared audio

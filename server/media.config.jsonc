@@ -19,7 +19,7 @@
 
   // The FFT, done by the FFTW library.
   // Rules: size is a power of two, and hop is half of it (the web client's timing relies on that).
-  // The voice detection is tuned for about 43 Hz per value and 86 spectra a second. To keep both, change sampleRate,
+  // The detection of sounds is tuned for about 43 Hz per value and 86 spectra a second. To keep both, change sampleRate,
   // size and hop by the same factor: 44100/1024/512 is the earlier setting, with twice the data.
   "fft": {
     "size": 512, // samples per window: 23.2 ms. Each spectrum has size / 2 + 1 = 257 values (1,028 bytes)

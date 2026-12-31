@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Planned, nothing built yet
+**Status**: Built: Stories 1 and 2, and the documents and the version of Story 3. Open, all with the user: the recording and the try with a real microphone (T003, T017, T030), and publishing (T031 to T035)
 
 **Input**, in the user's words:
 
