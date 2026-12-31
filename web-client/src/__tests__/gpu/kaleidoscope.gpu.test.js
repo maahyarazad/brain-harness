@@ -45,7 +45,7 @@ const contrast = (canvas) => {
 const loud = { timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, soundActive: true, soundOnset: false };
 
 describe("the picture", () => {
-  test("Kaleidoscope custom opens as exactly the same picture as Kaleidoscope", () => {
+  test("the Kaleidoscope opens as exactly the picture that Random shows", () => {
     const a = open(kaleidoscope, { steps: 20 });
     const b = open(customModule, { steps: 20 });
     expect(pixels(b.canvas)).toEqual(pixels(a.canvas));
@@ -136,11 +136,11 @@ describe("the picture", () => {
     expect(ratio).toBeLessThanOrEqual(1.3);
   });
 
-  test("the Loud voice preset still differs clearly from the default strength", () => {
+  test("the Loud preset still differs clearly from the default strength", () => {
     const usual = speak(customModule, 1);
     const strongest = speak(customModule, 1, { values: { bass: 3, mid: 3, treble: 3 } });
     const diff = imageDiff(usual.spoken, strongest.spoken);
-    console.log(`[kaleidoscope] Loud voice against the default: ${diff.toFixed(2)}`);
+    console.log(`[kaleidoscope] Loud against the default: ${diff.toFixed(2)}`);
     expect(diff).toBeGreaterThan(5);
   });
 

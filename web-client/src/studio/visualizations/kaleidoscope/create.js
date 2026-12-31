@@ -1,4 +1,4 @@
-// create() for both kaleidoscopes: the graphics context, the renderer and the microphone, or a message without WebGL 2.
+// create() for the Kaleidoscope and Random's version of it: the graphics context, the renderer and the microphone, or a message without WebGL 2.
 // It starts no audio: the Microphone button does.
 import { openGpu } from "../_shared/gpu/index.js";
 import { createUnsupported } from "../fluid/index.js";

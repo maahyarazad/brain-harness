@@ -77,17 +77,17 @@ No tasks: the three stories share no new code.
 
 ### Tests for User Story 2
 
-- [ ] T018 [P] [US2] Change the tests that count or name the entries: four addresses in `TESTS/studio/studio.test.jsx`, 28 in `TESTS/openGraph.test.js`, only `audio-random` without settings in `TESTS/studio/settingsSheet.test.jsx`, `NO_SWEEP` in `TESTS/studio/sweep.contract.test.js`, and the list in `TESTS/studio/random/random.test.js` (the fluid, the dunes and the internal kaleidoscope).
-- [ ] T019 [P] [US2] Write `TESTS/studio/kaleidoscope/oldId.test.jsx`: `/studio/kaleidoscope` opens "Kaleidoscope" with its settings; a share link and a saved record of each old id open; an import file with both ids gives two items with the id `kaleidoscope-custom`; an unknown id still gives the notice.
+- [X] T018 [P] [US2] Change the tests that count or name the entries: four addresses in `TESTS/studio/studio.test.jsx`, 28 in `TESTS/openGraph.test.js`, only `audio-random` without settings in `TESTS/studio/settingsSheet.test.jsx`, `NO_SWEEP` in `TESTS/studio/sweep.contract.test.js`, and the list in `TESTS/studio/random/random.test.js` (the fluid, the dunes and the internal kaleidoscope).
+- [X] T019 [P] [US2] Write `TESTS/studio/kaleidoscope/oldId.test.jsx`: `/studio/kaleidoscope` opens "Kaleidoscope" with its settings; a share link and a saved record of each old id open; an import file with both ids gives two items with the id `kaleidoscope-custom`; an unknown id still gives the notice.
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] In `STUDIO/catalog.js` remove the entry `kaleidoscope`, name `kaleidoscope-custom` "Kaleidoscope" with the summary "A glowing mirrored pattern that moves with sounds and music, with settings for mirrors, zoom, spin and colours.", and let `findEntry` lead the old id to it through a small table `MOVED = { kaleidoscope: "kaleidoscope-custom" }`.
-- [ ] T021 [US2] In `VIS/kaleidoscope/custom.js` set the name "Kaleidoscope", write "How it works" without the removed version and with sounds and music, name the group "Sound" and the preset "Loud". Ids, keys and defaults stay (`data-model.md` § 3).
-- [ ] T022 [US2] In `VIS/kaleidoscope/index.js` and `VIS/random/visuals.js` say that this module is only for Random, and drop texts nobody sees any more. Correct the comments in `VIS/kaleidoscope/instance.js`, `create.js`, `turns.js`, `STUDIO/core/palettes.js` and `STUDIO/components/KnobPanel.jsx`.
-- [ ] T023 [P] [US2] Delete `web-client/public/thumbs/kaleidoscope.webp`; `TESTS/studio/thumbnailFiles.test.js` passes.
-- [ ] T024 [P] [US2] In `app/checks/video.mjs` open `/studio/kaleidoscope-custom`. Look for a fixed number of visualizations in `app/checks/studio.mjs` and correct it.
-- [ ] T025 [US2] Run `npm test`, `TESTS/gpu/kaleidoscope.gpu.test.js`, `npm run build` and `npm run build:app` in `web-client/`. Open the catalog, both addresses and Random in a browser, and look at them on a narrow window too. Confirm that `/studio/kaleidoscope` answers 200 from the C# server with a fresh build. Numbers into `specs/009-sound-kaleidoscope-downloads/measurements.md`.
+- [X] T020 [US2] In `STUDIO/catalog.js` remove the entry `kaleidoscope`, name `kaleidoscope-custom` "Kaleidoscope" with the summary "A glowing mirrored pattern that moves with sounds and music, with settings for mirrors, zoom, spin and colours.", and let `findEntry` lead the old id to it through a small table `MOVED = { kaleidoscope: "kaleidoscope-custom" }`.
+- [X] T021 [US2] In `VIS/kaleidoscope/custom.js` set the name "Kaleidoscope", write "How it works" without the removed version and with sounds and music, name the group "Sound" and the preset "Loud". Ids, keys and defaults stay (`data-model.md` § 3).
+- [X] T022 [US2] In `VIS/kaleidoscope/index.js` and `VIS/random/visuals.js` say that this module is only for Random, and drop texts nobody sees any more. Correct the comments in `VIS/kaleidoscope/instance.js`, `create.js`, `turns.js`, `STUDIO/core/palettes.js` and `STUDIO/components/KnobPanel.jsx`.
+- [X] T023 [P] [US2] Delete `web-client/public/thumbs/kaleidoscope.webp`; `TESTS/studio/thumbnailFiles.test.js` passes.
+- [X] T024 [P] [US2] In `app/checks/video.mjs` open `/studio/kaleidoscope-custom`. Look for a fixed number of visualizations in `app/checks/studio.mjs` and correct it.
+- [X] T025 [US2] Run `npm test`, `TESTS/gpu/kaleidoscope.gpu.test.js`, `npm run build` and `npm run build:app` in `web-client/`. Open the catalog, both addresses and Random in a browser, and look at them on a narrow window too. Confirm that `/studio/kaleidoscope` answers 200 from the C# server with a fresh build. Numbers into `specs/009-sound-kaleidoscope-downloads/measurements.md`.
 
 **Checkpoint**: Stories 1 and 2 are ready to deploy together.
 

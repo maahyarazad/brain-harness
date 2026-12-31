@@ -124,7 +124,7 @@ async function play(type) {
  */
 async function checkVideo({ page, step, files, minute, quick }) {
   const openKaleidoscope = async () => {
-    await page.open("/studio/kaleidoscope");
+    await page.open("/studio/kaleidoscope-custom");
     // The graphics driver may need several seconds the first time
     await page.until(() => document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), "the kaleidoscope", WAIT);
     await sleep(1500);

@@ -1,4 +1,4 @@
-// The presets of Kaleidoscope custom that take turns (specs/007-kaleidoscope-random Story 9), without a picture.
+// The presets of the Kaleidoscope that take turns (specs/007-kaleidoscope-random Story 9), without a picture.
 import { describe, expect, test } from "vitest";
 import { createTurns, FADE_S, STAY_S, turnsOf, VOICE_KEYS } from "../../../studio/visualizations/kaleidoscope/turns.js";
 import { DEFAULTS } from "../../../studio/visualizations/kaleidoscope/instance.js";

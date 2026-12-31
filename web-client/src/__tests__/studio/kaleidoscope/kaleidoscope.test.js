@@ -154,7 +154,7 @@ describe("Sensitivity (specs/007 Story 10)", () => {
   });
 });
 
-test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same values", () => {
+test("Random's version has no settings; the Kaleidoscope starts at the same values", () => {
   expect(kaleidoscope.knobs).toEqual([]);
   expect(kaleidoscope.presets).toEqual([]);
   const { quality, ...values } = defaultsOf(withQuality(custom)).values;
@@ -392,7 +392,7 @@ describe("the presets in turn", () => {
   test("only the settings that still act are offered", () => {
     const shown = (values) => custom.knobs.filter((k) => !k.when || k.when({ ...DEFAULTS, ...values })).map((k) => k.key);
     expect(shown({})).toEqual(Object.keys(defaultsOf(custom).values));
-    expect(shown({ inTurn: true })).toEqual(custom.knobs.filter((k) => k.key === "inTurn" || k.group === "Voice").map((k) => k.key));
+    expect(shown({ inTurn: true })).toEqual(custom.knobs.filter((k) => k.key === "inTurn" || k.group === "Sound").map((k) => k.key));
   });
 });
 

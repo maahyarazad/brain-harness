@@ -54,3 +54,15 @@ The rest of the time those pieces are silent. On the user's recording of 3 Decem
 | `npm test` | 1,654 passed, 118 files |
 | `npm run test:gpu` | 755 passed, 33 files, 9.6 minutes |
 | `app/checks/windows.mjs`, Debug build | all passed in 2 of 3 runs. In the first, "a page whose program crashed is opened again" timed out after 30 s; the other two took 2.4 s and 2.2 s. It is not part of this change, and was not seen before |
+
+## Story 2: one Kaleidoscope (T025)
+
+| Check | Result |
+|---|---|
+| `npm test` | 1,649 passed, 119 files (one entry less in the tests that go through the whole catalog) |
+| Graphics tests of the kaleidoscope, Random and the settings panel | 21 passed |
+| `npm run build`, `npm run build:app` | built |
+| C# server with the fresh build | `/studio/kaleidoscope` and `/studio/kaleidoscope-custom` answer 200 |
+| Chromium, 1200 and 390 pixels wide | 28 cards, four in Sync Audio Visual; both addresses open "Kaleidoscope" with its settings; no error, nothing wider than the window |
+
+A preview of a link to the old address, in a chat for example, shows the site's own title and picture: the page with the texts for previews exists for the entries of the catalog only.

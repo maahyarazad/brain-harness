@@ -1,5 +1,5 @@
 // The kaleidoscope instance (specs/007-kaleidoscope-random/contracts/kaleidoscope-module.md §2), the same for both
-// versions: "Kaleidoscope" passes no settings, so everything is at DEFAULTS; "Kaleidoscope custom" passes its knobs.
+// versions: the Kaleidoscope passes its knobs (custom.js), and Random's passes none, so everything is at DEFAULTS (index.js).
 // The renderer and the controller are passed in, so this runs in jsdom tests with fakes.
 import { createKaleidoscopeMapping, soundGateFor } from "./mapping.js";
 import { lookAt, CYCLE_S } from "./looks.js";
@@ -13,7 +13,7 @@ const CLOCK_WRAP_S = 3600; // the embers' clock starts over once an hour, so it 
 const SLOW_SCALE = 0.6;
 const KEYS = { m: "mic", s: "stop", d: "download" };
 
-/** The default version. Kaleidoscope custom's knobs start here, so it opens as the same picture. */
+/** What Random shows. The Kaleidoscope's knobs start here, so it opens as the same picture. */
 export const DEFAULTS = Object.freeze({
   inTurn: false,
   segments: "4",
