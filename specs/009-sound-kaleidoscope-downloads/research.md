@@ -42,7 +42,17 @@ The user's own recording from the website (3 December, levels only) shows the se
 | The apps' test signal (2 s) | heard | heard |
 | A steady 1 kHz tone from the start | 0 | 0 |
 
-The lower numbers for music come from the pauses inside those pieces. On the user's recording the trial rests for the first 17 s and then answers single events; that recording was rebuilt from 32 ranges, so it is only a hint.
+The table is from the trial. The finished rule differs in one point, below; its numbers are in [measurements.md](./measurements.md). The lower numbers for music come from the pauses inside those pieces. On the user's recording the trial rests for the first 17 s and then answers single events; that recording was rebuilt from 32 ranges, so it is only a hint.
+
+**What is steady** (found while building): the trial called a range steady when it swung less than 4 dB as a whole. That took a regular hi-hat and changing chords for noise after 10 s. The single bins tell them apart. Mean swing of a range's bins in 10 s, each smoothed over 0.1 s, in dB:
+
+| | Range of 1 bin | 2 to 8 bins | 11 to 85 bins |
+|---|---|---|---|
+| Four noises, the most | 8.7 | 7.4 | 6.9 |
+| A generated song, the least | 8.1 | 8.5 | 10.5 |
+| The sound of `kaleidoscope_sample.mp4`, the least | 8.1 | 13.7 | 16.7 |
+
+So the limit is 8 dB, and a range is judged together with the bin on either side of it, because chance has its say in a single bin: without that, 3 of 60 noises took 17 to 21 s to be ignored.
 
 **Alternatives considered**:
 
@@ -52,7 +62,7 @@ The lower numbers for music come from the pauses inside those pieces. On the use
 
 ## R4. Levels above the background
 
-**Decision**: Each frame gets `above`, the same levels with the background taken off. The pictures use it. The measured levels stay for Download data.
+**Decision**: Each frame gets `above`, the same levels with four times the background taken off each range. (Once, bin by bin, left the rumble only 2 dB lower, because noise swings around its mean.) The pictures use it. The measured levels stay for Download data.
 
 **Rationale**: Rumble at −28 dBFS alone would hold the bass at about half strength for as long as any other sound counts.
 

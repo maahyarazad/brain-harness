@@ -20,8 +20,8 @@ const LONG = { timeout: 300000 };
 let live = [];
 const notes = [];
 
-/** A loud voice: every level 1 (the visualization reacts to voice only). */
-const loud = (o = {}) => ({ timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, voice: 1, voiceActive: true, voiceOnset: false, ...o });
+/** A loud sound: every level 1. */
+const loud = (o = {}) => ({ timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, sound: 1, soundActive: true, soundOnset: false, ...o });
 
 function stubSessionFactory() {
   const state = { queue: [] };
@@ -190,11 +190,11 @@ describe("the voxel-space passes against the CPU reference", () => {
   });
 });
 
-describe("the voice", () => {
+describe("sound", () => {
   test("4. after 600 steps at full drive, the particle state has no NaN and no infinity", LONG, () => {
     const t = start({ stub: true });
-    t.run(600, (i) => [loud({ voiceOnset: i % 30 === 0 })]);
-    expect(t.dbg.drive.voiced).toBe(true);
+    t.run(600, (i) => [loud({ soundOnset: i % 30 === 0 })]);
+    expect(t.dbg.drive.sounding).toBe(true);
     const { state, count } = t.dbg.renderer.readParticles();
     expect(state.length).toBe(count * 5);
     let bad = 0;
@@ -203,7 +203,7 @@ describe("the voice", () => {
     expect(t.gl.getError()).toBe(t.gl.NO_ERROR);
   });
 
-  test("5. the sand answers within 6 steps of a loud start, and lies still again 2 s after the voice stops", LONG, () => {
+  test("5. the sand answers within 6 steps of a loud start, and lies still again 2 s after the sound stops", LONG, () => {
     const t = start({ stub: true });
     const ref = start({ stub: true });
     t.run(180);
@@ -222,7 +222,7 @@ describe("the voice", () => {
       return off / can;
     };
     expect(offRest()).toBe(0);
-    t.run(6, (i) => [loud({ voiceOnset: i === 0 })]);
+    t.run(6, (i) => [loud({ soundOnset: i === 0 })]);
     ref.run(6);
     const answered = offRest();
     t.run(54, () => [loud()]);
@@ -230,7 +230,7 @@ describe("the voice", () => {
     ref.run(174);
     // Sound never decides where a grain is, so the silent instance has the same grains: only the hops can differ.
     const after = layerAlpha(t.dbg) / layerAlpha(ref.dbg);
-    notes.push(`6 steps after a loud start ${(100 * answered).toFixed(0)}% of the grains that can move have; 2 s after the voice the dust is ×${after.toFixed(3)} the silent one`);
+    notes.push(`6 steps after a loud start ${(100 * answered).toFixed(0)}% of the grains that can move have; 2 s after it stops the dust is ×${after.toFixed(3)} the silent one`);
     expect(answered).toBeGreaterThan(0.3);
     expect(Math.abs(after - 1)).toBeLessThanOrEqual(0.05);
   });
@@ -296,7 +296,7 @@ describe("the landscape is a dark, steady background (specs/007 FR-011 to FR-014
     const b = start({ stub: true });
     let done = 0;
     for (const until of [1, 30, 120, 300]) {
-      a.run(until - done, (i) => [loud({ voiceOnset: (done + i) % 30 === 0 })]);
+      a.run(until - done, (i) => [loud({ soundOnset: (done + i) % 30 === 0 })]);
       b.run(until - done);
       done = until;
       const diff = (x, y) => x.reduce((n, v, i) => n + (v !== y[i] ? 1 : 0), 0);
@@ -318,7 +318,7 @@ describe("the landscape is a dark, steady background (specs/007 FR-011 to FR-014
     for (const { value } of dunes.knobs[0].options) {
       const t = start({ stub: true, values: { palette: value } });
       let brightest = 0;
-      for (const frames of [() => [], (i) => [loud({ voiceOnset: i % 20 === 0 })]]) {
+      for (const frames of [() => [], (i) => [loud({ soundOnset: i % 20 === 0 })]]) {
         t.run(40, frames);
         const { data } = t.dbg.renderer.readSurface();
         for (let i = 0; i < data.length; i += 4) if (data[i + 3]) brightest = Math.max(brightest, luma(data, i));

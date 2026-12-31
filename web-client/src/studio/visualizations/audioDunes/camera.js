@@ -47,7 +47,7 @@ export function decodeFrame(buffer) {
 }
 
 /** A calm drive, for the frames before the first step. */
-export const CALM_DRIVE = Object.freeze({ bass: 0, mid: 0, treble: 0, bands: new Float32Array(C.BANDS), voiced: false });
+export const CALM_DRIVE = Object.freeze({ bass: 0, mid: 0, treble: 0, bands: new Float32Array(C.BANDS), sounding: false });
 
 /**
  * @param {object} [config] the dunes' constants (config.js)

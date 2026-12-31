@@ -1,5 +1,5 @@
 // The "Audio-reactive fluid" instance (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §4): the
-// fluid simulation, driven by the microphone: it reacts to voice only. With no source, or when nothing is said,
+// fluid simulation, driven by the microphone: it reacts to every sound over the room's noise. With no source, or when it is quiet,
 // nothing is added, so the fluid settles and empties. (The demonstration pulse runs only for the catalog
 // picture, through the hidden `demo` setting.)
 //
@@ -16,7 +16,7 @@ const READOUT_EVERY = 30; // renders between readouts: about twice a second at 6
 const KEYS = { m: "mic", s: "stop", d: "download" };
 /**
  * The fluid's own settings, fixed (the visualization offers only the palette): motion and ink fade within a
- * couple of seconds, so the picture is still and empty soon after the voice stops.
+ * couple of seconds, so the picture is still and empty soon after the sound stops.
  */
 export const FLUID_VALUES = { curl: 25, velocityDissipation: 0.6, densityDissipation: 1.2, splatRadius: 0.25 };
 /** The config the fluid sees: the fixed fluid values plus the studio's (palette, …). */

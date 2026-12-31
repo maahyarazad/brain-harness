@@ -1,6 +1,6 @@
 // Sound → fluid: turns feature frames into splats (specs/006-sync-audio-visual/contracts/audio-fluid-module.md §5,
 // research R13). Pure: randomness only from the `rng` passed in, no clock, no DOM. The same frames, settings
-// and seed give the same splats. The level rules (voice only, the noise gate, sensitivity, attack and release,
+// and seed give the same splats. The level rules (which sounds count, the noise gate, sensitivity, attack and release,
 // the hold) live in audio/levels.js, shared with the dunes; this file keeps the splat rules.
 //
 //   bass   → large surges from the lower part of the picture on each onset (and a gentle lift while it holds)

@@ -1,5 +1,7 @@
 # Contract: the browser audio pipeline
 
+> **Since 2026-12-31** sounds and music count, not only a voice: [sound-detection.md](../../009-sound-kaleidoscope-downloads/contracts/sound-detection.md). In the code `setVoiceGate`, `voiceGate`, `voiceActive`, `voiceOnset` and `voiced` below are now `setSoundGate`, `soundGate`, `soundActive`, `soundOnset` and `sounding`, and `levels.js` uses the levels above the background.
+
 **Implements**: spec FR-015 to FR-020, FR-024 to FR-027, FR-030, FR-036, FR-037 · **Decisions**: research R9–R11, R19, R22, R27, R29 · **Code**: `web-client/src/studio/audio/`
 
 **Revised 2026-12-12.** The studio no longer connects to `/fft`: the browser analyses the sound itself ([audio-analysis.md](./audio-analysis.md)), and `fftClient.js` has been removed. The visualizations share one controller (`audioController.js`) and one set of level helpers (`levels.js`).

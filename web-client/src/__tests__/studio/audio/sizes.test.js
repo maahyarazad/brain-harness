@@ -1,5 +1,5 @@
 // The smaller analysis (22,050 Hz, 512/256; server/media.config.jsonc) against the earlier one (44,100 Hz, 1024/512): the
-// same sound must give the same voice detection and nearly the same levels. fftCpu.js reproduces fft.c at any size.
+// same sound must give the same sound detection and nearly the same levels. fftCpu.js reproduces fft.c at any size.
 import { describe, expect, test } from "vitest";
 import { createResampler } from "../../../studio/audio/resampler.js";
 import { createFramer } from "../../../studio/audio/analysis/framer.js";
@@ -38,10 +38,10 @@ function speech(pitch, { gain = 1 } = {}) {
   return out;
 }
 
-const active = (frames) => frames.filter((f) => f.voiceActive).length;
+const active = (frames) => frames.filter((f) => f.soundActive).length;
 
 describe("half the data, the same reactions", () => {
-  test.each([[110, "a low voice"], [220, "a high voice"]])("%i Hz pitch (%s): voice found in the same places, levels nearly equal", (pitch) => {
+  test.each([[110, "a low voice"], [220, "a high voice"]])("%i Hz pitch (%s): found in the same places, levels nearly equal", (pitch) => {
     const sound = speech(pitch);
     const a = analyse(sound, EARLIER);
     const b = analyse(sound, NOW);
@@ -50,21 +50,21 @@ describe("half the data, the same reactions", () => {
     const n = Math.min(a.length, b.length);
     let differ = 0;
     const gap = { bass: 0, mid: 0, power: 0 };
-    let voiced = 0;
+    let counted = 0;
     for (let i = 0; i < n; i++) {
-      if (a[i].voiceActive !== b[i].voiceActive) differ++;
-      if (!a[i].voiceActive) continue;
-      voiced++;
+      if (a[i].soundActive !== b[i].soundActive) differ++;
+      if (!a[i].soundActive) continue;
+      counted++;
       for (const k of Object.keys(gap)) gap[k] += Math.abs(a[i][k] - b[i][k]);
     }
     expect(differ).toBeLessThanOrEqual(4);
-    for (const k of Object.keys(gap)) expect(gap[k] / voiced, k).toBeLessThan(0.03);
-    expect(b.filter((f) => f.voiceOnset).length).toBeGreaterThanOrEqual(a.filter((f) => f.voiceOnset).length - 1);
+    for (const k of Object.keys(gap)) expect(gap[k] / counted, k).toBeLessThan(0.03);
+    expect(b.filter((f) => f.soundOnset).length).toBeGreaterThanOrEqual(a.filter((f) => f.soundOnset).length - 1);
   });
 
-  test("hiss, however loud, and silence are still not voice", () => {
+  test("steady hiss, however loud, and silence do not count", () => {
     const rng = createRng(5);
-    const hiss = Float32Array.from({ length: 3 * RATE }, (_, i) => (i > RATE ? 0.3 : 0.0008) * (2 * rng() - 1));
+    const hiss = Float32Array.from({ length: 3 * RATE }, (_, i) => 0.3 * (2 * rng() - 1));
     expect(active(analyse(hiss, NOW))).toBe(0);
     expect(active(analyse(new Float32Array(2 * RATE), NOW))).toBe(0);
   });

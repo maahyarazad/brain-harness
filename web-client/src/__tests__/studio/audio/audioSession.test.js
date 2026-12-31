@@ -153,18 +153,18 @@ describe("streaming to the server", () => {
     for (let i = 0; i < 3; i++) env.socket.deliverBinary(raw());
     const frames = session.takeDue(0.1);
     expect(frames.map((f) => f.timestamp)).toEqual([0, HOP_S, 2 * HOP_S].map((t) => expect.closeTo(t, 9)));
-    expect(frames[0]).toMatchObject({ bass: 0, mid: 0, treble: 0, onset: false, voiceActive: false });
+    expect(frames[0]).toMatchObject({ bass: 0, mid: 0, treble: 0, onset: false, soundActive: false });
     expect(session.latencyMs).toBeGreaterThan(0);
     expect(session.framesReceived).toBe(3);
     expect(session.store.size()).toBe(3);
   });
 
-  test("a voice at −50 dBFS counts only with a lower gate, which may change while it listens", async () => {
+  test("a sound at −50 dBFS counts only with a lower gate, which may change while it listens", async () => {
     const { room, voice } = spectraFor({ sampleRate: 44100, fftSize: 1024 });
     const heard = async (options, change = () => {}) => {
       const { env, session } = await playingMic(options);
       const frames = [];
-      session.onFrame = (f) => frames.push(f.voiceActive);
+      session.onFrame = (f) => frames.push(f.soundActive);
       for (let i = 0; i < 30; i++) env.socket.deliverBinary(room());
       for (let i = 0; i < 10; i++) env.socket.deliverBinary(voice(-50));
       const before = frames.at(-1);
@@ -174,7 +174,7 @@ describe("streaming to the server", () => {
     };
     expect(await heard({})).toEqual([false, false]);
     let gate = -45;
-    expect(await heard({ voiceGate: () => gate }, () => (gate = -55))).toEqual([false, true]);
+    expect(await heard({ soundGate: () => gate }, () => (gate = -55))).toEqual([false, true]);
   });
 
   test("the server's drop notices shift later timestamps exactly, and reach onDrop", async () => {

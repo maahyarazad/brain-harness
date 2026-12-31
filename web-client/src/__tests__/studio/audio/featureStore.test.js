@@ -14,8 +14,8 @@ const frame = (i, o = {}) => ({
   power: 0.7777777,
   centroid: 990.52734,
   onset: i === 0,
-  voice: 0.65,
-  voiceActive: i > 0,
+  sound: 0.65,
+  soundActive: i > 0,
   ...o,
 });
 
@@ -25,12 +25,12 @@ describe("createFeatureStore", () => {
     for (let i = 0; i < 3; i++) s.append(frame(i));
     const json = JSON.parse(JSON.stringify(s.toJSON()));
     expect(Object.keys(json)).toEqual(["sampleRate", "fftSize", "hopSize", "frames", "format", "source", "startedAt", "window", "bands", "scale", "droppedFromStart"]);
-    expect(json).toMatchObject({ sampleRate: 44100, fftSize: 1024, hopSize: 512, format: "sync-audio-visual/features@1", source: META.source, startedAt: META.startedAt, window: "hann", droppedFromStart: 0 });
+    expect(json).toMatchObject({ sampleRate: 44100, fftSize: 1024, hopSize: 512, format: "sync-audio-visual/features@2", source: META.source, startedAt: META.startedAt, window: "hann", droppedFromStart: 0 });
     expect(json.bands).toEqual({ bass: [20, 250], mid: [250, 4000], treble: [4000, 16000], spectrum: { count: 32, minHz: 20, maxHz: 20000, scale: "log" } });
     expect(json.scale).toEqual({ kind: "dbfs-linear", floorDb: -60, ceilingDb: 0 });
-    expect(Object.keys(json.frames[0])).toEqual(["timestamp", "spectrum", "bass", "mid", "treble", "power", "centroid", "onset", "voice", "voiceActive"]);
-    expect(json.frames[0]).toMatchObject({ timestamp: 0, bass: 0.1235, mid: 0.9877, treble: 0.5, power: 0.7778, centroid: 990.5, onset: true, voice: 0.65, voiceActive: false });
-    expect(json.frames[1].voiceActive).toBe(true);
+    expect(Object.keys(json.frames[0])).toEqual(["timestamp", "spectrum", "bass", "mid", "treble", "power", "centroid", "onset", "sound", "soundActive"]);
+    expect(json.frames[0]).toMatchObject({ timestamp: 0, bass: 0.1235, mid: 0.9877, treble: 0.5, power: 0.7778, centroid: 990.5, onset: true, sound: 0.65, soundActive: false });
+    expect(json.frames[1].soundActive).toBe(true);
     expect(json.frames[1].timestamp).toBe(0.01161);
     expect(json.frames[2].timestamp).toBe(0.023220);
     expect(json.frames[0].spectrum).toHaveLength(32);

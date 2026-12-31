@@ -52,11 +52,11 @@ export function audioSupported(deps) {
  * @param {AudioContext} [o.audioContext] one created earlier inside the visitor's click
  * @param {(state: string, info: object) => void} [o.onState]
  * @param {(drop: object) => void} [o.onDrop] the server's drop notices ({ type: "drop", where, bytes | frames })
- * @param {() => number} [o.voiceGate] the voice detector's gate (features.js)
+ * @param {() => number} [o.soundGate] the sound detector's gate (features.js)
  * @param {object} [o.deps]
  * @param {object} [o.timings]
  */
-export function createAudioSession({ kind, file = null, audioContext = null, onState = () => {}, onDrop = () => {}, voiceGate, deps = browserAudioDeps(), timings = {} }) {
+export function createAudioSession({ kind, file = null, audioContext = null, onState = () => {}, onDrop = () => {}, soundGate, deps = browserAudioDeps(), timings = {} }) {
   const T = { ...DEFAULT_TIMINGS, ...timings };
   const label = kind === "mic" ? "Microphone" : file?.name ?? "Audio file";
   let state = "idle";
@@ -145,7 +145,7 @@ export function createAudioSession({ kind, file = null, audioContext = null, onS
     });
     lastDelay = clock.delay;
     store ??= createFeatureStore({ sampleRate: config.sampleRate, fftSize: config.fftSize, hopSize: config.hopSize, source: { kind, label } });
-    extract = createFeatureExtractor({ ...config, voiceGate });
+    extract = createFeatureExtractor({ ...config, soundGate });
     resampler = createResampler({ fromRate: ctx.sampleRate, toRate: config.sampleRate });
     chunk = new Float32Array(config.hopSize);
     chunkFill = 0;

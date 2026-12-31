@@ -1,5 +1,4 @@
-// The website's texts, letter by letter, as they were before they moved into core/wording.js
-// (specs/008-csharp-maui, FR-001: the website does not change). The app has its own (app/wording.js).
+// The website's texts, letter by letter (specs/008-csharp-maui, FR-001: what the apps need does not change them). The app has its own (app/wording.js).
 import { expect, test } from "vitest";
 import * as wording from "../../../studio/core/wording.js";
 
@@ -9,9 +8,9 @@ const TEXTS = {
   SOUND_PATH:
     "The sound is sent to this site's server, where the FFTW library splits it into frequencies; nothing is stored there.",
   FLUID_SUMMARY:
-    "Speak or sing into your microphone: the server analyses your voice with FFTW and the fluid moves with it.",
+    "Play music, sing or speak: the server analyses what your microphone hears with FFTW, and the fluid moves with it.",
   DUNES_SUMMARY:
-    "Speak or sing into your microphone: your voice, analysed on the server with FFTW, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.",
+    "Play music, sing or speak: what your microphone hears, analysed on the server with FFTW, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.",
   CONNECTION_TITLE:
     "WebSocket /fft (PCM)",
   CONNECTION_NOTE:

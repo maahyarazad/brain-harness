@@ -67,7 +67,7 @@ function floats(text) {
   return new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
 }
 
-/** The highest bass, mid and treble that the panel showed. They are 0 until the studio hears a voice. */
+/** The highest bass, mid and treble that the panel showed. They are 0 until the studio hears a sound over the background. */
 const keepLevels = () => {
   window.levels = { bass: 0, mid: 0, treble: 0 };
   setInterval(() => {
@@ -307,8 +307,8 @@ export async function checkSignal({ page, step }) {
     return `${count} spectra, the largest difference is ${(worst * 100).toFixed(1)}% of what is allowed`;
   });
 
-  // A steady tone is no voice for the studio, so only this signal, which has a voice in it, moves the levels that drive the pictures
-  await step("the voice in the test signal is heard as a voice", async () => {
+  // A steady tone from the start is background for the studio, so only this signal, which changes, moves the levels that drive the pictures
+  await step("the test signal is heard as sound", async () => {
     await sleep(1000);
     const highest = await page.run(() => window.levels);
     for (const name of ["bass", "mid", "treble"]) expect(highest[name] > 0.2, `${name} reached only ${highest[name]}`);

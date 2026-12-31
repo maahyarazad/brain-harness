@@ -1,6 +1,6 @@
 // specs/006-sync-audio-visual/contracts/feature-dataset.md § Known answers (task T009)
 import { describe, expect, test } from "vitest";
-import { createFeatureExtractor, scaleFactors, spectrumBands, fixedScale, VOICE_GATE_DB } from "../../../studio/audio/features.js";
+import { createFeatureExtractor, scaleFactors, spectrumBands, fixedScale, soundGroups, SOUND_GATE_DB, SOUND_GROUPS } from "../../../studio/audio/features.js";
 
 const CFG = { sampleRate: 44100, fftSize: 1024, hopSize: 512 };
 const BINS = 513;
@@ -128,13 +128,13 @@ describe("bass onsets", () => {
   });
 });
 
-describe("voice detection (the visualization reacts to voice only)", () => {
+describe("sound detection (specs/009-sound-kaleidoscope-downloads/contracts/sound-detection.md)", () => {
   const BIN = 44100 / 1024;
-  // A real microphone is never exactly silent: a quiet room at −70 dBFS (flat, so it never counts as voice itself).
+  // A real microphone is never exactly silent: a quiet room at −70 dBFS.
   const silence = () => flat(-70);
   const digitalSilence = () => new Float32Array(513);
-  /** A voice-like spectrum: harmonics of f0 up to 3 kHz with a falling envelope, at `db` dBFS in total. */
-  function voiced(db = -20, f0 = 130) {
+  /** The spectrum of a note or a voice: harmonics of f0 up to 3 kHz with a falling envelope, at `db` dBFS in total. */
+  function note(db = -20, f0 = 130) {
     const r = new Float32Array(513);
     const ks = [];
     for (let f = f0; f < 3000; f += f0) ks.push(Math.round(f / BIN));
@@ -152,99 +152,153 @@ describe("voice detection (the visualization reacts to voice only)", () => {
     for (const k of ks) r[k] = (m * 1023) / 4;
     return r;
   }
+  const times = (n, spectrum) => Array.from({ length: n }, spectrum);
   const run = (x, spectra) => spectra.map((s) => x(s, 0));
+  const heard = (frames) => frames.some((f) => f.soundActive);
 
-  test("a voice after silence becomes active after 4 frames, and stays on for 15 frames after it stops", () => {
-    const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 30 }, silence));
-    const on = run(x, Array.from({ length: 30 }, () => voiced()));
-    expect(on.slice(0, 3).some((f) => f.voiceActive)).toBe(false);
-    expect(on.slice(3).every((f) => f.voiceActive)).toBe(true);
-    const off = run(x, Array.from({ length: 30 }, silence));
-    expect(off.slice(0, 14).every((f) => f.voiceActive)).toBe(true);
-    expect(off.slice(15).some((f) => f.voiceActive)).toBe(false);
+  test("the ranges: 14, from the first bin up to 11,025 Hz, without a gap, the same at both sizes", () => {
+    const groups = soundGroups(22050, 512);
+    expect(groups).toHaveLength(SOUND_GROUPS);
+    expect(groups[0][0]).toBe(1);
+    expect(groups.at(-1)[1]).toBe(256);
+    groups.forEach(([from, to], i) => {
+      expect(to).toBeGreaterThan(from);
+      if (i) expect(from).toBe(groups[i - 1][1]);
+    });
+    expect(soundGroups(44100, 1024)).toEqual(groups);
   });
 
-  test("a syllable start is a voice onset", () => {
+  test("a sound after silence counts after 3 frames, and for 15 frames after it stops", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 50 }, silence));
-    const frames = run(x, [...Array.from({ length: 10 }, () => voiced(-50)), ...Array.from({ length: 10 }, () => voiced(-15))]);
-    expect(frames.some((f) => f.voiceOnset)).toBe(true);
+    run(x, times(30, silence));
+    const on = run(x, times(30, () => note()));
+    expect(heard(on.slice(0, 2))).toBe(false);
+    expect(on.slice(2).every((f) => f.soundActive)).toBe(true);
+    const off = run(x, times(30, silence));
+    expect(off.slice(0, 14).every((f) => f.soundActive)).toBe(true);
+    expect(heard(off.slice(14))).toBe(false);
   });
 
-  test("a click or tap (2 loud frames) does not count", () => {
+  test("it ends as well when the microphone then sends nothing but zeros", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 30 }, silence));
-    const frames = run(x, [voiced(-5), voiced(-5), ...Array.from({ length: 10 }, silence)]);
-    expect(frames.some((f) => f.voiceActive)).toBe(false);
+    run(x, times(30, silence));
+    expect(heard(run(x, times(10, () => note())))).toBe(true);
+    expect(heard(run(x, times(30, digitalSilence)).slice(15))).toBe(false);
   });
 
-  test("steady noise (a fan) does not count, even when loud, because it sets the noise floor", () => {
+  test("a syllable or note that starts is an onset, also the very first", () => {
     const x = createFeatureExtractor(CFG);
-    const frames = run(x, Array.from({ length: 200 }, () => voiced(-25)));
-    expect(frames.some((f) => f.voiceActive)).toBe(false);
+    run(x, times(50, silence));
+    const first = run(x, times(40, () => note(-30)));
+    expect(first.filter((f) => f.soundOnset)).toHaveLength(1);
+    expect(first.findIndex((f) => f.soundOnset)).toBe(2); // the frame from which it counts
+    expect(run(x, times(5, () => note(-15)))[0].soundOnset).toBe(true);
   });
 
-  test("but a voice over that fan does", () => {
+  test("a click (2 loud frames) does not count", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 200 }, () => flat(-40)));
-    const frames = run(x, Array.from({ length: 20 }, () => voiced(-20)));
-    expect(frames.at(-1).voiceActive).toBe(true);
+    run(x, times(30, silence));
+    expect(heard(run(x, [note(-5), note(-5), ...times(10, silence)]))).toBe(false);
   });
 
-  test("flat noise (hiss), hum below 80 Hz and hiss above 4 kHz do not count", () => {
+  test("a steady sound that is there from the start is background, even when loud", () => {
+    expect(heard(run(createFeatureExtractor(CFG), times(200, () => note(-25))))).toBe(false);
+  });
+
+  test("a note over a fan counts", () => {
+    const x = createFeatureExtractor(CFG);
+    run(x, times(200, () => flat(-40)));
+    expect(run(x, times(20, () => note(-20))).at(-1).soundActive).toBe(true);
+  });
+
+  test("hiss, a deep hum and a high hiss count too when they start in a quiet room", () => {
     for (const s of [() => flat(-15), () => flat(-10, 20, 79), () => flat(-10, 4000, 16000)]) {
       const x = createFeatureExtractor(CFG);
-      run(x, Array.from({ length: 30 }, silence));
-      expect(run(x, Array.from({ length: 30 }, s)).some((f) => f.voiceActive)).toBe(false);
+      run(x, times(30, silence));
+      expect(heard(run(x, times(30, s)))).toBe(true);
     }
   });
 
-  test("a quiet voice under −45 dBFS does not count", () => {
+  test("a sound under −45 dBFS does not count", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 30 }, silence));
-    expect(run(x, Array.from({ length: 30 }, () => voiced(-50))).some((f) => f.voiceActive)).toBe(false);
+    run(x, times(30, silence));
+    expect(heard(run(x, times(30, () => note(-50))))).toBe(false);
   });
 
-  // specs/007-kaleidoscope-random FR-026: a visualization can let softer voices count, for itself only.
-  test("with a lower gate a voice at −50 dBFS counts, and hiss, hum and a voice close to the noise floor still do not", () => {
-    const voiceGate = () => -55;
+  // specs/007-kaleidoscope-random FR-026: a visualization can let softer sounds count, for itself only.
+  test("with a lower gate a sound at −50 dBFS counts; one under the gate or less than 9 dB over the background does not", () => {
     const lower = (s, before = silence) => {
-      const x = createFeatureExtractor({ ...CFG, voiceGate });
-      run(x, Array.from({ length: 100 }, before));
-      return run(x, Array.from({ length: 30 }, s)).some((f) => f.voiceActive);
+      const x = createFeatureExtractor({ ...CFG, soundGate: () => -55 });
+      run(x, times(100, before));
+      return heard(run(x, times(30, s)));
     };
-    expect(lower(() => voiced(-50))).toBe(true);
-    expect(lower(() => voiced(-56))).toBe(false);
-    expect(lower(() => flat(-50))).toBe(false);
-    expect(lower(() => flat(-50, 20, 79))).toBe(false);
-    expect(lower(() => flat(-50, 4000, 16000))).toBe(false);
-    expect(lower(() => voiced(-50), () => flat(-57))).toBe(false);
+    expect(lower(() => note(-50))).toBe(true);
+    expect(lower(() => note(-56))).toBe(false);
+    expect(lower(() => flat(-46), () => flat(-54))).toBe(false);
+    expect(lower(() => flat(-44), () => flat(-54))).toBe(true);
   });
 
   test("the gate is asked at every frame, and is −45 dBFS when nobody sets one", () => {
-    expect(VOICE_GATE_DB).toBe(-45);
-    let gate = VOICE_GATE_DB;
-    const x = createFeatureExtractor({ ...CFG, voiceGate: () => gate });
-    run(x, Array.from({ length: 30 }, silence));
-    expect(run(x, Array.from({ length: 20 }, () => voiced(-48))).some((f) => f.voiceActive)).toBe(false);
+    expect(SOUND_GATE_DB).toBe(-45);
+    let gate = SOUND_GATE_DB;
+    const x = createFeatureExtractor({ ...CFG, soundGate: () => gate });
+    run(x, times(30, silence));
+    expect(heard(run(x, times(20, () => note(-48))))).toBe(false);
     gate = -55;
-    expect(run(x, Array.from({ length: 4 }, () => voiced(-48))).at(-1).voiceActive).toBe(true);
+    expect(run(x, times(3, () => note(-48))).at(-1).soundActive).toBe(true);
     const usual = createFeatureExtractor(CFG);
-    run(usual, Array.from({ length: 30 }, silence));
-    expect(run(usual, Array.from({ length: 30 }, () => voiced(-46))).some((f) => f.voiceActive)).toBe(false);
+    run(usual, times(30, silence));
+    expect(heard(run(usual, times(30, () => note(-46))))).toBe(false);
   });
 
-  test("the voice level is reported on the fixed scale, and reset() clears the detector", () => {
+  test("the sound's level is reported on the fixed scale, and reset() clears the detector", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 30 }, silence));
-    const f = run(x, Array.from({ length: 10 }, () => voiced(-20))).at(-1);
-    expect(f.voice).toBeCloseTo(2 / 3, 1);
+    expect(run(x, times(30, silence)).at(-1).sound).toBe(0);
+    expect(run(x, times(10, () => note(-20))).at(-1).sound).toBeCloseTo(2 / 3, 2);
     x.reset();
-    expect(x(voiced(-20), 0).voiceActive).toBe(false);
+    expect(x(note(-20), 0).soundActive).toBe(false);
   });
 
-  // ---- quiet rooms (a regression: the floor used to start at the microphone's silent first frames) ----
+  describe("the levels above the background", () => {
+    const EMPTY = { bass: 0, mid: 0, treble: 0, power: 0, centroid: 0 };
+
+    test("are 0 while the background is learned and when there is nothing else", () => {
+      const frames = run(createFeatureExtractor(CFG), times(60, () => flat(-28, 20, 11000)));
+      for (const f of frames) {
+        expect(f.above).toMatchObject(EMPTY);
+        expect(f.above.spectrum).toEqual(new Array(32).fill(0));
+        expect(f.bass).toBeGreaterThan(0.1); // the measured levels keep it
+      }
+    });
+
+    test("are the measured ones for a sound in a quiet room", () => {
+      const x = createFeatureExtractor(CFG);
+      run(x, times(30, silence));
+      const f = run(x, times(5, () => note(-20))).at(-1);
+      for (const key of ["bass", "mid", "treble", "power"]) expect(f.above[key], key).toBeCloseTo(f[key], 2);
+      expect(f.above.centroid / f.centroid).toBeCloseTo(1, 1);
+      f.spectrum.forEach((v, i) => v > 0.3 && expect(f.above.spectrum[i]).toBeCloseTo(v, 1));
+    });
+
+    test("are those of the sound, within 3 dB, when there is rumble under it", () => {
+      const rumble = flat(-28, 20, 250);
+      const both = (sound) => rumble.map((v, k) => Math.hypot(v, sound[k]));
+      const last = (sound) => {
+        const x = createFeatureExtractor(CFG);
+        run(x, times(100, () => rumble));
+        return run(x, times(5, () => both(sound))).at(-1);
+      };
+      const drum = last(raw([[2, 0.2]]));
+      expect(Math.abs(60 * (drum.above.bass - drum.bass))).toBeLessThan(3);
+      const flute = last(raw([[23, 0.2]])); // no bass of its own
+      expect(flute.bass).toBeCloseTo(fixedScale(-28), 2);
+      expect(flute.above.bass).toBe(0);
+      expect(flute.above.mid).toBeCloseTo(flute.mid, 3);
+      expect(flute.above.centroid).toBeCloseTo(23 * BIN, 3);
+    });
+  });
+
+  // ---- quiet rooms (a regression: the background used to start at the microphone's silent first frames) ----
   let seed = 7;
   const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   /** Room noise from 80 Hz up with per-bin randomness like real noise: `shape(k)` relative power, `db` dBFS in 80 Hz–4 kHz. */
@@ -263,37 +317,35 @@ describe("voice detection (the visualization reacts to voice only)", () => {
   }
   const SHAPES = { pink: (k) => 1 / k, brown: (k) => 1 / (k * k), "a fan with hum at 120 and 240 Hz": (k) => 1 / k + (k === 3 || k === 6 ? 30 : 0) };
 
-  test.each(Object.entries(SHAPES))("a quiet room (%s noise), after the microphone's silent first frames, is never voice", (_, shape) => {
+  test.each(Object.entries(SHAPES))("a quiet room (%s noise), after the microphone's silent first frames, never counts", (_, shape) => {
     for (const db of [-50, -40, -30]) {
       const x = createFeatureExtractor(CFG);
-      run(x, Array.from({ length: 20 }, digitalSilence));
-      const frames = run(x, Array.from({ length: 860 }, () => room(db, shape)));
-      expect(frames.filter((f) => f.voiceActive)).toHaveLength(0);
-      expect(frames.filter((f) => f.voiceOnset)).toHaveLength(0);
+      run(x, times(20, digitalSilence));
+      const frames = run(x, times(860, () => room(db, shape)));
+      expect(frames.filter((f) => f.soundActive || f.soundOnset)).toHaveLength(0);
     }
   });
 
-  test.each(Object.entries(SHAPES))("a quiet room (%s noise) is never voice with the lowest gate either", (_, shape) => {
+  test.each(Object.entries(SHAPES))("a quiet room (%s noise) never counts with the lowest gate either", (_, shape) => {
     for (const db of [-55, -50, -40]) {
-      const x = createFeatureExtractor({ ...CFG, voiceGate: () => -55 });
-      run(x, Array.from({ length: 20 }, digitalSilence));
-      expect(run(x, Array.from({ length: 860 }, () => room(db, shape))).filter((f) => f.voiceActive)).toHaveLength(0);
+      const x = createFeatureExtractor({ ...CFG, soundGate: () => -55 });
+      run(x, times(20, digitalSilence));
+      expect(heard(run(x, times(860, () => room(db, shape))))).toBe(false);
     }
   });
 
-  test("a voice over room noise still counts, also right after the silent first frames", () => {
+  test("a sound over room noise counts, also right after the silent first frames", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 20 }, digitalSilence));
-    run(x, Array.from({ length: 100 }, () => room(-45, SHAPES.pink)));
-    const frames = run(x, Array.from({ length: 20 }, () => voiced(-20)));
-    expect(frames.at(-1).voiceActive).toBe(true);
-    expect(frames.some((f) => f.voiceOnset)).toBe(true);
+    run(x, times(20, digitalSilence));
+    run(x, times(100, () => room(-45, SHAPES.pink)));
+    const frames = run(x, times(20, () => note(-20)));
+    expect(frames.at(-1).soundActive).toBe(true);
+    expect(frames.some((f) => f.soundOnset)).toBe(true);
   });
 
-  test("nothing counts until a quarter of a second of real sound has set the floor", () => {
+  test("nothing counts until a quarter of a second of real sound has set the background", () => {
     const x = createFeatureExtractor(CFG);
-    run(x, Array.from({ length: 50 }, digitalSilence));
-    expect(run(x, Array.from({ length: 10 }, () => voiced(-20))).some((f) => f.voiceActive)).toBe(false);
+    run(x, times(50, digitalSilence));
+    expect(heard(run(x, [...times(10, silence), ...times(12, () => note(-20))]))).toBe(false);
   });
 });
-

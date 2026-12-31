@@ -16,7 +16,7 @@ export default {
     "Lets the Sync Audio Visual visualizations take turns: the fluid, the dunes and the kaleidoscope. " +
     "Each stays for a random three to five minutes and then fades into another, never the same one twice in a row. " +
     "Every visualization runs with its own default settings, so there is nothing to set here; open one from the catalog to change it. " +
-    "Press Microphone once and it keeps listening through every change. Pause stops the picture, the listening and the clock. " +
+    "Press Microphone once, and play music, sing or speak: it keeps listening through every change. Pause stops the picture, the listening and the clock. " +
     SOUND_PATH,
   animated: true,
   random: false, // no Seed control: every visit is a new order

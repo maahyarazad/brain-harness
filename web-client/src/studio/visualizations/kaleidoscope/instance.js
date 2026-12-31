@@ -1,7 +1,7 @@
 // The kaleidoscope instance (specs/007-kaleidoscope-random/contracts/kaleidoscope-module.md §2), the same for both
 // versions: "Kaleidoscope" passes no settings, so everything is at DEFAULTS; "Kaleidoscope custom" passes its knobs.
 // The renderer and the controller are passed in, so this runs in jsdom tests with fakes.
-import { createKaleidoscopeMapping, voiceGateFor } from "./mapping.js";
+import { createKaleidoscopeMapping, soundGateFor } from "./mapping.js";
 import { lookAt, CYCLE_S } from "./looks.js";
 import { createTurns } from "./turns.js";
 import { createQualityGovernor } from "../../core/qualityGovernor.js";
@@ -63,8 +63,8 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
   const governor = selfPaced ? createQualityGovernor({ onLevel: (level) => renderer.setScale(level === "low" ? SLOW_SCALE : 1) }) : null;
   const stopListening = controller.onSourceChange(() => mapping.reset());
   // Random's shared controller has no such setting, and needs none: it shows the defaults.
-  const setVoiceGate = () => controller.setVoiceGate?.(voiceGateFor(v.sensitivity));
-  setVoiceGate();
+  const setSoundGate = () => controller.setSoundGate?.(soundGateFor(v.sensitivity));
+  setSoundGate();
 
   function start() {
     phase = 0.8; // the dark diamond with its sprigs, as the video opens
@@ -147,7 +147,7 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
       const before = v.inTurn;
       v = { ...DEFAULTS, ...c.values };
       own.look = v;
-      setVoiceGate();
+      setSoundGate();
       if (changed.includes("palette")) own.lut = ctx.palette(v.palette);
       if (v.inTurn !== before) startTurns();
       draw(); // a paused picture shows the change too

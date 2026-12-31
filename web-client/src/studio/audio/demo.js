@@ -3,8 +3,8 @@
 // onset every 45 steps (0.75 s), a slowly rising and falling mid, faint treble, and a centroid that drifts
 // from 300 Hz to 3 kHz and back over 20 s. Visitors never see it: it runs only through the hidden `demo` setting,
 // to give the catalog pictures something to show. Moved here from audioFluid/ on 2026-12-12, because both Sync
-// Audio Visual visualizations (the fluid and the dunes) use it (research R29). Its frames have no voice fields,
-// so the level rules count them as voice and take their surges from `onset`.
+// Audio Visual visualizations (the fluid and the dunes) use it (research R29). Its frames have no sound fields,
+// so the level rules count them as sound and take their surges from `onset`.
 import { createRng } from "../core/rng.js";
 
 export const DEMO_ONSET_EVERY = 45;

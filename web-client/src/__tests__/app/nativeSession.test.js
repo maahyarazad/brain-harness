@@ -62,16 +62,16 @@ test("the example's spectra are read as the numbers they were", () => {
   expect([...decodeFloats(message.data)]).toEqual([0, 1, 2, 3, 4, -5.5]);
 });
 
-test("a voice at −50 dBFS counts only with a lower gate, which may change while it listens (specs/007 FR-026)", async () => {
+test("a sound at −50 dBFS counts only with a lower gate, which may change while it listens (specs/007 FR-026)", async () => {
   const { room, voice } = spectraFor(CONFIG);
   let gate = -45;
-  const listening = createAudioSession({ deps: app.deps, voiceGate: () => gate });
+  const listening = createAudioSession({ deps: app.deps, soundGate: () => gate });
   await listening.start();
   app.state("on");
   let number = 0;
   const hear = (floats, times) => {
     for (let i = 0; i < times; i++) app.spectra(number++, 1, { floats });
-    return listening.takeDue().at(-1).voiceActive;
+    return listening.takeDue().at(-1).soundActive;
   };
   expect(hear(room(), 30)).toBe(false);
   expect(hear(voice(-50), 10)).toBe(false);

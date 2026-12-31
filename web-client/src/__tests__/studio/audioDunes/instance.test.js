@@ -14,7 +14,7 @@ import fluid from "../../../studio/visualizations/audioFluid/index.js";
 import { validateConfig } from "../../../studio/core/knobs.js";
 
 const VALUES = { palette: "dusk", demo: false };
-const voice = (o = {}) => ({ timestamp: 0, spectrum: Array(32).fill(0.6), bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, voiceActive: true, voiceOnset: false, ...o });
+const sound = (o = {}) => ({ timestamp: 0, spectrum: Array(32).fill(0.6), bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, soundActive: true, soundOnset: false, ...o });
 
 function fakeRenderer() {
   return {
@@ -97,7 +97,7 @@ describe("no source", () => {
     expect(renderer.step).toHaveBeenCalledTimes(120);
     expect(renderer.render).toHaveBeenCalledTimes(120);
     const d = lastDrive(renderer);
-    expect(d).toMatchObject({ bass: 0, mid: 0, treble: 0, voiced: false });
+    expect(d).toMatchObject({ bass: 0, mid: 0, treble: 0, sounding: false });
     expect(createSession).not.toHaveBeenCalled();
   });
 
@@ -116,12 +116,12 @@ describe("no source", () => {
   test("the demonstration drive runs only with the hidden demo value on and no source", () => {
     const off = setup();
     for (let i = 0; i < 120; i++) frame(off.inst);
-    expect(off.renderer.step.mock.calls.some(([, d]) => d.voiced)).toBe(false);
+    expect(off.renderer.step.mock.calls.some(([, d]) => d.sounding)).toBe(false);
 
     const on = setup({ values: { demo: true } });
     for (let i = 0; i < 120; i++) frame(on.inst);
     const drives = on.renderer.step.mock.calls.map(([, d]) => d);
-    expect(drives.some((d) => d.voiced)).toBe(true);
+    expect(drives.some((d) => d.sounding)).toBe(true);
     for (const f of ["bass", "mid"]) expect(Math.max(...drives.map((d) => d[f])), f).toBeGreaterThan(0.3);
     expect(on.createSession).not.toHaveBeenCalled();
 
@@ -129,7 +129,7 @@ describe("no source", () => {
     on.inst.action("mic");
     on.renderer.step.mockClear();
     for (let i = 0; i < 180; i++) frame(on.inst); // the source says nothing
-    expect(lastDrive(on.renderer)).toMatchObject({ voiced: false });
+    expect(lastDrive(on.renderer)).toMatchObject({ sounding: false });
     expect(lastDrive(on.renderer).mid).toBeLessThan(0.02);
   });
 });
@@ -139,7 +139,7 @@ describe("the microphone", () => {
     const { inst, sessions } = setup();
     inst.action("mic");
     const s = sessions[0];
-    s.queue.push(voice({ voiceOnset: true }));
+    s.queue.push(sound({ soundOnset: true }));
     inst.step();
     inst.step(); // a second step in the same animation frame (speed 2×)
     expect(s.takeDue).toHaveBeenCalledTimes(1);
@@ -151,7 +151,7 @@ describe("the microphone", () => {
   test("frames that are due wait for the next step: a frame with no step (speed below 1×) takes none", () => {
     const { inst, sessions } = setup();
     inst.action("mic");
-    sessions[0].queue.push(voice({ voiceOnset: true }));
+    sessions[0].queue.push(sound({ soundOnset: true }));
     inst.render();
     inst.render();
     expect(sessions[0].takeDue).not.toHaveBeenCalled();
@@ -159,20 +159,20 @@ describe("the microphone", () => {
     expect(sessions[0].takeDue).toHaveBeenCalledTimes(1);
   });
 
-  test("voice drives the dust and not the landscape; loud sound that is not voice leaves both calm", () => {
+  test("sound drives the dust and not the landscape; the room's noise, however loud, leaves both calm", () => {
     const { inst, sessions, renderer } = setup();
     inst.action("mic");
     for (let i = 0; i < 60; i++) {
-      sessions[0].queue.push(voice({ voiceActive: false, onset: i % 10 === 0, power: 0.95 }));
+      sessions[0].queue.push(sound({ soundActive: false, onset: i % 10 === 0, power: 0.95 }));
       frame(inst);
     }
-    expect(lastDrive(renderer)).toMatchObject({ bass: 0, mid: 0, treble: 0, voiced: false });
+    expect(lastDrive(renderer)).toMatchObject({ bass: 0, mid: 0, treble: 0, sounding: false });
     for (let i = 0; i < 60; i++) {
-      sessions[0].queue.push(voice({ voiceOnset: i % 20 === 0 }));
+      sessions[0].queue.push(sound({ soundOnset: i % 20 === 0 }));
       frame(inst);
     }
     const d = lastDrive(renderer);
-    expect(d.voiced).toBe(true);
+    expect(d.sounding).toBe(true);
     expect(d.mid).toBeGreaterThan(0.5);
     const quiet = setup();
     for (let i = 0; i < 120; i++) frame(quiet.inst);
@@ -211,7 +211,7 @@ describe("the microphone", () => {
     const camera = renderer.step.mock.calls[0][0];
     const start = { x: camera.x, z: camera.z };
     for (let i = 0; i < 100; i++) {
-      sessions[0].queue.push(voice());
+      sessions[0].queue.push(sound());
       frame(inst);
     }
     inst.reset();
