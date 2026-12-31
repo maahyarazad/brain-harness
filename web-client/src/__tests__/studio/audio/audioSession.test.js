@@ -4,6 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { createAudioSession, MIC_CONSTRAINTS, browserAudioDeps } from "../../../studio/audio/audioSession.js";
 import { createAudioDeps } from "../../helpers/audioStubs.js";
+import { spectraFor } from "../../helpers/softVoice.js";
 
 const flush = async (n = 5) => {
   for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0));
@@ -12,7 +13,7 @@ const raw = () => new Float32Array(513);
 const HOP_S = 512 / 44100;
 
 /** A microphone session, driven through the server's config to "playing". */
-async function playingMic({ deps: depOptions } = {}) {
+async function playingMic({ deps: depOptions, ...options } = {}) {
   const env = createAudioDeps(depOptions);
   const states = [];
   const drops = [];
@@ -21,6 +22,7 @@ async function playingMic({ deps: depOptions } = {}) {
     deps: env.deps,
     onState: (s, info) => states.push([s, info]),
     onDrop: (d) => drops.push(d),
+    ...options,
   });
   const started = session.start();
   await flush();
@@ -155,6 +157,24 @@ describe("streaming to the server", () => {
     expect(session.latencyMs).toBeGreaterThan(0);
     expect(session.framesReceived).toBe(3);
     expect(session.store.size()).toBe(3);
+  });
+
+  test("a voice at −50 dBFS counts only with a lower gate, which may change while it listens", async () => {
+    const { room, voice } = spectraFor({ sampleRate: 44100, fftSize: 1024 });
+    const heard = async (options, change = () => {}) => {
+      const { env, session } = await playingMic(options);
+      const frames = [];
+      session.onFrame = (f) => frames.push(f.voiceActive);
+      for (let i = 0; i < 30; i++) env.socket.deliverBinary(room());
+      for (let i = 0; i < 10; i++) env.socket.deliverBinary(voice(-50));
+      const before = frames.at(-1);
+      change();
+      for (let i = 0; i < 10; i++) env.socket.deliverBinary(voice(-50));
+      return [before, frames.at(-1)];
+    };
+    expect(await heard({})).toEqual([false, false]);
+    let gate = -45;
+    expect(await heard({ voiceGate: () => gate }, () => (gate = -55))).toEqual([false, true]);
   });
 
   test("the server's drop notices shift later timestamps exactly, and reach onDrop", async () => {

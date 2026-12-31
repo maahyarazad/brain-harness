@@ -7,7 +7,7 @@ const STEPS_PER_S = 60;
 export const STAY_S = 20;
 export const FADE_S = 1.5;
 /** The settings that say how the voice acts. They are the visitor's, whichever look is showing. */
-export const VOICE_KEYS = ["bass", "mid", "treble"];
+export const VOICE_KEYS = ["sensitivity", "bass", "mid", "treble"];
 
 /**
  * The presets that take turns, in the order of the list: every one with a look of its own. A look is the defaults with

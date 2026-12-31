@@ -86,11 +86,11 @@ describe("the picture", () => {
   });
 
   /** The picture 40 steps into a voice at `level` (after `before` steps at 0.9), and the silent one at the same moment. */
-  function speak(module, level, { before = 0, values = {} } = {}) {
+  function speak(module, level, { before = 0, values = {}, only = null } = {}) {
     const quiet = open(module, { values });
     const spoken = open(module, { values });
     let now = 0.9;
-    spoken.inst.__debug.controller.takeFrames = () => ({ frames: [{ ...loud, bass: now, mid: now, treble: now, power: now }], demo: false });
+    spoken.inst.__debug.controller.takeFrames = () => ({ frames: [{ ...loud, bass: now, mid: now, treble: now, power: now, ...only }], demo: false });
     for (let i = 0; i < before + 40; i++) {
       if (i >= before) now = level;
       quiet.inst.step();
@@ -112,8 +112,24 @@ describe("the picture", () => {
     expect(now.middling).toBeGreaterThan(2 * FIRST.middling);
   });
 
-  test("the strongest voice settings brighten it by 30 % at most", () => {
-    const { quiet, spoken } = speak(customModule, 1, { values: { bass: 3, mid: 3, treble: 0, sparks: 0 } });
+  test("each range of sound alone moves it more with the values of All in turn than at the defaults (Story 10)", () => {
+    const { bass, mid, treble, sensitivity } = custom.presets.find((p) => p.id === "in-turn").values;
+    const silent = { bass: 0, mid: 0, treble: 0 };
+    for (const range of Object.keys(silent)) {
+      const { [range]: _, ...only } = silent;
+      const moved = (values) => {
+        const { quiet, spoken } = speak(customModule, 0.6, { before: 60, only, values });
+        return imageDiff(quiet, spoken);
+      };
+      const usual = moved({});
+      const now = moved({ bass, mid, treble, sensitivity });
+      console.log(`[kaleidoscope] only ${range}: ${usual.toFixed(2)} at the defaults, ${now.toFixed(2)} with All in turn`);
+      expect(now, range).toBeGreaterThan(usual);
+    }
+  });
+
+  test.each([1, 3])("at Sensitivity %i, the strongest voice settings brighten it by three tenths at most", (sensitivity) => {
+    const { quiet, spoken } = speak(customModule, 1, { values: { bass: 3, mid: 3, treble: 0, sparks: 0, sensitivity } });
     const mean = (canvas) => pixels(canvas).reduce((s, v, i) => (i % 4 === 3 ? s : s + v), 0);
     const ratio = mean(spoken) / mean(quiet);
     console.log(`[kaleidoscope] brightness at strength 3: x${ratio.toFixed(2)}`);

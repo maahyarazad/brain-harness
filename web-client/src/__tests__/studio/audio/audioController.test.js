@@ -21,6 +21,7 @@ import { downloadBlob } from "../../../studio/core/exportFile.js";
 import { messageFor } from "../../../studio/audio/messages.js";
 import { createFeatureStore } from "../../../studio/audio/featureStore.js";
 import { demoFrame } from "../../../studio/audio/demo.js";
+import { VOICE_GATE_DB } from "../../../studio/audio/features.js";
 
 const REQUESTS = { sent: 120, received: 114, waiting: 6, dropped: 0 };
 const frame = (o = {}) => ({ timestamp: 0, spectrum: new Array(32).fill(0.5), bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, voice: 0.8, voiceActive: true, voiceOnset: false, ...o });
@@ -75,7 +76,7 @@ describe("actions", () => {
     c.action("mic");
     expect(sessions).toHaveLength(1);
     expect(sessions[0].opts).toMatchObject({ kind: "mic", deps });
-    expect(Object.keys(sessions[0].opts).sort()).toEqual(["deps", "kind", "onDrop", "onState"]);
+    expect(Object.keys(sessions[0].opts).sort()).toEqual(["deps", "kind", "onDrop", "onState", "voiceGate"]);
     expect(sessions[0].start).toHaveBeenCalled();
     expect(ctx.requestPlay).toHaveBeenCalled();
     expect(onSourceChange).toHaveBeenCalled();
@@ -120,6 +121,17 @@ describe("actions", () => {
     c.report({ levels: { bass: 1, mid: 1, treble: 1 } });
     expect(ctx.reportDetails).not.toHaveBeenCalled();
   });
+});
+
+test("the gate of the voice detector reaches every session, also while one runs (specs/007 FR-026)", () => {
+  const { c, sessions } = setup();
+  c.action("mic");
+  expect(sessions[0].opts.voiceGate()).toBe(VOICE_GATE_DB);
+  c.setVoiceGate(-55);
+  expect(sessions[0].opts.voiceGate()).toBe(-55);
+  c.action("mic");
+  expect(sessions[1].opts.voiceGate()).toBe(-55);
+  expect(setup().c).not.toBe(c);
 });
 
 describe("frames, once per animation frame", () => {

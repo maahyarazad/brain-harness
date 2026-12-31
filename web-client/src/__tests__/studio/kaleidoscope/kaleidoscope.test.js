@@ -2,7 +2,7 @@
 // the instance over a fake renderer.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LOOKS, LOOK_FIELDS, lookAt, CYCLE_S } from "../../../studio/visualizations/kaleidoscope/looks.js";
-import { createKaleidoscopeMapping, MAX_VOICE } from "../../../studio/visualizations/kaleidoscope/mapping.js";
+import { createKaleidoscopeMapping, MAX_VOICE, voiceGateFor } from "../../../studio/visualizations/kaleidoscope/mapping.js";
 import { createKaleidoscopeInstance, DEFAULTS } from "../../../studio/visualizations/kaleidoscope/instance.js";
 import kaleidoscope from "../../../studio/visualizations/kaleidoscope/index.js";
 import custom from "../../../studio/visualizations/kaleidoscope/custom.js";
@@ -10,6 +10,7 @@ import { turnsOf } from "../../../studio/visualizations/kaleidoscope/turns.js";
 import { applyPreset, defaultsOf, validateConfig } from "../../../studio/core/knobs.js";
 import { withQuality } from "../../../studio/core/quality.js";
 import { paletteLut } from "../../../studio/core/palettes.js";
+import { VOICE_GATE_DB } from "../../../studio/audio/features.js";
 
 const voice = (o = {}) => ({ timestamp: 0, bass: 0.9, mid: 0.9, treble: 0.9, power: 0.9, centroid: 1000, onset: false, voiceActive: true, voiceOnset: false, ...o });
 
@@ -92,6 +93,67 @@ describe("the voice", () => {
   });
 });
 
+describe("Sensitivity (specs/007 Story 10)", () => {
+  const level = (l) => voice({ bass: l, mid: l, treble: l, power: l });
+  const inTurn = applyPreset(custom, "in-turn").values;
+  /** Settled at `l`, after a second at 0.9. */
+  const settle = (l, settings, before = 60) => {
+    const m = createKaleidoscopeMapping();
+    for (let i = 0; i < before; i++) m.step([level(0.9)], settings);
+    let out;
+    for (let i = 0; i < 60; i++) out = m.step([level(l)], settings);
+    return out;
+  };
+  const KEYS = ["swell", "shift", "sparkle"];
+
+  test("1 is exactly what it was without the setting", () => {
+    const a = createKaleidoscopeMapping();
+    const b = createKaleidoscopeMapping();
+    for (let i = 0; i < 200; i++) {
+      const frames = i % 3 ? [level(0.2 + 0.7 * Math.abs(Math.sin(i / 20)))] : [];
+      expect(b.step(frames, { bass: 1, mid: 2, treble: 3, sensitivity: 1 })).toEqual(a.step(frames, { bass: 1, mid: 2, treble: 3 }));
+    }
+  });
+
+  test("the preset answers middling and low levels far more than the defaults, and louder is always more", () => {
+    let before = { swell: 0, shift: 0, sparkle: 0 };
+    for (const l of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+      const now = settle(l, inTurn);
+      const usual = settle(l, DEFAULTS);
+      for (const key of KEYS) {
+        expect(now[key], `${key} at ${l}`).toBeGreaterThan(before[key] * 1.02);
+        if (l === 0.5) expect(now[key] / usual[key], key).toBeGreaterThan(2.3);
+        if (l === 0.6) expect(now[key] / usual[key], key).toBeGreaterThan(1.9);
+      }
+      before = now;
+    }
+    // The shader's limits (kaleidoscope.frag.glsl) are only just reached.
+    expect(before.swell).toBeLessThanOrEqual((0.75 / 0.42) * 1.02);
+    expect(before.shift).toBeLessThanOrEqual((0.3 / 0.18) * 1.03);
+    expect(before.sparkle).toBeLessThanOrEqual((0.8 / 0.5) * 1.02);
+  });
+
+  test("a soft voice at −50 dBFS moves it clearly", () => {
+    const out = settle(1 / 6, inTurn, 0);
+    for (const key of KEYS) expect(out[key], key).toBeGreaterThan(1);
+  });
+
+  test("a range without any sound, and sound that is not voice, stay at exactly 0", () => {
+    const m = createKaleidoscopeMapping();
+    let out;
+    for (let i = 0; i < 60; i++) out = m.step([{ ...level(0.5), treble: 0 }], { ...inTurn, sensitivity: 3 });
+    expect(out.sparkle).toBe(0);
+    expect(out.swell).toBeGreaterThan(1);
+    const noise = createKaleidoscopeMapping();
+    for (let i = 0; i < 60; i++) out = noise.step([{ ...level(0.9), voiceActive: false }], { ...inTurn, sensitivity: 3 });
+    expect(out).toEqual({ swell: 0, shift: 0, sparkle: 0 });
+  });
+
+  test("the voice detector's gate falls from −45 to −55 dBFS, and no further", () => {
+    expect([1, 1.5, 2, 3].map(voiceGateFor)).toEqual([VOICE_GATE_DB, -50, -55, -55]);
+  });
+});
+
 test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same values", () => {
   expect(kaleidoscope.knobs).toEqual([]);
   expect(kaleidoscope.presets).toEqual([]);
@@ -103,10 +165,10 @@ test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same value
 function setup(values = {}, options = {}) {
   const renderer = { render: vi.fn(), resize: vi.fn(), setScale: vi.fn() };
   const queue = [];
-  const controller = { takeFrames: vi.fn(() => ({ frames: queue.splice(0) })), endFrame: vi.fn(), report: vi.fn(), reset: vi.fn(), action: vi.fn(), setPlaying: vi.fn(), destroy: vi.fn(), onSourceChange: vi.fn(() => vi.fn()) };
+  const controller = { takeFrames: vi.fn(() => ({ frames: queue.splice(0) })), endFrame: vi.fn(), report: vi.fn(), reset: vi.fn(), action: vi.fn(), setPlaying: vi.fn(), destroy: vi.fn(), onSourceChange: vi.fn(() => vi.fn()), setVoiceGate: vi.fn(), ...options.controller };
   const gpu = { dispose: vi.fn() };
   const ctx = { palette: paletteLut, reportStats: vi.fn() };
-  const inst = createKaleidoscopeInstance({ config: { values, seed: 0 }, ctx, renderer, controller, gpu, ...options });
+  const inst = createKaleidoscopeInstance({ config: { values, seed: 0 }, ctx, renderer, gpu, ...options, controller });
   return { inst, ctx, renderer, controller, gpu, queue, drawn: () => renderer.render.mock.lastCall[0] };
 }
 
@@ -153,6 +215,17 @@ describe("the instance", () => {
     const { inst, renderer } = setup({}, { selfPaced: true, now: () => (t += 60) });
     for (let i = 0; i < 80; i++) inst.render();
     expect(renderer.setScale).toHaveBeenCalledWith(0.6);
+  });
+
+  test("Sensitivity sets the gate of the voice detector, and does without one that cannot be set (Random's)", () => {
+    const { inst, controller } = setup();
+    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-45);
+    inst.update({ values: { ...DEFAULTS, sensitivity: 2 }, seed: 0 }, ["sensitivity"]);
+    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-55);
+    inst.update({ values: { ...DEFAULTS, sensitivity: 3 }, seed: 0 }, ["sensitivity"]);
+    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-55);
+    const shared = setup({ sensitivity: 2 }, { controller: { setVoiceGate: undefined } });
+    expect(() => shared.inst.update({ values: { ...DEFAULTS }, seed: 0 }, ["sensitivity"])).not.toThrow();
   });
 
   test("M, S and D run the actions, other keys and drags do not", () => {

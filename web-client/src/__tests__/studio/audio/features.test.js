@@ -1,6 +1,6 @@
 // specs/006-sync-audio-visual/contracts/feature-dataset.md § Known answers (task T009)
 import { describe, expect, test } from "vitest";
-import { createFeatureExtractor, scaleFactors, spectrumBands, fixedScale } from "../../../studio/audio/features.js";
+import { createFeatureExtractor, scaleFactors, spectrumBands, fixedScale, VOICE_GATE_DB } from "../../../studio/audio/features.js";
 
 const CFG = { sampleRate: 44100, fftSize: 1024, hopSize: 512 };
 const BINS = 513;
@@ -206,6 +206,35 @@ describe("voice detection (the visualization reacts to voice only)", () => {
     expect(run(x, Array.from({ length: 30 }, () => voiced(-50))).some((f) => f.voiceActive)).toBe(false);
   });
 
+  // specs/007-kaleidoscope-random FR-026: a visualization can let softer voices count, for itself only.
+  test("with a lower gate a voice at −50 dBFS counts, and hiss, hum and a voice close to the noise floor still do not", () => {
+    const voiceGate = () => -55;
+    const lower = (s, before = silence) => {
+      const x = createFeatureExtractor({ ...CFG, voiceGate });
+      run(x, Array.from({ length: 100 }, before));
+      return run(x, Array.from({ length: 30 }, s)).some((f) => f.voiceActive);
+    };
+    expect(lower(() => voiced(-50))).toBe(true);
+    expect(lower(() => voiced(-56))).toBe(false);
+    expect(lower(() => flat(-50))).toBe(false);
+    expect(lower(() => flat(-50, 20, 79))).toBe(false);
+    expect(lower(() => flat(-50, 4000, 16000))).toBe(false);
+    expect(lower(() => voiced(-50), () => flat(-57))).toBe(false);
+  });
+
+  test("the gate is asked at every frame, and is −45 dBFS when nobody sets one", () => {
+    expect(VOICE_GATE_DB).toBe(-45);
+    let gate = VOICE_GATE_DB;
+    const x = createFeatureExtractor({ ...CFG, voiceGate: () => gate });
+    run(x, Array.from({ length: 30 }, silence));
+    expect(run(x, Array.from({ length: 20 }, () => voiced(-48))).some((f) => f.voiceActive)).toBe(false);
+    gate = -55;
+    expect(run(x, Array.from({ length: 4 }, () => voiced(-48))).at(-1).voiceActive).toBe(true);
+    const usual = createFeatureExtractor(CFG);
+    run(usual, Array.from({ length: 30 }, silence));
+    expect(run(usual, Array.from({ length: 30 }, () => voiced(-46))).some((f) => f.voiceActive)).toBe(false);
+  });
+
   test("the voice level is reported on the fixed scale, and reset() clears the detector", () => {
     const x = createFeatureExtractor(CFG);
     run(x, Array.from({ length: 30 }, silence));
@@ -241,6 +270,14 @@ describe("voice detection (the visualization reacts to voice only)", () => {
       const frames = run(x, Array.from({ length: 860 }, () => room(db, shape)));
       expect(frames.filter((f) => f.voiceActive)).toHaveLength(0);
       expect(frames.filter((f) => f.voiceOnset)).toHaveLength(0);
+    }
+  });
+
+  test.each(Object.entries(SHAPES))("a quiet room (%s noise) is never voice with the lowest gate either", (_, shape) => {
+    for (const db of [-55, -50, -40]) {
+      const x = createFeatureExtractor({ ...CFG, voiceGate: () => -55 });
+      run(x, Array.from({ length: 20 }, digitalSilence));
+      expect(run(x, Array.from({ length: 860 }, () => room(db, shape))).filter((f) => f.voiceActive)).toHaveLength(0);
     }
   });
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { example } from "./fakeApp.js";
 import { audioSupported, createAudioSession, decodeFloats } from "../../app/nativeSession.js";
 import { createAudioController } from "../../studio/audio/audioController.js";
+import { spectraFor } from "../helpers/softVoice.js";
 
 vi.mock("../../studio/audio/audioSession.js", () => import("../../app/nativeSession.js"));
 vi.mock("../../studio/core/wording.js", () => import("../../app/wording.js"));
@@ -25,8 +26,7 @@ function fakeApp() {
     },
     state: (state, more = {}) => app.say({ t: "mic.state", session: app.session, state, ...(state === "on" ? { config: CONFIG } : {}), ...more }),
     /** `count` spectra from number `first`, the last one ending `age` ms ago */
-    spectra(first, count = 1, { age = 5, hops = first + count, session = app.session, value = 0 } = {}) {
-      const floats = new Float32Array(count * 257).fill(value);
+    spectra(first, count = 1, { age = 5, hops = first + count, session = app.session, value = 0, floats = new Float32Array(count * 257).fill(value) } = {}) {
       const data = Buffer.from(floats.buffer).toString("base64url");
       app.say({ t: "mic.spectra", session, first, count, hops, at: app.time - age, data });
     },
@@ -60,6 +60,24 @@ const kinds = () => app.sent.map((m) => m.t);
 test("the example's spectra are read as the numbers they were", () => {
   const message = example("fromApp", { t: "mic.spectra" });
   expect([...decodeFloats(message.data)]).toEqual([0, 1, 2, 3, 4, -5.5]);
+});
+
+test("a voice at −50 dBFS counts only with a lower gate, which may change while it listens (specs/007 FR-026)", async () => {
+  const { room, voice } = spectraFor(CONFIG);
+  let gate = -45;
+  const listening = createAudioSession({ deps: app.deps, voiceGate: () => gate });
+  await listening.start();
+  app.state("on");
+  let number = 0;
+  const hear = (floats, times) => {
+    for (let i = 0; i < times; i++) app.spectra(number++, 1, { floats });
+    return listening.takeDue().at(-1).voiceActive;
+  };
+  expect(hear(room(), 30)).toBe(false);
+  expect(hear(voice(-50), 10)).toBe(false);
+  gate = -55;
+  expect(hear(voice(-50), 10)).toBe(true);
+  listening.stop();
 });
 
 test("start, listen, pause, go on, stop", async () => {

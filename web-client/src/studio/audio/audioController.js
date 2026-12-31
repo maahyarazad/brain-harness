@@ -10,6 +10,7 @@
 // runs in jsdom tests with fakes.
 import { createAudioSession, browserAudioDeps, audioSupported } from "./audioSession.js";
 import { messageFor } from "./messages.js";
+import { VOICE_GATE_DB } from "./features.js";
 import { demoFrame } from "./demo.js";
 import { downloadBlob, fileStamp, slugify } from "../core/exportFile.js";
 import { CONNECTION_NOTE, CONNECTION_TITLE, GESTURE_TEXT } from "../core/wording.js";
@@ -51,6 +52,7 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
   let demoStep = 0;
   let taken = false;
   let lastDropNotice = -Infinity;
+  let voiceGate = VOICE_GATE_DB;
   let destroyed = false;
 
   const active = () => Boolean(session && ACTIVE.has(session.state));
@@ -170,7 +172,7 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
     const mine = (fn) => (...args) => {
       if (created && session === created) fn(...args);
     };
-    created = createSession({ kind, deps, onState: mine(onState), onDrop: mine(onDrop) });
+    created = createSession({ kind, deps, onState: mine(onState), onDrop: mine(onDrop), voiceGate: () => voiceGate });
     session = created;
     ctx.requestPlay(); // a source started on purpose: the studio plays, even under reduced motion
     session.start();
@@ -248,6 +250,10 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
       if (!active()) return;
       if (playing) session.play();
       else session.pause();
+    },
+    /** The softest voice that counts, in dBFS: for the session that runs, and for later ones. */
+    setVoiceGate(db) {
+      voiceGate = db;
     },
     /** The visualization's Reset: the demonstration starts over. The session is untouched. */
     reset() {

@@ -26,7 +26,8 @@ const ONSET_REFRACTORY_S = 0.12;
 // Voice starts after 4 voice-like frames in a row (about 46 ms, so claps and taps do not count) and lasts until
 // 15 frames in a row (about 170 ms) are not, so speech is not chopped between words.
 export const VOICE_BAND = [80, 4000];
-const VOICE_GATE_DB = -45;
+/** The softest voice that counts (dBFS), unless a visualization sets another gate for itself (`voiceGate` below). */
+export const VOICE_GATE_DB = -45;
 const VOICE_ABOVE_FLOOR_DB = 9;
 const VOICE_MIN_RATIO = 0.5;
 const VOICE_MAX_FLATNESS = 0.4;
@@ -76,10 +77,11 @@ export function spectrumBands(sampleRate, fftSize) {
 }
 
 /**
- * @param {{ sampleRate: number, fftSize: number, hopSize: number }} config
+ * @param {{ sampleRate: number, fftSize: number, hopSize: number, voiceGate?: () => number }} config `voiceGate`: the
+ *   softest voice that counts, in dBFS, asked at every frame. The detector's other rules do not depend on it
  * @returns {((raw: Float32Array, timestamp: number) => FeatureFrame) & { reset(): void }}
  */
-export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
+export function createFeatureExtractor({ sampleRate, fftSize, hopSize, voiceGate = () => VOICE_GATE_DB }) {
   const bins = fftSize / 2 + 1;
   const binHz = sampleRate / fftSize;
   const scale = scaleFactors(fftSize);
@@ -165,7 +167,7 @@ export function createFeatureExtractor({ sampleRate, fftSize, hopSize }) {
     const floorDb = floorHistory.length >= FLOOR_MIN_FRAMES ? Math.min(...floorHistory) : null;
     const voiceLike =
       floorDb !== null &&
-      voiceDb >= VOICE_GATE_DB &&
+      voiceDb >= voiceGate() &&
       voiceDb >= floorDb + VOICE_ABOVE_FLOOR_DB &&
       totalP > 0 &&
       voiceP / totalP >= VOICE_MIN_RATIO &&

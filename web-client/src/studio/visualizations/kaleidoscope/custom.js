@@ -20,7 +20,7 @@ const PRESETS = [
   { id: "loud", name: "Loud voice", values: { bass: 3, mid: 3, treble: 3 } },
   // Every preset above with a look of its own, one after the other (turns.js). At these strengths a full level just
   // reaches the shader's limits, so a louder voice always shows more.
-  { id: "in-turn", name: "All in turn", values: { inTurn: true, bass: 1.8, mid: 1.7, treble: 1.6 } },
+  { id: "in-turn", name: "All in turn", values: { inTurn: true, sensitivity: 2, bass: 1.8, mid: 1.7, treble: 1.6 } },
 ];
 const TURNS = turnsOf(PRESETS, DEFAULTS);
 
@@ -60,6 +60,7 @@ export default {
     { ...paletteKnob("palette", DEFAULTS.palette, { options: [EMBER_OPTION, ...VIVID_PALETTE_OPTIONS, ...PALETTE_OPTIONS] }), group: "Colour", ...unlessInTurn },
     range("saturation", "Saturation", 0, 2, 0.05, "Colour", unlessInTurn),
     range("contrast", "Contrast", 0.5, 1.6, 0.05, "Colour", unlessInTurn),
+    range("sensitivity", "Sensitivity", 1, 3, 0.1, "Voice"),
     range("bass", "Low sounds: swell", 0, 3, 0.1, "Voice"),
     range("mid", "Middle sounds: shift", 0, 3, 0.1, "Voice"),
     range("treble", "Bright sounds: sparks", 0, 3, 0.1, "Voice"),
