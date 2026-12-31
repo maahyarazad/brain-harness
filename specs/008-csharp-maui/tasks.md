@@ -10,9 +10,9 @@ description: "Tasks for the C# server, and the apps for Windows, Android, Mac an
 
 **Tests**: Included. The 79 server tests have to move with the server, and the C# server is checked against recorded answers of the Node server (research R2).
 
-**Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request. Phases 10 to 14 are the fourth: the Mac, iPhone and iPad apps.
+**Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request. Phases 10 to 14 are the fourth: the Mac, iPhone and iPad apps. Phases 15 to 17 are the fifth: the downloads on the website. They need nothing from Phases 10 to 14 except the Mac's file (T162).
 
-**Status**: Phases 10 to 14 are not started. Phases 1 to 9 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5), and T103, which waits for their answer. The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
+**Status**: Phases 10 and 11 are begun (done: T108 and T110 to T117). Phases 12 to 14 are not started. Phase 15 and the section of Phase 16 are done (T148 to T158); T159 to T162 need the user, and T163 comes after them. Phases 1 to 9 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5), and T103, which waits for their answer. The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -347,6 +347,61 @@ description: "Tasks for the C# server, and the apps for Windows, Android, Mac an
 
 ---
 
+## Phase 15: Foundational for the downloads (blocks Story 8)
+
+**Purpose**: one list of what is published, and a script that is the only one to write it. Phases 15 to 17 were added on 2026-12-31. As long as the list is empty, the website looks as it does today, so everything up to T158 can be merged before the decision about FFTW's licence (T101).
+
+- [X] T148 [P] Bring the design up to date in `specs/008-csharp-maui/`. `research.md`: R33, the files are in a release of this repository on GitHub, because each may be up to 2 GiB without a limit on traffic ([GitHub](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)), while `.github/workflows/deploy-web-client.yml` removes from the website's folder everything that is not in its build (`rsync --delete`); the list is a file of the website and not a question to GitHub's API, so that a visitor's browser asks nobody else (FR-038). `contracts/app-web-build.md`: the sixth pair in § Swapped modules and the two new texts in § Checks on the finished build (T154). `contracts/build-and-packages.md`: § Downloads with the list and the script of T150, and that `PUBLISH_PACKAGES` stays off: the release is made by hand. `data-model.md`: the entry of T149. `plan.md`: the new files, the fifth pull request. `quickstart.md`: § Story 8 with the steps of T161.
+- [X] T149 [P] Create `WEB/studio/downloads.json` with `[]`. One entry for each file: `{ "system": "windows" | "android" | "mac", "kind": "installer" | "zip" | "apk" | "dmg", "version": "1.0.0", "name": "<file name>", "bytes": <number>, "sha256": "<64 hex digits>" }`. The address is not in it, because it follows from the entry: `https://github.com/maahyarazad/brain-harness/releases/download/app-v<version>/<name>`.
+- [X] T150 Write `app/release.mjs`, tests first in `WTESTS/app/release.test.js` (`@vitest-environment node`). It never publishes anything itself.
+  - `node app/release.mjs [--with-fftw]` takes the version from `app/Maui/BrainHarness.App.csproj` and its packages from `app/packages/`: `….msi`, `….zip`, `….apk` and `…-mac.dmg`. Without the option only names with `-without-fftw` count, with it only names without that part (FR-039). A package with `-test-key` is never taken (one is in the folder today), nor an `.ipa` or another version. At the end the script names each system for which it found nothing, and why.
+  - It writes size and SHA-256 into `WEB/studio/downloads.json`, in the order Windows installer, Windows ZIP, Android, Mac. Entries of systems without a new package stay, so the Mac can follow later. What is published is the list of the last commit, so the script can run again before the release. If a published file has another SHA-256 now, it stops: such a file never changes, a new one needs a new version.
+  - It then prints, without running it, the command to publish: `gh release create app-v<version> <files> --target <commit>`, or `gh release upload` when the published list already has that version.
+  - `node app/release.mjs --check` downloads every address of the list and compares size and SHA-256.
+
+**Checkpoint**: `npm test` passes in `web-client/`, and the website and both apps are unchanged.
+
+---
+
+## Phase 16: User Story 8 - Download the apps from the website (Priority: P8)
+
+**Goal**: a section "Get the app" on the website, which no app contains.
+
+**Independent test**: with an example list the website shows the section, and `npm run build:app` gives exactly the same files as with an empty list.
+
+### Tests (write first; they must fail)
+
+- [X] T151 [P] [US8] Write `WTESTS/studio/downloads.test.jsx` for the website, with the list replaced by `vi.mock`. Empty: two links in the header, and `/studio?view=apps` shows the catalog. Complete: the third link "Get the app", marked as the current page there; four downloads with the right addresses, sizes such as "96 MB" and versions; the visitor's system first for the browser names of Windows, Android and a Mac, and the usual order for an iPhone and for an iPad that calls itself `Macintosh`; the back link leads to the catalog. Without the Mac's file: no word about a Mac. `fetch` is never called.
+- [X] T152 [P] [US8] Write `WTESTS/app/downloads.test.jsx` for the apps: a complete list, and `studio/components/Downloads.jsx` replaced by `app/NoDownloads.jsx` as in `WTESTS/app/licences.test.jsx`. Two links in the header, none to GitHub, and `/studio?view=apps` shows the catalog. In `WTESTS/app/swaps.test.js` add that neither `studio/components/Downloads.jsx` nor `studio/components/downloads.css` nor `studio/downloads.json` is among the app's modules.
+
+### Implementation
+
+- [X] T153 [US8] Write `WEB/studio/components/Downloads.jsx` and beside it `downloads.css`, which only this component imports, so that the apps do not get the styles either. It exports `HAS_DOWNLOADS` (the list is not empty), `DOWNLOADS_LINK` (the text "Get the app") and, as default, the section: the heading `DOWNLOADS_LINK`; one sentence that the app works without a network and analyses the microphone's sound on the device; a card for each system in the list, the visitor's own first (`navigator.userAgentData?.platform`, otherwise `navigator.userAgent`; a Mac with a touch screen is an iPad). Each card: the oldest system as in `build-and-packages.md` § App; ordinary links as buttons, for Windows the installer first and the ZIP second; how to install and which warning comes, after `docs/app.md`; the SHA-256 in a `<details>`. One line at the end says that there is no download for iPhone and iPad, and that the website works there. Texts in the plain style of the rest, and no promise for a system without a file.
+- [X] T154 [US8] Keep it out of the apps. Write `WEB/app/NoDownloads.jsx`: `HAS_DOWNLOADS = false`, `DOWNLOADS_LINK = null`, and a default that shows nothing. In `web-client/build/appBuild.js` add `"studio/components/Downloads.jsx": "app/NoDownloads.jsx"` to `SWAPS`, and correct "five modules" in its comment. In `web-client/build/checkAppBuild.js` add `Get the app` and `releases/download` to `FORBIDDEN`; addresses at `github.com` are refused there already.
+- [X] T155 [US8] In `WEB/studio/StudioPage.jsx` add `DOWNLOADS_LINK` as the third link of the header, only with `HAS_DOWNLOADS`, and show `Downloads` for `view=apps` with the same back link as "My visualizations". Without `HAS_DOWNLOADS` that address shows the catalog. `current` becomes `"apps"` there. Never write the text "Get the app" into this file: it is also in the apps, and the check of T154 would fail, as it should. T151 and T152 pass.
+- [X] T156 [US8] Look at the section and the header in a browser with an example list: 320, 360, 720 and 1280 pixels wide, light and dark, with the keyboard, and with larger text. Three links beside "Motion" must not run out of the screen; correct it in `WEB/studio/studio.css` only if they do, without changing how two links look in the apps. Put the list back to `[]` afterwards.
+- [X] T157 [US8] Add a step "no downloads in the app" to `checkStudio` in `app/checks/studio.mjs`, which every system's script uses: exactly two links in the header, no link to another website, and `/studio?view=apps` shows all cards of the catalog. Then prove FR-036: run `npm run build:app` once with `[]` and once with an example list, and compare `web-client/dist-app/`: same names, same bytes. Put the list back to `[]`, then run `npm test`, `node app/checks/windows.mjs` and `node app/checks/android.mjs`.
+- [X] T158 [P] [US8] Extend `docs/app.md`: § Releasing (make the packages, `app/release.mjs`, publish, `--check`, then merge the list, in this order, because the website must never point to a file that is not there), taking a version back, and in § Install on Windows how a stranger compares the SHA-256, because "only with a file that you made yourself" no longer fits everyone. Bring § Giving the apps to others up to date. Name the section in `README.md`, beside what it says about the apps.
+
+**Checkpoint**: everything is built, and with the empty list the website looks as before.
+
+### Publish
+
+- [ ] T159 [US8] **(user)** Make the packages for others. This needs T101 (**recommended: without FFTW**, the only way that asks for nothing more) and the signing key of T100. Then `app/pack.ps1 windows -WithoutFftw` and `app/pack.ps1 android -WithoutFftw`, or both without the option after another decision, and `node app/release.mjs`. If a file of this version was already given to someone, first raise both versions in `app/Maui/BrainHarness.App.csproj`.
+- [ ] T160 [US8] **(user)** After a yes from the user, publish. First look through what will be public: no key, no password, no path of a computer. Then push the commit the packages were made from, run the command that T150 printed, and `node app/release.mjs --check`. **From then on anyone can download the files.** Only when the check passes, commit `WEB/studio/downloads.json` and bring it to `main`, which deploys the website. As long as this branch also holds the C# server, that merge deploys the server too, so T050 comes first.
+- [ ] T161 [US8] **(user)** Try it as a visitor: `specs/008-csharp-maui/quickstart.md` § Story 8. Open the live website on a Windows computer and on an Android phone, download each file, compare the SHA-256, install it with nothing but the page's directions and measure the time (SC-011). Note every warning that the page does not mention, and correct the texts in `WEB/studio/components/Downloads.jsx`.
+- [ ] T162 [US8] **(user)** Add the Mac when T131 has made the `.dmg` and T133 has shown that it runs on another Mac: `app/pack.ps1 mac` as decided in T101, `node app/release.mjs`, and after a yes the printed `gh release upload`, `--check`, and the list to `main`. The warning on the Mac's card depends on whether the app is notarized (T107, research R31): try a file that was really downloaded, because macOS treats a copied one differently.
+
+**Checkpoint**: visitors can download the apps, for the Mac as soon as T162 is done.
+
+---
+
+## Phase 17: Polish for the downloads
+
+- [ ] T163 Run everything once more: `npm run test:all`, `npm run build` and `npm run build:app` in `web-client/`, `dotnet test --solution BrainHarness.slnx`, `app/checks/windows.mjs` and `android.mjs`. Compare with FR-035 to FR-039 and SC-011 in `specs/008-csharp-maui/spec.md`, and write the result into `specs/008-csharp-maui/measurements.md`. Report each failure with its output.
+
+---
+
 ## Dependencies
 
 - **Phase 1**: T001, T002 → everything in C#. T004 → T005. T003 and T006 at any time.
@@ -363,7 +418,10 @@ description: "Tasks for the C# server, and the apps for Windows, Android, Mac an
 - **Story 6** needs T124. T125 → T127; T126 at any time. T125 to T127 → T128, T129. T130 → T131. All → T132 → T133.
 - **Story 7** needs T124, not Story 6, except for the package: T140 uses T130 and `applePackage.mjs` of T131. T134 to T137 → T138, T139; T140 → T141 → T142.
 - **Phase 14** comes last: T145 → T146 → T147. T143 and T144 can be done earlier.
-- The **(user)** tasks block only this: T001 all C# work, T051 the app projects, T050 the first pull request, T100 the finished Story 5. The others (T049, T078, T087, T093, T101) can wait while the next phase goes on. In Phases 10 to 14: T107 blocks every **(Mac)** task, and its third point blocks T142. T109, T133 and T142 can wait.
+- The **(user)** tasks block only this: T001 all C# work, T051 the app projects, T050 the first pull request, T100 the finished Story 5. The others (T049, T078, T087, T093, T101) can wait while the next phase goes on. In Phases 10 to 14: T107 blocks every **(Mac)** task, and its third point blocks T142. T109, T133 and T142 can wait. In Phases 15 to 17 they block only the publishing, not the section.
+- **Phase 15** needs nothing that is open. T149 → T150. T148 at any time before T158.
+- **Story 8** needs T149. T151 and T152 → T153, T154 → T155 → T156 → T157. T158 needs T150. T150, T157, T158, T100 (the key) and T101 → T159 → T160 → T161; T160 also needs T050. T162 needs T160, T131 and T133.
+- **Phase 17**: T163 comes last, after T161. It does not wait for T162.
 
 ## Parallel examples
 
@@ -379,6 +437,7 @@ description: "Tasks for the C# server, and the apps for Windows, Android, Mac an
 - **Story 6**: T125 beside T126. Then T129 and T130 beside T128.
 - **Story 7**: T134, T135 and T136 together. T139 beside T138. The checks for the iPhone and the iPad run at the same time.
 - **Stories 6 and 7** can be done side by side after T124. They share `AppleWebView.cs`, `video.mjs` and `pack.ps1`: change those one after the other.
+- **Phase 15 and Story 8**: T148 beside T149. T151 beside T152. T158 beside T153 to T157. All of it can be done beside Phases 10 to 14; both change `web-client/build/appBuild.js` (T130, T154), `app/checks/studio.mjs` (T123, T157) and `docs/app.md` (T143, T158): change those one after the other.
 - Phase 4 can start beside Story 1 as soon as Phase 2 is finished. The two share only `web-client/` comments (T045).
 
 ## Implementation strategy
@@ -389,4 +448,5 @@ description: "Tasks for the C# server, and the apps for Windows, Android, Mac an
 4. **Stories 4 and 5** complete the apps. Story 5 may also come before Story 4, for a package without the video progress.
 5. **Phases 10 and 11** first answer whether the studio runs in Apple's web view at all (T124). Until then nothing for only one of the two systems is written.
 6. **Story 6** is the first goal there: a Mac app that needs no phone and no Apple account. **Story 7** follows with what a phone does differently.
-7. After every phase: run its tests, tell the user what was checked and what only they can check, and commit. Pushing, installing and deploying need their word.
+7. **Story 8** can come before the Apple apps. First T148 to T158: the section is finished and proven absent from the apps, and nothing is public yet. Then Windows and Android are published (T159 to T161), and the Mac follows (T162).
+8. After every phase: run its tests, tell the user what was checked and what only they can check, and commit. Pushing, installing and deploying need their word.

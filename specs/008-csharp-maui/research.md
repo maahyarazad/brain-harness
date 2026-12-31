@@ -264,6 +264,20 @@ In 2010 the Free Software Foundation said that the terms of Apple's store do not
 
 **To be shown on the first start** (task T124), because everything else rests on it: the page loads from `app://` with its policy, its workers start, WebGL 2 is there, FFTW is found inside the app, a script gets its answer through the port, and 86 spectra a second arrive.
 
+## R33. The downloads: a release on GitHub, and a list in the website
+
+*(Added on 2026-12-31 for User Story 8.)*
+
+**Decision**: The packages are files of a release of this repository, `app-v<version>`, which the owner makes by hand. The website contains a list of them, `web-client/src/studio/downloads.json`, written by `app/release.mjs`. An empty list means no section and no link. The whole section is one swapped module (R15), so the apps do not contain it.
+
+**Rationale**: Each file in a release may be up to 2 GiB, with [no limit on the total size or the traffic](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). The packages have 20 to 122 MB each. On the instance they would go with the next deploy of the web client, whose `rsync --delete` removes from the website's folder what is not in the build, and every download would be the instance's traffic.
+
+The list is part of the website, not a question to GitHub's API: a visitor's browser asks nobody else until they press a download, and the page shows the SHA-256 that the owner computed, not one from the place of the file.
+
+What is published is read from the last commit, not from the working copy. So the script can run as often as needed before the release, and still notices when a file that is out already would change.
+
+**Alternatives considered**: `PUBLISH_PACKAGES` of the App workflow: its files end after 90 days at most, need a GitHub account and have FFTW inside. A `.tar.gz` for Windows: the ZIP exists, and Windows 10's Explorer cannot open the other. The `.ipa`: it runs only on devices that its profile names.
+
 ## Code that was tested
 
 These calls compiled and ran with the versions above. Names are exact.

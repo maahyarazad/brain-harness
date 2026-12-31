@@ -310,9 +310,10 @@ html:has(.studio) body {
   font-size: 13.5px;
 }
 
-/* The studio's two pages, as one segmented control; the current page is raised. */
+/* The studio's pages, as one segmented control; the current page is raised. It wraps only when the text is made larger. */
 .studio-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   border-radius: 12px;

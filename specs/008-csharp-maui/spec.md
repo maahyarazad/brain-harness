@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md). User Stories 6 and 7 (Mac, iPhone and iPad) were added on 2026-12-31 and are not built yet.
+**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md). User Stories 6 and 7 (Mac, iPhone and iPad) were added on 2026-12-31 and are not built yet. User Story 8 (downloads on the website) was added on the same day: the section is built, and it stays hidden until the first package is published.
 
 **Input**: "Create Windows and Android Native application that manage all the FFTW and encoding inside itself using the .NET MAUI - if this change the entire application to Csharp - so change the server from Javascript and fastify to csharp using latest stable dotnet and then start implementing the native application using .NET MAUI"
 
@@ -30,6 +30,14 @@ The user asked for the Mac and the iPhone app: "Implement the Maui MacOs and the
 - Q: What is the Mac app made with? → A: The same .NET MAUI project, which builds for the Mac through Mac Catalyst. *(assumed)*
 - Q: Which systems? → A: macOS 14 and later, and iOS and iPadOS 17 and later (research R25). *(assumed)*
 - Q: Where is it built? → A: Only a Mac with Xcode can build these apps. GitHub offers one, free for this public repository. Which one is used is the user's decision (task T107).
+
+Later that day the user asked for downloads on the website: "add a section in the webclient and make sure the Maui dont get it for users to download the Windows installer or gzip files and android apk and the mac dmg". *Assumed* as above.
+
+- Q: Does this change who gets the apps? → A: Yes. So far they were for the user's own devices; now visitors of the website get them. That makes the decision about FFTW's licence (FR-027, task T101) necessary before the first file is offered. The section can be built before it.
+- Q: Which "gzip files"? → A: The Windows ZIP that `app/pack.ps1` already makes beside the installer. Windows opens it without another program, which is not so for `.gz` on Windows 10. *(assumed)*
+- Q: Where are the files? → A: In a release of this public repository on GitHub. They are too large for the web client's deploy, which also deletes what it does not know. *(assumed)*
+- Q: And the iPhone? → A: Not offered. An `.ipa` runs only on devices that its profile names. The user did not ask for it either.
+- Q: Does FR-001 forbid the section? → A: No. It is an addition that the user asked for; every address and answer of the server stays.
 
 ## User Scenarios & Testing
 
@@ -160,6 +168,24 @@ The same on an iPhone and an iPad, following their habits.
 6. **Given** full screen, also sideways, **Then** the picture uses the whole screen, and otherwise nothing is hidden behind the camera or the bar at the bottom.
 7. **Given** a swipe from the left edge, **Then** the app goes back to the previous page.
 
+---
+
+### User Story 8 - Download the apps from the website (Priority: P8)
+
+A visitor of the website opens "Get the app", finds the file for their system first, downloads it and installs it with the directions beside it. The apps themselves show nothing of this.
+
+**Why this priority**: It needs finished packages. For Windows and Android they exist, so it does not have to wait for Stories 6 and 7; the Mac's file joins when it is there.
+
+**Independent Test**: With an example list, open the section on the website in a browser that names itself Windows, Android, Mac and iPhone. Then build the studio for the apps with the same list, and find nothing of it there.
+
+**Acceptance Scenarios**:
+
+1. **Given** published files, **When** a visitor opens the studio, **Then** the header has a third link, "Get the app", which leads to `/studio?view=apps`.
+2. **Given** the section, **Then** Windows offers the installer and the ZIP, Android the APK and the Mac the disk image, each with version, size and oldest system. The visitor's own system comes first.
+3. **Given** a system without a published file, **Then** it is not shown. **Given** no file at all, **Then** there is neither the link nor the section.
+4. **Given** the Windows, Android, Mac or iPhone app, **Then** there is no link, `/studio?view=apps` shows the catalog, and the app's files contain neither the section's texts nor its addresses.
+5. **Given** a downloaded file, **Then** its SHA-256 is the one on the page, and the page says which warning the system shows and why.
+
 ### Edge Cases
 
 - FFTW cannot be loaded: the server still starts, writes the reason to its log, and closes `/fft` with 1011, as today. The app says that sound analysis is missing; the other visualizations work.
@@ -224,6 +250,14 @@ The same on an iPhone and an iPad, following their habits.
 - **FR-033**: One command MUST make the Mac package, and one the iPhone package. Certificates, profiles and passwords MUST stay outside the repository.
 - **FR-034**: A GitHub workflow MUST build and test both apps on GitHub's Mac. FR-027 holds for their packages too.
 
+**Downloads on the website (US8)**
+
+- **FR-035**: The website MUST have a section "Get the app" at `/studio?view=apps`, linked in the header, with the Windows installer and ZIP, the Android APK and the Mac disk image. Each MUST show its version, size, oldest system, SHA-256 and how to install it.
+- **FR-036**: The studio built for the apps MUST NOT contain the section, its link, its texts or its addresses, on any of the four systems. The build MUST fail when it does.
+- **FR-037**: Only published files MUST be shown. Until the decision of FR-027 the list is empty, and the website then shows no link and no section.
+- **FR-038**: The section MUST load nothing from another server. GitHub is contacted only when the visitor presses a download.
+- **FR-039**: A package signed with the key for tests, or one with FFTW against the decision of FR-027, MUST NOT get into the list.
+
 ### Key Entities
 
 - **Sound settings**: sample rate, window, hop, limits and ffmpeg options. One file, read by the server and the apps.
@@ -248,6 +282,7 @@ See [data-model.md](./data-model.md).
 - **SC-008**: The user installs each package in under 5 minutes with the guide.
 - **SC-009**: SC-002, SC-005, SC-006 and SC-007 also hold for the Mac app and for the iPhone app.
 - **SC-010**: The user installs each of the two with the guide, on the Mac in under 5 minutes, and on the iPhone in under 15 minutes when Xcode is there.
+- **SC-011**: Every file downloaded from the live website has the SHA-256 shown there, and can be installed in under 5 minutes with the page's own directions.
 
 ## Assumptions
 

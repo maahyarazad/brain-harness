@@ -14,6 +14,8 @@ export const FORBIDDEN = [
   "the tab",
   "audio analysis server",
   "/api/chat",
+  "get the app",
+  "releases/download",
 ];
 
 const ADDRESSES = [/^https:\/\/visualization-playground\.space(\/|$)/, /^http:\/\/www\.w3\.org\//, /^https:\/\/reactjs\.org\/docs\/error-decoder\.html/];

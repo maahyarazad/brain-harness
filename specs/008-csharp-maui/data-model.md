@@ -130,3 +130,17 @@ upload → server.next → check → trial on port 3001 → switch → healthy? 
                          │            │                          └─ no → server.prev back, deploy fails
                          └────────────┴── problem: stop, nothing changed
 ```
+
+## 9. Download (`web-client/src/studio/downloads.json`)
+
+A list with one entry for each published file, in the order Windows installer, Windows ZIP, Android, Mac. Written by `app/release.mjs`, never by hand.
+
+| Field | Content |
+|---|---|
+| `system` | `windows`, `android` or `mac` |
+| `kind` | `installer`, `zip`, `apk` or `dmg` |
+| `version` | `ApplicationDisplayVersion` when it was made. Systems may have different ones |
+| `name` | The file's name, as `app/pack.ps1` gave it |
+| `bytes`, `sha256` | Its size, and its SHA-256 as 64 hex digits |
+
+States: not in the list → in the working copy's list, with the command to publish → published and checked → committed: on the website with the next deploy. A published file never changes; a new version takes its place.

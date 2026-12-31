@@ -10,6 +10,7 @@ The Visualization Playground as an app for each system. Both work without a netw
 | `app/pack.ps1` | Makes the packages |
 | `app/installer/` | The Windows installer, made with [WiX](https://docs.firegiant.com/wix/), which comes from NuGet by itself |
 | `app/licences.txt` | The licences of everything inside, which the app shows under "Licences" |
+| `app/release.mjs` | Writes the list of packages that the website offers |
 | `web-client/src/app/` | What the studio's page does differently in the app |
 
 ## What you need
@@ -103,7 +104,7 @@ After an update of .NET, MAUI or another library, run `node app/licences.mjs`. I
 For Windows 10 (version 1809) or later, 64-bit. .NET is not needed.
 
 1. Copy the `.msi` to the computer and open it. It installs for you only, without asking for an administrator, and closes when it is done.
-2. Windows may say "Windows protected your PC", because the installer is not signed by a known publisher. Choose **More info**, then **Run anyway**. Do this only with a file that you made yourself.
+2. Windows may say "Windows protected your PC", because the installer is not signed by a known publisher. Choose **More info**, then **Run anyway**. Do this only with a file that you made yourself, or whose SHA-256 is the one the website shows under "Get the app": `Get-FileHash <the file>` in PowerShell.
 3. Open **Visualization Playground** from the Start menu.
 4. For the microphone: **Settings → Privacy & security → Microphone**, turn on "Let desktop apps access your microphone".
 
@@ -128,7 +129,7 @@ For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 
 
 ## Giving the apps to others
 
-**Not decided yet. Until then the packages are for your own devices.**
+**Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" is finished and appears with the first published package: [Releasing](#releasing).
 
 FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice):
 
@@ -137,6 +138,25 @@ FFTW is under the GNU General Public License. On your own devices that asks for 
 | Without FFTW | `app/pack.ps1 windows -WithoutFftw`. The FFT in C# gives the same numbers and is fast enough. Nothing of FFTW is inside. **The simplest way** |
 | With FFTW, under the GPL | You offer the source of the whole app under the GPL as well. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
 | With FFTW, under a paid licence | From [MIT](https://tlo.mit.edu/technologies/fftw-fastest-fourier-transform-west) |
+
+### Releasing
+
+The website offers what is in `web-client/src/studio/downloads.json`. An empty list (`[]`) means no section and no link. The apps never show it.
+
+**Keep this order.** The website must never point to a file that isn't there.
+
+1. Make the packages, for example `app/pack.ps1 windows -WithoutFftw` and `app/pack.ps1 android -WithoutFftw`. For the APK you need [your own key](#your-signing-key-once): one with the key for tests is never offered.
+2. `node app/release.mjs` writes the list. After a decision for FFTW: `node app/release.mjs --with-fftw`. It says what is missing, and prints the command for step 4.
+3. Push the commit that the packages were made from.
+4. Run the printed `gh release create …`. **From now on everyone can download the files.** A release of a public repository is public at once.
+5. `node app/release.mjs --check` downloads every file and compares it.
+6. Commit `downloads.json` and bring it to `main`. The workflow "Deploy web client" puts it on the website.
+
+A system without a new package keeps its old one, so the Mac's file can follow later: run steps 1 to 6 again, and step 2 prints `gh release upload …`.
+
+**A published file never changes.** For a correction, raise both [versions](#versions) and release again; the script stops otherwise.
+
+**Taking a version back:** first remove its entries from `downloads.json` (or put `[]`) and bring that to `main`, then `gh release delete app-v<version> --cleanup-tag`. Whoever has the file keeps it.
 
 ### GitHub
 

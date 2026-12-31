@@ -1,4 +1,4 @@
-// Builds the studio for the Windows and Android apps (specs/008-csharp-maui/contracts/app-web-build.md): five modules
+// Builds the studio for the Windows and Android apps (specs/008-csharp-maui/contracts/app-web-build.md): six modules
 // are replaced by the app's versions, the page loses what only the website needs, and the licences are added.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -13,6 +13,7 @@ export const SWAPS = {
   "studio/core/wording.js": "app/wording.js",
   "studio/core/fullscreen.js": "app/fullscreen.js",
   "studio/audio/audioSession.js": "app/nativeSession.js",
+  "studio/components/Downloads.jsx": "app/NoDownloads.jsx",
   "App.jsx": "app/NoPlayground.jsx",
 };
 

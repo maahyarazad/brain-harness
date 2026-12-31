@@ -1,0 +1,89 @@
+/* The section with the apps to download. Only Downloads.jsx imports this file, so the apps do not get it. */
+
+.downloads h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.downloads-lede {
+  max-width: 62ch;
+  margin: 6px 0 20px;
+}
+
+.downloads-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A single card keeps a readable width */
+.downloads-list li {
+  max-width: 560px;
+}
+
+.download-card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.download-card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.download-card p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.download-card .download-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.download-card summary {
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.download-card dl {
+  margin: 0;
+  font-size: 13px;
+}
+
+.download-card dt,
+.download-card dd {
+  overflow-wrap: anywhere;
+}
+
+.download-card dt {
+  color: var(--muted);
+}
+
+.download-card dd {
+  margin: 0 0 10px;
+}
+
+/* Three links in one line on the narrowest phones */
+@media (max-width: 340px) {
+  .studio-nav:has(a:nth-child(3)) a {
+    padding-inline: 8px;
+  }
+}
+
+/* Larger text must not push the buttons off a phone's screen */
+.studio .download-files .btn {
+  white-space: normal;
+}

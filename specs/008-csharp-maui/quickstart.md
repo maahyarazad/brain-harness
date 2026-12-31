@@ -154,6 +154,27 @@ By hand, on a real iPhone in flight mode:
 9. Install a second build with a higher version: the saved visualization is still there.
 10. Note how smooth the fluid, the dunes, the kaleidoscope and the Mandelbrot set are, and how warm the phone gets.
 
+## Story 8: the downloads
+
+Without publishing anything:
+
+```text
+cd web-client; npm test                            also: the apps contain nothing of the section
+npm run build:app                                  stops when they do
+node app/release.mjs                               the list, from app/packages/; it prints the command to publish
+```
+
+With that list, `npm run dev` in `web-client/` shows the section at `/studio?view=apps`. Afterwards `git checkout web-client/src/studio/downloads.json`, unless the files are published.
+
+By hand, after publishing (tasks T160 and T161):
+
+1. `node app/release.mjs --check` says that every file can be downloaded.
+2. Open the live website on a Windows computer: "Get the app" is in the header, and Windows comes first. Download the installer and compare its SHA-256 as the page says.
+3. Install it with nothing but the page's directions, and measure the time (goal: under 5 minutes). Write down each warning that the page does not mention. Remove the app, and do the same with the ZIP.
+4. The same on an Android phone with the APK: Android comes first there.
+5. Open the website on an iPhone: the section says that there is no download for it.
+6. In the installed apps there is no "Get the app".
+
 ## Everything
 
 ```text

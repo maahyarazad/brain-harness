@@ -10,12 +10,13 @@ The Node server is replaced by an ASP.NET Core server on .NET 11 that gives the 
 
 The Node server's answers are recorded before anything is removed, and the C# server is tested against the recording.
 
-Work is split into four pull requests:
+Work is split into five pull requests:
 
 1. Server: Setup, the sound library and User Story 1.
 2. App foundation and the Windows app (User Story 2).
 3. Android, video and packages (User Stories 3 to 5).
 4. The Mac app and the iPhone and iPad app (User Stories 6 and 7), added on 2026-12-31: research R25 to R32.
+5. The downloads on the website (User Story 8), added on 2026-12-31: research R33. It can come before the fourth.
 
 ## Technical Context
 
@@ -100,6 +101,7 @@ app/
 ├── checks/                       # scripts that drive the running app
 ├── bridge-examples.json          # one example of each message, tested from both sides
 ├── licences.txt                  # the texts that the Windows and Android packages contain
+├── release.mjs                   # writes the website's list of downloads, and checks it
 ├── licences.apple.txt            # those of the Mac and iPhone packages
 └── pack.ps1                      # makes the packages
 tests/
@@ -108,6 +110,7 @@ web-client/
 ├── vite.app.config.js, build/appBuild.js, build/checkAppBuild.js
 ├── scripts/                      # make the recordings that tests compare with
 ├── src/studio/core/host.js, wording.js    # new: what differs in the app, in the website's version
+├── src/studio/components/Downloads.jsx    # only on the website, with downloads.css, core/downloadAddress.js, downloads.json
 └── src/app/                               # the app's versions, and the bridge
 deploy/swap.sh, swap.test.sh, brain-harness.service, nginx-brain-harness.conf, setup-ec2.sh
 .github/workflows/deploy-server.yml, app.yml, app-apple.yml   # deploy-fft.yml goes

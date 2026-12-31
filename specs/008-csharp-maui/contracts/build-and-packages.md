@@ -1,6 +1,6 @@
 # Contract: projects, FFTW builds, deploy and packages
 
-**Implements**: FR-002, FR-007, FR-010, FR-012, FR-025 to FR-029, FR-033, FR-034 · **Decisions**: research R3, R4, R12, R13, R22 to R26, R29, R31, R32
+**Implements**: FR-002, FR-007, FR-010, FR-012, FR-025 to FR-029, FR-033 to FR-035, FR-037 to FR-039 · **Decisions**: research R3, R4, R12, R13, R22 to R26, R29, R31 to R33
 
 ## Projects
 
@@ -131,6 +131,16 @@ On a Mac these are the environment of the program, in a simulator that of `xcrun
 4. A package counts only after `app/checks/applePackage.mjs`: the signature, exactly the permissions above, the processors, FFTW and its licence inside, no key-like text, no check mode, no folder of this computer. The Mac app is also started from the opened `.dmg`.
 5. Their licences are in `app/licences.apple.txt`, written on a Mac, because the packages in them are others. The studio takes that file when it is built with `VITE_APP_SYSTEM=apple`.
 6. `-WithoutFftw` works as for the others.
+
+## Downloads
+
+1. The files are in a release of this repository: `https://github.com/maahyarazad/brain-harness/releases/download/app-v<version>/<name>`. The address is written in one place, `web-client/src/studio/core/downloadAddress.js`.
+2. The website's list is `web-client/src/studio/downloads.json` ([data-model.md § 9](../data-model.md)). Only `app/release.mjs` writes it. `[]` means that the website shows no link and no section.
+3. `node app/release.mjs` takes the packages of the project's version from `app/packages/`, only those without FFTW. `--with-fftw` takes only those with it, after the decision of FR-027. A package signed with the key for tests is never taken. The script names each kind it found nothing for, and why.
+4. A system with a new package gets only that; the others keep their entries. A file that is in the list of the last commit must not change: the script stops when its SHA-256 is another one.
+5. It publishes nothing. It prints `gh release create …`, or `gh release upload …` when the last commit's list has files of this version.
+6. `node app/release.mjs --check` downloads every file of the list and compares size and SHA-256. **Only then the list is committed**, so the website never points to a file that is not there.
+7. `PUBLISH_PACKAGES` (below) stays off. It has nothing to do with the website.
 
 ## App workflow (`.github/workflows/app.yml`)
 

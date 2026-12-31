@@ -181,6 +181,19 @@ export async function checkStudio({ page, seen, step, files }) {
     return name;
   });
 
+  // Only the website offers the apps (tasks.md T157)
+  await step("no downloads in the app", async () => {
+    await page.open("/studio?view=apps");
+    await page.until((cards) => document.querySelectorAll("ul.cards a").length === cards, "the catalog in place of the downloads", {}, CARDS);
+    const { header, outside } = await page.run(() => ({
+      header: [...document.querySelectorAll(".studio-nav a")].map((a) => a.textContent.trim()),
+      outside: [...document.querySelectorAll("a[href]")].filter((a) => a.origin !== location.origin).map((a) => a.href),
+    }));
+    expect(header.join() === "Catalog,My visualizations", `the header has ${header.join(", ")}`);
+    expect(!outside.length, `links to ${outside.join(", ")}`);
+    return `the header has ${header.join(" and ")}`;
+  });
+
   await step("Copy link", async () => {
     await page.open("/studio/julia");
     await page.click("Copy link");
