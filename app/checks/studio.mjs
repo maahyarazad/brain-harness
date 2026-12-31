@@ -286,6 +286,10 @@ export async function checkSignal({ page, step }) {
     const recorded = new Float32Array(new Uint8Array(readFileSync(RECORDED)).buffer);
     const count = recorded.length / 257;
     await page.open("/studio/audio-dunes");
+    // The graphics driver may need a second for the first picture. The signal's bright part would be over by then, and
+    // the panel, which is new twice a second, would never show its treble
+    await page.until(() => document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), "the dunes");
+    await sleep(1500);
     await page.run(keepSpectra);
     await page.run(keepLevels);
     await page.click("Microphone");
