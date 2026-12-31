@@ -101,3 +101,7 @@ Manual checks for every feature are in [`specs/001-brain-harness-test-ui/quickst
 ## Add your own tool
 
 See [`docs/adding-a-tool.md`](docs/adding-a-tool.md). It's one new file, and the tool appears in the playground and over `/mcp` automatically.
+
+## Licence
+
+The Visualization Playground and everything else in this repository is free software under the [GNU General Public License, version 3](LICENSE), without any warranty. Other people's work in it keeps its own licence: the font's is in [`OFL.txt`](web-client/src/studio/fonts/OFL.txt), and those of the libraries in the apps are in [`app/licences.txt`](app/licences.txt).

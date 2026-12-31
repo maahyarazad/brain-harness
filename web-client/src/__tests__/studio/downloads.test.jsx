@@ -34,7 +34,7 @@ const header = () => within(screen.getByRole("navigation", { name: "Studio" })).
 const texts = (elements) => elements.map((e) => e.textContent);
 const section = () => screen.getByRole("region", { name: "Get the app" });
 const systems = async () => texts(await within(section()).findAllByRole("heading", { level: 3 }));
-const downloads = async () => within(section()).findAllByRole("link");
+const downloads = async () => within(section()).findAllByRole("link", { name: /^Download / });
 const NOTHING = "The apps can't be downloaded yet.";
 const FAILED = "The list of downloads couldn't be loaded.";
 
@@ -143,6 +143,14 @@ describe("the section", () => {
     for (const text of [/Windows 10 \(version 1809\) or later, 64-bit/, /Android 7\.0 or later, 64-bit ARM/, /macOS 14 or later/, /Run anyway/, /allow it/, /Open Anyway/, /no download for iPhone and iPad/]) {
       expect(within(section()).getByText(text)).toBeInTheDocument();
     }
+  });
+
+  test("names the licence, and leads to the source", async () => {
+    await open("/studio?view=apps", EXAMPLE);
+    await downloads();
+    const link = (name) => within(section()).getByRole("link", { name });
+    expect(link("GNU General Public License, version 3")).toHaveAttribute("href", "https://github.com/maahyarazad/visualization-playground/blob/main/LICENSE");
+    expect(link("source code on GitHub")).toHaveAttribute("href", "https://github.com/maahyarazad/visualization-playground");
   });
 
   test.each([

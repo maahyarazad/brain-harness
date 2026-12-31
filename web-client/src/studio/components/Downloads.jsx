@@ -8,6 +8,8 @@ import "./downloads.css";
 export const HAS_DOWNLOADS = true;
 /** The text of the link in the header, and the section's heading. */
 export const DOWNLOADS_LINK = "Get the app";
+/** The GPL wants the way to the source beside the downloads. Each published version has its tag there (docs/app.md § Releasing). */
+const SOURCE = "https://github.com/maahyarazad/visualization-playground";
 
 const LABELS = { installer: "Download installer", zip: "Download ZIP", apk: "Download APK", dmg: "Download disk image" };
 
@@ -122,6 +124,10 @@ export default function Downloads() {
             ))}
           </ul>
           <p className="muted">There is no download for iPhone and iPad. This website works there too.</p>
+          <p>
+            The app is free software under the <a href={`${SOURCE}/blob/main/LICENSE`}>GNU General Public License, version 3</a>. You can get its{" "}
+            <a href={SOURCE}>source code on GitHub</a>.
+          </p>
         </>
       )}
     </section>

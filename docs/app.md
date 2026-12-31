@@ -137,7 +137,7 @@ FFTW is under the GNU General Public License. On your own devices that asks for 
 | Way | What it means |
 |---|---|
 | Without FFTW | `app/pack.ps1 windows -WithoutFftw`. The FFT in C# gives the same numbers and is fast enough. Nothing of FFTW is inside. **The simplest way** |
-| With FFTW, under the GPL | You offer the source of the whole app under the GPL as well. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
+| With FFTW, under the GPL | You offer the source of the whole app under the GPL as well: `LICENSE` in the repository, the link under "Get the app", and a tag for each published version. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
 | With FFTW, under a paid licence | From [MIT](https://tlo.mit.edu/technologies/fftw-fastest-fourier-transform-west) |
 
 ### Releasing
@@ -149,6 +149,8 @@ The website offers the files in one folder of your server, `/var/www/brain-harne
 3. To see it first: `npm run dev` in `web-client/`, then http://localhost:5173/studio?view=apps.
 4. Run the printed `ssh` and `scp` commands in the project's folder, in their order, with your key's file in place of `<your-key.pem>`. **From now on everyone can download the files.** The list comes after the packages, so that the website never names a file that isn't there.
 5. `node app/release.mjs --check` downloads every file from the live website and compares it.
+
+Before step 4, the source of exactly this version must be on GitHub, because the page leads there: commit everything, make the packages from that commit, then `git tag v1.0.0` and `git push origin v1.0.0` with the version's number.
 
 A system without a new package keeps its old one, so the Mac's file can follow later with the same steps.
 
