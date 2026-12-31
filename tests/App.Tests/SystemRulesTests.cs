@@ -5,7 +5,7 @@ using Answer = BrainHarness.App.Bridge.PageAddresses.Answer;
 
 namespace BrainHarness.App.Tests;
 
-/// <summary>The app's decisions that do not need Windows or Android.</summary>
+/// <summary>The app's decisions that need none of the four systems.</summary>
 public class SystemRulesTests
 {
     [Theory]
@@ -28,10 +28,40 @@ public class SystemRulesTests
     [InlineData("https://www.googletagmanager.com/gtag/js", Answer.Refuse)]
     [InlineData("file:///C:/Windows/win.ini", Answer.Refuse)]
     [InlineData("ms-settings:privacy", Answer.Refuse)]
-    public void Only_the_apps_own_files_are_loaded(string address, Answer answer) => Assert.Equal(answer, PageAddresses.For(new Uri(address)));
+    public void Only_the_apps_own_files_are_loaded(string address, Answer answer)
+    {
+        Assert.Equal(answer, PageAddresses.For(new Uri(address)));
+        Assert.Equal(answer, PageAddresses.For(new Uri(address), PageAddresses.UsualOrigin));
+
+        // On Mac and iPhone the same addresses begin with app://, and those of the other systems are strangers
+        var there = new Uri(address.Replace("https://", "app://"));
+        Assert.Equal(answer, PageAddresses.For(there, PageAddresses.AppleOrigin));
+        if (address.StartsWith("https:")) Assert.Equal(Answer.Refuse, PageAddresses.For(new Uri(address), PageAddresses.AppleOrigin));
+        if (there.Scheme == "app") Assert.Equal(Answer.Refuse, PageAddresses.For(there, PageAddresses.UsualOrigin));
+    }
+
+    [Theory]
+    [InlineData(PageAddresses.UsualOrigin, PageAddresses.AppleOrigin)]
+    [InlineData(PageAddresses.AppleOrigin, PageAddresses.UsualOrigin)]
+    public void The_window_goes_only_to_the_systems_own_origin(string own, string other)
+    {
+        Assert.True(PageAddresses.IsOwn(new Uri(own), own));
+        Assert.True(PageAddresses.IsOwn(new Uri(own + "studio/julia"), own));
+        Assert.True(PageAddresses.IsOwn(new Uri(own.TrimEnd('/')), own));
+        Assert.False(PageAddresses.IsOwn(new Uri(other), own));
+        Assert.False(PageAddresses.IsOwn(new Uri("about:blank"), own));
+        Assert.Equal(Answer.Page, PageAddresses.For(new Uri(own.TrimEnd('/')), own));
+    }
 
     [Fact]
-    public void An_address_without_a_place_is_refused() => Assert.Equal(Answer.Refuse, PageAddresses.For(new Uri("studio", UriKind.Relative)));
+    public void This_system_uses_the_usual_origin() => Assert.Equal(PageAddresses.UsualOrigin, PageAddresses.Origin);
+
+    [Fact]
+    public void An_address_without_a_place_is_refused()
+    {
+        Assert.Equal(Answer.Refuse, PageAddresses.For(new Uri("studio", UriKind.Relative)));
+        Assert.Equal(Answer.Refuse, PageAddresses.For(new Uri("studio", UriKind.Relative), PageAddresses.AppleOrigin));
+    }
 
     [Theory]
     [InlineData(0x80070005, "mic-denied")]

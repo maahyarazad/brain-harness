@@ -7,6 +7,7 @@ beforeEach(() => (app = installApp()));
 afterEach(() => {
   removeApp();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -32,6 +33,21 @@ test("without hello the page starts after 2 seconds and guesses the system", asy
   expect(bridge.platform()).toBe("windows");
   expect(bridge.version()).toBeNull();
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 16; wv)");
+  expect(bridge.platform()).toBe("android");
+});
+
+test.each([
+  ["ios", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148", 5],
+  ["ios", "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148", 5],
+  ["ios", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", 5], // an iPad calls itself a Mac
+  ["mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)", 0],
+  ["windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0", 10],
+])("without hello, %s is guessed from the web view's name", async (system, name, touches) => {
+  const { bridge } = await startPage(app, { hello: false });
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue(name);
+  vi.stubGlobal("navigator", new Proxy(navigator, { get: (n, key) => (key === "maxTouchPoints" ? touches : Reflect.get(n, key, n)) }));
+  expect(bridge.platform()).toBe(system);
+  app.say({ t: "hello", platform: "android", version: "1.0.0" }); // the app knows better
   expect(bridge.platform()).toBe("android");
 });
 

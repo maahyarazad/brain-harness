@@ -1,9 +1,9 @@
 namespace BrainHarness.App.Bridge;
 
-/// <summary>What the page can ask of Windows or Android. The calls come on any thread, and all of them may fail.</summary>
+/// <summary>What the page can ask of the system. The calls come on any thread, and all of them may fail.</summary>
 public interface IDevice
 {
-    /// <summary>"windows" or "android".</summary>
+    /// <summary>"windows", "android", "mac" or "ios", which is the iPad too.</summary>
     string Platform { get; }
 
     /// <summary>The app's version.</summary>

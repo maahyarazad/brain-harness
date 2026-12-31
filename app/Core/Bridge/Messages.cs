@@ -29,7 +29,7 @@ public sealed record BackDone(long Id, bool Handled) : PageMessage;
 /// <summary>From the app to the page. Fields that are null are left out.</summary>
 public abstract record AppMessage([property: JsonPropertyOrder(-1)] string T);
 
-/// <param name="Platform">"windows" or "android".</param>
+/// <param name="Platform">"windows", "android", "mac" or "ios", which is the iPad too.</param>
 public sealed record Hello(string Platform, string Version) : AppMessage("hello");
 
 /// <param name="State">"on", with <paramref name="Config"/>; "paused", with <paramref name="Why"/>; "failed", with <paramref name="Code"/>.</param>

@@ -10,8 +10,16 @@ let lastId = 0;
 let started = null;
 let hello = null;
 
-/** "windows" or "android". Before `hello`, or without one, it is guessed from the web view's name. */
-export const platform = () => hello?.platform ?? (/Android/i.test(globalThis.navigator?.userAgent ?? "") ? "android" : "windows");
+/** "windows", "android", "mac" or "ios" (also the iPad). Before `hello`, or without one, it is guessed. */
+export const platform = () => hello?.platform ?? guess(globalThis.navigator);
+
+/** From the web view's name. An iPad calls itself a Mac there, but no Mac has a touch screen. */
+function guess({ userAgent = "", maxTouchPoints = 0 } = {}) {
+  if (/Android/i.test(userAgent)) return "android";
+  if (/iPhone|iPad/.test(userAgent)) return "ios";
+  if (/Macintosh/.test(userAgent)) return maxTouchPoints > 1 ? "ios" : "mac";
+  return "windows";
+}
 
 /** The app's version, or null before `hello`. */
 export const version = () => hello?.version ?? null;

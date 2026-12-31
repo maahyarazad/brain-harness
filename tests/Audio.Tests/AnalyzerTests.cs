@@ -141,6 +141,26 @@ public class AnalyzerTests
         analyzer.Dispose();
     }
 
+#if USE_FFTW
+    [Theory]
+    [InlineData("windows", "/app/", "fftw3f.dll")]
+    [InlineData("linux", "/app/", "libfftw3f.so.3", "libfftw3f.so")]
+    [InlineData("android", "/app/", "libfftw3f.so.3", "libfftw3f.so")]
+    [InlineData("macos", "/app/", "libfftw3f.dylib")]
+    [InlineData("ios", "/x/Playground.app/", "@rpath/fftw3f.framework/fftw3f", "/x/Playground.app/Frameworks/fftw3f.framework/fftw3f")]
+    [InlineData("maccatalyst", "/x/Playground.app/Contents/MonoBundle/", "@rpath/fftw3f.framework/fftw3f", "/x/Playground.app/Contents/MonoBundle/../Frameworks/fftw3f.framework/fftw3f")]
+    public void Each_system_looks_for_its_own_file(string system, string folder, params string[] files) =>
+        Assert.Equal(files, FftwNative.FilesFor(system, folder));
+
+    [Fact]
+    public void A_missing_library_is_named_with_every_place_that_was_tried()
+    {
+        string[] files = ["fftw-that-is-not-here", "/nowhere/fftw3f.framework/fftw3f"];
+        var error = Assert.Throws<DllNotFoundException>(() => FftwNative.Load(files));
+        foreach (var file in files) Assert.Contains(file, error.Message);
+    }
+#endif
+
     [Fact]
     public void The_library_says_what_it_uses()
     {

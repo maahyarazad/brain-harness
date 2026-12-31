@@ -18,6 +18,9 @@
   ],
   "fromApp": [
     {"t": "hello", "platform": "windows", "version": "1.0.0"},
+    {"t": "hello", "platform": "android", "version": "1.0.0"},
+    {"t": "hello", "platform": "mac", "version": "1.0.0"},
+    {"t": "hello", "platform": "ios", "version": "1.0.0"},
     {"t": "mic.state", "session": 1, "state": "on", "config": {"sampleRate": 22050, "fftSize": 4, "hopSize": 2, "bins": 3}},
     {"t": "mic.state", "session": 1, "state": "paused", "why": "hidden"},
     {"t": "mic.state", "session": 1, "state": "failed", "code": "mic-denied"},

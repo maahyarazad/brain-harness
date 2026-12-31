@@ -2,7 +2,7 @@
 // (specs/008-csharp-maui/contracts/app-web-build.md § wording.js).
 import { platform } from "./bridge.js";
 
-const ANDROID = platform() === "android";
+const SYSTEM = platform();
 /** An app without FFTW must not name it: its studio is built with VITE_USE_FFTW=false (app/pack.ps1 -WithoutFftw). */
 const FFTW = import.meta.env.VITE_USE_FFTW !== "false";
 const SPLITTER = FFTW ? "The FFTW library" : "The app";
@@ -18,15 +18,18 @@ export const CONNECTION_TITLE = FFTW ? "FFTW on this device" : "Sound analysis o
 export const CONNECTION_NOTE = "Sound analysed by the app, and the spectra the picture received.";
 export const GESTURE_TEXT = "Press Play to start listening.";
 
+/** Where each system lets the person allow the microphone. */
+const DENIED = {
+  windows: "Windows doesn't let this app use the microphone. Allow it in Settings, Privacy & security, Microphone: turn on access for desktop apps.",
+  android: "The app may not use the microphone. Allow it in Android's settings, under Apps, Visualization Playground, Permissions.",
+  mac: "The app may not use the microphone. Allow it in System Settings, Privacy & Security, Microphone.",
+  ios: "The app may not use the microphone. Allow it in Settings, under Visualization Playground.",
+};
+
 export const AUDIO_MESSAGES = {
-  "mic-denied": {
-    text: ANDROID
-      ? "The app may not use the microphone. Allow it in Android's settings, under Apps, Visualization Playground, Permissions."
-      : "Windows doesn't let this app use the microphone. Allow it in Settings, Privacy & security, Microphone: turn on access for desktop apps.",
-    retry: true,
-  },
+  "mic-denied": { text: DENIED[SYSTEM] ?? "The app may not use the microphone. Allow it in the system's settings.", retry: true },
   "mic-missing": { text: "No microphone was found.", retry: true },
-  busy: { text: "Another program is using the microphone. Close it, then try again.", retry: true },
+  busy: { text: `Another ${SYSTEM === "ios" ? "app" : "program"} is using the microphone. Close it, then try again.`, retry: true },
   lost: { text: "The microphone stopped working.", retry: true },
   unreachable: { text: "The sound analysis could not start.", retry: true },
   // These cannot happen in the app. They are here so that both versions know the same codes.

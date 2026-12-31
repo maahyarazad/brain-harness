@@ -212,12 +212,14 @@ test("the clipboard, the picker and the screen", async () => {
 test.each([
   ["windows", "Windows doesn't let this app use the microphone. Allow it in Settings, Privacy & security, Microphone: turn on access for desktop apps."],
   ["android", "The app may not use the microphone. Allow it in Android's settings, under Apps, Visualization Playground, Permissions."],
-])("the microphone's texts on %s", async (platform, denied) => {
+  ["mac", "The app may not use the microphone. Allow it in System Settings, Privacy & Security, Microphone."],
+  ["ios", "The app may not use the microphone. Allow it in Settings, under Visualization Playground.", "Another app is using the microphone. Close it, then try again."],
+])("the microphone's texts on %s", async (platform, denied, busy = "Another program is using the microphone. Close it, then try again.") => {
   await load(platform);
   const { AUDIO_MESSAGES } = await import("../../app/wording.js");
   expect(AUDIO_MESSAGES["mic-denied"]).toEqual({ text: denied, retry: true });
   expect(AUDIO_MESSAGES["mic-missing"].text).toBe("No microphone was found.");
-  expect(AUDIO_MESSAGES.busy.text).toBe("Another program is using the microphone. Close it, then try again.");
+  expect(AUDIO_MESSAGES.busy.text).toBe(busy);
   expect(AUDIO_MESSAGES.lost.text).toBe("The microphone stopped working.");
   expect(AUDIO_MESSAGES.unreachable.text).toBe("The sound analysis could not start.");
   for (const code of ["mic-denied", "mic-missing", "busy", "lost", "unreachable"]) expect(AUDIO_MESSAGES[code].retry).toBe(true);

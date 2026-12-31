@@ -31,7 +31,8 @@ public class MessagesTests
     {
         AppMessage[] messages =
         [
-            new Hello("windows", "1.0.0"), new MicState(1, "on", Config), new MicState(1, "paused", Why: "hidden"),
+            new Hello("windows", "1.0.0"), new Hello("android", "1.0.0"), new Hello("mac", "1.0.0"), new Hello("ios", "1.0.0"),
+            new MicState(1, "on", Config), new MicState(1, "paused", Why: "hidden"),
             new MicState(1, "failed", Code: "mic-denied"), new MicSpectra(1, 0, 2, 2, 1798564640123.5, "AAAAAAAAgD8AAABAAABAQAAAgEAAALDA"),
             new FileNext(1, 0), new Done(1, true, Where: @"Pictures\Visualization Playground"), new Done(2, true),
             new Done(3, true, Name: "my-visualizations.vizstudio.json", Text: "{\"format\":\"vizstudio\",\"formatVersion\":1,\"items\":[]}"),
