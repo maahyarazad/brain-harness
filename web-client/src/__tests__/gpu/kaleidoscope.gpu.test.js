@@ -153,6 +153,57 @@ describe("the picture", () => {
   });
 });
 
+describe("the presets in turn (specs/007 Story 9)", () => {
+  test("a picture drawn at half opacity gives the mean of both, and nothing shines through", () => {
+    const { inst, canvas } = open(customModule);
+    const { renderer } = inst.__debug;
+    const drawn = [];
+    const render = renderer.render;
+    renderer.render = (s) => (drawn.push(s), render(s));
+    inst.render();
+    const a = drawn[0];
+    const b = { ...a, segments: 6, zoom: 1.4 };
+    render(a);
+    const first = pixels(canvas);
+    render(b);
+    const second = pixels(canvas);
+    render(a);
+    render({ ...b, opacity: 0.5 });
+    const both = pixels(canvas);
+    let worst = 0;
+    let apart = 0;
+    for (let i = 0; i < both.length; i++) {
+      if (i % 4 === 3) {
+        expect(both[i]).toBe(255);
+        continue;
+      }
+      worst = Math.max(worst, Math.abs(both[i] - (first[i] + second[i]) / 2));
+      apart = Math.max(apart, Math.abs(first[i] - second[i]));
+    }
+    expect(apart).toBeGreaterThan(100);
+    expect(worst).toBeLessThanOrEqual(2);
+  });
+
+  test("the first change fades from Original to Snowflake without a jump", () => {
+    const { inst, canvas } = open(customModule, { values: { inTurn: true }, steps: 1109 });
+    let before = snap(canvas);
+    const moved = { usual: 0, change: 0 };
+    for (let step = 1110; step <= 1292; step++) {
+      inst.step();
+      inst.render();
+      const now = snap(canvas);
+      const part = step < 1200 ? "usual" : "change";
+      moved[part] = Math.max(moved[part], imageDiff(before, now));
+      before = now;
+    }
+    console.log(`[kaleidoscope] from frame to frame: usually up to ${moved.usual.toFixed(2)}, in the fade up to ${moved.change.toFixed(2)}`);
+    expect(moved.change).toBeLessThan(3 * moved.usual);
+    expect(inst.__debug.turns).toMatchObject({ leaving: null, current: { name: "Snowflake" } });
+    const original = open(customModule, { steps: 1292 });
+    expect(imageDiff(original.canvas, canvas)).toBeGreaterThan(5);
+  });
+});
+
 test("Random shows and changes the real visualizations, fading, with one graphics context left afterwards", () => {
   let t = 0;
   const canvas = makeCanvas(160, 120);

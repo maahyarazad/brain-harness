@@ -13,7 +13,7 @@ export const ACTIONS = [
   { id: "download", label: "Download data", title: "Save the analysed sound as JSON (D)", key: "d" },
 ];
 
-export function createKaleidoscope(canvas, config, ctx, { selfPaced = false } = {}) {
+export function createKaleidoscope(canvas, config, ctx, { selfPaced = false, turns = [] } = {}) {
   const gpu = openGpu(canvas, { need: ["webgl2"], ctx });
   if (!gpu) return createUnsupported(canvas, ctx);
   const renderer = createKaleidoscopeRenderer(gpu, { width: canvas.width, height: canvas.height });
@@ -26,5 +26,5 @@ export function createKaleidoscope(canvas, config, ctx, { selfPaced = false } = 
     return createUnsupported(document.createElement("canvas"), ctx);
   }
   const controller = ctx.audio ?? createAudioController({ ctx });
-  return createKaleidoscopeInstance({ config, ctx, renderer, controller, gpu, selfPaced });
+  return createKaleidoscopeInstance({ config, ctx, renderer, controller, gpu, selfPaced, turns });
 }
