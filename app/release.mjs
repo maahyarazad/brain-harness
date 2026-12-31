@@ -1,21 +1,24 @@
-// Writes the list of the packages that the website offers under "Get the app", web-client/src/studio/downloads.json
+// Collects the packages that the website offers under "Get the app", and their list, for copying to the server
 // (docs/app.md § Releasing):
 //   node app/release.mjs                the packages without FFTW from app/packages/, in the version of the project
 //   node app/release.mjs --with-fftw    those with FFTW, after the decision about its licence
-//   node app/release.mjs --check        downloads every file of the list, and compares it
-// It publishes nothing: it prints the command that does. What counts as published is the list of the last commit, so
-// commit the list only when --check has passed.
-import { execFileSync } from "node:child_process";
+//   node app/release.mjs --check        downloads every file from the live website, and compares it
+// It copies nothing to the server: it prints the commands that do. What is published already it asks the live website.
 import { createHash } from "node:crypto";
-import { createReadStream, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { downloadAddress, releaseTag } from "../web-client/src/studio/core/downloadAddress.js";
+import { downloadAddress, LIST_ADDRESS } from "../web-client/src/studio/core/downloadAddress.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const LIST = "web-client/src/studio/downloads.json";
 const PROJECT = "app/Maui/BrainHarness.App.csproj";
 const PACKAGES = "app/packages";
+const FOLDER = `${PACKAGES}/website`;
+const LIST = "downloads.json";
+
+const SITE = "https://visualization-playground.space";
+const SERVER = "ubuntu@13.63.233.210";
+const ON_SERVER = "/var/www/brain-harness/downloads"; // deploy/nginx-brain-harness.conf
 
 const NAME = "VisualizationPlayground";
 const FREE = "-without-fftw";
@@ -87,19 +90,48 @@ export async function release({ packages, version, before, withFftw }) {
   return { list, added: found.filter((f) => !known.has(f.name)), missing };
 }
 
-/** What the owner runs to publish `added`, or null when there is nothing new. */
-export function publishCommand({ version, before, added, commit }) {
-  if (!added.length) return null;
-  const files = added.map((f) => `"${PACKAGES}/${f.name}"`).join(" ");
-  if (before.some((f) => f.version === version)) return `gh release upload ${releaseTag(version)} ${files}`;
-  return `gh release create ${releaseTag(version)} ${files} --target ${commit} --title "Visualization Playground ${version}" --notes "The apps. How to install them: https://visualization-playground.space/studio?view=apps"`;
+/** The list on the live website; empty when it has none yet. Anything unclear stops: the new list is made from this one. */
+export async function publishedList(get = fetch) {
+  const address = SITE + LIST_ADDRESS;
+  let answer;
+  try {
+    answer = await get(address);
+  } catch (error) {
+    throw new Error(`${address} cannot be reached: ${error.cause?.message ?? error.message}`, { cause: error });
+  }
+  if (answer.status === 404) return [];
+  if (!answer.ok) throw new Error(`${address} cannot be read: status ${answer.status}`);
+  const list = await answer.json().catch(() => null);
+  if (!Array.isArray(list)) throw new Error(`${address} is not a list of downloads.`);
+  return list;
+}
+
+/** Puts the new packages and the whole list into the folder that is copied, without the packages of the last time. */
+export function collect({ packages, folder, list, added }) {
+  mkdirSync(folder, { recursive: true });
+  for (const name of readdirSync(folder)) if (name.startsWith(`${NAME}-`)) rmSync(path.join(folder, name));
+  for (const { name } of added) copyFileSync(path.join(packages, name), path.join(folder, name));
+  writeFileSync(path.join(folder, LIST), `${JSON.stringify(list, null, 2)}\n`);
+}
+
+/** What the owner runs. The list comes after the packages, so the website never names a file that is not there. */
+export function copyCommands(added) {
+  const key = '-i "<your-key.pem>"';
+  const copy = (names) => `scp ${key} ${names.map((name) => `"${FOLDER}/${name}"`).join(" ")} ${SERVER}:${ON_SERVER}/`;
+  return [
+    `ssh ${key} ${SERVER} "mkdir -p ${ON_SERVER}"`,
+    ...(added.length ? [copy(added.map((f) => f.name))] : []),
+    copy([LIST]),
+    // A file copied from Windows may be readable for its owner only, and nginx is another user
+    `ssh ${key} ${SERVER} "chmod -R a+rX ${ON_SERVER}"`,
+  ];
 }
 
 /** Downloads every file of the list. → what is wrong */
 export async function check(list, get = fetch) {
   const problems = [];
   for (const file of list) {
-    const answer = await get(downloadAddress(file));
+    const answer = await get(SITE + downloadAddress(file));
     if (!answer.ok) {
       problems.push(`${file.name} cannot be downloaded: status ${answer.status}`);
       continue;
@@ -111,44 +143,34 @@ export async function check(list, get = fetch) {
   return problems;
 }
 
-const git = (...args) => execFileSync("git", args, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString();
-
-/** The list of the last commit, or an empty one before the first. */
-function publishedList() {
-  let text;
-  try {
-    text = git("show", `HEAD:${LIST}`);
-  } catch {
-    return [];
-  }
-  return JSON.parse(text);
-}
-
 async function main(args) {
   const unknown = args.filter((a) => !["--with-fftw", "--check"].includes(a));
   if (unknown.length) throw new Error(`Unknown: ${unknown.join(" ")}. Possible are --with-fftw and --check.`);
+  const before = await publishedList();
+  const collected = path.join(ROOT, FOLDER, LIST);
 
   if (args.includes("--check")) {
-    const list = JSON.parse(readFileSync(path.join(ROOT, LIST), "utf8"));
-    if (!list.length) return console.log("The list is empty: the website offers nothing.");
-    const problems = await check(list);
+    if (existsSync(collected) && JSON.stringify(JSON.parse(readFileSync(collected, "utf8"))) !== JSON.stringify(before)) {
+      throw new Error(`The website's list is not the one in ${FOLDER}/. Copy that one, or run this script without --check to make it again.`);
+    }
+    if (!before.length) return console.log("The website offers nothing yet.");
+    const problems = await check(before);
     if (problems.length) throw new Error(problems.join("\n"));
-    return console.log(`${list.length} files can be downloaded, and are the ones in the list.`);
+    return console.log(`${before.length} files can be downloaded, and are the ones in the list.`);
   }
 
   const version = /<ApplicationDisplayVersion>([^<]+)</.exec(readFileSync(path.join(ROOT, PROJECT), "utf8"))?.[1];
   if (!version) throw new Error(`The version was not found in ${PROJECT}.`);
-  const before = publishedList();
-  const { list, added, missing } = await release({ packages: path.join(ROOT, PACKAGES), version, before, withFftw: args.includes("--with-fftw") });
-  writeFileSync(path.join(ROOT, LIST), `${JSON.stringify(list, null, 2)}\n`);
+  const packages = path.join(ROOT, PACKAGES);
+  const { list, added, missing } = await release({ packages, version, before, withFftw: args.includes("--with-fftw") });
+  collect({ packages, folder: path.join(ROOT, FOLDER), list, added });
 
-  console.log(`${LIST}:`);
+  console.log(`${FOLDER}/${LIST}:`);
   for (const f of list) console.log(`  ${f.name}, ${(f.bytes / 1e6).toFixed(0)} MB${added.includes(f) ? "" : " (published already)"}`);
   for (const m of missing) console.log(`  No ${m.system} ${m.kind}: ${m.why}.`);
-  const command = publishCommand({ version, before, added, commit: git("rev-parse", "HEAD").trim() });
-  if (!command) return console.log("\nNothing new to publish.");
-  console.log(`\nNothing is public yet. This makes it public, for everyone. The commit must be the one the packages were made from, and pushed:\n\n${command}\n`);
-  console.log("Then: node app/release.mjs --check. Only when that passes, commit the list and bring it to main.");
+  if (JSON.stringify(list) === JSON.stringify(before)) return console.log("\nThe website has exactly this already. There is nothing to copy.");
+  console.log("\nNothing is public yet. These commands make it public, for everyone. Run them one after the other in the project's folder:\n");
+  console.log(`${copyCommands(added).join("\n")}\n\nThen: node app/release.mjs --check`);
 }
 
 const started = process.argv[1] && realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url));

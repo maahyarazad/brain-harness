@@ -33,7 +33,7 @@ test("the website's connection, worklet and chat are not in the app", () => {
 });
 
 test("nothing of the website's downloads is in the app", () => {
-  for (const name of ["studio/components/Downloads.jsx", "studio/components/downloads.css", "studio/core/downloadAddress.js", "studio/downloads.json"]) expect(modules).not.toContain(name);
+  for (const name of ["studio/components/Downloads.jsx", "studio/components/downloads.css", "studio/core/downloadAddress.js"]) expect(modules).not.toContain(name);
 });
 
 test("without FFTW the app's texts do not name it", async () => {

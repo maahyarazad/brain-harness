@@ -1,11 +1,7 @@
 name: Deploy web client
 
+# Started by hand: Actions > Deploy web client > Run workflow. A push or a merge starts nothing.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "web-client/**"
-      - ".github/workflows/deploy-web-client.yml"
   workflow_dispatch:
 
 concurrency:

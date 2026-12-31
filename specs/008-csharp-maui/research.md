@@ -32,11 +32,9 @@ FFTW's planner is not thread-safe, so making and destroying plans is behind one 
 
 ## R4. FFTW's licence decides who may get the apps
 
-**Decision**: Use FFTW, as the user asked, and keep a build without it (`-p:UseFftw=false`). GitHub builds the packages but does not offer them until the owner decides.
+**Decision**: Use FFTW, as the user asked, and keep a build without it (`-p:UseFftw=false`). No package is offered until the owner decides. *(At first GitHub built them too. Since 2026-12-31 only the owner does.)*
 
 **Rationale**: FFTW is under the GNU GPL ([licence](https://fftw.org/doc/License-and-Copyright.html)). On the owner's server and own devices that asks for nothing. Giving the app to others would mean offering the whole app's source under the GPL as well, and for Windows it is unclear whether that fits the terms of the [Windows App SDK](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.7.2/License), which every MAUI app contains. The way out is a paid licence from [MIT](https://tlo.mit.edu/technologies/fftw-fastest-fourier-transform-west) or the build with the C# FFT. This is a summary, not legal advice.
-
-The repository is public, so uploading a package as a workflow artifact already gives it to anyone signed in to GitHub.
 
 **Alternatives considered**: Another FFT library under a free licence (PFFFT, KissFFT): the C# FFT already gives the same numbers with nothing to build.
 
@@ -208,6 +206,8 @@ Apple's tools run only on a Mac. On Windows the C# code of both apps can still b
 
 ## R26. A Mac for building: the owner's, or GitHub's
 
+*(No longer used since 2026-12-31: the user removed the app builds from GitHub, so only the owner's own Mac is left. The rest is kept as it was found.)*
+
 **Decision**: Every step works on both. The workflow uses GitHub's runner `xcode-27`.
 
 **Rationale**: Standard runners are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). The image `xcode-27` had macOS 27.0.1, Xcode 27.1 (chosen by default) up to 27.3, .NET SDK 11.0.101, Node 24, PowerShell 7.6, CMake and Ninja on [2026-12-31](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md). So the scripts stay PowerShell, and Xcode 27.3 must be chosen by name.
@@ -264,19 +264,21 @@ In 2010 the Free Software Foundation said that the terms of Apple's store do not
 
 **To be shown on the first start** (task T124), because everything else rests on it: the page loads from `app://` with its policy, its workers start, WebGL 2 is there, FFTW is found inside the app, a script gets its answer through the port, and 86 spectra a second arrive.
 
-## R33. The downloads: a release on GitHub, and a list in the website
+## R33. The downloads: a folder on the website's server, with a list in it
 
-*(Added on 2026-12-31 for User Story 8.)*
+*(Added on 2026-12-31 for User Story 8. The first version was a release on GitHub with a list built into the website. The user chose their own server the same day.)*
 
-**Decision**: The packages are files of a release of this repository, `app-v<version>`, which the owner makes by hand. The website contains a list of them, `web-client/src/studio/downloads.json`, written by `app/release.mjs`. An empty list means no section and no link. The whole section is one swapped module (R15), so the apps do not contain it.
+**Decision**: The owner copies the packages by hand into `/var/www/brain-harness/downloads/`, and after them `downloads.json`, the list of them. nginx sends both at `/downloads/`. The section asks for the list when it opens. `app/release.mjs` makes the list and prints the commands for copying. The whole section is one swapped module (R15), so the apps do not contain it.
 
-**Rationale**: Each file in a release may be up to 2 GiB, with [no limit on the total size or the traffic](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). The packages have 20 to 122 MB each. On the instance they would go with the next deploy of the web client, whose `rsync --delete` removes from the website's folder what is not in the build, and every download would be the instance's traffic.
+**Rationale**: The folder is beside `web-client/` and `server/`. In the first, `rsync --delete` would remove the packages with the next deploy; the second is exchanged as a whole. The packages have 20 to 122 MB each, and the instance had 20 GB free on 2026-12-31.
 
-The list is part of the website, not a question to GitHub's API: a visitor's browser asks nobody else until they press a download, and the page shows the SHA-256 that the owner computed, not one from the place of the file.
+nginx sends the files itself, because a slow download of 120 MB through the C# server would occupy a connection of it for minutes. It answers with the right types, lets an interrupted download go on (`Range`), and tells browsers to ask again each time (`no-cache`, with an `ETag`), so that a new list is seen at once. Tried with nginx 1.24, the site file of `deploy/` and 120 MB.
 
-What is published is read from the last commit, not from the working copy. So the script can run as often as needed before the release, and still notices when a file that is out already would change.
+With the list on the server, a new package needs no deploy of the website. In return the page depends on a file that somebody can change by hand: entries that are not complete, or whose name is not one of ours, are left out, and an address is always the folder plus such a name.
 
-**Alternatives considered**: `PUBLISH_PACKAGES` of the App workflow: its files end after 90 days at most, need a GitHub account and have FFTW inside. A `.tar.gz` for Windows: the ZIP exists, and Windows 10's Explorer cannot open the other. The `.ipa`: it runs only on devices that its profile names.
+What is published is read from the live website. When it cannot be read, `app/release.mjs` stops: with an empty list in its place, the other systems would vanish from the website.
+
+**Alternatives considered**: A release on GitHub: no traffic for the instance, but the user wants to copy the files themselves. A list that the server makes from the folder: it would have to compute the SHA-256 of what is there, and so would confirm a damaged file too. `PUBLISH_PACKAGES` of the former App workflow: its files ended after 90 days and had FFTW inside. A `.tar.gz` for Windows: the ZIP exists, and Windows 10's Explorer cannot open the other. The `.ipa`: it runs only on devices that its profile names.
 
 ## Code that was tested
 

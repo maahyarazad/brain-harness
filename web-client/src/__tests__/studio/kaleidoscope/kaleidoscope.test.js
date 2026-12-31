@@ -2,13 +2,15 @@
 // the instance over a fake renderer.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LOOKS, LOOK_FIELDS, lookAt, CYCLE_S } from "../../../studio/visualizations/kaleidoscope/looks.js";
-import { createKaleidoscopeMapping, MAX_VOICE } from "../../../studio/visualizations/kaleidoscope/mapping.js";
+import { createKaleidoscopeMapping, MAX_VOICE, voiceGateFor } from "../../../studio/visualizations/kaleidoscope/mapping.js";
 import { createKaleidoscopeInstance, DEFAULTS } from "../../../studio/visualizations/kaleidoscope/instance.js";
 import kaleidoscope from "../../../studio/visualizations/kaleidoscope/index.js";
 import custom from "../../../studio/visualizations/kaleidoscope/custom.js";
-import { defaultsOf } from "../../../studio/core/knobs.js";
+import { turnsOf } from "../../../studio/visualizations/kaleidoscope/turns.js";
+import { applyPreset, defaultsOf, validateConfig } from "../../../studio/core/knobs.js";
 import { withQuality } from "../../../studio/core/quality.js";
 import { paletteLut } from "../../../studio/core/palettes.js";
+import { VOICE_GATE_DB } from "../../../studio/audio/features.js";
 
 const voice = (o = {}) => ({ timestamp: 0, bass: 0.9, mid: 0.9, treble: 0.9, power: 0.9, centroid: 1000, onset: false, voiceActive: true, voiceOnset: false, ...o });
 
@@ -91,6 +93,67 @@ describe("the voice", () => {
   });
 });
 
+describe("Sensitivity (specs/007 Story 10)", () => {
+  const level = (l) => voice({ bass: l, mid: l, treble: l, power: l });
+  const inTurn = applyPreset(custom, "in-turn").values;
+  /** Settled at `l`, after a second at 0.9. */
+  const settle = (l, settings, before = 60) => {
+    const m = createKaleidoscopeMapping();
+    for (let i = 0; i < before; i++) m.step([level(0.9)], settings);
+    let out;
+    for (let i = 0; i < 60; i++) out = m.step([level(l)], settings);
+    return out;
+  };
+  const KEYS = ["swell", "shift", "sparkle"];
+
+  test("1 is exactly what it was without the setting", () => {
+    const a = createKaleidoscopeMapping();
+    const b = createKaleidoscopeMapping();
+    for (let i = 0; i < 200; i++) {
+      const frames = i % 3 ? [level(0.2 + 0.7 * Math.abs(Math.sin(i / 20)))] : [];
+      expect(b.step(frames, { bass: 1, mid: 2, treble: 3, sensitivity: 1 })).toEqual(a.step(frames, { bass: 1, mid: 2, treble: 3 }));
+    }
+  });
+
+  test("the preset answers middling and low levels far more than the defaults, and louder is always more", () => {
+    let before = { swell: 0, shift: 0, sparkle: 0 };
+    for (const l of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+      const now = settle(l, inTurn);
+      const usual = settle(l, DEFAULTS);
+      for (const key of KEYS) {
+        expect(now[key], `${key} at ${l}`).toBeGreaterThan(before[key] * 1.02);
+        if (l === 0.5) expect(now[key] / usual[key], key).toBeGreaterThan(2.3);
+        if (l === 0.6) expect(now[key] / usual[key], key).toBeGreaterThan(1.9);
+      }
+      before = now;
+    }
+    // The shader's limits (kaleidoscope.frag.glsl) are only just reached.
+    expect(before.swell).toBeLessThanOrEqual((0.75 / 0.42) * 1.02);
+    expect(before.shift).toBeLessThanOrEqual((0.3 / 0.18) * 1.03);
+    expect(before.sparkle).toBeLessThanOrEqual((0.8 / 0.5) * 1.02);
+  });
+
+  test("a soft voice at −50 dBFS moves it clearly", () => {
+    const out = settle(1 / 6, inTurn, 0);
+    for (const key of KEYS) expect(out[key], key).toBeGreaterThan(1);
+  });
+
+  test("a range without any sound, and sound that is not voice, stay at exactly 0", () => {
+    const m = createKaleidoscopeMapping();
+    let out;
+    for (let i = 0; i < 60; i++) out = m.step([{ ...level(0.5), treble: 0 }], { ...inTurn, sensitivity: 3 });
+    expect(out.sparkle).toBe(0);
+    expect(out.swell).toBeGreaterThan(1);
+    const noise = createKaleidoscopeMapping();
+    for (let i = 0; i < 60; i++) out = noise.step([{ ...level(0.9), voiceActive: false }], { ...inTurn, sensitivity: 3 });
+    expect(out).toEqual({ swell: 0, shift: 0, sparkle: 0 });
+  });
+
+  test("the voice detector's gate falls from −45 to −55 dBFS, and no further", () => {
+    expect([1, 1.5, 2, 3].map(voiceGateFor)).toEqual([VOICE_GATE_DB, -50, -55, -55]);
+  });
+});
+
 test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same values", () => {
   expect(kaleidoscope.knobs).toEqual([]);
   expect(kaleidoscope.presets).toEqual([]);
@@ -99,16 +162,17 @@ test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same value
   expect(values).toEqual(DEFAULTS);
 });
 
-describe("the instance", () => {
-  function setup(values = {}, options = {}) {
-    const renderer = { render: vi.fn(), resize: vi.fn(), setScale: vi.fn() };
-    const queue = [];
-    const controller = { takeFrames: vi.fn(() => ({ frames: queue.splice(0) })), endFrame: vi.fn(), report: vi.fn(), reset: vi.fn(), action: vi.fn(), setPlaying: vi.fn(), destroy: vi.fn(), onSourceChange: vi.fn(() => vi.fn()) };
-    const gpu = { dispose: vi.fn() };
-    const inst = createKaleidoscopeInstance({ config: { values, seed: 0 }, ctx: { palette: paletteLut }, renderer, controller, gpu, ...options });
-    return { inst, renderer, controller, gpu, queue, drawn: () => renderer.render.mock.lastCall[0] };
-  }
+function setup(values = {}, options = {}) {
+  const renderer = { render: vi.fn(), resize: vi.fn(), setScale: vi.fn() };
+  const queue = [];
+  const controller = { takeFrames: vi.fn(() => ({ frames: queue.splice(0) })), endFrame: vi.fn(), report: vi.fn(), reset: vi.fn(), action: vi.fn(), setPlaying: vi.fn(), destroy: vi.fn(), onSourceChange: vi.fn(() => vi.fn()), setVoiceGate: vi.fn(), ...options.controller };
+  const gpu = { dispose: vi.fn() };
+  const ctx = { palette: paletteLut, reportStats: vi.fn() };
+  const inst = createKaleidoscopeInstance({ config: { values, seed: 0 }, ctx, renderer, gpu, ...options, controller });
+  return { inst, ctx, renderer, controller, gpu, queue, drawn: () => renderer.render.mock.lastCall[0] };
+}
 
+describe("the instance", () => {
   test("both versions draw the same thing at their defaults, for the same frames", () => {
     const a = setup();
     const b = setup(defaultsOf(withQuality(custom)).values);
@@ -153,6 +217,17 @@ describe("the instance", () => {
     expect(renderer.setScale).toHaveBeenCalledWith(0.6);
   });
 
+  test("Sensitivity sets the gate of the voice detector, and does without one that cannot be set (Random's)", () => {
+    const { inst, controller } = setup();
+    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-45);
+    inst.update({ values: { ...DEFAULTS, sensitivity: 2 }, seed: 0 }, ["sensitivity"]);
+    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-55);
+    inst.update({ values: { ...DEFAULTS, sensitivity: 3 }, seed: 0 }, ["sensitivity"]);
+    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-55);
+    const shared = setup({ sensitivity: 2 }, { controller: { setVoiceGate: undefined } });
+    expect(() => shared.inst.update({ values: { ...DEFAULTS }, seed: 0 }, ["sensitivity"])).not.toThrow();
+  });
+
   test("M, S and D run the actions, other keys and drags do not", () => {
     const { inst, controller } = setup();
     expect(inst.pointer({ type: "key", key: "M" })).toBe(true);
@@ -167,6 +242,157 @@ describe("the instance", () => {
     inst.destroy();
     expect(controller.destroy).toHaveBeenCalledTimes(1);
     expect(gpu.dispose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the presets in turn", () => {
+  const turns = turnsOf(custom.presets, DEFAULTS);
+  const inTurn = (values = {}, options = {}) => setup({ ...DEFAULTS, inTurn: true, ...values }, { turns, ...options });
+  const run = (inst, steps) => {
+    for (let i = 0; i < steps; i++) inst.step();
+  };
+  /** The render() calls of one frame. */
+  const frame = ({ inst, renderer }) => {
+    renderer.render.mockClear();
+    inst.render();
+    return renderer.render.mock.calls.map(([s]) => s);
+  };
+
+  test("the preset switches them on, and an old link leaves them off", () => {
+    expect(applyPreset(custom, "in-turn").values.inTurn).toBe(true);
+    for (const p of custom.presets) if (p.id !== "in-turn") expect(applyPreset(custom, p.id).values.inTurn, p.id).toBe(false);
+    const old = validateConfig(custom, { values: { segments: "6", zoom: 1.1 } });
+    expect(old.replaced).toEqual([]);
+    expect(old.config.values).toMatchObject({ segments: "6", zoom: 1.1, inTurn: false });
+  });
+
+  test("each turn shows exactly what its preset gives, with the visitor's voice settings", () => {
+    const s = inTurn({ bass: 0, mid: 2 });
+    run(s.inst, 600);
+    for (const { name, look } of turns) {
+      const calls = frame(s);
+      expect(calls, name).toHaveLength(1);
+      const { zoom, detail, warp, sparks, saturation, contrast } = look;
+      expect(calls[0], name).toMatchObject({ zoom, detail, warp, sparks, saturation, contrast, segments: Number(look.segments), lut: paletteLut(look.palette) });
+      expect(calls[0].opacity ?? 1).toBe(1);
+      s.queue.push(voice());
+      s.inst.step();
+      const [swell, shift] = frame(s)[0].voice;
+      expect(swell).toBe(0);
+      expect(shift).toBeGreaterThan(0);
+      run(s.inst, 1199);
+    }
+  });
+
+  test("a fade draws the leaving look and the new one over it, with one sample each", () => {
+    const s = inTurn();
+    s.inst.setQuality("high");
+    run(s.inst, 1100);
+    expect(frame(s)).toMatchObject([{ samples: 4 }]);
+    run(s.inst, 145);
+    const [leaving, coming, ...rest] = frame(s);
+    expect(rest).toEqual([]);
+    expect(leaving).toMatchObject({ segments: 4, samples: 1 });
+    expect(leaving.opacity ?? 1).toBe(1);
+    expect(coming).toMatchObject({ segments: 6, samples: 1, opacity: s.inst.__debug.turns.mix });
+    expect(coming.opacity).toBeGreaterThan(0.2);
+    expect(coming.opacity).toBeLessThan(0.8);
+    expect(coming.phase).toBe(leaving.phase);
+  });
+
+  test("a look that spins starts straight, and keeps turning while it leaves", () => {
+    const s = inTurn();
+    run(s.inst, 1200);
+    expect(frame(s)[1].angle).toBeCloseTo(0, 2); // Snowflake
+    run(s.inst, 1200);
+    const [snowflake, mandala] = frame(s);
+    expect(snowflake.angle).toBeCloseTo((4 * 20 * Math.PI) / 180, 1);
+    expect(mandala.angle).toBeCloseTo(0, 2);
+    run(s.inst, 30);
+    const later = frame(s);
+    expect(later[0].angle).toBeGreaterThan(snowflake.angle);
+    expect(later[1].angle).toBeLessThan(0);
+  });
+
+  test("the cycle goes on without a jump, at the speed of each look", () => {
+    const s = inTurn();
+    let before = s.inst.__debug.state.phase;
+    for (let i = 0; i < 6000; i++) {
+      s.inst.step();
+      const { phase } = s.inst.__debug.state;
+      expect((phase - before + 1) % 1).toBeLessThan(1.01 / (CYCLE_S * 60));
+      before = phase;
+    }
+  });
+
+  test("on a slow device (quality Low) the change is a cut", () => {
+    const s = inTurn();
+    s.inst.setQuality("low");
+    run(s.inst, 1210);
+    expect(frame(s)).toMatchObject([{ segments: 6 }]);
+    const fixed = inTurn({ quality: "low" }); // chosen before it opened
+    run(fixed.inst, 1210);
+    expect(frame(fixed)).toMatchObject([{ segments: 6 }]);
+  });
+
+  test("the name of the look showing is reported once per change", () => {
+    const s = inTurn();
+    expect(s.ctx.reportStats.mock.calls).toEqual([[{ nowShowing: "Original" }]]);
+    for (let i = 0; i < 2500; i++) {
+      s.inst.step();
+      s.inst.render();
+    }
+    expect(s.ctx.reportStats.mock.calls.map(([v]) => v.nowShowing)).toEqual(["Original", "Snowflake", "Mandala"]);
+  });
+
+  test("switched off, the visitor's own settings are back at once; switched on, it starts with the first look", () => {
+    const s = inTurn({ zoom: 2, palette: "fire" });
+    run(s.inst, 1300);
+    s.inst.update({ values: { ...DEFAULTS, inTurn: false, zoom: 2, palette: "fire" }, seed: 0 }, ["inTurn"]);
+    expect(s.drawn()).toMatchObject({ zoom: 2, segments: 4, lut: paletteLut("fire") });
+    expect(s.ctx.reportStats).toHaveBeenLastCalledWith(null);
+    s.inst.update({ values: { ...DEFAULTS, inTurn: true, zoom: 2, palette: "fire" }, seed: 0 }, ["inTurn"]);
+    expect(s.drawn()).toMatchObject({ zoom: 1, segments: 4, lut: paletteLut("ember") });
+    expect(s.ctx.reportStats).toHaveBeenLastCalledWith({ nowShowing: "Original" });
+    run(s.inst, 1199);
+    expect(frame(s)).toHaveLength(1);
+  });
+
+  test("another setting does not start them over, Reset does", () => {
+    const s = inTurn();
+    run(s.inst, 1300);
+    s.inst.update({ values: { ...DEFAULTS, inTurn: true, bass: 3 }, seed: 0 }, ["bass"]);
+    expect(s.drawn().segments).toBe(6);
+    s.inst.reset();
+    s.inst.render();
+    expect(s.drawn().segments).toBe(4);
+    expect(s.ctx.reportStats).toHaveBeenLastCalledWith({ nowShowing: "Original" });
+  });
+
+  test("a whole round leaves the microphone alone", () => {
+    const s = inTurn();
+    run(s.inst, 6100);
+    for (const name of ["destroy", "reset", "action", "setPlaying"]) expect(s.controller[name], name).not.toHaveBeenCalled();
+  });
+
+  test("without them, nothing is different", () => {
+    const a = setup({ spin: 10, palette: "fire" });
+    const b = setup({ spin: 10, palette: "fire" }, { turns });
+    for (let i = 0; i < 300; i++) {
+      for (const s of [a, b]) {
+        if (i > 100) s.queue.push(voice());
+        s.inst.step();
+        s.inst.render();
+      }
+    }
+    expect(b.renderer.render.mock.calls).toEqual(a.renderer.render.mock.calls);
+    expect(b.ctx.reportStats).not.toHaveBeenCalled();
+  });
+
+  test("only the settings that still act are offered", () => {
+    const shown = (values) => custom.knobs.filter((k) => !k.when || k.when({ ...DEFAULTS, ...values })).map((k) => k.key);
+    expect(shown({})).toEqual(Object.keys(defaultsOf(custom).values));
+    expect(shown({ inTurn: true })).toEqual(custom.knobs.filter((k) => k.key === "inTurn" || k.group === "Voice").map((k) => k.key));
   });
 });
 

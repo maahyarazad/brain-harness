@@ -6,7 +6,6 @@ import { installCanvasStub } from "../studio/canvasStub.js";
 import { stubReducedMotion } from "../studio/browserStubs.js";
 import Root from "../../Root.jsx";
 
-vi.mock("../../studio/downloads.json", async () => ({ default: (await import("../helpers/downloads.js")).EXAMPLE }));
 vi.mock("../../studio/components/Downloads.jsx", () => import("../../app/NoDownloads.jsx"));
 vi.mock("../../studio/core/wording.js", () => import("../../app/wording.js"));
 
@@ -14,15 +13,19 @@ installCanvasStub();
 beforeEach(() => {
   localStorage.clear();
   stubReducedMotion(true);
+  vi.stubGlobal("fetch", vi.fn());
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  expect(fetch).not.toHaveBeenCalled(); // not even a question for the list
+  vi.unstubAllGlobals();
+});
 
 test.each(["/studio", "/studio?view=mine", "/studio?view=apps", "/studio/julia"])("%s has no way to them", async (path) => {
   window.history.replaceState(null, "", path);
   render(<Root />);
   const header = await screen.findByRole("navigation", { name: "Studio" });
   expect(within(header).getAllByRole("link").map((a) => a.textContent)).toEqual(["Catalog", "My visualizations"]);
-  expect(document.querySelector('a[href*="view=apps"], a[href*="github.com"]')).toBeNull();
+  expect(document.querySelector('a[href*="view=apps"], a[href*="/downloads/"]')).toBeNull();
   expect(screen.queryByText(/get the app|installer|\.apk|\.dmg/i)).toBeNull();
 });
 

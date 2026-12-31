@@ -16,7 +16,7 @@ Work is split into five pull requests:
 2. App foundation and the Windows app (User Story 2).
 3. Android, video and packages (User Stories 3 to 5).
 4. The Mac app and the iPhone and iPad app (User Stories 6 and 7), added on 2026-12-31: research R25 to R32.
-5. The downloads on the website (User Story 8), added on 2026-12-31: research R33. It can come before the fourth.
+5. The downloads on the website (User Story 8), added on 2026-12-31: research R33. It can come before the fourth. Its first half came with pull request #6. The second takes the app builds off GitHub and the files to the owner's server.
 
 ## Technical Context
 
@@ -101,7 +101,7 @@ app/
 ├── checks/                       # scripts that drive the running app
 ├── bridge-examples.json          # one example of each message, tested from both sides
 ├── licences.txt                  # the texts that the Windows and Android packages contain
-├── release.mjs                   # writes the website's list of downloads, and checks it
+├── release.mjs                   # collects the downloads and their list for the server, and checks them there
 ├── licences.apple.txt            # those of the Mac and iPhone packages
 └── pack.ps1                      # makes the packages
 tests/
@@ -110,10 +110,10 @@ web-client/
 ├── vite.app.config.js, build/appBuild.js, build/checkAppBuild.js
 ├── scripts/                      # make the recordings that tests compare with
 ├── src/studio/core/host.js, wording.js    # new: what differs in the app, in the website's version
-├── src/studio/components/Downloads.jsx    # only on the website, with downloads.css, core/downloadAddress.js, downloads.json
+├── src/studio/components/Downloads.jsx    # only on the website, with downloads.css, core/downloadAddress.js
 └── src/app/                               # the app's versions, and the bridge
 deploy/swap.sh, swap.test.sh, brain-harness.service, nginx-brain-harness.conf, setup-ec2.sh
-.github/workflows/deploy-server.yml, app.yml, app-apple.yml   # deploy-fft.yml goes
+.github/workflows/deploy-server.yml, deploy-web-client.yml    # started by hand; no workflow builds the apps; deploy-fft.yml goes
 ```
 
 **Structure Decision**: The server stays in `server/`, so its paths, `.env` and deploy folder stay the same. Node and C# files live there side by side until the switch, when the Node files are deleted. `app/Core` holds everything that can be tested without a screen, and `app/Maui` only what needs one of the four systems. `fft.c` stays in the repository as the reference for the recorded numbers.

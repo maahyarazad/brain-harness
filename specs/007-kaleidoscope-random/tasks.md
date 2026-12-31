@@ -1,5 +1,5 @@
 ---
-description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sensitive Kaleidoscope, sand that moves by range of sound, and a sliding settings panel on phones"
+description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sensitive Kaleidoscope, sand that moves by range of sound, a sliding settings panel on phones, and the Kaleidoscope's presets in turn"
 ---
 
 # Tasks: Kaleidoscope and Random for Sync Audio Visual
@@ -8,9 +8,9 @@ description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sen
 
 **Prerequisites**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/)
 
-**Tests**: Included for Stories 4 to 8. Existing tests assert the old dunes behaviour and must change with it, and SC-004 needs a new one.
+**Tests**: Included for Stories 4 to 10. Existing tests assert the old dunes behaviour and must change with it, and SC-004 needs a new one.
 
-**Organization**: Phases 1 to 5 (T001–T012) are Kaleidoscope and Random, already built. Phases 6 to 9 (T013–T036) are the dunes, also built. Phases 10 and 11 (T037–T048) made the Kaleidoscope more sensitive. Phases 12 to 14 (T049–T068): each range of sound moves its own sand. Phases 15 and 16 (T069–T081) put Presets and Settings in a sliding panel on phones; they do not depend on Phases 12 to 14.
+**Organization**: Phases 1 to 5 (T001–T012) are Kaleidoscope and Random, already built. Phases 6 to 9 (T013–T036) are the dunes, also built. Phases 10 and 11 (T037–T048) made the Kaleidoscope more sensitive. Phases 12 to 14 (T049–T068): each range of sound moves its own sand. Phases 15 and 16 (T069–T081) put Presets and Settings in a sliding panel on phones; they do not depend on Phases 12 to 14. Phases 17 to 19 (T082–T103) give Kaleidoscope custom the preset "All in turn" and more sensitivity, also built.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -252,6 +252,88 @@ description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sen
 - [x] T080 Open `/studio/audio-dunes`, `/studio/kaleidoscope-custom` and one visualization with many settings in a real browser at 390 × 844, light and dark, and give the user pictures of the panel closed and open, and of the share buttons. Check that the picture keeps its frame rate while the panel slides.
 - [ ] T081 [US8] The user tries it on a real phone, in Safari on an iPhone if possible (SC-008): swiping the panel shut must not reload or scroll the page, and a text setting must stay visible above the on-screen keyboard. Tune `web-client/src/studio/studio.css` if needed.
 
+## Phase 17: User Story 9 - The presets in turn (Priority: P1) 🎯 MVP
+
+**Goal**: Kaleidoscope custom has the preset "All in turn", which fades from preset to preset every 20 seconds.
+
+**Independent test**: choose it and watch for two minutes: Original, Snowflake, Mandala, Neon, Carpet, then Original again, with the microphone still on.
+
+**Design**:
+
+- A preset in this studio is only a set of setting values, so "All in turn" switches on a new setting, `inTurn` ("Change between the presets", off by default). The rest happens inside the instance. The studio applies a preset by starting a new instance on a new canvas, which ends the microphone, so the presets must **not** be changed from outside.
+- A **look** is `DEFAULTS` plus the values of a preset, without the voice settings (`bass`, `mid`, `treble`, later `sensitivity`) and `inTurn`. Two presets with the same look take one turn, so "Loud voice" (the look of Original) has none. The voice settings always come from the visitor's settings.
+- A fade draws two whole pictures over each other. Mirrors (4, 6, 8, 12) and palettes have nothing in between, so blending the numbers would jump.
+- The animated sweep of `web-client/src/studio/core/sweep.js` is not used: it changes the settings themselves, in hard steps.
+
+### Tests (write first; they must fail)
+
+- [x] T082 [P] [US9] In a new `TESTS/studio/kaleidoscope/turns.test.js`, test `KAL/turns.js`. `turnsOf(custom.presets, DEFAULTS)` names Original, Snowflake, Mandala, Neon and Carpet, in this order; a preset added to the list with `{ zoom: 2 }` gets a turn, one with only `{ treble: 2 }` or with `inTurn: true` does not; no look contains a voice setting. `createTurns(list)`: the first look shows for 1200 steps (`STAY_S` 20 × 60), then the second with `mix` rising from 0 to 1 in 90 steps (`FADE_S` 1.5) and `leaving` null afterwards; after 6000 steps the first is back; with `step({ fade: false })` there is never a `leaving`; `reset()` starts over; a list of one never changes.
+- [x] T083 [US9] In `TESTS/studio/kaleidoscope/kaleidoscope.test.js`, test the instance with `inTurn: true` and `turns: turnsOf(custom.presets, DEFAULTS)` over the fake renderer: during each turn the last `render` has that preset's `segments`, `zoom`, `warp`, `sparks`, `saturation`, `contrast` and `lut`; during a fade there are two `render` calls per frame, the leaving look first with no opacity, then the new one with `opacity` equal to `mix`, both with `samples: 1`; a look with Spin starts at angle 0 and keeps turning while it leaves; the phase never jumps; after `setQuality("low")` there is one call per frame; `reportStats` gets `{ nowShowing: "Snowflake" }` once per change, and `null` when `inTurn` is switched off; switching it off draws the visitor's own settings at once; `controller.destroy` is not called during a whole round. Without `inTurn`, a run of 300 steps gives the same `render` arguments with and without `turns`.
+- [x] T084 [P] [US9] In `TESTS/gpu/kaleidoscope.gpu.test.js`, test the real shader: `renderer.render(b, opacity 0.5)` over `a` is the mean of both pictures within 2 of 255 in every colour channel, and every pixel stays opaque; with the preset "in-turn", no frame of the first change (steps 1200 to 1290, drawn each step) differs from the one before by more than 3 times the largest difference in the 90 steps before it; after the change the picture is not the one of Original (`imageDiff` over 5).
+
+### Implementation
+
+- [x] T085 [US9] Create `KAL/turns.js`, pure, without imports: `STAY_S = 20`, `FADE_S = 1.5`, `VOICE_KEYS`, `turnsOf(presets, defaults)` → `[{ id, name, look }]`, and `createTurns(list)` → `{ step({ fade }), reset(), current, leaving, mix }`. It counts steps, not milliseconds, so that a pause and a hidden tab do not count and every run is the same. The stay begins with the fade. `defaults` is a parameter because `KAL/instance.js` will import this file.
+- [x] T086 [US9] In `KAL/shaders/kaleidoscope.frag.glsl`, add `uniform float uOpacity` and write it as the alpha of `outColor`. In `KAL/renderer.js`, `render(s)` always sets `uOpacity: s.opacity ?? 1`, and draws with `{ blend: "alpha" }` only when it is under 1. When there is a smaller target, both pictures go into it, and it is stretched after each. The canvas has no alpha channel (`_shared/gpu/context.js`), so the page never shines through.
+- [x] T087 [US9] In `KAL/instance.js`: add `inTurn: false` to `DEFAULTS` and the option `turns = []`. When `v.inTurn` is true and there are turns, `step()` moves them on (`fade` is false at quality Low), the speed and the look come from the current turn, and each showing look has its own palette and turned angle, starting at 0. `draw()` renders the leaving look and then the current one with `opacity: mix`, both with one sample, so a fade never costs more than two pictures. Call `ctx.reportStats?.()` when the look changes, at the start, and with `null` when `inTurn` is switched off. `update()` starts from the first look when `inTurn` is switched on, and leaves the turns alone for any other setting. `reset()` starts over. Add the turns to `__debug`.
+- [x] T088 [US9] In `KAL/custom.js`: move the presets to a constant `PRESETS`; append `{ id: "in-turn", name: "All in turn", values: { inTurn: true, bass: 1.8, mid: 1.7, treble: 1.6 } }`; add the setting `inTurn` as the first one (`type: "toggle"`, "Change between the presets"); give the settings of the groups Mirrors, Pattern and Colour `when: (v) => !v.inTurn`; pass `turnsOf(PRESETS, DEFAULTS)` through `createKaleidoscope(canvas, config, ctx, { turns })` in `KAL/create.js`. Leave `KAL/index.js` without turns. The picture of the catalog stays "Mandala".
+- [x] T089 [US9] Watch a whole round in a real browser (`npm run dev` in `web-client/`, `/studio/kaleidoscope-custom`) at 1920 × 1080 and 390 × 844, and correct `STAY_S`, `FADE_S` or the order in `KAL/turns.js` if a change looks like a jump. Look at the first moment of a fade with quality High: the edges change from four samples to one there. If that shows, draw the leaving look with four.
+
+**Checkpoint**: T082 to T084 pass, as does "Kaleidoscope custom opens as exactly the same picture as Kaleidoscope". The preset can be shown by itself.
+
+## Phase 18: User Story 10 - More sensitive to each range of sound (Priority: P1)
+
+**Goal**: low, middle and bright sounds each move the picture clearly, soft speech too, and louder still moves it more.
+
+**Independent test**: the same voice at Sensitivity 1 and with the preset's values, at several levels.
+
+**Why "more strength" is not enough** (measured on 2026-12-31 with today's code):
+
+| Cause | Where | Fixed by |
+|---|---|---|
+| The voice detector ignores a voice under −45 dBFS: at −44 the picture moves, at −46 nothing does, whatever the strengths. The microphone runs without automatic gain, so soft speech is often there. The gate of −52 in `KAL/mapping.js` (T040) comes after it and never gets such a voice | `web-client/src/studio/audio/features.js` | T094 to T097 |
+| Strengths of 3 ("Loud voice") reach the limits of the shader at 0.6 of 0.9. Above that the picture only switches on and off | `KAL/mapping.js`, the preset | T096, T098 |
+
+**The new rule**, with `s` = Sensitivity (1 to 3) and `k = min(1, s − 1)`:
+
+- Voice detector: from `−45 − 10·k` dBFS. Its other rules stay: 9 dB over the noise floor, most of the energy in the voice range, not flat.
+- Gate of the mapping: `−52 − 4·k` dBFS. **Not lower than −56**: with the 3 dB of hysteresis in `audio/levels.js`, a range without any sound would otherwise count as more than 0.
+- Response: `level^(0.65 / s) × strength`.
+
+Expected with the preset (`s` = 2, strengths 1.8, 1.7, 1.6), after a second at 0.9. The limits are 0.75, 0.30 and 0.80:
+
+| Level | Swell | Brightness | Sparks | Times the defaults (low, middle, bright) |
+|---|---|---|---|---|
+| 0.5 | 0.51 | 0.21 | 0.54 | 2.7, 2.5, 2.4 |
+| 0.6 | 0.60 | 0.24 | 0.64 | 2.3, 2.1, 2.0 |
+| 0.7 | 0.67 | 0.27 | 0.71 | 2.0, 1.9, 1.8 |
+| 0.9 | 0.75 | 0.30 | 0.80 | 1.8, 1.7, 1.6 |
+
+### Tests (write first; they must fail)
+
+- [x] T090 [P] [US10] In `TESTS/studio/audio/features.test.js`, test the option `voiceGate` of `createFeatureExtractor`, a function that returns dBFS: with −55, a voice at −50 dBFS after a quiet second counts as voice, and a hum under 80 Hz, white noise and a voice less than 9 dB over the noise floor at the same level do not; it is asked at every frame, so a new value acts at once; without the option, a voice at −46 dBFS still does not count and all frames of the existing cases are the same.
+- [x] T091 [P] [US10] In `TESTS/studio/audio/audioController.test.js`, `TESTS/studio/audio/audioSession.test.js` and `TESTS/app/nativeSession.test.js`: `setVoiceGate(db)` before a session and during one reaches the extractor through the session's option `voiceGate`; a new controller starts at `VOICE_GATE_DB`; both session factories work without the option.
+- [x] T092 [US10] In `TESTS/studio/kaleidoscope/kaleidoscope.test.js`: Sensitivity 1 gives exactly the numbers of no Sensitivity, step by step; with the preset's values, 60 steps at 0.9 and then 60 at 0.5, 0.6, 0.7, 0.8 or 0.9 give values that rise strictly with the level, are at least 2.3 times the defaults at 0.5 and 1.9 times at 0.6, and pass the shader's limits (0.75 / 0.42, 0.3 / 0.18, 0.8 / 0.5) by 2 % at most; a voice frame at −50 dBFS (every level 0.17) gives values over 1; a voice with `treble: 0` gives a `sparkle` of exactly 0; sound that is not voice gives exactly 0 at Sensitivity 3; the instance calls `setVoiceGate(-45)` at Sensitivity 1 and `-55` at 2 and 3, at the start and on `update()`, and works with a controller that has no `setVoiceGate` (Random's).
+- [x] T093 [P] [US10] In `TESTS/gpu/kaleidoscope.gpu.test.js`, with the existing `speak()` at level 0.6 after 60 steps at 0.9, once for each range alone: measure the difference from the silent picture with the preset's voice values and at the defaults, write both into the log, and require that the preset's is larger in each of the three. The brightness test at strengths of 3 also runs with `sensitivity: 3` and keeps its limit of 1.3.
+
+### Implementation
+
+- [x] T094 [US10] In `web-client/src/studio/audio/features.js`: export `VOICE_GATE_DB`, and give `createFeatureExtractor` the option `voiceGate = () => VOICE_GATE_DB`, used where the constant is compared today. Change none of the other rules. The fluid and the dunes share this file and pass nothing.
+- [x] T095 [US10] Add the option `voiceGate` to `createAudioSession` in `web-client/src/studio/audio/audioSession.js` **and** in `web-client/src/app/nativeSession.js`, which takes its place in the apps, and hand it to the extractor. In `web-client/src/studio/audio/audioController.js`, add `setVoiceGate(db)`, which keeps the value for the next session too, and pass `voiceGate: () => value` to `createSession`.
+- [x] T096 [US10] In `KAL/mapping.js`: `step(frames, { bass, mid, treble, sensitivity = 1 })` follows the rule above for its gate and its curve; export `voiceGateFor(sensitivity)`. `MAX_VOICE` stays 3. Do not pass the number on to `levels.step()` as `sensitivity`: that name means "auto", "low", "medium" or "high" there. Leave `web-client/src/studio/audio/levels.js` alone.
+- [x] T097 [US10] In `KAL/instance.js`: add `sensitivity: 1` to `DEFAULTS`, and call `controller.setVoiceGate?.(voiceGateFor(v.sensitivity))` at the start and in `update()`.
+- [x] T098 [US10] In `KAL/custom.js`: add `range("sensitivity", "Sensitivity", 1, 3, 0.1, "Voice")` as the first of the Voice settings, and `sensitivity: 2` to the preset "in-turn". Add `sensitivity` to `VOICE_KEYS` in `KAL/turns.js`. Leave "Loud voice" as it is.
+
+**Checkpoint**: T090 to T093 pass, and the tests of the fluid, the dunes and Random pass unchanged.
+
+## Phase 19: Polish for Stories 9 and 10
+
+- [x] T099 [P] Say it to the visitor: `howItWorks` in `KAL/custom.js` (the preset, how long a look stays, Sensitivity), and one new step in `specs/007-kaleidoscope-random/quickstart.md`: choose "All in turn" **first**, then press Microphone, because choosing a preset ends the microphone. No text may contain a phrase of `FORBIDDEN` in `web-client/build/checkAppBuild.js`, because the apps show it too.
+- [x] T100 [P] Bring the documents up to date: §1 to §4 of `specs/007-kaleidoscope-random/contracts/kaleidoscope-module.md`, the settings in `specs/007-kaleidoscope-random/data-model.md`, `turns.js` in `specs/007-kaleidoscope-random/plan.md`, and in `specs/007-kaleidoscope-random/research.md` a new R8 (why inside the instance, why a fade of two pictures) and a note under R3 (the detector's limit, and that the −48 dBFS of Story 6 was tested with made-up frames only). Add dated notes to FR-021 in `specs/006-sync-audio-visual/spec.md` and to `specs/006-sync-audio-visual/contracts/audio-client.md`. Do not delete the old text.
+- [x] T101 Run in `web-client/` with Node 24: `npm test`, `npm run test:gpu` with `--maxWorkers=4`, `npm run build` and `npm run build:app`. Report any failure with its output.
+- [x] T102 Open "All in turn" in a real browser with generated voice frames: 60 fps also during the fades, and no "Lowered quality" message because of one. Record a video over a change and stay in full screen over another. Give the user a picture of each look and of one moment in a fade, and the same moment silent, at the defaults and with the preset.
+- [ ] T103 [US10] The user leaves "All in turn" running, and speaks softly and normally into a real microphone with the server running (SC-009, SC-010). Tune `STAY_S` in `KAL/turns.js` and the preset's values in `KAL/custom.js` if needed. If a noisy room moves the picture now, raise the −55 in `KAL/mapping.js`.
+
 ## Dependencies
 
 - Phases 1 to 5 are done, apart from T011 and T012, which need the user and block nothing.
@@ -262,6 +344,9 @@ description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sen
 - Story 6 depends on no open task: T037 → T038, T039 → T040 to T042 → T043 → T044, T045 → T046, T047 → T048.
 - Story 7 depends on no open task: T049 → T050, T051 → T052 to T055 → T056, T057 → T058 → T059, T060, T061 → T062 → T063 → T064 to T066 → T067 → T068. T056 to T060 leave the dunes broken until all are done, so commit them together.
 - Story 8 depends on no open task and shares no code with Story 7: T069, T070 → T071, T072 → T073 → T074 → T075 → T076 → T077 → T078, T079 → T080 → T081. T077 can also be done first, by itself.
+- Story 9 depends on no open task: T082 to T084 → T085, T086 → T087 → T088 → T089. T087 and T088 belong into one commit: a test compares `DEFAULTS` with the settings of Kaleidoscope custom.
+- Story 10 needs T088 only for the preset (T098); the setting works without Story 9. T090 to T093 → T094 → T095 → T096 → T097 → T098. T097 and T098 also belong into one commit.
+- T099 and T100 need both stories. Then T101 → T102 → T103.
 
 ## Parallel examples
 
@@ -271,6 +356,9 @@ description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sen
 - **Story 6**: T038 and T039 together, then T044 and T045 together. T040, T041 and T042 are in different files but are tuned as one, so do them in order.
 - **Story 7**: T050 and T051 together; T052 and T053 together, beside T054 then T055 (one file); T059, T060 and T061 together after T058; T064 and T065 together.
 - **Story 8**: T069 and T070 together; T071 beside T072 (different files). T073 and T074 share `Viewer.jsx`, and T075 to T077 share `studio.css`, so do those in order. All of Story 8 can run beside Story 7.
+- **Story 9**: T082 and T084 together, beside T083; then T085 beside T086.
+- **Story 10**: T090, T091 and T093 together, beside T092. T094 and T095 (the sound) can be done beside T085 to T088 (the picture). From T096 on, both stories share `instance.js` and `custom.js`: one after the other.
+- **Polish for Stories 9 and 10**: T099 and T100 together.
 
 ## Implementation strategy
 
@@ -280,3 +368,4 @@ description: "Tasks for Kaleidoscope, Random, the steady, dark dunes, a more sen
 4. Story 6 (T037–T043) came next and can be shown by itself. Random gets it too.
 5. Then: Story 7 (T049–T063) is the next increment. Random shows the dunes with their defaults, so it gets this too.
 6. Story 8 (T069–T077) is a separate increment, before or after Story 7. T077 alone gives the taller buttons at once.
+7. Next: Story 9 (T082–T089) is the MVP of the new request: the presets take turns, already with stronger voice settings. Story 10 (T090–T098) then adds what the strengths alone cannot give. Kaleidoscope and Random stay as they are.

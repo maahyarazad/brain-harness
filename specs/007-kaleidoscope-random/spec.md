@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005). Story 6 (a more sensitive Kaleidoscope) built, awaiting the user's try with a real microphone (SC-006). Story 7 (each range of sound moves its own sand) and Story 8 (presets and settings in a sliding panel on phones) built, awaiting the user's try with a real microphone (SC-007) and on a real phone (SC-008)
+**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005). Story 6 (a more sensitive Kaleidoscope) built, awaiting the user's try with a real microphone (SC-006). Story 7 (each range of sound moves its own sand) and Story 8 (presets and settings in a sliding panel on phones) built, awaiting the user's try with a real microphone (SC-007) and on a real phone (SC-008). Stories 9 and 10 (the presets in turn, and more sensitivity) built on 2026-12-31, awaiting the user's try (SC-009, SC-010)
 
 **Input**: "I've added a file on the root named kaleidoscope_sample.mp4. Add a new section to Sync Audio Visual and name it Kaleidoscope: one default version like the video, and another version where the user can change the parameters. Also add another section named Random: it switches randomly between the available visuals every 3–5 minutes, and the user cannot change the preset in this mode; the default settings are chosen for each visual."
 
@@ -20,6 +20,12 @@
 - Q (added by the user after the build): How should the audio-reactive dunes behave? → A: "The dunes itself should not bounce. Dunes are the background landscape and the particles are reactive to the sound, and the landscape move is steady. Remove the flashy colors; the dune colors should be always dark."
 
 - Q (added by the user after the build): How strongly should the Kaleidoscope react? → A: "Allow the Kaleidoscope to be more sensitive to the sound." This replaces "slightly" above.
+
+### Session 2026-12-31
+
+- Q (added by the user): What else should Kaleidoscope custom do? → A: "Add a preset to Kaleidoscope custom, and in this new preset it changes between the current presets, and also increase the sensitivity to the sound frequencies."
+
+Assumed, because the request does not say it: each preset stays 20 seconds; the order is that of the list; the higher sensitivity belongs to the new preset and to a new setting, so that Kaleidoscope and the other presets stay as they are; and it still reacts to voice only (FR-005).
 
 ## User Scenarios & Testing
 
@@ -124,8 +130,39 @@ On a phone, a visitor taps "Presets and settings" under the picture. A panel sli
 5. **Given** a wider screen, **Then** Presets and Settings stay beside or below the picture as before.
 6. **Given** a phone, **Then** Copy link, Download image, Export settings and Record video are each at least 65.5 px high.
 
+### User Story 9 - The presets in turn (Priority: P1)
+
+A visitor of Kaleidoscope custom chooses the new preset "All in turn" and leaves it running. Every 20 seconds the picture fades into the next preset: Original, Snowflake, Mandala, Neon, Carpet, and then from the start again.
+
+**Independent Test**: Choose "All in turn" and watch for two minutes. Each of the five looks comes once, and a microphone that is on stays on.
+
+**Acceptance Scenarios**:
+
+1. **Given** "All in turn" is chosen, **Then** each look stays 20 seconds of playing time and fades into the next within 1.5 seconds, and the name of the one showing is under the picture.
+2. **Given** a look is showing, **Then** it is the picture that its own preset gives. "Loud voice" takes no turn, because without a voice it looks exactly like Original.
+3. **Given** the microphone is on, or the picture is full screen or being recorded, **When** the look changes, **Then** that carries on.
+4. **Given** the looks take turns, **Then** the settings that the presets decide are not offered, and the voice settings are. **When** the visitor switches "Change between the presets" off, **Then** the picture follows the visitor's own settings again.
+5. **Given** any other preset, an old link or a saved item, **Then** it opens as before.
+
+### User Story 10 - More sensitive to each range of sound (Priority: P1)
+
+With "All in turn", low, middle and bright sounds each move the picture clearly, soft speech too, and louder still moves it more. A new setting, Sensitivity, gives the same to the visitor's own kaleidoscope.
+
+**Independent Test**: Give the picture the same voice at Sensitivity 1 and with the preset's values, at several levels, and compare how far each part moves.
+
+**Acceptance Scenarios**:
+
+1. **Given** a voice at a middling level, **Then** with the preset each of the three ranges moves its part at least 1.9 times as much as at the defaults, and at a low level at least 2.3 times.
+2. **Given** a voice that gets louder, **Then** the picture moves more at each step, and reaches its limits only at the loudest.
+3. **Given** a voice at −50 dBFS, which the voice detector ignores today, **Then** with the preset the picture moves.
+4. **Given** silence, a hum or hiss, at any sensitivity, **Then** the picture is exactly the silent one.
+5. **Given** Sensitivity 1, the default, **Then** nothing is different from before, in any visualization.
+
 ### Edge Cases
 
+- The looks take turns and the picture is paused, or the tab hidden: the time does not count.
+- The looks take turns on a slow device (quality Low): the change is a cut, not a fade.
+- Choosing a preset ends the microphone, as it always did: the studio starts the visualization anew. Switching "Change between the presets" on does not.
 - Paused, or in a hidden tab: the time does not count towards the change.
 - A visualization that cannot start on this device is skipped. If only one runs, it stays. If none does, there is a message.
 - A lost graphics context: the same visualization starts again and its time goes on.
@@ -155,6 +192,11 @@ On a phone, a visitor taps "Presets and settings" under the picture. A panel sli
 - **FR-019**: On screens up to 720 px wide, Presets and Settings MUST be in a panel that slides up from the bottom, closed at first, and MUST NOT cover the picture while open in portrait.
 - **FR-020**: While closed, the panel's controls MUST NOT be reachable by keyboard or screen reader. With reduced motion, the panel MUST open and close without sliding.
 - **FR-021**: On those screens, every share button MUST be at least 65.5 px high, also while recording.
+- **FR-022**: Kaleidoscope custom MUST have a preset "All in turn" that shows every other preset with a look of its own, in the order of the list, 20 seconds each. A preset added later MUST take its turn without another change.
+- **FR-023**: Each look MUST be drawn with exactly its preset's values. The change MUST be a fade without a jump, and MUST NOT interrupt the microphone, full screen or a recording.
+- **FR-024**: While the looks take turns, only the settings that still act MUST be offered.
+- **FR-025**: Kaleidoscope custom MUST have the setting Sensitivity, from 1 (as before) to 3. "All in turn" MUST use a higher one, with strengths that reach the limits of the picture only at full level.
+- **FR-026**: Above 1, Sensitivity MUST also let softer voices count, down to −55 dBFS instead of −45. The other rules of the voice detector MUST stay, and so MUST its limit for every other visualization.
 
 ## Success Criteria
 
@@ -166,3 +208,5 @@ On a phone, a visitor taps "Presets and settings" under the picture. A panel sli
 - **SC-006**: The user, speaking into a real microphone, finds the Kaleidoscope sensitive enough.
 - **SC-007**: The user, speaking into a real microphone, sees bass, middle and treble move different sand, and no bounce of all the sand together.
 - **SC-008**: On a real phone, the user can choose a preset and change a setting while watching the picture.
+- **SC-009**: The user leaves "All in turn" running and accepts the order, the length and the fades. It keeps 60 fps in the page on an integrated graphics chip, also during a fade.
+- **SC-010**: The user, speaking softly and normally into a real microphone, finds "All in turn" sensitive enough.

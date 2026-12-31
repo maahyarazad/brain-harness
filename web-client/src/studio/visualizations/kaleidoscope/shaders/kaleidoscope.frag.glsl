@@ -5,7 +5,7 @@
 in vec2 vUv;
 out vec4 outColor;
 uniform vec2 uRes;
-uniform float uZoom, uAngle, uSegments, uClock, uPhase, uWarp, uDetail, uSaturation, uContrast, uSparks, uShift, uSamples;
+uniform float uZoom, uAngle, uSegments, uClock, uPhase, uWarp, uDetail, uSaturation, uContrast, uSparks, uShift, uSamples, uOpacity;
 uniform vec3 uVoice;
 uniform float uLook[LOOK_SIZE];
 uniform sampler2D uPalette;
@@ -243,5 +243,5 @@ void main() {
     vec2 o = 0.25 / uRes;
     c = 0.25 * (shade(vUv + vec2(o.x, o.y)) + shade(vUv + vec2(-o.x, o.y)) + shade(vUv + vec2(o.x, -o.y)) + shade(vUv - o));
   }
-  outColor = vec4(c, 1.0);
+  outColor = vec4(c, uOpacity);                         // under 1 while one look fades over another
 }

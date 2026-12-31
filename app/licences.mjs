@@ -1,6 +1,7 @@
 // Writes app/licences.txt, the licences of everything that is in the two packages, from the packages on this computer:
 //   node app/licences.mjs           writes it (after an update of a library)
 //   node app/licences.mjs --check   only says whether it still fits
+// It writes app/licence.fftw.txt too, which lies beside fftw3f.dll in the Windows packages as FFTW-LICENCE.txt.
 // Both take another build's project.assets.json as well, which says what the apps are built with.
 // First build both apps once, so that the packages are there. The studio's build puts the text into the apps
 // (web-client/build/appBuild.js), and app/pack.ps1 makes the check.
@@ -11,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const RESULT = path.join(ROOT, "app/licences.txt");
+const FFTW_RESULT = path.join(ROOT, "app/licence.fftw.txt");
 const LINE = "=".repeat(100); // web-client/src/studio/components/Licences.jsx looks for these lines
 
 const MIT = `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
@@ -90,6 +92,44 @@ https://fftw.org/pub/fftw/fftw-${fftwVersion}.tar.gz
 FFTW is free software under the GNU General Public License, version 2 or later.`,
   texts(read(path.join(fftw, "COPYRIGHT")).replace(/^\/\*\n?|^ \*\/?[ ]?/gm, "").trim(), read(path.join(fftw, "COPYING")))
 );
+
+// The words are those of FFTW's manual: https://fftw.org/fftw3_doc/License-and-Copyright.html
+const fftwResult = `Visualization Playground uses FFTW ${fftwVersion} (fftw3f.dll) to split the sound into frequencies. It was built from the
+unchanged source, which is here:
+https://fftw.org/pub/fftw/fftw-${fftwVersion}.tar.gz
+
+The licences of everything else in this app are in wwwroot/licences.txt, and in the app under "Licences".
+
+${LINE}
+FFTW: License and Copyright
+${LINE}
+
+FFTW is Copyright © 2003, 2007-11 Matteo Frigo, Copyright © 2003, 2007-11 Massachusetts Institute of Technology.
+
+FFTW is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free
+Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA You can also find the GPL on the
+GNU web site: http://www.gnu.org/licenses/gpl-2.0.html
+
+In addition, we kindly ask you to acknowledge FFTW and its authors in any program or publication in which you use FFTW.
+(You are not required to do so; it is up to your common sense to decide whether you want to comply with this request or
+not.) For general publications, we suggest referencing: Matteo Frigo and Steven G. Johnson, “The design and
+implementation of FFTW3,” Proc. IEEE 93 (2), 216–231 (2005).
+
+Non-free versions of FFTW are available under terms different from those of the General Public License. (e.g. they do not
+require you to accompany any object code using FFTW with the corresponding source code.) For these alternative terms you
+must purchase a license from MIT’s Technology Licensing Office. Users interested in such a license should contact us
+(fftw@fftw.org) for more information.
+
+${LINE}
+
+${read(path.join(fftw, "COPYING"))}
+`;
 
 const RUNTIME = "Microsoft.NETCore.App.Runtime.win-x64";
 part(
@@ -211,8 +251,10 @@ ${parts.join("\n\n")}
 `;
 if (process.argv.includes("--check")) {
   if (!existsSync(RESULT) || read(RESULT) !== result.trim()) stop("app/licences.txt no longer fits the libraries. Run: node app/licences.mjs");
-  console.log(`app/licences.txt fits: ${parts.length} parts.`);
+  if (!existsSync(FFTW_RESULT) || read(FFTW_RESULT) !== fftwResult.trim()) stop("app/licence.fftw.txt no longer fits FFTW. Run: node app/licences.mjs");
+  console.log(`app/licences.txt fits: ${parts.length} parts. app/licence.fftw.txt fits: FFTW ${fftwVersion}.`);
 } else {
   writeFileSync(RESULT, result);
+  writeFileSync(FFTW_RESULT, fftwResult);
   console.log(`app/licences.txt: ${parts.length} parts, ${(result.length / 1e6).toFixed(2)} million characters.`);
 }

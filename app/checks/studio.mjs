@@ -181,17 +181,23 @@ export async function checkStudio({ page, seen, step, files }) {
     return name;
   });
 
-  // Only the website offers the apps (tasks.md T157)
+  // Only the website offers the apps (tasks.md T157, T173). The last address is the website's section
   await step("no downloads in the app", async () => {
-    await page.open("/studio?view=apps");
+    const pages = ["/studio", "/studio?view=mine", "/studio/julia", "/studio?view=apps"];
+    for (const address of pages) {
+      await page.open(address);
+      await page.until(() => document.querySelector(".studio-nav a"), `the header of ${address}`);
+      const { header, links, text } = await page.run(() => ({
+        header: [...document.querySelectorAll(".studio-nav a")].map((a) => a.textContent.trim()),
+        links: [...document.querySelectorAll("a[href]")].filter((a) => a.origin !== location.origin || /\/downloads\/|view=apps/.test(a.href)).map((a) => a.href),
+        text: /get the app|download (installer|zip|apk|disk image)|sha-256/i.exec(document.body.textContent)?.[0],
+      }));
+      expect(header.join() === "Catalog,My visualizations", `the header of ${address} has ${header.join(", ")}`);
+      expect(!links.length, `${address} links to ${links.join(", ")}`);
+      expect(!text, `${address} says "${text}"`);
+    }
     await page.until((cards) => document.querySelectorAll("ul.cards a").length === cards, "the catalog in place of the downloads", {}, CARDS);
-    const { header, outside } = await page.run(() => ({
-      header: [...document.querySelectorAll(".studio-nav a")].map((a) => a.textContent.trim()),
-      outside: [...document.querySelectorAll("a[href]")].filter((a) => a.origin !== location.origin).map((a) => a.href),
-    }));
-    expect(header.join() === "Catalog,My visualizations", `the header has ${header.join(", ")}`);
-    expect(!outside.length, `links to ${outside.join(", ")}`);
-    return `the header has ${header.join(" and ")}`;
+    return `${pages.length} pages without a link or a text of them`;
   });
 
   await step("Copy link", async () => {

@@ -82,14 +82,17 @@ await withEmulator(apk, report, async () => {
   await step("Back on the first page puts the app away, and it is still there afterwards", async () => {
     await o.page.open("/studio");
     await o.page.run(() => (window.kept = true));
-    for (let i = 0; i < 40 && inFront(); i++) {
-      press("BACK"); // through the pages that the check has opened
+    const opened = await o.page.run(() => history.length); // Back goes through all the pages that the check has opened
+    let presses = 0;
+    for (; presses < opened + 10 && inFront(); presses++) {
+      press("BACK");
       await sleep(300);
     }
-    expect(!inFront(), "the app is still in front");
+    expect(!inFront(), `the app is still in front after ${presses} times Back, with ${opened} pages`);
     shell(`am start -n ${ID}/${ID}.MainActivity`);
     await until(inFront, "the app in front again");
     expect(shell(`pidof ${ID} || true`) === o.pid, "the app was started again");
+    return `${presses} times Back, with ${opened} pages`;
   });
   await step("a window that Android builds again leaves no page behind", async () => {
     const pages = async () => (await (await fetch(`http://127.0.0.1:${o.port}/json`)).json()).filter((t) => t.type === "page").map((t) => t.id);

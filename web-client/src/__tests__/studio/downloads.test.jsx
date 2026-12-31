@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { installCanvasStub } from "./canvasStub.js";
 import { EXAMPLE } from "../helpers/downloads.js";
+import Root from "../../Root.jsx";
 
 installCanvasStub();
 
@@ -16,13 +17,14 @@ const NAMES = {
   linux: "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
 };
 
-/** The website with this list, in a browser that calls itself `name`. The list is read when the modules are loaded. */
+const LIST = "/downloads/downloads.json";
+const answer = (list, status = 200) => async () => new Response(typeof list === "string" ? list : JSON.stringify(list), { status });
+
+/** The website with this list on the server (or with this `fetch`), in a browser that calls itself `name`. */
 async function open(path, list, { name = NAMES.linux, touchPoints = 0 } = {}) {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(name);
   Object.defineProperty(navigator, "maxTouchPoints", { value: touchPoints, configurable: true });
-  vi.resetModules();
-  vi.doMock("../../studio/downloads.json", () => ({ default: list }));
-  const { default: Root } = await import("../../Root.jsx");
+  fetch.mockImplementation(typeof list === "function" ? list : answer(list));
   window.history.replaceState(null, "", path);
   render(<Root />);
   await screen.findByRole("heading", { level: 1, name: "Visualization Playground" });
@@ -31,33 +33,84 @@ async function open(path, list, { name = NAMES.linux, touchPoints = 0 } = {}) {
 const header = () => within(screen.getByRole("navigation", { name: "Studio" })).getAllByRole("link");
 const texts = (elements) => elements.map((e) => e.textContent);
 const section = () => screen.getByRole("region", { name: "Get the app" });
-const systems = () => texts(within(section()).getAllByRole("heading", { level: 3 }));
-const downloads = () => within(section()).getAllByRole("link");
+const systems = async () => texts(await within(section()).findAllByRole("heading", { level: 3 }));
+const downloads = async () => within(section()).findAllByRole("link", { name: /^Download / });
+const NOTHING = "The apps can't be downloaded yet.";
+const FAILED = "The list of downloads couldn't be loaded.";
 
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn());
 });
 afterEach(() => {
-  expect(fetch).not.toHaveBeenCalled(); // FR-038
-  vi.doUnmock("../../studio/downloads.json");
+  for (const [address] of fetch.mock.calls) expect(address).toBe(LIST); // FR-038
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   delete navigator.maxTouchPoints;
 });
 
-describe("nothing is published", () => {
-  test("the header has the two links of always", async () => {
-    await open("/studio", []);
-    expect(texts(header())).toEqual(["Catalog", "My visualizations"]);
+describe("nothing to offer", () => {
+  test.each([
+    ["no list on the server", answer("Not found", 404)],
+    ["an empty list", []],
+  ])("%s: the section says so", async (_, list) => {
+    await open("/studio?view=apps", list);
+    expect(await within(section()).findByText(NOTHING)).toHaveAttribute("role", "status");
+    expect(within(section()).queryAllByRole("link")).toEqual([]);
+    expect(within(section()).queryByRole("button")).toBeNull();
+    expect(texts(header())).toEqual(["Catalog", "My visualizations", "Get the app"]);
   });
 
-  test("the section's address shows the catalog", async () => {
-    await open("/studio?view=apps", []);
-    expect(screen.getByRole("heading", { name: "Number patterns" })).toBeInTheDocument();
-    expect(header()[0]).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByText(/get the app/i)).toBeNull();
+  test.each([
+    ["no network", async () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["an error of the server", answer(EXAMPLE, 500)],
+    ["a page in place of the list", answer("<!doctype html><title>Studio</title>")],
+    ["something else than a list", answer({ files: EXAMPLE })],
+  ])("%s: a message, and Try again", async (_, broken) => {
+    const user = await open("/studio?view=apps", broken);
+    expect(await within(section()).findByText(FAILED)).toHaveAttribute("role", "status");
+    expect(within(section()).queryAllByRole("link")).toEqual([]);
+
+    fetch.mockImplementation(answer(EXAMPLE));
+    await user.click(within(section()).getByRole("button", { name: "Try again" }));
+    expect(await downloads()).toHaveLength(4);
+    expect(within(section()).queryByText(FAILED)).toBeNull();
+    expect(within(section()).queryByRole("button")).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(within(section()).getByRole("heading", { level: 2 })).toHaveFocus(); // the button is gone
   });
+
+  const good = EXAMPLE[2];
+  test.each([
+    ["another system", { system: "linux" }],
+    ["another kind", { kind: "exe" }],
+    ["a kind that every object has", { kind: "constructor" }],
+    ["another address as name", { name: "https://example.com/VisualizationPlayground-1.apk" }],
+    ["a name that leaves the folder", { name: "../VisualizationPlayground-1.2.3.apk" }],
+    ["a name with a folder in it", { name: "VisualizationPlayground-1.2.3/../../x.apk" }],
+    ["no name", { name: undefined }],
+    ["no size", { bytes: undefined }],
+    ["no SHA-256", { sha256: "abc" }],
+    ["no version", { version: null }],
+  ])("an entry with %s is left out", async (_, change) => {
+    await open("/studio?view=apps", [null, "x", { ...good, ...change }, EXAMPLE[0]]);
+    expect(await systems()).toEqual(["Windows"]);
+    expect((await downloads()).map((a) => a.getAttribute("href"))).toEqual([`/downloads/${EXAMPLE[0].name}`]);
+  });
+});
+
+test("the list is asked for once, and only by the section", async () => {
+  const user = await open("/studio", EXAMPLE);
+  await user.click(header()[1]);
+  expect(fetch).not.toHaveBeenCalled();
+  await user.click(header()[2]);
+  expect(await downloads()).toHaveLength(4);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test("while the list loads, the section says so", async () => {
+  await open("/studio?view=apps", () => new Promise(() => {}));
+  expect(within(section()).getByRole("status")).toHaveTextContent("Loading the list of downloads…");
 });
 
 describe("the section", () => {
@@ -78,19 +131,26 @@ describe("the section", () => {
 
   test("offers every file with its kind, size and address", async () => {
     await open("/studio?view=apps", EXAMPLE);
-    expect(texts(downloads())).toEqual(["Download installer (96 MB)", "Download ZIP (121 MB)", "Download APK (20 MB)", "Download disk image (151 MB)"]);
-    expect(downloads().map((a) => a.getAttribute("href"))).toEqual(
-      EXAMPLE.map((f) => `https://github.com/maahyarazad/brain-harness/releases/download/app-v1.2.3/${f.name}`)
-    );
+    expect(texts(await downloads())).toEqual(["Download installer (96 MB)", "Download ZIP (121 MB)", "Download APK (20 MB)", "Download disk image (151 MB)"]);
+    expect((await downloads()).map((a) => a.getAttribute("href"))).toEqual(EXAMPLE.map((f) => `/downloads/${f.name}`));
     expect(within(section()).getAllByText(/Version 1\.2\.3/)).toHaveLength(3);
     for (const f of EXAMPLE) expect(within(section()).getByText(f.sha256)).toBeInTheDocument();
   });
 
   test("says which systems, how to install and what the system will warn about", async () => {
     await open("/studio?view=apps", EXAMPLE);
+    await downloads();
     for (const text of [/Windows 10 \(version 1809\) or later, 64-bit/, /Android 7\.0 or later, 64-bit ARM/, /macOS 14 or later/, /Run anyway/, /allow it/, /Open Anyway/, /no download for iPhone and iPad/]) {
       expect(within(section()).getByText(text)).toBeInTheDocument();
     }
+  });
+
+  test("names the licence, and leads to the source", async () => {
+    await open("/studio?view=apps", EXAMPLE);
+    await downloads();
+    const link = (name) => within(section()).getByRole("link", { name });
+    expect(link("GNU General Public License, version 3")).toHaveAttribute("href", "https://github.com/maahyarazad/visualization-playground/blob/main/LICENSE");
+    expect(link("source code on GitHub")).toHaveAttribute("href", "https://github.com/maahyarazad/visualization-playground");
   });
 
   test.each([
@@ -102,12 +162,12 @@ describe("the section", () => {
     ["Linux", {}, ["Windows", "Android", "Mac"]],
   ])("on %s, the visitor's own system comes first", async (_, browser, order) => {
     await open("/studio?view=apps", EXAMPLE, browser);
-    expect(systems()).toEqual(order);
+    expect(await systems()).toEqual(order);
   });
 
   test("a system without a file is not mentioned", async () => {
     await open("/studio?view=apps", EXAMPLE.filter((f) => f.system !== "mac"), { name: NAMES.mac });
-    expect(systems()).toEqual(["Windows", "Android"]);
+    expect(await systems()).toEqual(["Windows", "Android"]);
     expect(section().textContent).not.toMatch(/\bmac/i);
   });
 

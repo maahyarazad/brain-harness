@@ -19,7 +19,8 @@ sudo apt-get install -y nginx rsync ffmpeg libfftw3-single3
 
 echo "==> Creating $APP_DIR"
 # deploy/ holds swap.sh and the unit file, uploaded by the "Deploy server" workflow.
-sudo mkdir -p "$APP_DIR/server" "$APP_DIR/web-client" "$APP_DIR/deploy"
+# downloads/ holds the packages of the apps, copied there by hand (docs/app.md, "Releasing").
+sudo mkdir -p "$APP_DIR/server" "$APP_DIR/web-client" "$APP_DIR/deploy" "$APP_DIR/downloads"
 sudo chown -R ubuntu:ubuntu "$APP_DIR"
 
 echo "==> Installing the systemd service"

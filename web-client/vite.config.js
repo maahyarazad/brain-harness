@@ -3,7 +3,7 @@ import { configDefaults } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { openGraph } from "./build/openGraph.js";
 import { bootAssets } from "./build/bootAssets.js";
-import { readFileSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -62,8 +62,33 @@ function thumbnailWriter() {
   };
 }
 
+/**
+ * Development only: /downloads/ is the folder that app/release.mjs makes for the server, so the section "Get the app"
+ * can be looked at before anything is copied there. On the server nginx sends these files (deploy/nginx-brain-harness.conf).
+ */
+function packagesFolder() {
+  return {
+    name: "studio-packages-folder",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/downloads/", (req, res) => {
+        const name = /^\/([0-9A-Za-z.-]+)$/.exec((req.url ?? "").split("?")[0])?.[1];
+        const file = name && fileURLToPath(new URL(`../app/packages/website/${name}`, import.meta.url));
+        const found = file && statSync(file, { throwIfNoEntry: false });
+        if (!found?.isFile()) {
+          res.statusCode = 404;
+          return res.end("Not found");
+        }
+        res.setHeader("Content-Type", name.endsWith(".json") ? "application/json" : "application/octet-stream");
+        res.setHeader("Content-Length", found.size);
+        createReadStream(file).pipe(res);
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), thumbnailWriter(), bootAssets(), openGraph()],
+  plugins: [react(), thumbnailWriter(), packagesFolder(), bootAssets(), openGraph()],
   build: {
     // The audio capture worklet (src/studio/audio/capture.worklet.js) must stay a real file: audioWorklet.addModule()
     // is not reliable with the data: URL Vite would otherwise inline a small file as.

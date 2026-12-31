@@ -10,6 +10,7 @@ The Visualization Playground as an app for each system. Both work without a netw
 | `app/pack.ps1` | Makes the packages |
 | `app/installer/` | The Windows installer, made with [WiX](https://docs.firegiant.com/wix/), which comes from NuGet by itself |
 | `app/licences.txt` | The licences of everything inside, which the app shows under "Licences" |
+| `app/licence.fftw.txt` | FFTW's notice and the GPL. In the Windows packages it is `FFTW-LICENCE.txt`, beside `fftw3f.dll` |
 | `app/release.mjs` | Writes the list of packages that the website offers |
 | `web-client/src/app/` | What the studio's page does differently in the app |
 
@@ -97,7 +98,7 @@ In `app/Maui/BrainHarness.App.csproj`:
 | `ApplicationDisplayVersion` | what people see, `1.0.0`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
 | `ApplicationVersion` | Android | **a whole number that must grow with every version you give to a phone** |
 
-After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` again; `app/pack.ps1` stops when the file no longer fits.
+After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` and `app/licence.fftw.txt` again; `app/pack.ps1` stops when one of them no longer fits.
 
 ## Install on Windows
 
@@ -129,43 +130,38 @@ For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 
 
 ## Giving the apps to others
 
-**Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" is finished and appears with the first published package: [Releasing](#releasing).
+**Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" says so, until the first package is on the server: [Releasing](#releasing).
 
-FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice):
+FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice). `FFTW-LICENCE.txt` in the Windows packages is needed for the second one, but does not replace offering the source:
 
 | Way | What it means |
 |---|---|
 | Without FFTW | `app/pack.ps1 windows -WithoutFftw`. The FFT in C# gives the same numbers and is fast enough. Nothing of FFTW is inside. **The simplest way** |
-| With FFTW, under the GPL | You offer the source of the whole app under the GPL as well. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
+| With FFTW, under the GPL | You offer the source of the whole app under the GPL as well: `LICENSE` in the repository, the link under "Get the app", and a tag for each published version. For Windows it is unclear whether that fits Microsoft's terms for the Windows App SDK, which is in every such app |
 | With FFTW, under a paid licence | From [MIT](https://tlo.mit.edu/technologies/fftw-fastest-fourier-transform-west) |
 
 ### Releasing
 
-The website offers what is in `web-client/src/studio/downloads.json`. An empty list (`[]`) means no section and no link. The apps never show it.
-
-**Keep this order.** The website must never point to a file that isn't there.
+The website offers the files in one folder of your server, `/var/www/brain-harness/downloads/`, and their list, `downloads.json` in the same folder. You copy them there yourself: no workflow does it, and no deploy touches the folder. Visitors see a new file at once. The apps never show the section.
 
 1. Make the packages, for example `app/pack.ps1 windows -WithoutFftw` and `app/pack.ps1 android -WithoutFftw`. For the APK you need [your own key](#your-signing-key-once): one with the key for tests is never offered.
-2. `node app/release.mjs` writes the list. After a decision for FFTW: `node app/release.mjs --with-fftw`. It says what is missing, and prints the command for step 4.
-3. Push the commit that the packages were made from.
-4. Run the printed `gh release create …`. **From now on everyone can download the files.** A release of a public repository is public at once.
-5. `node app/release.mjs --check` downloads every file and compares it.
-6. Commit `downloads.json` and bring it to `main`. The workflow "Deploy web client" puts it on the website.
+2. `node app/release.mjs` asks the live website what it offers already, and puts the new packages and the new list into `app/packages/website/`. It says what is missing, and prints the commands for step 4. After a decision for FFTW: `node app/release.mjs --with-fftw`.
+3. To see it first: `npm run dev` in `web-client/`, then http://localhost:5173/studio?view=apps.
+4. Run the printed `ssh` and `scp` commands in the project's folder, in their order, with your key's file in place of `<your-key.pem>`. **From now on everyone can download the files.** The list comes after the packages, so that the website never names a file that isn't there.
+5. `node app/release.mjs --check` downloads every file from the live website and compares it.
 
-A system without a new package keeps its old one, so the Mac's file can follow later: run steps 1 to 6 again, and step 2 prints `gh release upload …`.
+Before step 4, the source of exactly this version must be on GitHub, because the page leads there: commit everything, make the packages from that commit, then `git tag v1.0.0` and `git push origin v1.0.0` with the version's number.
+
+A system without a new package keeps its old one, so the Mac's file can follow later with the same steps.
 
 **A published file never changes.** For a correction, raise both [versions](#versions) and release again; the script stops otherwise.
 
-**Taking a version back:** first remove its entries from `downloads.json` (or put `[]`) and bring that to `main`, then `gh release delete app-v<version> --cleanup-tag`. Whoever has the file keeps it.
+**Taking files back:** the list first, then the file. Whoever has downloaded it keeps it. On the server (`ssh -i <your-key.pem> ubuntu@13.63.233.210`):
 
-### GitHub
+```bash
+cd /var/www/brain-harness/downloads
+echo '[]' > downloads.json        # everything; for a single file, take its entry out with: nano downloads.json
+rm VisualizationPlayground-1.0.0-without-fftw-windows-x64.msi
+```
 
-The workflow "App" (`.github/workflows/app.yml`) builds and tests both apps, and **offers no download**. This repository is public: anyone signed in to GitHub could take what a workflow offers. After your decision, in **Settings → Secrets and variables → Actions**:
-
-| Kind | Name | Value |
-|---|---|---|
-| Variable | `PUBLISH_PACKAGES` | `yes` turns the downloads on, **with FFTW inside**. For packages without it, add `-WithoutFftw` to the two `app/pack.ps1` lines in the workflow first |
-| Secret | `ANDROID_KEYSTORE_BASE64` | the key file as text: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("<the file>"))` |
-| Secret | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | as above |
-
-Without the secrets the APK is built with a key for tests and not offered.
+**Old versions** stay on the server when a new one takes their place in the list. Remove them there with `rm`, a day later, so that nobody's download breaks off. `ls -lh` shows them, and `df -h /` the free space.

@@ -1,8 +1,9 @@
 // The kaleidoscope instance (specs/007-kaleidoscope-random/contracts/kaleidoscope-module.md §2), the same for both
 // versions: "Kaleidoscope" passes no settings, so everything is at DEFAULTS; "Kaleidoscope custom" passes its knobs.
 // The renderer and the controller are passed in, so this runs in jsdom tests with fakes.
-import { createKaleidoscopeMapping } from "./mapping.js";
+import { createKaleidoscopeMapping, voiceGateFor } from "./mapping.js";
 import { lookAt, CYCLE_S } from "./looks.js";
+import { createTurns } from "./turns.js";
 import { createQualityGovernor } from "../../core/qualityGovernor.js";
 
 const STEPS_PER_S = 60;
@@ -14,6 +15,7 @@ const KEYS = { m: "mic", s: "stop", d: "download" };
 
 /** The default version. Kaleidoscope custom's knobs start here, so it opens as the same picture. */
 export const DEFAULTS = Object.freeze({
+  inTurn: false,
   segments: "4",
   zoom: 1,
   rotation: 0,
@@ -25,6 +27,7 @@ export const DEFAULTS = Object.freeze({
   saturation: 1,
   contrast: 1,
   sparks: 1,
+  sensitivity: 1,
   bass: 1,
   mid: 1,
   treble: 1,
@@ -38,30 +41,69 @@ export const DEFAULTS = Object.freeze({
  * @param {object} o.controller the audio controller (audio/audioController.js)
  * @param {object} [o.gpu] the toolkit, disposed with the instance
  * @param {boolean} [o.selfPaced] lower the drawing size by itself on slow devices (the version without a Quality setting)
+ * @param {object[]} [o.turns] the looks that take turns while the setting `inTurn` is on (turns.js turnsOf)
  * @param {() => number} [o.now] milliseconds
  */
-export function createKaleidoscopeInstance({ config, ctx, renderer, controller, gpu = null, selfPaced = false, now = () => performance.now() }) {
+export function createKaleidoscopeInstance({ config, ctx, renderer, controller, gpu = null, selfPaced = false, turns: looks = [], now = () => performance.now() }) {
   let v = { ...DEFAULTS, ...config.values };
-  let lut = ctx.palette(v.palette);
+  // What is on screen: the visitor's own settings, or a preset whose turn it is. `spun`: degrees turned by its Spin.
+  const own = { turn: null, look: v, lut: ctx.palette(v.palette), spun: 0 };
+  const turns = looks.length ? createTurns(looks) : null;
+  let stage = own;
+  let leaving = null; // the one that `stage` is fading over
+  let named = null;
   const mapping = createKaleidoscopeMapping();
   let phase; // where in the cycle, in cycles
   let clock; // seconds, for the embers
-  let spun; // degrees turned by Spin
   let voice = mapping.step([]);
   let samples = 1;
+  let level = config.values.quality;
   let renders = 0;
   let destroyed = false;
   const governor = selfPaced ? createQualityGovernor({ onLevel: (level) => renderer.setScale(level === "low" ? SLOW_SCALE : 1) }) : null;
   const stopListening = controller.onSourceChange(() => mapping.reset());
+  // Random's shared controller has no such setting, and needs none: it shows the defaults.
+  const setVoiceGate = () => controller.setVoiceGate?.(voiceGateFor(v.sensitivity));
+  setVoiceGate();
 
   function start() {
     phase = 0.8; // the dark diamond with its sprigs, as the video opens
     clock = 0;
-    spun = 0;
+    own.spun = 0;
+    startTurns();
+  }
+
+  function startTurns() {
+    turns?.reset();
+    stage = own;
+    follow();
+  }
+
+  /** Puts on screen whose turn it is, or the visitor's own settings, and says its name under the picture. */
+  function follow() {
+    if (!turns || !v.inTurn) {
+      stage = own;
+      leaving = null;
+    } else if (stage.turn !== turns.current) {
+      const turn = turns.current;
+      leaving = turns.leaving ? stage : null;
+      stage = { turn, look: turn.look, lut: ctx.palette(turn.look.palette), spun: 0 };
+    } else if (!turns.leaving) leaving = null;
+    const name = stage.turn?.name ?? null;
+    if (name === named) return;
+    named = name;
+    ctx.reportStats?.(name && { nowShowing: name });
   }
   start();
 
   function draw() {
+    if (!leaving) return drawLook(stage, { samples });
+    // Two pictures with one sample each: a fade never costs more than that.
+    drawLook(leaving, { samples: 1 });
+    drawLook(stage, { samples: 1, opacity: turns.mix });
+  }
+
+  function drawLook({ look: v, lut, spun }, how) {
     renderer.render({
       zoom: v.zoom,
       angle: ((v.rotation + spun) * Math.PI) / 180,
@@ -74,10 +116,10 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
       saturation: v.saturation,
       contrast: v.contrast,
       sparks: v.sparks,
-      samples,
       voice: [voice.swell, voice.shift, voice.sparkle],
       look: lookAt(phase),
       lut,
+      ...how,
     });
   }
 
@@ -86,9 +128,13 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
     step() {
       const { frames } = controller.takeFrames(config.values, config.seed);
       voice = mapping.step(frames, v);
-      phase = (phase + v.speed / (CYCLE_S * STEPS_PER_S)) % 1;
+      if (v.inTurn && turns) {
+        turns.step({ fade: level !== "low" });
+        follow();
+      }
+      phase = (phase + stage.look.speed / (CYCLE_S * STEPS_PER_S)) % 1;
       clock = (clock + 1 / STEPS_PER_S) % CLOCK_WRAP_S;
-      spun = (spun + v.spin / STEPS_PER_S) % 360;
+      for (const s of leaving ? [leaving, stage] : [stage]) s.spun = (s.spun + s.look.spin / STEPS_PER_S) % 360;
     },
     render() {
       governor?.frame(now());
@@ -98,8 +144,12 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
     },
     update(c, changed = []) {
       config = c;
+      const before = v.inTurn;
       v = { ...DEFAULTS, ...c.values };
-      if (changed.includes("palette")) lut = ctx.palette(v.palette);
+      own.look = v;
+      setVoiceGate();
+      if (changed.includes("palette")) own.lut = ctx.palette(v.palette);
+      if (v.inTurn !== before) startTurns();
       draw(); // a paused picture shows the change too
     },
     /** Back to the start of the cycle. The audio session is untouched. */
@@ -113,7 +163,8 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
       draw(); // a new size clears the canvas
     },
     /** Low draws fewer pixels (the shell shrinks the canvas); High smooths every edge with four samples. */
-    setQuality(level) {
+    setQuality(to) {
+      level = to;
       samples = level === "high" ? 4 : 1;
       draw();
     },
@@ -144,8 +195,9 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
       renderer,
       mapping,
       controller,
+      turns,
       get state() {
-        return { phase, clock, spun, voice };
+        return { phase, clock, spun: stage.spun, voice };
       },
       setPhase(p) {
         phase = p;

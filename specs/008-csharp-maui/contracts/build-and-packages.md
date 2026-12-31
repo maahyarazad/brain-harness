@@ -38,7 +38,7 @@ dotnet test --project tests/Server.Tests                one project
 
 ## FFTW
 
-1. `native/fftw/build.ps1 <windows|android-arm64|android-x64|apple|macos>` downloads `https://fftw.org/pub/fftw/fftw-3.3.11.tar.gz`, checks SHA-256 `5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1`, builds, and writes to `native/fftw/out/<target>/`. Source and output are ignored by git. It runs in Windows PowerShell and in `pwsh` on GitHub's Windows, Linux and Mac machines.
+1. `native/fftw/build.ps1 <windows|android-arm64|android-x64|apple|macos>` downloads `https://fftw.org/pub/fftw/fftw-3.3.11.tar.gz`, checks SHA-256 `5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1`, builds, and writes to `native/fftw/out/<target>/`. Source and output are ignored by git. It runs in Windows PowerShell and in `pwsh` on Windows, Linux and Mac.
 2. CMake options for all: `-DCMAKE_BUILD_TYPE=Release -DENABLE_FLOAT=ON -DBUILD_TESTS=OFF -DBUILD_SHARED_LIBS=ON`, with Ninja.
 
 | Target | Tools | More options | Result |
@@ -66,7 +66,7 @@ dotnet test --project tests/Server.Tests                one project
 
 ## Server deploy (`.github/workflows/deploy-server.yml`)
 
-1. Starts on a push to `main` that touches `server/**`, `audio/**`, `global.json`, `Directory.*.props`, `deploy/**` or the workflow, and by hand from any branch. For a pull request that touches these, `tests/**`, `BrainHarness.slnx` or `native/fftw/Fftw.targets`, only the tests run. They have FFTW and ffmpeg there, so every test counts.
+1. Starts only by hand, from any branch: a push or a merge starts nothing. For a pull request that touches `server/**`, `audio/**`, `global.json`, `Directory.*.props`, `deploy/**`, the workflow, `tests/**`, `BrainHarness.slnx` or `native/fftw/Fftw.targets`, only the tests run. They have FFTW and ffmpeg there, so every test counts.
 2. Test: install `libfftw3-single3` and `ffmpeg`, then `REQUIRE_NATIVE=1 dotnet test --solution BrainHarness.slnx`.
 3. Ask the instance, changing nothing: `uname -m`, `free -m`, `df -h`, Ubuntu version. `x86_64` gives `linux-x64`, `aarch64` gives `linux-arm64`; anything else stops the deploy.
 4. Publish: `dotnet publish server -c Release -r <rid> --self-contained -p:PublishReadyToRun=true`.
@@ -83,7 +83,7 @@ dotnet test --project tests/Server.Tests                one project
 
 7. `/var/www/brain-harness/deploy/swap.sh --back` exchanges `server` and `server.prev` and their unit files by hand; a second time it goes forward again. A version that failed is left in `server.next`.
 8. The unit runs `/var/www/brain-harness/server/BrainHarness.Server` as `ubuntu`, reads the same `.env`, and has `TimeoutStopSec=10`.
-9. nginx keeps its rules. Only comments that name Node change.
+9. nginx keeps its rules, and has one more for the downloads (§ Downloads). Its site is installed after the switch, and the old one is put back when nginx refuses the new one.
 10. Node, `server.prev` and `/var/www/brain-harness/fft` stay on the instance.
 
 ## App
@@ -119,7 +119,7 @@ On a Mac these are the environment of the program, in a simulator that of `xcrun
 2. The script builds FFTW if it is missing, then always `dist-app` and `dotnet publish -c Release`, in `bin/pack/<system>/`, apart from other builds and without files for a debugger. The version comes from `app/Maui/BrainHarness.App.csproj`; Android's version number must grow with every release.
 3. The signing key is made once by the owner with `keytool` and kept outside the repository. The script reads `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`, and never prints them. The build gets the password as `env:ANDROID_KEYSTORE_PASSWORD`. **Whoever loses the key cannot update the installed app.** `-TestKey` signs with the computer's key for tests; such a file is named `…-test-key.apk`.
 4. A package gets into `app/packages/` only after its check. Both: FFTW and its licence inside, no key-like text (`sk-ant-`), no check mode, no folder of this computer. The APK (`package.mjs`): signed, permissions as above, 16 KB alignment. The zip (`windowsPackage.mjs`): unpacked into another folder and started with an empty `PATH`; every library that is loaded comes from that folder, Windows or WebView2; a visualization and the licences open.
-5. `node app/licences.mjs` writes `app/licences.txt` from the packages that the apps are really built with, and stops at one it does not know. The studio's build puts the file into both apps, which show it under "Licences". On Windows `pack.ps1` stops when the file no longer fits.
+5. `node app/licences.mjs` writes `app/licences.txt` from the packages that the apps are really built with, and stops at one it does not know. The studio's build puts the file into both apps, which show it under "Licences". It also writes `app/licence.fftw.txt`, FFTW's notice and the GPL, which both Windows packages hold as `FFTW-LICENCE.txt` beside `fftw3f.dll`. On Windows `pack.ps1` stops when one of the files no longer fits.
 6. `-WithoutFftw` builds without FFTW, and nothing in the package names it: the studio is built with `VITE_USE_FFTW=false`, which changes five texts and leaves out FFTW's licence. The file's name gets `-without-fftw`. A C# build warns when the studio in `dist-app` was made for the other kind.
 7. The installer (`app/installer/`, WiX 5 from NuGet) installs for the current user, without administrator rights, into `%LOCALAPPDATA%\Programs\Visualization Playground`, with an entry in the Start menu. It replaces the same or an older version and refuses to go back. Removing it leaves the web view data. **Its `UpgradeCode` never changes.** `ApplicationDisplayVersion` must be three numbers, at most 255.255.65535. `installer.mjs` compares its files with the zip's; with `-TryInstall` it also installs, updates, starts and removes the app, and stops when the app is installed already.
 
@@ -134,24 +134,17 @@ On a Mac these are the environment of the program, in a simulator that of `xcrun
 
 ## Downloads
 
-1. The files are in a release of this repository: `https://github.com/maahyarazad/brain-harness/releases/download/app-v<version>/<name>`. The address is written in one place, `web-client/src/studio/core/downloadAddress.js`.
-2. The website's list is `web-client/src/studio/downloads.json` ([data-model.md § 9](../data-model.md)). Only `app/release.mjs` writes it. `[]` means that the website shows no link and no section.
-3. `node app/release.mjs` takes the packages of the project's version from `app/packages/`, only those without FFTW. `--with-fftw` takes only those with it, after the decision of FR-027. A package signed with the key for tests is never taken. The script names each kind it found nothing for, and why.
-4. A system with a new package gets only that; the others keep their entries. A file that is in the list of the last commit must not change: the script stops when its SHA-256 is another one.
-5. It publishes nothing. It prints `gh release create …`, or `gh release upload …` when the last commit's list has files of this version.
-6. `node app/release.mjs --check` downloads every file of the list and compares size and SHA-256. **Only then the list is committed**, so the website never points to a file that is not there.
-7. `PUBLISH_PACKAGES` (below) stays off. It has nothing to do with the website.
+1. The files are on the website's server in `/var/www/brain-harness/downloads/`, and are answered at `/downloads/<name>`. No deploy touches the folder. The addresses are written in one place, `web-client/src/studio/core/downloadAddress.js`.
+2. `/downloads/downloads.json` is the list ([data-model.md § 9](../data-model.md)). Only `app/release.mjs` writes it. The section "Get the app" asks for it when it opens:
 
-## App workflow (`.github/workflows/app.yml`)
+| Answer | The section |
+|---|---|
+| a list | a card for each system that has a file. An entry that is not complete, or whose name does not match `^VisualizationPlayground-[0-9A-Za-z.-]+$`, is left out |
+| 404, or a list with nothing to show | "The apps can't be downloaded yet." |
+| anything else, or none | "The list of downloads couldn't be loaded.", with **Try again** |
 
-1. Runs for pull requests and pushes that touch `app/**`, `audio/**`, `native/**`, `web-client/**`, `server/media.config.jsonc` or the workflow, and by hand.
-2. Jobs: `windows` on `windows-latest` and `android` on `ubuntu-latest`. Each builds FFTW (kept in a cache), runs `App.Tests` and `Audio.Tests`, builds the web part and the package. `windows` also starts the app and runs `app/checks/windows.mjs`. The workloads have the version of the owner's computer, because the licences name it.
-3. **Uploading is off.** It runs only when the repository variable `PUBLISH_PACKAGES` is `yes`, which the owner sets after deciding about FFTW's licence (FR-027). The repository is public, so an uploaded package is open to anyone signed in to GitHub.
-4. For a signed APK the key comes from the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them, and always for a pull request, the APK is only built and tested, with a key for tests.
-
-## Apple workflow (`.github/workflows/app-apple.yml`)
-
-1. Runs for the same paths as the App workflow, also for a push to a branch `apple/…`, and by hand. GitHub offers the last only when the file is on `main`.
-2. One Mac, the runner `xcode-27`. Xcode 27.3 is chosen by name, because the machine's own choice is another one, and .NET for iOS and Mac 27.3 needs exactly this version.
-3. It builds FFTW (kept in a cache), runs `Audio.Tests` and `App.Tests` with `REQUIRE_NATIVE=1`, and builds the studio. Building and driving the two apps is added with tasks T128 and T138.
-4. **No package is ever uploaded**, also not with `PUBLISH_PACKAGES`. Logs and pictures of a failed check may be.
+3. nginx (`deploy/nginx-brain-harness.conf`) sends the folder itself: `.json`, `.zip` and `.apk` with their types and everything else as `application/octet-stream`, `Cache-Control: no-cache`, `X-Content-Type-Options: nosniff`, parts of files (`Range`), and no listing of the folder. In development Vite answers the same addresses from `app/packages/website/`.
+4. `node app/release.mjs` takes the packages of the project's version from `app/packages/`, only those without FFTW. `--with-fftw` takes only those with it, after the decision of FR-027. A package signed with the key for tests is never taken. The script names each kind it found nothing for, and why.
+5. It compares with the list of the live website. A system with a new package gets only that; the others keep their entries. A file that is published must not change: the script stops when its SHA-256 is another one, and when the live list cannot be read. 404 means that nothing is published.
+6. It writes the new packages and the whole list into `app/packages/website/` (ignored by git) and removes the packages of the last time there. **It copies nothing to the server.** It prints the commands: make the folder, copy the packages, copy the list, make all of it readable for nginx. The order matters: the website never names a file that is not there.
+7. `node app/release.mjs --check` compares the live list with the one in `app/packages/website/`, if there is one, then downloads every file and compares size and SHA-256.

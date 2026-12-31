@@ -89,6 +89,11 @@
     <MauiAsset Include="../../server/media.config.jsonc" LogicalName="media.config.jsonc" />
   </ItemGroup>
 
+  <!-- FFTW's licence beside fftw3f.dll, where people who open the folder see it. The installer takes the whole folder -->
+  <ItemGroup Condition="'$(FftwForWindows)' == 'true'">
+    <None Include="../licence.fftw.txt" Link="FFTW-LICENCE.txt" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <Target Name="CheckStudio" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('../../web-client/dist-app/index.html')"
            Text="The studio has not been built for the app yet. Run this in web-client/: npm ci, then npm run build:app" />

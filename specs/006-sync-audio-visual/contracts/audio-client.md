@@ -143,6 +143,8 @@ c.destroy()           // stops the session; no further reports
   - `?fft=cpu` is passed on as `force: "cpu"`.
   - `destroy()` stops everything.
 
+> **Since 2026-12-31** (FR-026 of `specs/007-kaleidoscope-random/spec.md`): `c.setVoiceGate(db)` sets the softest voice that counts, for the session that runs and for later ones. It reaches `createFeatureExtractor()` as the option `voiceGate`, a function asked at every frame, through both session factories (`audioSession.js`, and `web-client/src/app/nativeSession.js` in the apps). Without it, it is `VOICE_GATE_DB`, −45 dBFS. Only Kaleidoscope custom sets it.
+
 ## `levels.js` (new; taken from `audioFluid/mapping.js`, research R27)
 
 ```js

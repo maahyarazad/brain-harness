@@ -34,8 +34,12 @@ export function createKaleidoscopeRenderer(gpu, { width, height }) {
       gpu.useProgram(picture);
       gpu.useProgram(stretch);
     },
-    /** @param {object} s what to draw: the shader's uniforms without the "u" (see instance.js), and `lut`, the palette */
+    /**
+     * @param {object} s what to draw: the shader's uniforms without the "u" (see instance.js), and `lut`, the palette.
+     *   `opacity` under 1 draws it over the picture that is there, which is how one look fades into another
+     */
     render(s) {
+      const opacity = s.opacity ?? 1;
       gpu.draw(
         picture,
         {
@@ -52,11 +56,13 @@ export function createKaleidoscopeRenderer(gpu, { width, height }) {
           uSparks: s.sparks,
           uShift: s.shift,
           uSamples: s.samples,
+          uOpacity: opacity,
           uVoice: s.voice,
           uLook: s.look,
           uPalette: gpu.paletteTexture(s.lut),
         },
-        small
+        small,
+        opacity < 1 ? { blend: "alpha" } : {}
       );
       if (small) gpu.draw(stretch, { uTex: small });
     },

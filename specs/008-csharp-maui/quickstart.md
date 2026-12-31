@@ -9,7 +9,7 @@ How to see that each story works. Rules and numbers are in [contracts/](./contra
 | Server | .NET SDK 11.0.101; Node 22 for the web client |
 | FFTW on Windows | Visual Studio Build Tools with C++, CMake and Ninja (the Android SDK brings both) |
 | Apps | the workloads `maui-windows` and `maui-android`; JDK 21; Android platform 37, NDK 27.1, an emulator image |
-| Mac and iPhone apps | a Mac with macOS 26.6 or later and Xcode 27.3; the workloads `maui-maccatalyst` and `maui-ios`; PowerShell (`dotnet tool install --global PowerShell`), CMake and Ninja. Without a Mac, GitHub's builds and checks them (`.github/workflows/app-apple.yml`) |
+| Mac and iPhone apps | a Mac with macOS 26.6 or later and Xcode 27.3; the workloads `maui-maccatalyst` and `maui-ios`; PowerShell (`dotnet tool install --global PowerShell`), CMake and Ninja. |
 | By hand | a microphone, and an Android 7.0+ phone with USB debugging; for story 7 an iPhone or iPad with iOS 17 or later and an Apple account |
 
 Installing the SDK and the workloads changes the computer and asks for administrator rights, so the user says yes first.
@@ -99,7 +99,6 @@ The packages are in `app/packages/`, already checked.
 1. Unpack the zip on another Windows computer without .NET. Start the program.
 2. Copy the APK to the phone, install, save a visualization. Install a second build with a higher version: the saved visualization is still there.
 3. Open "Licences" in both.
-4. On GitHub, the workflow "App" is green and offers no download.
 
 ## Story 6: the Mac app
 
@@ -161,12 +160,11 @@ Without publishing anything:
 ```text
 cd web-client; npm test                            also: the apps contain nothing of the section
 npm run build:app                                  stops when they do
-node app/release.mjs                               the list, from app/packages/; it prints the command to publish
+node app/release.mjs                               the files and their list, in app/packages/website/; it prints the commands to copy them
+npm run dev                                        in web-client/: the section with these files, at /studio?view=apps
 ```
 
-With that list, `npm run dev` in `web-client/` shows the section at `/studio?view=apps`. Afterwards `git checkout web-client/src/studio/downloads.json`, unless the files are published.
-
-By hand, after publishing (tasks T160 and T161):
+By hand, after copying (tasks T179 and T180):
 
 1. `node app/release.mjs --check` says that every file can be downloaded.
 2. Open the live website on a Windows computer: "Get the app" is in the header, and Windows comes first. Download the installer and compare its SHA-256 as the page says.
@@ -174,6 +172,7 @@ By hand, after publishing (tasks T160 and T161):
 4. The same on an Android phone with the APK: Android comes first there.
 5. Open the website on an iPhone: the section says that there is no download for it.
 6. In the installed apps there is no "Get the app".
+7. After the next deploy of the web client the files are still there.
 
 ## Everything
 
