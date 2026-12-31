@@ -10,6 +10,7 @@ Nothing is stored. These are the in-memory shapes.
 
 | Setting | Default | Range |
 |---|---|---|
+| inTurn | false | the presets take turns, or not |
 | segments | "4" | 4, 6, 8, 10, 12, 16 |
 | zoom | 1 | 0.4 to 3 |
 | rotation | 0 | 0 to 360° |
@@ -21,7 +22,12 @@ Nothing is stored. These are the in-memory shapes.
 | palette | ember | ember, the vivid and the usual palettes |
 | saturation | 1 | 0 to 2 |
 | contrast | 1 | 0.5 to 1.6 |
+| sensitivity | 1 | 1 to 3 |
 | bass, mid, treble | 1 | 0 to 3 |
+
+## Turn (`kaleidoscope/turns.js`)
+
+`{ id, name, look }`: a preset with a look of its own. `look` has the settings of the table above, without `inTurn`, `sensitivity`, `bass`, `mid` and `treble`.
 
 ## Random's state (`random/instance.js`)
 

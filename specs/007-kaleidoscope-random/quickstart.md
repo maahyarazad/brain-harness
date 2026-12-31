@@ -19,4 +19,5 @@ By hand:
 5. **Random** names what is showing. Leave it for 5 minutes, in full screen with the microphone on: it fades into another, and both carry on.
 6. Repeat 2 to 5 in Safari on an iPhone.
 7. **Audio-reactive dunes**, with the microphone on: a low voice bounces scattered big grains in front, vowels lift the sand at a middle distance, and "s" and "t" stir the far sand. Never all of it at once.
-8. On a phone, "Presets and settings" under the picture slides a panel up. The picture stays in view and follows each change. Close it with Close or by swiping its top bar down. The share buttons are at least 65.5 px high.
+8. **Kaleidoscope custom**, preset "All in turn": choose it **first**, then press Microphone, because choosing a preset ends the microphone. Original, Snowflake, Mandala, Neon and Carpet fade into each other, 20 seconds each, and the name is under the picture. Whisper, then speak: soft speech moves the picture, louder speech moves it more, and low, middle and bright sounds each move their own part. In silence it is still.
+9. On a phone, "Presets and settings" under the picture slides a panel up. The picture stays in view and follows each change. Close it with Close or by swiping its top bar down. The share buttons are at least 65.5 px high.

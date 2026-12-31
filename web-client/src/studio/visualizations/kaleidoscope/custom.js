@@ -31,7 +31,9 @@ export default {
     "The Kaleidoscope with its settings opened up. It starts as the same picture. " +
     "Mirror segments sets how many times the picture repeats around the centre; Zoom, Rotation and Spin move the mirrors; " +
     "Warp bends the pattern inside them and Detail makes its fine lines denser. " +
-    "Press Microphone to let your voice change it too: the three Voice settings say how strongly low, middle and bright sounds act, and 0 switches one off. " +
+    "Press Microphone to let your voice change the picture too: Sensitivity makes soft speech count for more, " +
+    "and the other three Voice settings say how strongly low, middle and bright sounds act, and 0 switches one off. " +
+    "The preset All in turn shows the other presets one after the other, 20 seconds each, and hears soft speech best. Choose it before you press Microphone. " +
     SOUND_PATH,
   animated: true,
   random: false,

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005). Story 6 (a more sensitive Kaleidoscope) built, awaiting the user's try with a real microphone (SC-006). Story 7 (each range of sound moves its own sand) and Story 8 (presets and settings in a sliding panel on phones) built, awaiting the user's try with a real microphone (SC-007) and on a real phone (SC-008). Stories 9 and 10 (the presets in turn, and more sensitivity) specified on 2026-12-31, not built yet
+**Status**: Stories 1 to 3 built, awaiting the user's judgement of the likeness (SC-001). Stories 4 and 5 (the dunes) built, awaiting the user's judgement (SC-005). Story 6 (a more sensitive Kaleidoscope) built, awaiting the user's try with a real microphone (SC-006). Story 7 (each range of sound moves its own sand) and Story 8 (presets and settings in a sliding panel on phones) built, awaiting the user's try with a real microphone (SC-007) and on a real phone (SC-008). Stories 9 and 10 (the presets in turn, and more sensitivity) built on 2026-12-31, awaiting the user's try (SC-009, SC-010)
 
 **Input**: "I've added a file on the root named kaleidoscope_sample.mp4. Add a new section to Sync Audio Visual and name it Kaleidoscope: one default version like the video, and another version where the user can change the parameters. Also add another section named Random: it switches randomly between the available visuals every 3–5 minutes, and the user cannot change the preset in this mode; the default settings are chosen for each visual."
 

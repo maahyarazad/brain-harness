@@ -41,6 +41,7 @@ web-client/src/studio/
     │   ├── index.js, custom.js      # the two modules
     │   ├── create.js, instance.js, renderer.js
     │   ├── looks.js, mapping.js     # the cycle; the voice
+    │   ├── turns.js                 # which presets take turns, and when
     │   └── shaders/kaleidoscope.frag.glsl
     └── random/
         ├── index.js, instance.js    # the module; the host
