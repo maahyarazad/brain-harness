@@ -1,0 +1,24 @@
+<!--
+  The Windows installer, made with WiX from the finished app. app/pack.ps1 windows builds it and gives it:
+    AppFiles      the folder with VisualizationPlayground.exe
+    AppVersion    three numbers, as in app/Maui/BrainHarness.App.csproj
+    OutputName    the file's name without .msi
+
+  WiX comes from NuGet, so nothing has to be installed. Version 5 on purpose: from version 6 on, WiX asks some users who
+  earn money with their software for a fee (https://docs.firegiant.com/wix/osmf/).
+-->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- high, or none for an installer that only a check uses -->
+    <Compression Condition="'$(Compression)' == ''">high</Compression>
+    <DefineConstants>AppVersion=$(AppVersion);AppFiles=$(AppFiles);Compression=$(Compression)</DefineConstants>
+    <!-- ICE03: some of Microsoft's files name languages that this check does not know.
+         ICE61: warns that the same version may be installed again, which is wanted (Setup.wxs) -->
+    <SuppressIces>ICE03;ICE61</SuppressIces>
+  </PropertyGroup>
+
+  <Target Name="CheckAppFiles" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(AppVersion)' == '' or !Exists('$(AppFiles)\VisualizationPlayground.exe')" Text="Run app/pack.ps1 windows: it builds the app first, and then this installer." />
+  </Target>
+</Project>

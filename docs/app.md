@@ -8,6 +8,7 @@ The Visualization Playground as an app for each system. Both work without a netw
 | `app/Core/` | The logic without a screen, tested by `tests/App.Tests` |
 | `app/checks/` | Scripts that start an app, press its buttons and read what it saves |
 | `app/pack.ps1` | Makes the packages |
+| `app/installer/` | The Windows installer, made with [WiX](https://docs.firegiant.com/wix/), which comes from NuGet by itself |
 | `app/licences.txt` | The licences of everything inside, which the app shows under "Licences" |
 | `web-client/src/app/` | What the studio's page does differently in the app |
 
@@ -50,14 +51,17 @@ The scripts replace the microphone by a generated tone and use a folder of their
 ## Make the packages
 
 ```text
-app/pack.ps1 windows                        app/packages/VisualizationPlayground-1.0.0-windows-x64.zip
+app/pack.ps1 windows                        app/packages/VisualizationPlayground-1.0.0-windows-x64.msi, the installer, and .zip
+app/pack.ps1 windows -TryInstall            the same, and tries the installer on this computer
 app/pack.ps1 android                        app/packages/VisualizationPlayground-1.0.0.apk, signed with your key
 app/pack.ps1 android -TestKey               the same without your key, only for tests
 ```
 
 If Windows refuses to run the script: `powershell -ExecutionPolicy Bypass -File app/pack.ps1 windows`.
 
-Each package is checked before it gets into `app/packages/`: what is inside, that no key and no path of your computer is in it, and for Windows that it starts from another folder. The program's window opens for a few seconds.
+Each package is checked before it gets into `app/packages/`: what is inside, that no key and no path of your computer is in it, and for Windows that it starts from another folder and that the installer holds the same files as the zip. The program's window opens for a few seconds.
+
+`-TryInstall` installs an older version, updates it, starts the app and removes it again. Your saved visualizations are not touched. It stops when the app is installed already: remove it first.
 
 ### Your signing key (once)
 
@@ -89,7 +93,7 @@ In `app/Maui/BrainHarness.App.csproj`:
 
 | Setting | For | Rule |
 |---|---|---|
-| `ApplicationDisplayVersion` | what people see, `1.0.0` | as you like |
+| `ApplicationDisplayVersion` | what people see, `1.0.0`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
 | `ApplicationVersion` | Android | **a whole number that must grow with every version you give to a phone** |
 
 After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` again; `app/pack.ps1` stops when the file no longer fits.
@@ -98,14 +102,16 @@ After an update of .NET, MAUI or another library, run `node app/licences.mjs`. I
 
 For Windows 10 (version 1809) or later, 64-bit. .NET is not needed.
 
-1. Copy the zip to the computer. Right-click it, choose **Extract All**, and put the folder where it can stay, for example in `Documents`.
-2. Open `VisualizationPlayground.exe` in the folder.
-3. The first time, Windows says "Windows protected your PC", because the program is not signed by a known publisher. Choose **More info**, then **Run anyway**. Do this only with a zip that you made yourself.
+1. Copy the `.msi` to the computer and open it. It installs for you only, without asking for an administrator, and closes when it is done.
+2. Windows may say "Windows protected your PC", because the installer is not signed by a known publisher. Choose **More info**, then **Run anyway**. Do this only with a file that you made yourself.
+3. Open **Visualization Playground** from the Start menu.
 4. For the microphone: **Settings → Privacy & security → Microphone**, turn on "Let desktop apps access your microphone".
 
 Windows 10 may lack the WebView2 Runtime. The app then says where to get it.
 
-**Update:** close the app and replace the folder. Saved visualizations stay: they are in `%LOCALAPPDATA%\Visualization Playground`. To remove everything, delete both folders.
+**Update:** close the app and open the new `.msi`. **Remove:** Settings → Apps → Installed apps. Saved visualizations stay both times: they are in `%LOCALAPPDATA%\Visualization Playground`. Delete that folder to remove them too.
+
+**Without installing:** the zip holds the same app. Right-click it, choose **Extract All**, put the folder where it can stay, and open `VisualizationPlayground.exe` in it. To update, close the app and replace the folder. Both ways share the saved visualizations.
 
 ## Install on a phone
 

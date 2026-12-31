@@ -191,6 +191,24 @@ Mended on the way:
 
 Not checked: another Windows computer, a real phone (both T100), and the workflow "App", which runs only after a push.
 
+## The Windows installer, 2026-12-30
+
+Made by `app/pack.ps1 windows` with WiX 5.0.2, from the same files as the zip. `-TryInstall` ran on the computer of the project, Windows 11, without administrator rights:
+
+| Check | Result |
+|---|---|
+| Size | 96.3 MB; 96.0 MB with `-WithoutFftw` |
+| Files, unpacked and installed | 709, each the same as in the zip |
+| Installs | for the current user only (Windows Installer: "Per-User mode. No elevation is required") |
+| Update from an older version | one entry stays, a file that only the older one had is gone |
+| Another build with the same version number | takes the place of the first |
+| An older version over a newer one | refused |
+| Starts from the Start menu's entry | the page answers after 1.5 s |
+| Removed | no file, no Start menu entry, no entry in the list of apps. `%LOCALAPPDATA%\Visualization Playground` is unchanged |
+| Time for all of `pack.ps1 windows -TryInstall` | 174 s |
+
+The installers ran without their window. Not checked: a double-click on the file, an update while the app is open, Windows 10, another computer, and the workflow on GitHub.
+
 ## Everything once more (T106), 2026-12-30
 
 | Check | Result |

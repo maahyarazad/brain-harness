@@ -1,12 +1,15 @@
 # Makes a package that can be installed, and checks it (docs/app.md):
 #
-#   app/pack.ps1 windows     app/packages/VisualizationPlayground-<version>-windows-x64.zip
+#   app/pack.ps1 windows     app/packages/VisualizationPlayground-<version>-windows-x64.msi, which installs the app, and
+#                            the same as a .zip, which only has to be unpacked
 #   app/pack.ps1 android     app/packages/VisualizationPlayground-<version>.apk, signed with the owner's key:
 #                            ANDROID_KEYSTORE (the file), ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS
 #
 #   -TestKey        Android: signs with this computer's key for tests. Such an app cannot be updated by a real one
 #   -WithoutFftw    uses the C# FFT, and leaves out FFTW and everything that names it
 #   -NoStart        Windows: does not start the finished program, for a computer that cannot show a window
+#   -TryInstall     Windows: also installs the app on this computer, updates it, starts it and removes it again. Only
+#                   where it is not installed
 #
 # Runs in Windows PowerShell and in pwsh; the Android package also on Linux. It builds in bin/pack/, apart from other builds.
 param(
@@ -15,7 +18,8 @@ param(
     [string] $System,
     [switch] $TestKey,
     [switch] $WithoutFftw,
-    [switch] $NoStart
+    [switch] $NoStart,
+    [switch] $TryInstall
 )
 $ErrorActionPreference = 'Stop'
 
@@ -37,6 +41,19 @@ function Invoke-Node([string[]] $Arguments) {
     if (-not $found) { throw 'Node.js was not found. Install it from https://nodejs.org' }
     if ([version] $found.TrimStart('v') -ge [version] '22.15.0') { Invoke-Tool 'node' $Arguments }
     else { Invoke-Tool 'npx' (@('-y', '-p', 'node@24', '--', 'node') + $Arguments) }
+}
+
+# The Windows installer (app/installer/) from the folder with the finished program. Returns the path of the .msi.
+function New-Installer([string] $Files, [string] $Version, [string] $Name, [string[]] $More = @()) {
+    $place = (Join-Path $root "$work/installer/$Version").Replace('\', '/')
+    # A fresh folder: WiX must not take an earlier build for this one
+    if (Test-Path $place) { Remove-Item $place -Recurse -Force }
+    # WiX does not know --artifacts-path
+    Invoke-Tool 'dotnet' (@('build', 'app/installer/Setup.wixproj', '-c', 'Release', "-p:BaseOutputPath=$place/bin/", "-p:BaseIntermediateOutputPath=$place/obj/",
+        "-p:AppFiles=$Files", "-p:AppVersion=$Version", "-p:OutputName=$Name", '-v:minimal', '-nologo') + $More)
+    $found = Get-ChildItem "$place/bin" -Recurse -Filter "$Name.msi" | Select-Object -First 1
+    if (-not $found) { throw "WiX made no $Name.msi" }
+    return $found.FullName
 }
 
 # The Android SDK and a JDK that .NET for Android accepts: 21, as in Android Studio. JAVA_HOME may name another one.
@@ -71,6 +88,15 @@ if ($System -eq 'windows') {
     if (-not $onWindows) { throw 'The Windows package can only be built on Windows.' }
     $framework = 'net11.0-windows10.0.19041.0'
     $fftw = 'windows/fftw3f.dll'
+    # Windows Installer compares versions as three numbers with these limits
+    $parts = $version.Split('.')
+    if ($version -notmatch '^\d{1,3}\.\d{1,3}\.\d{1,5}$' -or [int] $parts[0] -gt 255 -or [int] $parts[1] -gt 255 -or [int] $parts[2] -gt 65535 -or $version -eq '0.0.0') {
+        throw "ApplicationDisplayVersion is $version. For the Windows installer it must be three numbers such as 1.0.1, at most 255.255.65535."
+    }
+    # installer.mjs looks more closely, but only after minutes of building
+    if ($TryInstall -and (Test-Path "$env:LOCALAPPDATA/Programs/Visualization Playground")) {
+        throw 'The app is installed on this computer. Remove it first (Settings, Apps, Installed apps), or leave out -TryInstall.'
+    }
 }
 else {
     $framework = 'net11.0-android'
@@ -141,12 +167,36 @@ try {
     }
     if ($WithoutFftw) { $check += '--without-fftw' }
     Invoke-Node $check
+    $packages = @($package)
 
-    # Only a package that passed the check gets there
+    if ($System -eq 'windows') {
+        Write-Host "`nThe installer" -ForegroundColor Cyan
+        $installer = New-Installer $folder $version "$label-windows-x64"
+        $check = @('app/checks/installer.mjs', $installer, $package)
+        if ($TryInstall) {
+            # An older version to update from: the same program with one more file, which the update must remove
+            $olderFiles = "$work/installer/before"
+            if (Test-Path $olderFiles) { Remove-Item $olderFiles -Recurse -Force }
+            New-Item -ItemType Directory -Force "$work/installer" | Out-Null
+            Copy-Item $folder $olderFiles -Recurse
+            Set-Content "$olderFiles/wwwroot/only-in-the-older-version.txt" 'For app/checks/installer.mjs' -Encoding Ascii
+            $older = New-Installer (Resolve-Path $olderFiles).Path '0.0.0' "$name-0.0.0-only-for-the-check" @('-p:Compression=none', '-p:SuppressValidation=true')
+            Remove-Item $olderFiles -Recurse -Force
+            $check += '--install', $older
+            if ($NoStart) { $check += '--no-start' }
+        }
+        Invoke-Node $check
+        $packages = @($installer, $package)
+    }
+
+    # Only packages that passed their checks get there
     New-Item -ItemType Directory -Force 'app/packages' | Out-Null
-    $finished = Join-Path $root "app/packages/$(Split-Path $package -Leaf)"
-    Move-Item $package $finished -Force
-    Write-Host "`n$finished" -ForegroundColor Green
+    Write-Host ''
+    foreach ($package in $packages) {
+        $finished = Join-Path $root "app/packages/$(Split-Path $package -Leaf)"
+        Move-Item $package $finished -Force
+        Write-Host $finished -ForegroundColor Green
+    }
     if ($System -eq 'android' -and -not $TestKey) {
         Write-Host "Before the next version for a phone, raise ApplicationVersion (now $number) in app/Maui/BrainHarness.App.csproj."
     }

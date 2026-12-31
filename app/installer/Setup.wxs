@@ -1,0 +1,31 @@
+<!--
+  Installs for the current user, without administrator rights, into %LOCALAPPDATA%\Programs\Visualization Playground.
+  What the person saved in the studio is in another folder, %LOCALAPPDATA%\Visualization Playground, and is never touched.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- NEVER CHANGE UpgradeCode: it is how a new version finds the installed one. With another code both would be installed -->
+  <Package Name="Visualization Playground" Manufacturer="Visualization Playground" Version="$(AppVersion)"
+           UpgradeCode="6C9BF21A-2940-4179-BCF9-6B7B875F5AD2" Scope="perUserOrMachine" Compressed="yes">
+    <!-- The installed version is removed first. Also the same version: a package may be built twice without a new number -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Visualization Playground is already installed." />
+    <!-- In parts, which are compressed at the same time: about 35 seconds instead of 90 -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="$(Compression)" MaximumUncompressedMediaSize="32" />
+
+    <Icon Id="AppIcon" SourceFile="$(AppFiles)\appicon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- "Program Files" of the user, because Scope begins with perUser -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Visualization Playground" />
+    </StandardDirectory>
+    <Files Directory="INSTALLFOLDER" Include="$(AppFiles)\**" />
+
+    <Component Directory="ProgramMenuFolder">
+      <Shortcut Id="StartMenu" Name="Visualization Playground" Target="[INSTALLFOLDER]VisualizationPlayground.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+      <!-- Windows Installer wants a value in the registry for each shortcut of a user -->
+      <RegistryValue Root="HKCU" Key="Software\Visualization Playground" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Package>
+</Wix>

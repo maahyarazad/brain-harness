@@ -111,7 +111,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: app/packages/*.zip
+          path: |
+            app/packages/*.zip
+            app/packages/*.msi
           if-no-files-found: error
 
   android:

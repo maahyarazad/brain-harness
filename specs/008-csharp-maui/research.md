@@ -180,6 +180,8 @@ Raw messages are URL-encoded by MAUI, so any character survives. `InvokeDotNet` 
 
 **Decision**: Windows: a zip with an unpackaged, self-contained program for x64. Android: a signed APK for ARM64.
 
+**Added on 2026-12-30**: An installer (`.msi`) with the same files as the zip, made with WiX 5. The .NET SDK builds it, with nothing to install. Inno Setup would have been a program to install on every computer that packs. From version 6 on, WiX asks some users who earn money with their software for a [fee](https://docs.firegiant.com/wix/osmf/).
+
 **Rationale**: Both install without a store account. An MSIX package would need a certificate that other computers trust. Windows may show its "unknown publisher" warning on other computers, and Android asks to allow installing from the file. From 2027 Google also asks developers to [register](https://developer.android.com/developer-verification) for installs outside the store, country by country, but installing with USB debugging stays possible.
 
 FFTW is built for Android with 16 KB pages, which Android 15 and later need on some devices.
