@@ -10,6 +10,7 @@ The Visualization Playground as an app for each system. Both work without a netw
 | `app/pack.ps1` | Makes the packages |
 | `app/installer/` | The Windows installer, made with [WiX](https://docs.firegiant.com/wix/), which comes from NuGet by itself |
 | `app/licences.txt` | The licences of everything inside, which the app shows under "Licences" |
+| `app/licence.fftw.txt` | FFTW's notice and the GPL. In the Windows packages it is `FFTW-LICENCE.txt`, beside `fftw3f.dll` |
 | `app/release.mjs` | Writes the list of packages that the website offers |
 | `web-client/src/app/` | What the studio's page does differently in the app |
 
@@ -97,7 +98,7 @@ In `app/Maui/BrainHarness.App.csproj`:
 | `ApplicationDisplayVersion` | what people see, `1.0.0`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
 | `ApplicationVersion` | Android | **a whole number that must grow with every version you give to a phone** |
 
-After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` again; `app/pack.ps1` stops when the file no longer fits.
+After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` and `app/licence.fftw.txt` again; `app/pack.ps1` stops when one of them no longer fits.
 
 ## Install on Windows
 
@@ -131,7 +132,7 @@ For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 
 
 **Not decided yet. Until then the packages are for your own devices, and the website offers none.** The website's section "Get the app" says so, until the first package is on the server: [Releasing](#releasing).
 
-FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice):
+FFTW is under the GNU General Public License. On your own devices that asks for nothing. If you give the app to someone else, there are three ways (this is a summary, not legal advice). `FFTW-LICENCE.txt` in the Windows packages is needed for the second one, but does not replace offering the source:
 
 | Way | What it means |
 |---|---|

@@ -42,7 +42,12 @@ await step(withFftw ? "FFTW is in it, with its licence" : "nothing of FFTW is in
   const licences = own("wwwroot/licences.txt")?.toString();
   expect(licences?.includes(".NET MAUI"), "the licences are missing");
   expect(licences.includes("https://fftw.org/") === withFftw, "the licences do not fit");
-  if (withFftw) return;
+  const beside = own("FFTW-LICENCE.txt")?.toString();
+  expect(Boolean(beside) === withFftw, withFftw ? "FFTW-LICENCE.txt is missing" : "FFTW-LICENCE.txt is there");
+  if (withFftw) {
+    for (const text of ["FFTW is Copyright ©", "GNU GENERAL PUBLIC LICENSE", "END OF TERMS AND CONDITIONS"]) expect(beside.includes(text), `FFTW-LICENCE.txt does not say "${text}"`);
+    return;
+  }
   const page = [...files].filter(([name, b]) => name.includes("/wwwroot/") && /fftw/i.test(b.toString("latin1")));
   expect(!page.length, `the studio names it: ${page.map(([name]) => name).join(", ")}`);
 });
