@@ -1,0 +1,106 @@
+name: Apple apps
+
+# Tests and builds the Mac and the iPhone app (specs/008-csharp-maui/contracts/build-and-packages.md § Apple workflow).
+#
+# NO PACKAGE IS OFFERED FOR DOWNLOAD, here not even with a setting. This repository is public, so anyone signed in to
+# GitHub could take it, and FFTW's licence (GPL) then asks for more than for the owner's own devices. Logs and pictures
+# of a failed check may be uploaded.
+#
+# A workflow can be started by hand only when it is on the main branch. Until then, push to a branch apple/<name>.
+
+on:
+  push:
+    branches: [main, "apple/**"]
+    paths:
+      - "app/**"
+      - "audio/**"
+      - "native/**"
+      - "web-client/**"
+      - "server/media.config.jsonc"
+      - "tests/App.Tests/**"
+      - "tests/Audio.Tests/**"
+      - "tests/Shared/**"
+      - "global.json"
+      - "Directory.*.props"
+      - ".github/workflows/app-apple.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "audio/**"
+      - "native/**"
+      - "web-client/**"
+      - "server/media.config.jsonc"
+      - "tests/App.Tests/**"
+      - "tests/Audio.Tests/**"
+      - "tests/Shared/**"
+      - "global.json"
+      - "Directory.*.props"
+      - ".github/workflows/app-apple.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-apple-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The same set as for the other apps. Its .NET for iOS and Mac (27.3) needs exactly this Xcode
+  WORKLOADS: 11.0.101.2
+  XCODE: /Applications/Xcode_27.3.app
+  # A missing FFTW is a failure here, not a skipped test
+  REQUIRE_NATIVE: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  apple:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      # The machine has several, and another one is chosen
+      - name: Choose Xcode
+        run: |
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web-client/package-lock.json
+
+      - name: Install the workloads
+        run: dotnet workload install maui-ios maui-maccatalyst --version "$WORKLOADS"
+
+      - uses: actions/cache@v4
+        id: fftw
+        with:
+          path: |
+            native/fftw/out
+            native/fftw/src
+          key: fftw-apple-${{ hashFiles('native/fftw/build.ps1', 'native/fftw/short-paths.cmake') }}
+
+      - name: Build FFTW
+        if: steps.fftw.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          native/fftw/build.ps1 apple
+          native/fftw/build.ps1 macos
+
+      - name: Test the sound analysis and the app's logic
+        run: |
+          dotnet test --project tests/Audio.Tests
+          dotnet test --project tests/App.Tests
+
+      - name: Build the studio
+        working-directory: web-client
+        run: |
+          npm ci
+          npm run build:app

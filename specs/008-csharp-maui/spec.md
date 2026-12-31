@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md).
+**Status**: Built and checked on a computer and in the Android emulator ([measurements.md](./measurements.md) § Goals). Open are the deploy and what only the user can try, on their computer and phone: the tasks marked **(user)** in [tasks.md](./tasks.md). User Stories 6 and 7 (Mac, iPhone and iPad) were added on 2026-12-31 and are not built yet.
 
 **Input**: "Create Windows and Android Native application that manage all the FFTW and encoding inside itself using the .NET MAUI - if this change the entire application to Csharp - so change the server from Javascript and fastify to csharp using latest stable dotnet and then start implementing the native application using .NET MAUI"
 
@@ -21,6 +21,15 @@ The user gave the input above, saw the plan, and asked for the tasks without cha
 - Q: Which .NET? → A: .NET 11 (11.0.1, SDK 11.0.101), the latest stable version on 2026-12-29, supported until 2028-11-14.
 - Q: Who gets the apps? → A: The user's own devices for now. Giving them to anyone else needs a decision about FFTW's licence first (FR-027). *(assumed)*
 - Q: Name and icon? → A: "Visualization Playground" with a picture of the Julia set, like the website's logo. *(assumed)*
+
+### Session 2026-12-31
+
+The user asked for the Mac and the iPhone app: "Implement the Maui MacOs and the iOS application". Those marked *assumed* were pointed out to the user but not confirmed.
+
+- Q: Do iPhone and Mac stay out of scope, as written on 2026-12-29? → A: No. They are User Stories 6 and 7 now. Linux, app stores and automatic updates stay out.
+- Q: What is the Mac app made with? → A: The same .NET MAUI project, which builds for the Mac through Mac Catalyst. *(assumed)*
+- Q: Which systems? → A: macOS 14 and later, and iOS and iPadOS 17 and later (research R25). *(assumed)*
+- Q: Where is it built? → A: Only a Mac with Xcode can build these apps. GitHub offers one, free for this public repository. Which one is used is the user's decision (task T107).
 
 ## User Scenarios & Testing
 
@@ -111,6 +120,46 @@ The owner makes a Windows package and an Android package with one command, or le
 2. **Given** a newer Android package signed with the same key, **When** it is installed, **Then** saved visualizations are kept.
 3. **Given** no decision about FFTW's licence, **Then** GitHub builds and tests the apps but offers no download.
 
+---
+
+### User Story 6 - The Mac app (Priority: P6)
+
+The studio as a Mac app that records, converts and analyses the sound itself, without a network, and that the owner can install.
+
+**Why this priority**: It needs no phone and no Apple account to try, and most of its code is also the iPhone app's.
+
+**Independent Test**: On a Mac with the network off: open the app, allow the microphone, speak, save a picture and a video, use full screen, and minimise the window.
+
+**Acceptance Scenarios**:
+
+1. **Given** no network, **When** the app starts, **Then** all 29 visualizations open and work.
+2. **Given** the first press on Microphone, **Then** macOS asks for permission. **When** it is refused, **Then** a message says where to allow it, with Try again.
+3. **Given** a voice, **Then** the picture reacts, and the panel shows about 86 spectra a second and a latency below 100 ms.
+4. **Given** a picture, a video, settings or data, **Then** the file is in Pictures, Movies or Downloads, and the app says where.
+5. **Given** full screen, **Then** only the picture is visible. Esc, the button and macOS's own way all leave it.
+6. **Given** the window is minimised or hidden, or closed, **Then** the microphone is off. It continues when a hidden or minimised window is back.
+7. **Given** the package on another Mac, **When** it is installed with the guide, **Then** it runs without .NET or Xcode.
+
+---
+
+### User Story 7 - The iPhone and iPad app (Priority: P7)
+
+The same on an iPhone and an iPad, following their habits.
+
+**Why this priority**: It reuses the Mac app's code. A real device also needs an Apple account that signs the app.
+
+**Independent Test**: In flight mode on a real iPhone: open the app, allow the microphone, speak, save a picture and a video, turn the phone, and leave and come back.
+
+**Acceptance Scenarios**:
+
+1. **Given** the first press on Microphone, **Then** iOS asks for permission. **When** it is refused, **Then** a message says where to allow it.
+2. **Given** a saved picture or video, **Then** it is in Photos. **Given** saved settings or data, **Then** the file is in the Files app, in the app's folder.
+3. **Given** a playing visualization, **Then** the screen stays on. **When** it is paused, **Then** the normal timeout applies.
+4. **Given** another app is in front, **Then** the microphone is off, and it continues when the app is back.
+5. **Given** a phone call, or headphones that are plugged in or removed, **Then** the app does not crash, and it listens again afterwards.
+6. **Given** full screen, also sideways, **Then** the picture uses the whole screen, and otherwise nothing is hidden behind the camera or the bar at the bottom.
+7. **Given** a swipe from the left edge, **Then** the app goes back to the previous page.
+
 ### Edge Cases
 
 - FFTW cannot be loaded: the server still starts, writes the reason to its log, and closes `/fft` with 1011, as today. The app says that sound analysis is missing; the other visualizations work.
@@ -122,6 +171,8 @@ The owner makes a Windows package and an Android package with one command, or le
 - Windows without the WebView2 Runtime: the app explains what to install instead of showing an empty window.
 - Android 7 to 9: saving a file asks for the storage permission first.
 - 32-bit phones and Windows on ARM: not supported in this version.
+- iOS ends the web view's program to save memory: the studio opens again, and saved visualizations are still there.
+- iPhone and iPad with a system older than 17, and Macs older than macOS 14: not supported in this version.
 
 ## Requirements
 
@@ -164,6 +215,15 @@ The owner makes a Windows package and an Android package with one command, or le
 - **FR-027**: Packages MUST NOT be offered for download until the owner has decided about FFTW's licence. The repository is public, so anyone signed in to GitHub can download what a workflow uploads. The apps MUST also build without FFTW, using a plain C# FFT that gives the same numbers.
 - **FR-028**: The packages MUST contain the licence texts of the libraries they include.
 
+**Mac, iPhone and iPad (US6, US7)**
+
+- **FR-029**: The same .NET MAUI project MUST also build the app for macOS 14 and later (Mac Catalyst, Apple and Intel processors) and for iOS and iPadOS 17 and later.
+- **FR-030**: FR-011 to FR-020, FR-022 to FR-024 and FR-028 MUST hold in these apps as well. FR-021 is about Android's Back button; on an iPhone and iPad a swipe from the left edge MUST go back.
+- **FR-031**: iOS and macOS have no permission that takes the network away from an app. The page's own policy, a rule in the web view that blocks every web address, and the app's check of each page change MUST do it, and the check scripts MUST prove each of them.
+- **FR-032**: On a Mac, files MUST go into Pictures, Movies and Downloads. On an iPhone and iPad, pictures and videos MUST go into Photos, for which the app asks only to add, and other files into the app's folder in Files.
+- **FR-033**: One command MUST make the Mac package, and one the iPhone package. Certificates, profiles and passwords MUST stay outside the repository.
+- **FR-034**: A GitHub workflow MUST build and test both apps on GitHub's Mac. FR-027 holds for their packages too.
+
 ### Key Entities
 
 - **Sound settings**: sample rate, window, hop, limits and ffmpeg options. One file, read by the server and the apps.
@@ -186,11 +246,14 @@ See [data-model.md](./data-model.md).
 - **SC-006**: All 29 visualizations open with the network off, on both systems.
 - **SC-007**: A 60-second recording is saved within 30 seconds after Stop on the user's phone, and plays.
 - **SC-008**: The user installs each package in under 5 minutes with the guide.
+- **SC-009**: SC-002, SC-005, SC-006 and SC-007 also hold for the Mac app and for the iPhone app.
+- **SC-010**: The user installs each of the two with the guide, on the Mac in under 5 minutes, and on the iPhone in under 15 minutes when Xcode is there.
 
 ## Assumptions
 
 - The website's client stays JavaScript. It changes only where the app needs another version of a function or a text, and the website keeps its own.
 - The existing server (EC2, nginx, systemd, GitHub workflows, domain) stays.
 - The user provides an Android phone (7.0 or later) with USB debugging, says yes to installing the tools, creates the signing key, and tests with a real microphone.
-- iPhone, Mac and Linux apps, app stores and automatic updates are out of scope.
+- Linux apps, app stores and automatic updates are out of scope.
+- For User Stories 6 and 7 the user decides which Mac builds the apps, and brings an iPhone, and an Apple account that signs the app for it.
 - The Android emulator and a generated tone replace the phone and the microphone in automatic checks. They do not replace the user's own try.

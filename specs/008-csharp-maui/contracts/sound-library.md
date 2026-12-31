@@ -92,7 +92,7 @@ public interface ISpectrumAnalyzer : IDisposable
 
 1. `Analyzers.Create(int size)` returns the `FftwAnalyzer`, or the `ManagedAnalyzer` in a build with `-p:UseFftw=false`. It never changes to the other by itself: if FFTW cannot be loaded it throws `DllNotFoundException` with the reason.
 2. `Analyzers.Describe()` returns what is used, for example `FFTW 3.3.10 (fftw-3.3.10-sse2)` from the library's `fftwf_version` text, or `C# FFT (built without FFTW)`, or `FFTW is not available: <reason>`.
-3. The native file is `fftw3f.dll` (Windows), `libfftw3f.so.3` (Ubuntu's package `libfftw3-single3`), or `libfftw3f.so` (in the Android app).
+3. The native file is `fftw3f.dll` (Windows), `libfftw3f.so.3` (Ubuntu's package `libfftw3-single3`), or `libfftw3f.so` (in the Android app). On Apple systems it is `libfftw3f.dylib` for the server and the tests on a Mac, and `fftw3f.framework/fftw3f` inside the Mac and the iPhone app.
 
 ## `SpectrumFramer`: the loop of `fft.c`
 

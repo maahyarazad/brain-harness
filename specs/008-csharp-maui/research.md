@@ -190,6 +190,78 @@ FFTW is built for Android with 16 KB pages, which Android 15 and later need on s
 
 **Rationale**: The whole chain (convert, FFTW, bridge, picture, files) can then be tested automatically. The real microphone and the real phone stay the user's test.
 
+## R25. Mac, iPhone and iPad: what builds them, and for which systems
+
+*(R25 to R32 were added on 2026-12-31. No Mac was used: they come from Apple's, Microsoft's and GitHub's sources, at the versions named. What only a Mac can show is in R32.)*
+
+**Decision**: The project `app/Maui` also builds `net11.0-maccatalyst` and `net11.0-ios`, with the workloads `maui-maccatalyst` and `maui-ios` of the set 11.0.101.2, Xcode 27.3, and the oldest systems macOS 14 (Mac Catalyst 17.0) and iOS 17.0.
+
+**Rationale**: The workload set of the owner's computer contains .NET for iOS and Mac 27.3.11109, which [requires Xcode 27.3](https://github.com/dotnet/macios/releases/tag/dotnet-11.0.1xx-xcode27.3-11109), and that needs macOS 26.6 or later. The same source sets the oldest systems to iOS 15.0 and Mac Catalyst 17.0. The studio's build needs Safari 16.4, so iOS 15 would not show it. With 17.0 both apps share one level, and `AVAudioApplication` is there without a second way.
+
+What both apps share is in `Platforms/Apple/`. MAUI 11.0.20 has an item for such folders, `MauiPlatformSpecificFolder`; tried with its own rules, the folder is compiled for iOS and Mac Catalyst only.
+
+Apple's tools run only on a Mac. On Windows the C# code of both apps can still be compiled, which finds most mistakes early.
+
+**Alternatives considered**: An app for the Mac's own window system (AppKit): MAUI has no such target, so it would be a second app. Running the iPad app on a Mac: only on Apple processors and only from the store.
+
+## R26. A Mac for building: the owner's, or GitHub's
+
+**Decision**: Every step works on both. The workflow uses GitHub's runner `xcode-27`.
+
+**Rationale**: Standard runners are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). The image `xcode-27` had macOS 27.0.1, Xcode 27.1 (chosen by default) up to 27.3, .NET SDK 11.0.101, Node 24, PowerShell 7.6, CMake and Ninja on [2026-12-31](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md). So the scripts stay PowerShell, and Xcode 27.3 must be chosen by name.
+
+A workflow can be started by hand only when it is on the main branch. Until then a push to a branch named `apple/…` starts it.
+
+GitHub's Mac cannot show how the app feels, has no microphone, and cannot reach a phone. It proves the build, the page, the numbers and the files.
+
+## R27. The page's address is another one on Apple systems
+
+**Decision**: `PageAddresses` takes the address from the system: `app://0.0.0.1/` on iOS and Mac, `https://0.0.0.1/` elsewhere.
+
+**Rationale**: Read in MAUI 11.0.20 (`HybridWebViewHandler.cs`): WebKit does not let an app answer `https`, so MAUI uses the scheme `app`. Today's code would refuse every page there. In WebKit's source a scheme that the app answers itself counts as trustworthy (`SecurityOrigin.cpp`), so `crypto.subtle` works, and `'self'` in the page's policy fits it (`ContentSecurityPolicySourceList.cpp`).
+
+## R28. Keeping the network out on Apple systems
+
+**Decision**: Three layers: the page's policy, a `WKContentRuleList` that blocks `^https?://` and `^wss?://` (two rules, because these patterns know no "or"), and a `WKNavigationDelegate` that allows only the app's own address. New windows and the page's own microphone are refused in the `WKUIDelegate`.
+
+**Rationale**: `WebResourceRequested` reports only `app` addresses there, so the 403 of Windows and Android cannot exist. A refused request fails instead. MAUI's handler sets neither delegate in 11.0.20, so the app may set its own.
+
+## R29. FFTW for Apple systems
+
+**Decision**: One `fftw3f.xcframework` with dynamic frameworks for the iPhone (ARM64), the simulator and Mac Catalyst (both ARM64 and x64), and a plain `libfftw3f.dylib` for the C# tests on a Mac. `NativeReference` with `Kind=Framework` puts it into the app.
+
+**Rationale**: The library is then loaded by name, as on the other systems, and `FftwNative` keeps its way of finding functions and `fftwf_version`. iOS allows a dynamic library only as a framework inside the app. A static library would need another kind of import, and the linker would drop what no native code calls.
+
+**Found while writing the script**: CMake does not know Mac Catalyst. With the SDK alone it names a macOS version by itself, against the compiler's flag for Mac Catalyst. It leaves that out only when the SDK is named and `CMAKE_OSX_DEPLOYMENT_TARGET` is given as empty (read in `Darwin-Initialize.cmake` of CMake 3.22 and 4.5.1). The result is checked with `vtool`, because a library for macOS looks right until an app tries to load it.
+
+**Alternatives considered**: Homebrew's FFTW for the tests: one more thing to install, in another version.
+
+## R30. The microphone on Apple systems
+
+**Decision**: `AVAudioEngine` with an `AVAudioSinkNode`, at the device's own rate and with a wish for 5 ms blocks. The session's category is Record, its mode Measurement. The callback only copies into a ring of memory made beforehand; a thread of the app's own does the rest.
+
+**Rationale**: Measurement asks for the least processing by the system, like raw mode on Windows. A tap on the input is the usual way, but people report blocks of about 100 ms from it ([one report](https://developer.apple.com/forums/thread/797033)), which alone would miss SC-005. The sink's callback runs on the system's sound thread, where waiting is not allowed. Its time stamp is the time of the block's first sample.
+
+**Not known**: Some report that Measurement is much quieter. The studio ignores sounds below −45 dBFS, the problem of R19. If a normal voice does not move the picture on a real device, the mode becomes Default.
+
+## R31. Packages and signing
+
+**Decision**: Mac: a `.dmg` with the app for both processors, signed for this computer only unless the owner has a Developer ID. No sandbox, but the hardened runtime. iPhone: an `.ipa`, signed with the owner's identity. Neither goes to a store.
+
+**Rationale**: Without a sandbox the app writes into the person's folders as on Windows, and saved visualizations do not depend on who signed. Notarization needs a paid membership; without it the person allows the app once in System Settings.
+
+An iPhone runs only signed apps. With a free Apple ID the profile [ends after 7 days](https://developer.apple.com/support/compare-memberships/), with a paid membership after about a year.
+
+In 2010 the Free Software Foundation said that the terms of Apple's store do not go with the GPL ([report](https://lwn.net/Articles/391423/)). Whether it still sees it that way was not checked. For a store, the build without FFTW is the safe one. This is a summary, not legal advice.
+
+## R32. Checking the Apple apps
+
+**Decision**: In a build with the check mode, the app itself opens a port on this computer (`BH_PORT`). It runs JavaScript in the page with `CallAsyncJavaScript` and answers with the result. `app/checks/webkit.mjs` offers the same calls as `devtools.mjs` on top of it, so the steps of `studio.mjs` and `video.mjs` stay the same.
+
+**Rationale**: WebKit has no DevTools port, and Safari's own protocol is not documented. The simulator shares the Mac's network and files, so one way serves both apps.
+
+**To be shown on the first start** (task T124), because everything else rests on it: the page loads from `app://` with its policy, its workers start, WebGL 2 is there, FFTW is found inside the app, a script gets its answer through the port, and 86 spectra a second arrive.
+
 ## Code that was tested
 
 These calls compiled and ran with the versions above. Names are exact.

@@ -1,6 +1,6 @@
 # Contract: the studio built for the app
 
-**Implements**: FR-011, FR-012, FR-018, FR-023 · **Decisions**: research R14, R15, R22 · **Code**: `web-client/vite.app.config.js`, `web-client/build/appBuild.js`, `web-client/src/app/`
+**Implements**: FR-011, FR-012, FR-018, FR-023, FR-030 · **Decisions**: research R14, R15, R22 · **Code**: `web-client/vite.app.config.js`, `web-client/build/appBuild.js`, `web-client/src/app/`
 
 ## Build
 
@@ -53,13 +53,13 @@ With `VITE_USE_FFTW=false` the app's texts do not name FFTW, and its part is lef
 
 The app's microphone messages:
 
-| Code | Windows | Android |
-|---|---|---|
-| `mic-denied` | "Windows doesn't let this app use the microphone. Allow it in Settings, Privacy & security, Microphone: turn on access for desktop apps." | "The app may not use the microphone. Allow it in Android's settings, under Apps, Visualization Playground, Permissions." |
-| `mic-missing` | "No microphone was found." | the same |
-| `busy` | "Another program is using the microphone. Close it, then try again." | the same |
-| `lost` | "The microphone stopped working." | the same |
-| `unreachable` | "The sound analysis could not start." | the same |
+| Code | Windows | Android | Mac | iPhone and iPad |
+|---|---|---|---|---|
+| `mic-denied` | "Windows doesn't let this app use the microphone. Allow it in Settings, Privacy & security, Microphone: turn on access for desktop apps." | "The app may not use the microphone. Allow it in Android's settings, under Apps, Visualization Playground, Permissions." | "The app may not use the microphone. Allow it in System Settings, Privacy & Security, Microphone." | "The app may not use the microphone. Allow it in Settings, under Visualization Playground." |
+| `mic-missing` | "No microphone was found." | the same | the same | the same |
+| `busy` | "Another program is using the microphone. Close it, then try again." | the same | the same | "Another app is using the microphone. Close it, then try again." |
+| `lost` | "The microphone stopped working." | the same | the same | the same |
+| `unreachable` | "The sound analysis could not start." | the same | the same | the same |
 
 All five offer Try again. The system is known from `hello`.
 

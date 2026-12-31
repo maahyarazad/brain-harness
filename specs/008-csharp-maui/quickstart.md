@@ -1,4 +1,4 @@
-# Quickstart: C# server, and Windows and Android apps
+# Quickstart: C# server, and apps for Windows, Android, Mac and iPhone
 
 How to see that each story works. Rules and numbers are in [contracts/](./contracts/).
 
@@ -9,7 +9,8 @@ How to see that each story works. Rules and numbers are in [contracts/](./contra
 | Server | .NET SDK 11.0.101; Node 22 for the web client |
 | FFTW on Windows | Visual Studio Build Tools with C++, CMake and Ninja (the Android SDK brings both) |
 | Apps | the workloads `maui-windows` and `maui-android`; JDK 21; Android platform 37, NDK 27.1, an emulator image |
-| By hand | a microphone, and an Android 7.0+ phone with USB debugging |
+| Mac and iPhone apps | a Mac with macOS 26.6 or later and Xcode 27.3; the workloads `maui-maccatalyst` and `maui-ios`; PowerShell (`dotnet tool install --global PowerShell`), CMake and Ninja. Without a Mac, GitHub's builds and checks them (`.github/workflows/app-apple.yml`) |
+| By hand | a microphone, and an Android 7.0+ phone with USB debugging; for story 7 an iPhone or iPad with iOS 17 or later and an Apple account |
 
 Installing the SDK and the workloads changes the computer and asks for administrator rights, so the user says yes first.
 
@@ -99,6 +100,59 @@ The packages are in `app/packages/`, already checked.
 2. Copy the APK to the phone, install, save a visualization. Install a second build with a higher version: the saved visualization is still there.
 3. Open "Licences" in both.
 4. On GitHub, the workflow "App" is green and offers no download.
+
+## Story 6: the Mac app
+
+*(Stories 6 and 7 are being built. A script named here exists when its task in [tasks.md](./tasks.md) is ticked.)*
+
+On a Mac:
+
+```text
+pwsh native/fftw/build.ps1 apple                   FFTW for both apps (once)
+pwsh native/fftw/build.ps1 macos                   FFTW for the C# tests on a Mac (once)
+cd web-client; npm run build:app; cd ..
+dotnet build app/Maui -f net11.0-maccatalyst -t:Run
+node app/checks/mac.mjs                            starts the app in check mode and presses its buttons
+node app/checks/video.mjs mac                      --minute records up to the limit
+pwsh app/pack.ps1 mac                              the package, already checked
+```
+
+Expected from the check: the same as for Windows, listening paused while minimised and while hidden, and every address outside the app refused by each of the three layers alone.
+
+By hand, with the package installed on a real Mac and the network off:
+
+1. Install it with `docs/app.md` and measure the time (goal: under 5 minutes). It starts without .NET and Xcode.
+2. Press Microphone. macOS asks. Refuse, read the message, allow it in System Settings, press Try again.
+3. Speak in a normal voice, in the fluid, the dunes and the kaleidoscope. **Does the picture move without shouting?** If not, say so: the microphone's mode then has to change (research R30).
+4. Plug in a headset while listening, and remove it.
+5. Download image, record 10 seconds of video, Export settings. The files are in Pictures, Movies and Downloads, and play or open.
+6. Full screen: leave it with Esc, with the button, and with the green button of the window.
+7. Minimise the window, and hide it with Cmd+H: macOS' orange microphone sign disappears, and comes back with the window. Close the window: it stays off. Click the app in the Dock: the studio is there again.
+8. Save a visualization and end the app. It is there after the next start.
+
+## Story 7: the iPhone and iPad app
+
+On a Mac:
+
+```text
+dotnet build app/Maui -f net11.0-ios -t:Run        in a simulator
+node app/checks/ios.mjs iPhone                     in a simulator of its own, which it removes again; also: iPad
+node app/checks/video.mjs ios
+pwsh app/pack.ps1 ios                              needs the signing identity (docs/app.md); -TestKey only to look at it
+```
+
+By hand, on a real iPhone in flight mode:
+
+1. Install it with `docs/app.md` and measure the time (goal: under 15 minutes when Xcode is there).
+2. Allow the microphone, speak in a normal voice. Refuse it (Settings, Visualization Playground), read the message, allow it, Try again.
+3. Leave the app while listening: the orange sign disappears. Return: it listens again.
+4. Plug in headphones or connect Bluetooth ones, and remove them. Then turn flight mode off for this step and let someone call: nothing crashes, and it listens again after the call.
+5. Leave a visualization playing for five minutes without touching the phone: the screen stays on. Pause it: the screen turns off after the normal time.
+6. Download image and record until the 60-second limit: both are in Photos. Write down how long saving takes (goal: under 30 seconds). Export settings: the file is in Files, in the app's folder.
+7. Turn the phone sideways, with and without full screen. Nothing is hidden behind the camera or the bar at the bottom.
+8. Swipe from the left edge: the app goes back to the previous page. Draw near the left edge in a visualization that reacts to the finger.
+9. Install a second build with a higher version: the saved visualization is still there.
+10. Note how smooth the fluid, the dunes, the kaleidoscope and the Mandelbrot set are, and how warm the phone gets.
 
 ## Everything
 

@@ -93,13 +93,13 @@ Counts shown in the panel: hops analysed (sent), spectra received, waiting (anal
 
 ## 6. Saved file
 
-| Kind | Example name | Windows | Android 10 and later | Android 7 to 9 |
-|---|---|---|---|---|
-| Picture (`image/png`) | `julia-20261229-181500.png` | Pictures\Visualization Playground | Pictures/Visualization Playground | the same folder, after asking for the storage permission |
-| Video (`video/mp4`, `video/webm`) | `audio-dunes-20261229-181500.mp4` | Videos\Visualization Playground | Movies/Visualization Playground | the same |
-| Settings or data (`application/json`) | `my-visualizations.vizstudio.json` | Downloads\Visualization Playground | Download/Visualization Playground | the same |
+| Kind | Example name | Windows | Android 10 and later | Android 7 to 9 | Mac | iPhone and iPad |
+|---|---|---|---|---|---|---|
+| Picture (`image/png`) | `julia-20261229-181500.png` | Pictures\Visualization Playground | Pictures/Visualization Playground | the same folder, after asking for the storage permission | Pictures/Visualization Playground | Photos |
+| Video (`video/mp4`, `video/webm`) | `audio-dunes-20261229-181500.mp4` | Videos\Visualization Playground | Movies/Visualization Playground | the same | Movies/Visualization Playground | Photos |
+| Settings or data (`application/json`) | `my-visualizations.vizstudio.json` | Downloads\Visualization Playground | Download/Visualization Playground | the same | Downloads/Visualization Playground | the app's folder in Files |
 
-States: `receiving` → `saved` or `failed`. While it is being received the file has a temporary name (Windows: `.part`) or is marked as pending (Android 10 and later). A failure or a cancel removes it. An existing name gets ` (2)`, ` (3)` and so on.
+States: `receiving` → `saved` or `failed`. While it is being received the file has a temporary name (Windows and Mac: `.part`) or is marked as pending (Android 10 and later). On the iPhone a picture or video is first a temporary file of the app, and Photos gets it when it is complete. A failure or a cancel removes it. An existing name gets ` (2)`, ` (3)` and so on.
 
 ## 7. Recorded answers (`tests/Server.Tests/Recorded/`)
 

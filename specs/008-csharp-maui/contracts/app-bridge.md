@@ -1,6 +1,6 @@
 # Contract: messages between the page and the app
 
-**Implements**: FR-013 to FR-022, FR-024 · **Decisions**: research R16 to R21 · **Code**: `app/Core/Bridge/` and `app/Maui/`; `web-client/src/app/bridge.js`
+**Implements**: FR-013 to FR-022, FR-024, FR-030 to FR-032 · **Decisions**: research R16 to R21, R27, R28, R30, R32 · **Code**: `app/Core/Bridge/` and `app/Maui/`; `web-client/src/app/bridge.js`
 
 The page is the studio in the app's web view. The app is the C# program around it.
 
@@ -14,7 +14,7 @@ The page is the studio in the app's web view. The app is the C# program around i
 6. **Nothing the app does with a message may throw out of the handler**: on Android that ends the web view. A failed request is answered with `done` and `ok: false`.
 7. Unknown messages and unknown fields are ignored on both sides.
 8. A request with an `id` gets exactly one `done`. Ids are numbers that count up in the page.
-9. The page's origin is `https://0.0.0.1`. The app refuses every other address (research R22), so no other page can send messages.
+9. The page's origin is `https://0.0.0.1` on Windows and Android, and `app://0.0.0.1` on Mac and iPhone, where a web view does not let an app answer `https` (research R27). The app refuses every other address (research R22, R28), so no other page can send messages.
 
 `app/bridge-examples.json` holds one example of every message below. The C# tests and the JavaScript tests both read it.
 
@@ -40,7 +40,7 @@ The page is the studio in the app's web view. The app is the C# program around i
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `hello` | `platform` (`windows` or `android`), `version` | The first message |
+| `hello` | `platform` (`windows`, `android`, `mac` or `ios`, which is the iPad too), `version` | The first message |
 | `mic.state` | `session`, `state`; `config` with `on`; `why` with `paused`; `code` with `failed` | See below |
 | `mic.spectra` | `session`, `first`, `count`, `hops`, `at`, `data` | See below |
 | `file.next` | `id`, `index` | Send piece `index` now |
@@ -77,9 +77,9 @@ The page is the studio in the app's web view. The app is the C# program around i
 
 1. `file.start` → the app opens a temporary file and answers `file.next` with `index: 0`, or `done` with an error.
 2. The page sends one piece at a time and waits for `file.next`, which the app sends after every piece it took, the last one too. When nothing is left to send, the page answers it with `file.end`. A piece has 786,432 bytes (a multiple of 3); the last one has the rest.
-3. `file.end` → the app checks the size, gives the file its name, and answers `done` with `where`, for example `Pictures\Visualization Playground`.
+3. `file.end` → the app checks the size, gives the file its name, and answers `done` with `where`, for example `Pictures\Visualization Playground`, on the iPhone `Photos`.
 4. Places and names: [data-model.md § 6](../data-model.md). The app uses only the last part of `name` and replaces characters the system does not allow.
-5. Errors: `no-space`, `denied` (storage permission refused), `write-failed`, `cancelled`. After any of them no file is left.
+5. Errors: `no-space`, `denied` (the system refused the folder, or Photos), `write-failed`, `cancelled`. After any of them no file is left.
 6. On Android a file of more than one piece takes a quicker way: when `window.AppFiles` exists, the page waits for the first `file.next` and then calls `AppFiles.piece(id, index, data)` for one piece after the other. It returns `""` when the piece is written, otherwise an error of point 5. No `file.piece` and no more `file.next` are sent. `file.start`, `file.end`, `file.cancel` and `done` stay the same, also after an error. The interface is a small Java class in the app, because C#'s `[Export]` does not survive the trimming of a release build.
 
 ## Clipboard, picker, screen
@@ -95,3 +95,18 @@ The page is the studio in the app's web view. The app is the C# program around i
 1. The app sends `back`. The page closes, in this order, the first thing that is open: full screen, a dialog, the settings panel. It answers `handled: true`, or `false` when nothing was open.
 2. With `false` the app goes back in the web view's history if it can, otherwise it puts itself in the background.
 3. Without an answer within 500 ms the app acts as with `false`.
+
+On the iPhone and iPad there is no `back`: a swipe from the left edge goes back in the web view's own history.
+
+## Check port (Mac and iPhone, only in a build with the check mode)
+
+WebKit has no port like DevTools, so the app offers one of its own to the scripts in `app/checks/` (research R32). The page does not know of it, and no message above goes through it.
+
+1. With `BH_PORT=<number>` the app listens on 127.0.0.1, on that port only. Without the variable, and in a Release build, there is no port.
+2. One line of JSON in, one line out, with the same `id`.
+
+| In | What happens | Out |
+|---|---|---|
+| `{ id, body, args }` | `body` runs in the page as the inside of an `async` function, with `args` as its variables | `{ id, value }`, or `{ id, error }` with the error's text |
+| `{ id, native: "minimise" }`, `"hide"`, `"show"`, `"close"` | The same for the app's window | `{ id, value: true }` or `{ id, error }` |
+| `{ id, native: "process" }` | Asks for the web view's own process, so that a script can end it | `{ id, value: <number> }` |

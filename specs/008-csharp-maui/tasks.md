@@ -1,8 +1,8 @@
 ---
-description: "Tasks for the C# server, and the Windows and Android apps"
+description: "Tasks for the C# server, and the apps for Windows, Android, Mac and iPhone"
 ---
 
-# Tasks: C# server, and Windows and Android apps
+# Tasks: C# server, and apps for Windows, Android, Mac and iPhone
 
 **Input**: Design documents from `specs/008-csharp-maui/`
 
@@ -10,9 +10,9 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 **Tests**: Included. The 79 server tests have to move with the server, and the C# server is checked against recorded answers of the Node server (research R2).
 
-**Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request.
+**Organization**: Phases 1 to 3 replace the server. Phases 4 and 5 make the Windows app. Phases 6 to 9 add Android, video, packages and the last checks. Each of these three parts is one pull request. Phases 10 to 14 are the fourth: the Mac, iPhone and iPad apps.
 
-**Status**: All phases are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5), and T103, which waits for their answer. The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
+**Status**: Phases 10 to 14 are not started. Phases 1 to 9 are done, except the tasks for the user: T049 and T050 (Story 1), T078 (Story 2), T087 (Story 3), T093 (Story 4), T100 and T101 (Story 5), and T103, which waits for their answer. The workflow of T098 has not run yet: that needs a push. **(user)** marks the tasks that need the user: an install on their computer, a deploy, a real device, the signing key or a decision.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -256,6 +256,97 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 
 ---
 
+## Phase 10: Setup for the Apple apps
+
+**Purpose**: a place where Apple's tools run, FFTW for these systems, and a project that can build them. Phases 10 to 14 were added on 2026-12-31 and are the fourth pull request. **(Mac)** marks the tasks that need a Mac: the user's, or GitHub's through T113. All others can be done and tested on Windows.
+
+- [ ] T107 **(user)** Decide three things (research R26 and R31 in `specs/008-csharp-maui/research.md`). 1: the Mac for building: their own, with macOS 26.6 or later and Xcode 27.3, or GitHub's, which is free here. 2: for GitHub's, a yes to pushing this branch as `apple/008` to the public repository. 3: the Apple account for a real iPhone: a free one (the app must be installed again every 7 days) or a paid membership. Without 3, everything up to T141 can still be done.
+- [X] T108 [P] Bring the design up to date with research R25 to R32, in `specs/008-csharp-maui/`: `plan.md` (target systems, folders, fourth pull request), `contracts/build-and-packages.md` (§ Projects, § FFTW, § App, § Packages, § App workflow), `contracts/app-bridge.md` (`hello` also with `mac` and `ios`; the page's address, rule 9; the check port), `contracts/app-web-build.md` (the microphone texts of T116), `contracts/sound-library.md` (§ Analyzers, point 3: the files on Apple systems), `data-model.md` § 6 (two more columns, after FR-032) and `quickstart.md` (§ Story 6 and § Story 7, with the steps by hand that T133 and T142 use).
+- [ ] T109 **(user)** After a yes from the user, install the compilers for the two apps: on Windows, as administrator, `dotnet workload install maui-ios maui-maccatalyst --version 11.0.101.2`; on their own Mac, if T107 chose it, the .NET SDK of `global.json`, Node 24, CMake, Ninja, the same workloads and `dotnet tool install --global PowerShell`. The workloads already there stay: `dotnet workload list` shows four on Windows afterwards.
+- [X] T110 [P] Extend `native/fftw/build.ps1` with the targets `apple` and `macos` (research R29). Common options as today; `-DCMAKE_MACOSX_RPATH=ON`; no SSE options for ARM64. `apple` builds five libraries: `ios-arm64` (`-DCMAKE_SYSTEM_NAME=iOS`, sysroot `iphoneos`, `-DCMAKE_OSX_DEPLOYMENT_TARGET=17.0`), the simulator for `arm64` and `x86_64` (sysroot `iphonesimulator`), and Mac Catalyst for both (sysroot `macosx`, C flags `-target <arch>-apple-ios17.0-macabi`). It joins the pairs with `lipo`, wraps each result as `fftw3f.framework` with an `Info.plist` and the id `@rpath/fftw3f.framework/fftw3f` (for Mac Catalyst with the folder `Versions/A`, its links and the id `@rpath/fftw3f.framework/Versions/A/fftw3f`), and makes `out/apple/fftw3f.xcframework` with `xcodebuild -create-xcframework`. `macos` makes `out/macos/libfftw3f.dylib` for both processors. Keep the checks on SHA-256, exported functions (`nm -gU`) and the folder's name for every file. On another system than a Mac: a clear error. The targets of today must give the same files as before. *(They do. The new ones were tried on Windows only with stand-ins for Apple's tools; their first real run is in T124.)*
+- [X] T111 In `native/fftw/Fftw.targets`: for `ios` and `maccatalyst` add `NativeReference` with `Kind="Framework"` for `out/apple/fftw3f.xcframework`; for programs without a system in their framework that are built on a Mac, copy `out/macos/libfftw3f.dylib` beside them. `CheckFftw` names the command for each. Windows, Android and Linux stay as they are. On Windows the code for Apple systems compiles without the framework, because it cannot be made there.
+- [X] T112 In `app/Maui/BrainHarness.App.csproj`: on a Mac, and on Windows only with `-p:Apple=true`, `TargetFrameworks` is `net11.0-maccatalyst;net11.0-ios` **instead of** the others, so nobody needs four workloads for one app. `SupportedOSPlatformVersion` 17.0 for both. Mac: `RuntimeIdentifiers` `maccatalyst-arm64;maccatalyst-x64`, in Debug only the Mac's own processor. iPhone: `ios-arm64`, in Debug `iossimulator-arm64`. Compile `Platforms/Apple/**/*.cs` for these two only, with MAUI's `MauiPlatformSpecificFolder`. `-p:Apple=false` builds for Android on a Mac. Check: `dotnet build app/Maui -f net11.0-windows10.0.19041.0` and `-f net11.0-android` work as before on Windows.
+- [X] T113 Write `.github/workflows/app-apple.yml`: runner `xcode-27`, first step `sudo xcode-select -s /Applications/Xcode_27.3.app`. It starts for pull requests and pushes to `main` with the paths of `app.yml`, for pushes to `apple/**`, and by hand (which GitHub offers only once the file is on `main`). Steps: SDK, Node 24, the two workloads with `--version 11.0.101.2`, FFTW from a cache or `build.ps1 apple` and `macos`, `tests/Audio.Tests` and `tests/App.Tests` with `REQUIRE_NATIVE=1`, `npm ci` and `npm run build:app`. Later tasks add their checks here. **It uploads no package** (FR-027, FR-034); logs and pictures of a failed check may be uploaded. *(Its sound tests can only pass with T115, which teaches `FftwNative` the names on a Mac. It has not run yet.)*
+
+**Checkpoint**: on a Mac, FFTW is built and the C# tests pass. Windows and Android build as before.
+
+---
+
+## Phase 11: Foundational for both Apple apps (blocks Stories 6 and 7)
+
+**Purpose**: everything that the Mac and the iPhone app share, and the proof that the studio runs in Apple's web view.
+
+### Without a Mac
+
+- [ ] T114 [P] Change `app/Core/Bridge/PageAddresses.cs`: the origin is `app://0.0.0.1/` on iOS and Mac Catalyst and `https://0.0.0.1/` elsewhere, and a second form of `For` and `IsOwn` takes the origin, so that Windows can test both. First extend `tests/App.Tests/SystemRulesTests.cs`: every row of today also with the scheme `app`, and each origin refuses the other's addresses.
+- [ ] T115 [P] In `audio/FftwNative.cs` add the files for Apple systems: `libfftw3f.dylib` for the tests on a Mac, and inside the apps `fftw3f.framework/fftw3f`, looked for with `@rpath/`, in `Frameworks/` beside the program (iPhone) and in `../Frameworks/` (Mac). The error still names every place that was tried. Test the list of names for each system in `tests/Audio.Tests/AnalyzerTests.cs`.
+- [ ] T116 [P] Teach the page the two systems, tests first in `WTESTS/app/host.test.js` and `bridge.test.js`. `WEB/app/bridge.js`: `platform()` is also `mac` or `ios`; without `hello` it is guessed from `iPhone`, `iPad` or `Macintosh` in the web view's name. `WEB/app/wording.js`, `mic-denied`: Mac "The app may not use the microphone. Allow it in System Settings, Privacy & Security, Microphone."; iPhone and iPad "The app may not use the microphone. Allow it in Settings, under Visualization Playground." `busy` on the iPhone: "Another app is using the microphone. Close it, then try again." Add both systems to `app/bridge-examples.json` and to the comments in `app/Core/Bridge/IDevice.cs` and `Messages.cs`.
+- [ ] T117 [P] Write `app/Core/Listening/SampleRing.cs`: a ring for one writer and one reader, with memory made beforehand. Writing never waits, locks or allocates; when it is full, the new block is dropped and counted. Each block keeps its rate and the time of its last sample. Test in `tests/App.Tests/SampleRingTests.cs`: order, wrap-around, full, two threads at once with every sample compared, no memory allocated.
+- [ ] T118 Write the start of both apps. `app/Maui/Platforms/MacCatalyst/` and `app/Maui/Platforms/iOS/`: `Program.cs`, `AppDelegate.cs` and `Info.plist` each, as in MAUI's template. Both: `NSMicrophoneUsageDescription` "The visualizations move with your voice. The sound stays on this device.", and one window only. iPhone: `UIDeviceFamily` 1 and 2, all four directions, `NSPhotoLibraryAddUsageDescription`, `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace`. Mac: `NSDownloadsFolderUsageDescription`, and `Entitlements.plist` with `com.apple.security.device.audio-input` and `com.apple.security.cs.allow-jit`, without a sandbox (research R31).
+- [ ] T119 Write `app/Maui/Platforms/Apple/AppleWebView.cs`, the Apple part of `StudioPage` (research R27, R28). `Problem()` is null. `Prepare` sets a navigation delegate (`DecidePolicy` allows only `PageAddresses.IsOwn`; `ContentProcessDidTerminate` calls `Restart`) and a UI delegate (`CreateWebView` gives null, `RequestMediaCapturePermission` refuses), both kept in a field because the web view does not hold them, and adds the two rules with `CompileContentRuleList`. `Watch` uses `Window.Stopped` and `Resumed`, as on Android. `CreateSaver` gives a `FolderFileSaver` in the app's documents, until T126 and T135.
+- [ ] T120 [P] Write `app/Maui/Platforms/Apple/AppleMicrophone.cs` (research R30): permission through `AVAudioApplication.RequestRecordPermission`; session category Record, mode Measurement, 5 ms blocks as a wish; `AVAudioEngine` with an `AVAudioSinkNode` (`CreateRealtimeSafe` from system 27 on, otherwise the constructor) whose callback only writes into the `SampleRing` of T117; the app's own thread converts to one channel and calls the listener. Time of the last sample: `AVAudioTime.SecondsForHostTime(HostTime)` plus the block's length, against `NSProcessInfo.ProcessInfo.SystemUptime`. Codes: refused → `mic-denied`, no input → `mic-missing`, the session cannot be activated → `busy`, later errors → `lost`. When the engine's configuration changes (another microphone, another rate) it starts again by itself. `StopAsync` returns only when the thread has ended and the session is inactive, so the system shows no microphone sign.
+- [ ] T121 [P] In `app/Maui/MauiDevice.cs` add the platforms `mac` and `ios`. Write `app/Maui/Platforms/Apple/AppleDevice.cs`: `SettingsFiles` with the type `public.json` for both. `SetFullScreen` returns false until T125 and T134.
+- [ ] T122 Write `app/Maui/Platforms/Apple/CheckPort.cs`, compiled only with `CHECKS` (research R32). With `BH_PORT=<number>` it listens on 127.0.0.1 only. One line of JSON in, one out: `{ id, body, args }` runs in the page with `CallAsyncJavaScript` and gives `{ id, value }` or `{ id, error }`; `{ id, native }` minimises, hides, brings back or closes the window, or gives the number of the web view's process. `BH_NO_POLICY=1` serves the page without its policy, so that the other two layers of R28 can be tried alone. Add `BH_PORT`, `BH_NO_POLICY` and `CheckPort` to `tests/App.Tests/ReleaseTests.cs`.
+- [ ] T123 Prepare `app/checks/` for a page without DevTools. New `app/checks/webkit.mjs`: `connect(port)` gives a page with the calls of `devtools.mjs` (`run`, `until`, `open`, `click`, `press`, `text`, `close`), and a `watch` that collects errors, refused addresses and loaded files from a script it puts into each page. In `studio.mjs` take the page's address from the page, and move what needs DevTools (`Page.setBypassCSP`, `Page.crash`, the 403) into `windowsApp.mjs` and `emulator.mjs` as functions that the scripts hand over. New `app/checks/appleApp.mjs`: starts the Mac app, or the app in a simulator (`xcrun simctl`, variables as `SIMCTL_CHILD_BH_…`), with a free port and a folder of its own, and stops only what it started. Check on Windows: `node app/checks/windows.mjs` and `node app/checks/android.mjs` pass as before.
+
+### The first start
+
+- [ ] T124 **(Mac)** First let `native/fftw/build.ps1 apple` and `macos` and the workflow of T113 run for the first time. Build both apps in Debug and start them with `app/checks/appleApp.mjs`, the iPhone app in a simulator. Show each point of research R32: the page loads from `app://` with its policy; a worker starts; WebGL 2 is there, with the extensions that `WEB/studio/visualizations/_shared/gpu/context.js` asks for; FFTW is found; the port answers; 86 spectra a second arrive from the generated tone. Then open all 29 visualizations once and list those that fail. **Stop here if one of these points cannot be had, and tell the user what it means**, before anything is built on it. Write the results into `specs/008-csharp-maui/measurements.md`, and correct R25 to R32 where they were wrong.
+
+**Checkpoint**: the studio runs in Apple's web view on both systems, fed by the app's own FFTW.
+
+---
+
+## Phase 12: User Story 6 - The Mac app (Priority: P6)
+
+**Goal**: the studio as a Mac app, offline, with the Mac's folders, full screen and a package.
+
+**Independent test**: `node app/checks/mac.mjs` passes on a Mac without one request to the outside, and with the network off the user's voice moves the dunes.
+
+- [ ] T125 [P] [US6] Write `app/Maui/Platforms/MacCatalyst/MacWindow.cs`: the first size 1280 × 860, never larger than the screen, at least 380 × 480 (`UIWindowScene.RequestGeometryUpdate`). Full screen with `toggleFullScreen:` on the window's `NSWindow`, read back from `UIWindowScene.FullScreen`; `screen` is also sent when macOS ends it (`NSWindowDidEnterFullScreenNotification`, `NSWindowDidExitFullScreenNotification`). `SetFullScreen` answers only when the change is finished.
+- [ ] T126 [P] [US6] Write `app/Maui/Platforms/MacCatalyst/MacFolders.cs`: Pictures, Movies and Downloads of the person, each with the folder `Visualization Playground`, for `FolderFileSaver`. When macOS refuses a folder, the page says `denied`. The place is shown as `Pictures/Visualization Playground`.
+- [ ] T127 [US6] In `app/Maui/Platforms/MacCatalyst/MacWindow.cs` tell the session when the window is minimised or hidden and when it is back. First see on a Mac whether `Window.Stopped` and `Resumed` already come; if not, use `NSWindowDidMiniaturizeNotification`, `NSWindowDidDeminiaturizeNotification`, `NSApplicationDidHideNotification` and `NSApplicationDidUnhideNotification`. Closing the window turns the microphone off, and a click in the Dock opens a new window with the studio.
+- [ ] T128 [US6] Write `app/checks/mac.mjs`: `checkStudio`, `checkHiding` (minimised, and hidden), `checkSignal`, and the web view's process ended with `kill`. More steps: a request, a new window and a page from outside are refused without the page's policy; full screen ended by macOS's own way; the window closed and opened again; the app still runs. Add it to `.github/workflows/app-apple.yml`.
+- [ ] T129 [P] [US6] Add `mac` to `app/checks/video.mjs` (10 seconds, `--minute`, 60 MB, cancel, another page). If a file of 60 MB takes more than 30 seconds in messages, tell the user before a quicker way is built.
+- [ ] T130 [P] [US6] Extend `app/licences.mjs`: on a Mac it writes `app/licences.apple.txt` from the packages of the two Apple apps, and `--check` compares it. In `web-client/build/appBuild.js`, `VITE_APP_SYSTEM=apple` takes that file as `licences.txt`. Test in `WTESTS/app/licences.test.jsx`. `app/licences.txt` stays as it is. When GitHub's Mac is used, the workflow may offer this one text file for download: it is no package.
+- [ ] T131 [US6] Add `mac` to `app/pack.ps1`: FFTW, the studio with `VITE_APP_SYSTEM=apple`, `dotnet publish -f net11.0-maccatalyst -c Release` for both processors, the hardened runtime with the entitlements of T118, then `app/packages/VisualizationPlayground-<version>-mac.dmg` with a link to Applications (`hdiutil create`). `APPLE_SIGN_IDENTITY` names a Developer ID, and `APPLE_NOTARY_PROFILE` a stored `notarytool` profile; without them the app is signed for this computer only. `-WithoutFftw` works as for the others. Write `app/checks/applePackage.mjs`, which must pass before the package counts: `codesign --verify --deep --strict`, exactly the entitlements of T118, both processors in every library (`lipo -archs`), FFTW and its licence inside or, without FFTW, nowhere named, no `sk-ant-`, no check mode, no folder of this computer, and a start from the opened `.dmg` in another place.
+- [ ] T132 [US6] **(Mac)** Run T128, T129 with `--minute`, and T131 with and without FFTW. Start the Release app and try every button, because trimming can break what works in Debug. Correct what fails. Write the numbers into `specs/008-csharp-maui/measurements.md`, with the size, the time until the page answers and the speed of the fluid, the dunes, the kaleidoscope and the Mandelbrot set beside Safari on the same Mac.
+- [ ] T133 [US6] **(user)** Install the package on a real Mac and try it with the network off and a real microphone: `specs/008-csharp-maui/quickstart.md` § Story 6. Watch whether a normal voice is loud enough (research R30).
+
+**Checkpoint**: a complete Mac app that can be installed. The iPhone app is not needed for it.
+
+---
+
+## Phase 13: User Story 7 - The iPhone and iPad app (Priority: P7)
+
+**Goal**: the same app on an iPhone and an iPad, with Photos, the Files app, calls and the whole screen.
+
+**Independent test**: `node app/checks/ios.mjs` passes in the simulators of an iPhone and an iPad, and the user tries it on a real iPhone in flight mode.
+
+- [ ] T134 [P] [US7] Write `app/Maui/Platforms/iOS/PhoneScreen.cs`: full screen hides the status bar and the bar at the bottom (MAUI's `SetPrefersStatusBarHidden` and `SetPrefersHomeIndicatorAutoHidden`) and uses the area around the camera (`SafeAreaEdges.None`); otherwise the page stays clear of them and of the keyboard. The screen stays on only while the app is visible.
+- [ ] T135 [P] [US7] Write `app/Maui/Platforms/iOS/PhotosFileSaver.cs`: pictures and videos are first written to a temporary file with the size and free-space checks of `FolderFileSaver`, then given to Photos with `PHAssetCreationRequest` under their own name, with the permission only to add; the temporary file goes in every case. Shown as `Photos`; refused is `denied`. Settings and data go into the app's documents, shown as `Files, Visualization Playground`.
+- [ ] T136 [P] [US7] In `app/Maui/Platforms/Apple/AppleMicrophone.cs` handle what happens on a phone: an interruption (a call, Siri, an alarm) makes the sound quiet, and its end starts the engine again; headphones and Bluetooth plugged in or removed start it again at the new rate; `MediaServicesWereReset` gives `lost`, with Try again. Put the decision which event leads to what into `app/Core/Listening/Interruptions.cs`, without Apple's types, and test it in `tests/App.Tests/InterruptionsTests.cs`: also an end without a beginning, and a stop during a call.
+- [ ] T137 [US7] In `app/Maui/Platforms/Apple/AppleWebView.cs` turn on `AllowsBackForwardNavigationGestures` on the iPhone and iPad only, so that a swipe from the left edge goes back (FR-030). Look at the page in the simulators for what only Safari does: zooming in on a text field, bouncing beyond the page's end, the rounded corners, drawing with a finger near the left edge. Correct it in `WEB/app/app.css`, so the website stays the same.
+- [ ] T138 [US7] Write `app/checks/ios.mjs [iPhone|iPad]`: makes a simulator of its own (`xcrun simctl create`) with the newest iOS and removes it at the end. `checkStudio`, `checkSignal`, `checkHiding` (another app in front, then back), the web view's process ended, the three refusals of T128, full screen upright and sideways, and a picture, a video and a settings file in Photos and in the app's folder. Run it for one iPhone and one iPad in `.github/workflows/app-apple.yml`, as two jobs at the same time.
+- [ ] T139 [P] [US7] Add `ios` to `app/checks/video.mjs`, in the simulator.
+- [ ] T140 [US7] Add `ios` to `app/pack.ps1`: `dotnet publish -f net11.0-ios -c Release -r ios-arm64` with `APPLE_SIGN_IDENTITY` and `APPLE_PROFILE`, to `app/packages/VisualizationPlayground-<version>.ipa`. `-TestKey` builds without a signature, only to look at it. `applePackage.mjs` also checks the `.ipa`: only the permissions microphone and adding to Photos, ARM64 only, FFTW as a signed framework, and that the profile belongs to the app. The build stops with one clear sentence when the identity or the profile is missing or has ended.
+- [ ] T141 [US7] **(Mac)** Run T138 and T139 with `--minute`, and T140 with `-TestKey`, with and without FFTW. Build the trimmed Release app once for the simulator with `-p:Checks=true` and run `ios.mjs` on it. Write the numbers into `specs/008-csharp-maui/measurements.md`.
+- [ ] T142 [US7] **(user)** With the account of T107 and `docs/app.md`: make the signing identity in Xcode, build the package, install it on a real iPhone and try it in flight mode: `specs/008-csharp-maui/quickstart.md` § Story 7, with a call, headphones, a 60-second video (SC-007) and an update over the installed app. Note how smooth the fluid, the dunes, the kaleidoscope and the Mandelbrot set are, and how warm the phone gets.
+
+**Checkpoint**: fourth pull request. The studio runs on all four systems.
+
+---
+
+## Phase 14: Polish for the Apple apps
+
+- [ ] T143 [P] Extend `docs/app.md`: what is needed on a Mac, building and starting both apps, the check mode, `app/pack.ps1 mac` and `ios`, making the signing identity, installing on a Mac (allowing the app once in System Settings) and on an iPhone (the 7 days of a free account), updates, `ApplicationVersion` for iOS too, and FFTW's licence with Apple's store. Every step that was not tried says so.
+- [ ] T144 [P] Name four systems instead of two where it is said: `README.md`, `docs/adding-a-visualization.md`, `server/media.config.jsonc` (comments only), `app/Core/BrainHarness.App.Core.csproj`, `web-client/build/appBuild.js`, `web-client/vite.app.config.js`, `WEB/studio/core/host.js`, and what `git grep -niE "windows and android|both apps|two apps"` still finds outside `specs/`. Where a sentence is only about Windows and Android, it stays.
+- [ ] T145 Compare both apps with FR-029 to FR-034, SC-009 and SC-010 in `specs/008-csharp-maui/spec.md`, and complete `specs/008-csharp-maui/measurements.md`. Report what is not reached, with its number, and what only a real device can show.
+- [ ] T146 Look through all new files for what must not be in a public repository: certificates, profiles, team numbers, Apple accounts, names in the signature, paths of a computer, packages. Add `*.p12`, `*.mobileprovision`, `*.provisionprofile` and `*.p8` to `.gitignore`. Remove code that is not used.
+- [ ] T147 Run everything once more: `dotnet test --solution BrainHarness.slnx`, `npm run test:all`, `npm run build` and `npm run build:app` in `web-client/`, `app/checks/windows.mjs`, `android.mjs` and `video.mjs` on Windows, and the workflow `.github/workflows/app-apple.yml`. The website's build has the same texts and addresses as before Phase 10. Report each failure with its output.
+
+---
+
 ## Dependencies
 
 - **Phase 1**: T001, T002 → everything in C#. T004 → T005. T003 and T006 at any time.
@@ -267,7 +358,12 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 - **Story 4** needs Story 2 for Windows and Story 3 for Android. T088 → T089, T090 → T091 → T092 → T093.
 - **Story 5** needs Story 2 for the Windows package, Story 3 for the Android package. T094, T095 → T096 → T098, T099. T097 at any time. T100 needs all of them. T101 can be decided at any time.
 - **Polish** comes last: T104 → T105 → T106. T102 and T103 can be done earlier.
-- The **(user)** tasks block only this: T001 all C# work, T051 the app projects, T050 the first pull request, T100 the finished Story 5. The others (T049, T078, T087, T093, T101) can wait while the next phase goes on.
+- **Phase 10** needs only what is built: Phases 4 to 8, but none of their open **(user)** tasks. T110 → T111 → T112 → T113, whose tests pass on a Mac only with T115. T108 at any time before T125. T107 decides where the **(Mac)** tasks run, and T109 lets Windows compile the new code. Without T109 a mistake shows only on the Mac.
+- **Phase 11**: T114 to T117 need nothing from Phase 10. T118 needs T112. T119 needs T114 and T118, T120 needs T117 and T118, T121 needs T118. T122 needs T119. T123 needs only today's scripts, and its Mac part T122. All of them, T107 and T113 → T124.
+- **Story 6** needs T124. T125 → T127; T126 at any time. T125 to T127 → T128, T129. T130 → T131. All → T132 → T133.
+- **Story 7** needs T124, not Story 6, except for the package: T140 uses T130 and `applePackage.mjs` of T131. T134 to T137 → T138, T139; T140 → T141 → T142.
+- **Phase 14** comes last: T145 → T146 → T147. T143 and T144 can be done earlier.
+- The **(user)** tasks block only this: T001 all C# work, T051 the app projects, T050 the first pull request, T100 the finished Story 5. The others (T049, T078, T087, T093, T101) can wait while the next phase goes on. In Phases 10 to 14: T107 blocks every **(Mac)** task, and its third point blocks T142. T109, T133 and T142 can wait.
 
 ## Parallel examples
 
@@ -279,6 +375,10 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 - **Story 3**: T080, T081 and T082 together.
 - **Story 4**: T088 beside T090.
 - **Story 5**: T094, T095 and T097 at the same time.
+- **Phases 10 and 11**: T108 and T110 beside T114, T115, T116 and T117, six parts that share no file. Then T120 and T121 beside T119.
+- **Story 6**: T125 beside T126. Then T129 and T130 beside T128.
+- **Story 7**: T134, T135 and T136 together. T139 beside T138. The checks for the iPhone and the iPad run at the same time.
+- **Stories 6 and 7** can be done side by side after T124. They share `AppleWebView.cs`, `video.mjs` and `pack.ps1`: change those one after the other.
 - Phase 4 can start beside Story 1 as soon as Phase 2 is finished. The two share only `web-client/` comments (T045).
 
 ## Implementation strategy
@@ -287,4 +387,6 @@ description: "Tasks for the C# server, and the Windows and Android apps"
 2. **Story 2** gives the first app. It includes Phase 4, which all later stories use.
 3. **Story 3** adds what Android does differently: the microphone, saving, Back and the screen.
 4. **Stories 4 and 5** complete the apps. Story 5 may also come before Story 4, for a package without the video progress.
-5. After every phase: run its tests, tell the user what was checked and what only they can check, and commit. Pushing, installing and deploying need their word.
+5. **Phases 10 and 11** first answer whether the studio runs in Apple's web view at all (T124). Until then nothing for only one of the two systems is written.
+6. **Story 6** is the first goal there: a Mac app that needs no phone and no Apple account. **Story 7** follows with what a phone does differently.
+7. After every phase: run its tests, tell the user what was checked and what only they can check, and commit. Pushing, installing and deploying need their word.

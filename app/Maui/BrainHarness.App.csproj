@@ -1,11 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The Windows and Android apps (specs/008-csharp-maui/contracts/build-and-packages.md § App). Not in BrainHarness.slnx,
-    because it needs the workloads maui-windows and maui-android. First build the studio: npm run build:app in web-client/.
+    The apps for Windows, Android, Mac and iPhone (specs/008-csharp-maui/contracts/build-and-packages.md § App). Not in
+    BrainHarness.slnx, because it needs workloads: maui-windows and maui-android, on a Mac maui-maccatalyst and maui-ios.
+    First build the studio: npm run build:app in web-client/.
   -->
   <PropertyGroup>
+    <!-- Two systems at a time, so that nobody needs four workloads for one app: Mac and iPhone on a Mac, the others
+         elsewhere. -p:Apple=true compiles the code for Mac and iPhone on Windows too; -p:Apple=false builds for Android on a Mac -->
+    <Apple Condition="'$(Apple)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">true</Apple>
     <TargetFrameworks>net11.0-android</TargetFrameworks>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(Apple)' == 'true'">net11.0-maccatalyst;net11.0-ios</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>BrainHarness.App</RootNamespace>
     <!-- The program's name on Windows: VisualizationPlayground.exe -->
@@ -47,6 +52,18 @@
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
   </PropertyGroup>
 
+  <!-- iOS 17, whose Mac Catalyst is part of macOS 14; native/fftw/build.ps1 has the same numbers. In Debug, .NET takes the
+       processor of the Mac at hand, and for the iPhone the simulator -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' == '' and '$(Configuration)' != 'Debug'">maccatalyst-arm64;maccatalyst-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Configuration)' != 'Debug'">ios-arm64</RuntimeIdentifier>
+  </PropertyGroup>
+
   <Import Project="../../native/fftw/Fftw.targets" />
 
   <ItemGroup>
@@ -57,6 +74,11 @@
     <AndroidJavaSource Include="Platforms/Android/AppFiles.java" Bind="true" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
     <!-- The test signal of the recordings, for the check mode -->
     <Compile Include="../../tests/Shared/TestSignal.cs" Link="TestSignal.cs" Condition="'$(Checks)' == 'true'" />
+  </ItemGroup>
+
+  <!-- What the Mac and the iPhone app share. MAUI itself knows only one folder for each system -->
+  <ItemGroup>
+    <MauiPlatformSpecificFolder Include="Platforms/Apple/" TargetPlatformIdentifiers="ios;maccatalyst" />
   </ItemGroup>
 
   <ItemGroup>

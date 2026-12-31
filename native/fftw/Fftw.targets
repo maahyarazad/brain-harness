@@ -5,6 +5,7 @@
 
     -p:UseFftw=false builds without FFTW: the C# FFT is used instead, and nothing of FFTW is in the result.
     Linux gets no file: Ubuntu's package libfftw3-single3 is used there.
+    The Mac and iPhone apps get theirs only on a Mac: on Windows their code can be compiled, but no app comes out of it.
   -->
   <PropertyGroup>
     <UseFftw Condition="'$(UseFftw)' == ''">true</UseFftw>
@@ -14,7 +15,9 @@
 
   <PropertyGroup Condition="'$(UseFftw)' == 'true' and '$(FftwFiles)' != 'false'">
     <FftwForAndroid Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">true</FftwForAndroid>
-    <FftwForWindows Condition="'$(FftwForAndroid)' != 'true' and ($(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))))">true</FftwForWindows>
+    <FftwForApple Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">true</FftwForApple>
+    <FftwForMac Condition="'$(FftwForAndroid)$(FftwForApple)' == '' and ($(RuntimeIdentifier.StartsWith('osx')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))))">true</FftwForMac>
+    <FftwForWindows Condition="'$(FftwForAndroid)$(FftwForApple)' == '' and ($(RuntimeIdentifier.StartsWith('win')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))))">true</FftwForWindows>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(FftwForWindows)' == 'true'">
@@ -28,6 +31,18 @@
     <FftwAndroid Include="x64" Condition="$(RuntimeIdentifiers.Contains('android-x64')) or '$(RuntimeIdentifier)' == 'android-x64'" Abi="x86_64" />
     <FftwNeeded Include="@(FftwAndroid->'$(FftwOut)android-%(Identity)/libfftw3f.so')" Command="native/fftw/build.ps1 android-%(FftwAndroid.Identity)" />
     <AndroidNativeLibrary Include="@(FftwAndroid->'$(FftwOut)android-%(Identity)/libfftw3f.so')" Abi="%(FftwAndroid.Abi)" />
+  </ItemGroup>
+
+  <!-- The apps for iPhone and Mac: one framework for each system in one folder, from which the build takes the right one -->
+  <ItemGroup Condition="'$(FftwForApple)' == 'true' and $([MSBuild]::IsOSPlatform('OSX'))">
+    <FftwNeeded Include="$(FftwOut)apple/fftw3f.xcframework" Command="pwsh native/fftw/build.ps1 apple" />
+    <NativeReference Include="$(FftwOut)apple/fftw3f.xcframework" Kind="Framework" />
+  </ItemGroup>
+
+  <!-- The server and the tests on a Mac -->
+  <ItemGroup Condition="'$(FftwForMac)' == 'true'">
+    <FftwNeeded Include="$(FftwOut)macos/libfftw3f.dylib" Command="pwsh native/fftw/build.ps1 macos" />
+    <None Include="$(FftwOut)macos/libfftw3f.dylib" Link="libfftw3f.dylib" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="CheckFftw" BeforeTargets="BeforeBuild;AssignTargetPaths">
