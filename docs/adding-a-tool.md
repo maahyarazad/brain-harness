@@ -4,49 +4,41 @@ This guide walks you through adding a new tool to the Brain Harness MCP server a
 
 ## 1. What a tool is
 
-A **tool** is an action that an AI model (or any MCP client) can call. In Brain Harness each tool is one file in `server/src/mcp/tools/` and exports three things:
+A **tool** is an action that an AI model (or any MCP client) can call. In Brain Harness each tool is one C# file in `server/Mcp/Tools/`: a class marked `[McpServerToolType]` with one method. The server finds it by itself when it starts.
 
-| Export | What it is | Who uses it |
+| Part | What it is | Who uses it |
 |---|---|---|
-| `name` | Unique name, e.g. `get_time` | Claude and MCP clients call the tool by this name |
-| `config.title` | Human-friendly label | The playground's "Tools & prompts" list |
-| `config.description` | What the tool does and when to use it | **Claude reads this to decide whether to call the tool** |
-| `config.inputSchema` | The arguments, as Zod fields | The MCP SDK validates arguments and publishes a JSON Schema; the playground builds its form from it |
-| `handler` | `async (args) => result` | Runs when the tool is called |
+| `[McpServerTool(Name = …)]` | Unique name, e.g. `get_time` | Claude and MCP clients call the tool by this name |
+| `[McpServerTool(Title = …)]` | Human-friendly label | The playground's "Tools & prompts" list |
+| `[Description]` on the method | What the tool does and when to use it | **Claude reads this to decide whether to call the tool** |
+| The method's parameters, each with a `[Description]` | The arguments | They become the JSON Schema that clients see; the server checks arguments against it before your method runs; the playground builds its form from it |
+| The method's body | The work | Runs when the tool is called |
 
-A handler returns text content:
+A method returns its text:
 
-```js
-return { content: [{ type: "text", text: "the result" }] };
+```csharp
+return "the result";
 ```
 
-If something goes wrong, return an error result instead of throwing, so the model can see what happened and recover:
+If something can go wrong, use `CallToolResult` as the return type and return an error instead of throwing, so the model can see what happened and recover:
 
-```js
-return { isError: true, content: [{ type: "text", text: "Invalid timezone: Mars/Base" }] };
+```csharp
+return ToolResult.Error("Invalid timezone: Mars/Base"); // and ToolResult.Text("…") when it works
 ```
 
-Look at `server/src/mcp/tools/add.js` (simplest) and `getTime.js` (with error handling) for real examples.
+Look at `server/Mcp/Tools/AddTool.cs` (simplest) and `GetTimeTool.cs` (with error handling) for real examples.
 
 ## 2. Add the example `echo` tool
 
 1. Copy the example file:
 
    ```bash
-   cp server/src/mcp/tools/echo.js.example server/src/mcp/tools/echo.js
+   cp server/Mcp/Tools/EchoTool.cs.example server/Mcp/Tools/EchoTool.cs
    ```
 
-2. Register it in `server/src/mcp/tools/index.js`:
+2. Start the server again: `dotnet run --project server`.
 
-   ```js
-   import * as echo from "./echo.js";
-
-   export const tools = [add, getTime, summarizeText, askClaude, echo];
-   ```
-
-3. If `npm run dev` is running in `server/`, it restarts by itself (`--watch`). Otherwise start it with `npm run dev`.
-
-That's it. There's no route to add and nothing to change in the web client.
+That's it. There's nothing to register, no route to add and nothing to change in the web client.
 
 ## 3. See it working
 
@@ -75,7 +67,7 @@ curl -s http://127.0.0.1:3000/mcp \
 
 ## 4. Write descriptions for Claude
 
-Claude only knows what your tool does from its `description` and the `.describe()` text on each argument. Good descriptions:
+Claude only knows what your tool does from its `[Description]` and those of its arguments. Good descriptions:
 
 - Say what the tool does **and when it's useful** ("Use this to post a message to a Slack channel when the user asks to notify the team.")
 - Name the format of each argument ("IANA timezone, e.g. 'Asia/Dubai'", "Slack channel ID like C0123456789").
@@ -88,39 +80,37 @@ If Claude isn't using your tool when you expect it to, improve the description b
 Integrations need tokens (a Slack bot token, a Telegram bot token, …):
 
 - Put them in `server/.env` (git-ignored), e.g. `SLACK_BOT_TOKEN=xoxb-...`, and add an empty line for each to `server/.env.example`, so others know which variables to set.
-- Read them inside the handler with `process.env.SLACK_BOT_TOKEN`.
+- Add a property to `server/ServerOptions.cs` and fill it in `Load`, like the others: `SlackBotToken = Text("SLACK_BOT_TOKEN")`. A tool gets the settings by asking for them: a parameter of type `ServerOptions` is filled in by the server and never shown to clients.
+- For the deployed server, also add the variable to the "Write its .env" step of `.github/workflows/deploy-server.yml`, from a GitHub secret.
 - Never accept tokens as tool arguments, and never include them in the text a tool returns. Tool results are shown in the playground and sent to Claude.
 
 ## 6. Next: integrations
 
-A real integration is the same three exports. The handler just calls an external API. For example, a Slack tool would look roughly like this (not implemented yet; this is the shape to follow):
+A real integration has the same shape. The method just calls an external API. For example, a Slack tool would look roughly like this (not implemented yet; this is the shape to follow):
 
-```js
-export const name = "slack_post_message";
+```csharp
+[McpServerToolType]
+internal static class SlackPostMessageTool
+{
+    private static readonly HttpClient Http = new();
 
-export const config = {
-  title: "Post to Slack",
-  description: "Post a message to a Slack channel. Use when the user asks to send or share something in Slack.",
-  inputSchema: {
-    channel: z.string().describe("Slack channel ID, e.g. C0123456789"),
-    text: z.string().min(1).describe("Message text"),
-  },
-};
-
-export async function handler({ channel, text }) {
-  const res = await fetch("https://slack.com/api/chat.postMessage", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${process.env.SLACK_BOT_TOKEN}`,
-    },
-    body: JSON.stringify({ channel, text }),
-  });
-  const data = await res.json();
-  if (!data.ok) {
-    return { isError: true, content: [{ type: "text", text: `Slack error: ${data.error}` }] };
-  }
-  return { content: [{ type: "text", text: `Posted to ${channel}.` }] };
+    [McpServerTool(Name = "slack_post_message", Title = "Post to Slack")]
+    [Description("Post a message to a Slack channel. Use when the user asks to send or share something in Slack.")]
+    public static async Task<CallToolResult> Run(
+        ServerOptions options,
+        [Description("Slack channel ID, e.g. C0123456789")] string channel,
+        [Description("Message text"), MinLength(1)] string text,
+        CancellationToken cancellation)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://slack.com/api/chat.postMessage");
+        request.Headers.Authorization = new("Bearer", options.SlackBotToken);
+        request.Content = JsonContent.Create(new { channel, text });
+        using var response = await Http.SendAsync(request, cancellation);
+        var data = await response.Content.ReadFromJsonAsync<JsonElement>(cancellation);
+        return data.GetProperty("ok").GetBoolean()
+            ? ToolResult.Text($"Posted to {channel}.")
+            : ToolResult.Error($"Slack error: {data.GetProperty("error")}");
+    }
 }
 ```
 

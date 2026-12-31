@@ -16,10 +16,26 @@ julia-20261111-164309.mp4
 mandelbrot-20261112-094654.mp4
 # web-client/build/ holds the Vite plugins (openGraph.js, bootAssets.js), not build output
 !web-client/build/
-# The FFTW program built locally from fft.c (npm run build:fft in server/). The server's copy is
-# built and installed only by .github/workflows/deploy-fft.yml; fft.c itself stays tracked.
+# The program built locally from fft.c, for web-client/scripts/makeFftFixture.js; fft.c itself stays tracked.
 /fft
 # Vitest's browser mode (the GPU tests) writes failure screenshots and attachments here
 .vitest/
 
 kaleidoscope_sample.mp4
+
+# C# builds
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+# The studio built for the apps
+web-client/dist-app/
+# FFTW: its source and what native/fftw/build.ps1 makes
+native/fftw/src/
+native/fftw/build/
+native/fftw/out/
+# Finished packages, and the key that signs them
+app/packages/
+*.keystore
+*.jks

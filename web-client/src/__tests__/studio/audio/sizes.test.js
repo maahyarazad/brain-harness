@@ -1,4 +1,4 @@
-// The smaller analysis (22,050 Hz, 512/256; server/media.config.js) against the earlier one (44,100 Hz, 1024/512): the
+// The smaller analysis (22,050 Hz, 512/256; server/media.config.jsonc) against the earlier one (44,100 Hz, 1024/512): the
 // same sound must give the same voice detection and nearly the same levels. fftCpu.js reproduces fft.c at any size.
 import { describe, expect, test } from "vitest";
 import { createResampler } from "../../../studio/audio/resampler.js";

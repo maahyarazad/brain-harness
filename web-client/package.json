@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:app": "vite build --config vite.app.config.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:gpu": "vitest run --config vitest.gpu.config.js",

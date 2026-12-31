@@ -1,0 +1,102 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The apps for Windows, Android, Mac and iPhone (specs/008-csharp-maui/contracts/build-and-packages.md § App). Not in
+    BrainHarness.slnx, because it needs workloads: maui-windows and maui-android, on a Mac maui-maccatalyst and maui-ios.
+    First build the studio: npm run build:app in web-client/.
+  -->
+  <PropertyGroup>
+    <!-- Two systems at a time, so that nobody needs four workloads for one app: Mac and iPhone on a Mac, the others
+         elsewhere. -p:Apple=true compiles the code for Mac and iPhone on Windows too; -p:Apple=false builds for Android on a Mac -->
+    <Apple Condition="'$(Apple)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">true</Apple>
+    <TargetFrameworks>net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(Apple)' == 'true'">net11.0-maccatalyst;net11.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>BrainHarness.App</RootNamespace>
+    <!-- The program's name on Windows: VisualizationPlayground.exe -->
+    <AssemblyName>VisualizationPlayground</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+
+    <ApplicationTitle>Visualization Playground</ApplicationTitle>
+    <ApplicationId>space.visualizationplayground.studio</ApplicationId>
+    <!-- The version people see, and Android's number, which must grow with every release -->
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- The check mode (CheckMode.cs) and the web view's debugging port. -p:Checks=true puts them into a Release build,
+         only to run app/checks/ on a trimmed app. Never give that one to people -->
+    <Checks Condition="'$(Checks)' == '' and '$(Configuration)' == 'Debug'">true</Checks>
+    <DefineConstants Condition="'$(Checks)' == 'true'">$(DefineConstants);CHECKS</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- An ordinary program in a folder, with everything it needs beside it: no installer, no .NET on the computer -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <!-- Phones, and the emulator's processor only in Debug. The checks build for one of them with -p:AndroidFor=android-x64 -->
+    <AndroidFor Condition="'$(AndroidFor)' == '' and '$(Configuration)' == 'Debug'">android-arm64;android-x64</AndroidFor>
+    <AndroidFor Condition="'$(AndroidFor)' == ''">android-arm64</AndroidFor>
+    <RuntimeIdentifiers>$(AndroidFor)</RuntimeIdentifiers>
+    <!-- One file that can be installed without a store -->
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <!-- Also in Debug, so that app/checks/android.mjs can install it like any other app -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  </PropertyGroup>
+
+  <!-- iOS 17, whose Mac Catalyst is part of macOS 14; native/fftw/build.ps1 has the same numbers. In Debug, .NET takes the
+       processor of the Mac at hand, and for the iPhone the simulator -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' == '' and '$(Configuration)' != 'Debug'">maccatalyst-arm64;maccatalyst-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Configuration)' != 'Debug'">ios-arm64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <Import Project="../../native/fftw/Fftw.targets" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="NAudio.Wasapi" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
+    <ProjectReference Include="../Core/BrainHarness.App.Core.csproj" />
+    <!-- window.AppFiles, with a C# class made from it. MAUI does not look for Java files itself -->
+    <AndroidJavaSource Include="Platforms/Android/AppFiles.java" Bind="true" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+    <!-- The test signal of the recordings, for the check mode -->
+    <Compile Include="../../tests/Shared/TestSignal.cs" Link="TestSignal.cs" Condition="'$(Checks)' == 'true'" />
+  </ItemGroup>
+
+  <!-- What the Mac and the iPhone app share. MAUI itself knows only one folder for each system -->
+  <ItemGroup>
+    <MauiPlatformSpecificFolder Include="Platforms/Apple/" TargetPlatformIdentifiers="ios;maccatalyst" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources/AppIcon/appicon.png" Color="#58197e" />
+    <MauiSplashScreen Include="Resources/Splash/splash.png" Color="#121016" BaseSize="160,160" />
+    <!-- The studio, and the sound settings that the server uses too -->
+    <MauiAsset Include="../../web-client/dist-app/**" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <MauiAsset Include="../../server/media.config.jsonc" LogicalName="media.config.jsonc" />
+  </ItemGroup>
+
+  <Target Name="CheckStudio" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('../../web-client/dist-app/index.html')"
+           Text="The studio has not been built for the app yet. Run this in web-client/: npm ci, then npm run build:app" />
+    <!-- app/pack.ps1 -WithoutFftw leaves a studio that does not name FFTW -->
+    <PropertyGroup>
+      <StudioWithFftw>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../web-client/dist-app/licences.txt').Contains('https://fftw.org/'))</StudioWithFftw>
+    </PropertyGroup>
+    <Warning Condition="'$(StudioWithFftw)' != '$(UseFftw)'"
+             Text="The studio was built for an app with FFTW: $(StudioWithFftw), but this is one with FFTW: $(UseFftw). Its texts and licences do not fit. Run this in web-client/: npm run build:app" />
+  </Target>
+</Project>

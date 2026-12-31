@@ -1,0 +1,29 @@
+// Example tool used by docs/adding-a-tool.md. To enable it, rename this file to EchoTool.cs. Nothing else is needed.
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using ModelContextProtocol.Server;
+
+namespace BrainHarness.Server.Mcp.Tools;
+
+[McpServerToolType] // 1. "This class holds tools": the server looks for it when it starts.
+internal static class EchoTool
+{
+    // 2. The name. Claude and every MCP client call the tool by this name: snake_case, short and unique.
+    //    The title is what people see in the playground's list.
+    [McpServerTool(Name = "echo", Title = "Echo")]
+
+    // 3. The description. Claude reads it to decide WHEN to use the tool, so say what it does and when it helps.
+    [Description("Repeat a message back exactly as given. Useful for testing that tool calls work.")]
+
+    // 4. The arguments, each with a description. Their types and attributes such as [MinLength] become the JSON Schema
+    //    that clients see, and wrong arguments are refused before this method runs. A default value makes one optional.
+    //    Services come the same way: ClaudeText, TimeProvider, ServerOptions and CancellationToken are filled in and
+    //    never shown to clients.
+    public static string Run([Description("The text to repeat back"), MinLength(1)] string message)
+    {
+        // 5. Return the text. For something that went wrong, return ToolResult.Error("what happened") from a method of type
+        //    CallToolResult, so that Claude knows and can recover. Secrets (tokens for other services) come from
+        //    server/.env, never from arguments, and are never put into the text.
+        return message;
+    }
+}

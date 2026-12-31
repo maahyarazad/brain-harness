@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No INTERNET: the app cannot reach the network (research R22). app/checks/package.mjs checks the finished package. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- Saving on Android 7 to 9. Later versions need no permission for the app's own files -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+  <!-- MAUI's libraries ask for these. The app has nothing to do with them -->
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+  <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <!-- allowBackup: what is saved in the studio stays on the phone. "Export all" takes it to another one -->
+  <application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+    <!-- The web view sends nothing to Google -->
+    <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+    <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+  </application>
+</manifest>

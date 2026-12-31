@@ -1,7 +1,6 @@
 // Audio-reactive fluid: the "Sync Audio Visual" section's first visualization (specs/006-sync-audio-visual/
 // contracts/audio-fluid-module.md). The fluid simulation from "Simulation and emergence", driven by the
-// microphone: the browser analyses the sound itself (on the fluid's own WebGL 2 context when it can, on the CPU
-// otherwise; contracts/audio-analysis.md) and the fluid reacts to voice only. Its only setting is the palette.
+// microphone: the browser sends the sound to the server's /fft, gets its spectra back, and the fluid reacts to voice only. Its only setting is the palette.
 // Listening starts only from an action, never in create().
 import { openGpu } from "../_shared/gpu/index.js";
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS } from "../../core/palettes.js";
@@ -9,13 +8,14 @@ import { createFluidInstance } from "../fluid/gpu.js";
 import { createUnsupported } from "../fluid/index.js";
 import { createAudioController } from "../../audio/audioController.js";
 import { createAudioFluidInstance, withFluidValues } from "./instance.js";
+import { SOUND_PATH_RATE } from "../../core/wording.js";
 
 export default {
   id: "audio-fluid",
   name: "Audio-reactive fluid",
   howItWorks:
     "Press Microphone, allow access, and speak or sing: the fluid moves with your voice. " +
-    "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there. " +
+    `${SOUND_PATH_RATE} ` +
     "Only voice moves the fluid: steady noise such as a fan or hum, hiss, and short sounds such as claps and taps are ignored, " +
     "and when you are quiet nothing is added, so the fluid settles and empties. " +
     "Low voices make surges of ink rise from the bottom as each word starts, the middle of the voice keeps a swirl turning, " +

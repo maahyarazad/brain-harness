@@ -5,7 +5,7 @@
 #include <fftw3.h>
 
 /* Usage: fft [window hop]
-   The server passes both from server/media.config.js (fft.size and fft.hop). Without them: 1024 and 512. */
+   Without them: 1024 and 512. The reference for the tests: the server and the apps do the same in C# (audio/). */
 #define DEFAULT_N   1024
 #define DEFAULT_HOP 512
 #define MAX_N       65536

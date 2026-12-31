@@ -1,0 +1,25 @@
+{
+  "signal": "paritySignal@1",
+  "blocks": [
+    1,
+    7,
+    128,
+    1000
+  ],
+  "recordedBlock": 128,
+  "tolerance": 0.000001,
+  "recordings": {
+    "resampler-48000.f32": {
+      "fromRate": 48000,
+      "toRate": 22050,
+      "samples": 20258,
+      "sha256": "52f94cd026702d290ec6ad1b75f13f685a26e8ff4b581c7007ab5ab81e052a9e"
+    },
+    "resampler-44100.f32": {
+      "fromRate": 44100,
+      "toRate": 22050,
+      "samples": 22050,
+      "sha256": "229a99379b317a721974072881cc8d1f6afe9aae307da254e52a93a3337b6d6f"
+    }
+  }
+}

@@ -1,50 +1,81 @@
 name: Deploy server
 
+# Tests the C# server, and puts it on the instance (specs/008-csharp-maui/contracts/build-and-packages.md).
+# For a pull request only the tests run.
+
 on:
   push:
     branches: [main]
     paths:
       - "server/**"
-      - "deploy/brain-harness.service"
-      - "deploy/nginx-brain-harness.conf"
+      - "audio/**"
+      - "global.json"
+      - "Directory.*.props"
+      - "deploy/**"
+      - ".github/workflows/deploy-server.yml"
+  pull_request:
+    paths:
+      - "server/**"
+      - "audio/**"
+      - "tests/**"
+      - "native/fftw/Fftw.targets"
+      - "BrainHarness.slnx"
+      - "global.json"
+      - "Directory.*.props"
+      - "deploy/**"
       - ".github/workflows/deploy-server.yml"
   workflow_dispatch:
 
-concurrency:
-  group: deploy-server
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 env:
   EC2_HOST: 13.63.233.210
   EC2_USER: ubuntu
-  APP_DIR: /var/www/brain-harness/server
+  ROOT_DIR: /var/www/brain-harness
   CORS_ORIGIN: https://visualization-playground.space
   # Where the "Deploy web client" workflow puts the built client; the server serves it
   WEB_ROOT: /var/www/brain-harness/web-client
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: server/package-lock.json
+          global-json-file: global.json
 
-      - name: Install and test
-        working-directory: server
+      - name: Install FFTW and ffmpeg
         run: |
-          # FFTW and ffmpeg for the /fft route tests (specs/006-sync-audio-visual). The program is built here
-          # only as a throwaway copy for the tests: it is never uploaded. The server's copy is built and
-          # installed only by the Deploy FFT workflow.
           sudo apt-get update
-          sudo apt-get install -y libfftw3-dev ffmpeg
-          cc -O2 -Wall -Wextra -o "$RUNNER_TEMP/fft" ../fft.c -lfftw3f -lm
-          npm ci
-          FFT_BIN="$RUNNER_TEMP/fft" REQUIRE_NATIVE=1 npm test
+          sudo apt-get install -y libfftw3-single3 ffmpeg
+
+      - name: Test
+        env:
+          # A missing FFTW or ffmpeg is a failure here, not a skipped test
+          REQUIRE_NATIVE: 1
+        run: dotnet test --solution BrainHarness.slnx
+
+      - name: Test the switch
+        run: bash deploy/swap.test.sh
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-server
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
       - name: Set up SSH
         env:
@@ -62,30 +93,32 @@ jobs:
             exit 1
           fi
 
-      - name: Wait until the installed FFT program takes the server's sizes
+      - name: Ask the instance what it is (changes nothing)
+        id: instance
         run: |
-          # The server starts it as "fft <size> <hop>" (server/media.config.js). A version from before 2026-12-29
-          # ignores the sizes, and every spectrum would be cut in the wrong places. Deploy FFT may be installing
-          # the new one right now, so wait up to 10 minutes; nothing on the instance has changed yet.
-          read -r size hop < <(node --input-type=module -e 'import { mediaConfig as m } from "./server/media.config.js"; console.log(m.fft.size, m.fft.hop)')
-          want=$(( 10 * (size / 2 + 1) * 4 ))
-          for i in $(seq 40); do
-            got=$(ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "head -c $(( 10 * hop * 4 )) /dev/zero | /var/www/brain-harness/fft/fft $size $hop | wc -c" || true)
-            [ "$got" = "$want" ] && exit 0
-            echo "The program gave ${got:-nothing} bytes, not $want. Trying again in 15 s."
-            sleep 15
-          done
-          echo "::error::The installed FFT program does not take window $size and hop $hop. Run the Deploy FFT workflow, then this one again."
-          exit 1
+          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" 'uname -m; . /etc/os-release; echo "$PRETTY_NAME"; free -m; df -h /var/www' | tee instance.txt
+          case "$(head -1 instance.txt)" in
+            x86_64) echo "rid=linux-x64" >> "$GITHUB_OUTPUT" ;;
+            aarch64) echo "rid=linux-arm64" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::There is no server build for this kind of processor."; exit 1 ;;
+          esac
 
-      - name: Upload code
+      - name: Build for the instance
+        env:
+          RID: ${{ steps.instance.outputs.rid }}
+        run: dotnet publish server -c Release -r "$RID" --self-contained -p:PublishReadyToRun=true -o "$RUNNER_TEMP/server"
+
+      - name: Upload the new server beside the running one
         run: |
-          rsync -az --delete \
-            --exclude node_modules --exclude .env --exclude test \
+          # --copy-dest: files that did not change are copied on the instance instead of sent again
+          rsync -az --delete --copy-dest=../server \
             -e "ssh -i ~/.ssh/ec2" \
-            server/ "$EC2_USER@$EC2_HOST:$APP_DIR/"
+            "$RUNNER_TEMP/server/" "$EC2_USER@$EC2_HOST:$ROOT_DIR/server.next/"
+          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "mkdir -p $ROOT_DIR/deploy"
+          rsync -az -e "ssh -i ~/.ssh/ec2" \
+            deploy/swap.sh deploy/brain-harness.service "$EC2_USER@$EC2_HOST:$ROOT_DIR/deploy/"
 
-      - name: Write server .env
+      - name: Write its .env
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }}
@@ -97,37 +130,16 @@ jobs:
             "PORT=3000" \
             "HOST=127.0.0.1" \
             "WEB_ROOT=$WEB_ROOT" \
-            "FFT_BIN=/var/www/brain-harness/fft/fft" \
-          | ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "umask 077 && cat > $APP_DIR/.env"
+          | ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "umask 077 && cat > $ROOT_DIR/server.next/.env"
 
-      - name: Install the systemd unit
-        run: |
-          # Keeps the unit in step with deploy/brain-harness.service, and recreates it
-          # if the instance never had it ("Unit brain-harness.service not found").
-          # Sent over stdin, like the .env above.
-          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "
-            set -e
-            sudo tee /etc/systemd/system/brain-harness.service > /dev/null
-            sudo systemctl daemon-reload
-            sudo systemctl enable brain-harness
-          " < deploy/brain-harness.service
-
-      - name: Install dependencies and restart
-        run: |
-          ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "
-            set -e
-            # ffmpeg decodes ?format=encoded audio for /fft. The FFTW program itself is installed by the
-            # Deploy FFT workflow in /var/www/brain-harness/fft, which this workflow never touches.
-            dpkg -s ffmpeg >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
-            cd $APP_DIR
-            npm ci --omit=dev
-            sudo systemctl restart brain-harness
-            curl -fsS --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/health
-          "
+      - name: Check it, try it, and switch to it
+        # Goes back to the old version by itself if the new one does not answer.
+        # By hand, on the instance: /var/www/brain-harness/deploy/swap.sh --back
+        run: ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" "chmod +x $ROOT_DIR/deploy/swap.sh && $ROOT_DIR/deploy/swap.sh"
 
       - name: Install the nginx site
         run: |
-          # After the restart above, so nginx never forwards pages to a server that can't serve them yet.
+          # After the switch above, so nginx never forwards pages to a server that can't serve them yet.
           # The config is tested before it goes live, and the old one is put back if the test fails.
           # HTTPS lines ("# ssl") are kept only when the domain's certificate exists on the instance.
           ssh -i ~/.ssh/ec2 "$EC2_USER@$EC2_HOST" '

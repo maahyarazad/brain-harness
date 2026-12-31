@@ -2,10 +2,13 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useNav } from "../Root.jsx";
 import { findEntry, CATEGORIES } from "./catalog.js";
 import { getSaved } from "./core/storage.js";
+import { SAVED_NOT_HERE } from "./core/wording.js";
 import { loadPrefs, savePrefs } from "./core/prefs.js";
 import CatalogGrid from "./components/CatalogGrid.jsx";
 import MyVisualizations from "./components/MyVisualizations.jsx";
 import Viewer from "./components/Viewer.jsx";
+import Licences from "./components/Licences.jsx";
+import Downloads, { DOWNLOADS_LINK, HAS_DOWNLOADS } from "./components/Downloads.jsx";
 import { APP_NAME, AUTHOR, LOGO_PATH, pageTitle } from "../site.js";
 import "./studio.css";
 
@@ -17,7 +20,8 @@ function parse(path) {
 }
 
 /**
- * The title bar: the site's name, the studio's two pages (the current one marked), and the motion preference.
+ * The title bar: the site's name, the studio's pages (the current one marked), and the motion preference. The third page,
+ * with the downloads, is only on the website: its texts stay in Downloads.jsx, because this file is in the apps too.
  * Memoized: it changes only with the current page and the motion preference.
  */
 const StudioHeader = memo(function StudioHeader({ current, reducedMotion, onMotionChange, navigate }) {
@@ -45,6 +49,11 @@ const StudioHeader = memo(function StudioHeader({ current, reducedMotion, onMoti
         <a href="/studio?view=mine" aria-current={current === "mine" ? "page" : undefined} onClick={go("/studio?view=mine")}>
           My visualizations
         </a>
+        {HAS_DOWNLOADS && (
+          <a href="/studio?view=apps" aria-current={current === "apps" ? "page" : undefined} onClick={go("/studio?view=apps")}>
+            {DOWNLOADS_LINK}
+          </a>
+        )}
       </nav>
       <label className="motion">
         <span>Motion</span>
@@ -71,6 +80,7 @@ export default function StudioPage({ active }) {
   const query = params.get("q") ?? "";
   const category = CATEGORIES.some((c) => c.id === params.get("category")) ? params.get("category") : null;
   const view = params.get("view");
+  const page = view === "mine" ? "mine" : view === "apps" && HAS_DOWNLOADS ? "apps" : "catalog";
 
   // Tab title: the visualization (or saved version) open, else the app's name.
   const titleName =
@@ -118,7 +128,7 @@ export default function StudioPage({ active }) {
     const entry = record && findEntry(record.config.vizId);
     body = !entry ? (
       <div className="studio-notice-block" role="alert">
-        <p>That saved visualization isn't in this browser. Saved visualizations stay in the browser they were saved in.</p>
+        <p>{SAVED_NOT_HERE}</p>
         <a
           href="/studio"
           onClick={(e) => {
@@ -160,7 +170,7 @@ export default function StudioPage({ active }) {
     );
   } else {
     body =
-      view === "mine" ? (
+      page !== "catalog" ? (
         <>
           <div className="viewer-toolbar">
             <a
@@ -176,7 +186,7 @@ export default function StudioPage({ active }) {
               ← Catalog
             </a>
           </div>
-          <MyVisualizations onOpen={openSaved} showEmpty />
+          {page === "apps" ? <Downloads /> : <MyVisualizations onOpen={openSaved} showEmpty />}
         </>
       ) : (
         <CatalogGrid
@@ -192,13 +202,14 @@ export default function StudioPage({ active }) {
       );
   }
 
-  // The header marks the page it links to: the catalog, or My visualizations (a viewer is neither).
-  const current = route.kind === "saved" || (route.kind === "viz" && findEntry(route.id)) ? null : view === "mine" ? "mine" : "catalog";
+  // The header marks the page it links to (a viewer is none of them).
+  const current = route.kind === "saved" || (route.kind === "viz" && findEntry(route.id)) ? null : page;
 
   return (
     <div className="studio">
       <StudioHeader current={current} reducedMotion={prefs.reducedMotion} onMotionChange={onMotionChange} navigate={navigate} />
       <main>{body}</main>
+      {current && <Licences />}
     </div>
   );
 }

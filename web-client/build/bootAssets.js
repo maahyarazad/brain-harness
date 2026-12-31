@@ -1,5 +1,5 @@
 // The list of assets the first screen needs, written to dist/boot-assets.json. The server
-// (server/src/routes/site.js) puts it into every page it sends, so the loading screen
+// (server/Site/PageBuilder.cs) puts it into every page it sends, so the loading screen
 // (server/public/boot/) can show real progress. Built from the bundle: the entry
 // chunk and its static imports, the studio page chunk, their CSS, and the logo and catalog
 // pictures from public/. Visualization chunks and the Playground load on demand and are not

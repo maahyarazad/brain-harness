@@ -1,4 +1,6 @@
 // Saved visualizations in localStorage (contracts/persistence-formats.md §2).
+import { STORAGE_BLOCKED, STORAGE_FULL } from "./wording.js";
+
 const KEY = "vizstudio.v1.saved";
 export const FORMAT_VERSION = 1;
 
@@ -36,9 +38,7 @@ function write(items) {
     const quota = err?.name === "QuotaExceededError" || err?.code === 22;
     return {
       ok: false,
-      reason: quota
-        ? "Your browser's storage for this site is full. Delete some saved visualizations or export this one to a file."
-        : "This browser doesn't allow saving here (private browsing or blocked storage). Export to a file instead.",
+      reason: quota ? STORAGE_FULL : STORAGE_BLOCKED,
     };
   }
 }

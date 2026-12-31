@@ -1,6 +1,7 @@
 // Metadata for every visualization. Modules are loaded lazily with import().
 import { withSweep } from "./core/sweep.js";
 import { withQuality } from "./core/quality.js";
+import { DUNES_SUMMARY, FLUID_SUMMARY } from "./core/wording.js";
 
 export const CATEGORIES = [
   // First, above "Simulation and emergence" (specs/006-sync-audio-visual FR-013).
@@ -21,8 +22,8 @@ const e = (id, name, category, glyph, summary, load) => ({
 });
 
 export const CATALOG = [
-  e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", "Speak or sing into your microphone: the server analyses your voice with FFTW and the fluid moves with it.", () => import("./visualizations/audioFluid/index.js")),
-  e("audio-dunes", "Audio-reactive dunes", "sync-audio-visual", "∽", "Speak or sing into your microphone: your voice, analysed on the server with FFTW, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.", () => import("./visualizations/audioDunes/index.js")),
+  e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", FLUID_SUMMARY, () => import("./visualizations/audioFluid/index.js")),
+  e("audio-dunes", "Audio-reactive dunes", "sync-audio-visual", "∽", DUNES_SUMMARY, () => import("./visualizations/audioDunes/index.js")),
   e("kaleidoscope", "Kaleidoscope", "sync-audio-visual", "❖", "A glowing mirrored pattern of diamonds, sprigs and rosettes that follows your voice.", () => import("./visualizations/kaleidoscope/index.js")),
   e("kaleidoscope-custom", "Kaleidoscope custom", "sync-audio-visual", "✥", "The kaleidoscope with its settings opened up: mirrors, zoom, spin, colours and how strongly your voice acts.", () => import("./visualizations/kaleidoscope/custom.js")),
   e("audio-random", "Random", "sync-audio-visual", "⚄", "The fluid, the dunes and the kaleidoscope take turns, changing at random every 3 to 5 minutes.", () => import("./visualizations/random/index.js")),

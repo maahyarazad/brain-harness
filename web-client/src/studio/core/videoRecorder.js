@@ -1,5 +1,6 @@
 // Records a canvas to a video file with MediaRecorder (contracts/persistence-formats.md §5).
 import { fileStamp } from "./exportFile.js";
+import { RECORD_UNSUPPORTED } from "./wording.js";
 
 /** MIME types to try, best first: MP4 plays everywhere, WebM is the fallback. */
 export const MIME_PREFERENCE = [
@@ -40,7 +41,7 @@ export function startRecording(canvas, { fps = 30, maxSeconds = 60, bitsPerSecon
   const MR = recorderClass();
   const mimeType = pickMimeType();
   if (!MR || !mimeType || typeof canvas?.captureStream !== "function") {
-    throw new Error("Video recording is not supported in this browser.");
+    throw new Error(RECORD_UNSUPPORTED);
   }
   const baseType = mimeType.split(";")[0];
   const ext = baseType === "video/mp4" ? "mp4" : "webm";

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The sound library that the server and the apps share (specs/008-csharp-maui/contracts/sound-library.md). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>BrainHarness.Audio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- Only the constant USE_FFTW is needed here: each program brings the library itself -->
+    <FftwFiles>false</FftwFiles>
+  </PropertyGroup>
+  <Import Project="../native/fftw/Fftw.targets" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="Audio.Tests" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseFftw)' != 'true'">
+    <Compile Remove="FftwAnalyzer.cs;FftwNative.cs" />
+  </ItemGroup>
+</Project>

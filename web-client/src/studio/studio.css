@@ -310,9 +310,10 @@ html:has(.studio) body {
   font-size: 13.5px;
 }
 
-/* The studio's two pages, as one segmented control; the current page is raised. */
+/* The studio's pages, as one segmented control; the current page is raised. It wraps only when the text is made larger. */
 .studio-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   border-radius: 12px;
@@ -1346,6 +1347,45 @@ html:has(.studio) body {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
+}
+
+/* ---- Licences: only in the apps ---------------------------------------------------- */
+
+.studio-footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.dialog-wide {
+  width: min(760px, calc(100vw - 32px));
+  text-align: start;
+}
+
+.licences {
+  max-height: 65vh;
+  overflow: auto;
+  padding-inline-end: 10px;
+}
+
+.licences p {
+  margin-top: 0;
+}
+
+.licences details {
+  border-top: 1px solid var(--border);
+}
+
+.licences summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.licences pre {
+  margin: 0 0 16px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* ---- Animated sweep: mark the settings the sweep is moving ------------------------ */

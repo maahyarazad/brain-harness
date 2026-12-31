@@ -1,5 +1,7 @@
 # Contract: the `fft` program (FFTW) and its own deploy action
 
+> **2026-12-30:** the server is written in C# now and uses FFTW as a library ([sound-library.md](../../008-csharp-maui/contracts/sound-library.md)). No `fft` program runs on the server any more, and its deploy workflow is gone. `fft.c` stays as the reference for the tests; `web-client/scripts/makeFftFixture.js` makes the parity fixture.
+
 **Implements**: spec FR-005 to FR-007, FR-012; since 2026-12-12 also FR-033 (the parity fixture) · **Decisions**: research R2, R3, R8, R24 · **Code**: `fft.c` (repository root, the user's program, unchanged), `.github/workflows/deploy-fft.yml`
 
 > **Changed 2026-12-29.** Every audio setting is now in `server/media.config.js`. The analysis runs at 22,050 Hz with a window of 512 and a hop of 256: 257 values (1,028 bytes) per spectrum, and 1,024-byte client messages. The frequency step (43 Hz) and the rate (86 spectra a second) are the same as at 44,100 / 1024 / 512, so the features keep their meaning; sounds above 11,025 Hz are no longer analysed. Numbers below that differ describe the earlier sizes.

@@ -1,0 +1,36 @@
+{
+  "about": "One example of every message in specs/008-csharp-maui/contracts/app-bridge.md. The tests in C# (tests/App.Tests) and JavaScript (web-client/src/__tests__/app) both read this file. The spectra in mic.spectra are [0, 1, 2] and [3, 4, -5.5].",
+  "fromPage": [
+    {"t": "ready"},
+    {"t": "mic.start", "session": 1},
+    {"t": "mic.pause", "session": 1},
+    {"t": "mic.resume", "session": 1},
+    {"t": "mic.stop", "session": 1},
+    {"t": "file.start", "id": 1, "name": "julia-20261229-181500.png", "type": "image/png", "size": 5},
+    {"t": "file.piece", "id": 1, "index": 0, "data": "aGVsbG8="},
+    {"t": "file.end", "id": 1},
+    {"t": "file.cancel", "id": 1},
+    {"t": "copy", "id": 2, "text": "https://visualization-playground.space/studio/julia?c=1.q1YqU7IyrAUA"},
+    {"t": "pick", "id": 3},
+    {"t": "screen", "full": true},
+    {"t": "awake", "on": true},
+    {"t": "back.done", "id": 1, "handled": true}
+  ],
+  "fromApp": [
+    {"t": "hello", "platform": "windows", "version": "1.0.0"},
+    {"t": "hello", "platform": "android", "version": "1.0.0"},
+    {"t": "hello", "platform": "mac", "version": "1.0.0"},
+    {"t": "hello", "platform": "ios", "version": "1.0.0"},
+    {"t": "mic.state", "session": 1, "state": "on", "config": {"sampleRate": 22050, "fftSize": 4, "hopSize": 2, "bins": 3}},
+    {"t": "mic.state", "session": 1, "state": "paused", "why": "hidden"},
+    {"t": "mic.state", "session": 1, "state": "failed", "code": "mic-denied"},
+    {"t": "mic.spectra", "session": 1, "first": 0, "count": 2, "hops": 2, "at": 1798564640123.5, "data": "AAAAAAAAgD8AAABAAABAQAAAgEAAALDA"},
+    {"t": "file.next", "id": 1, "index": 0},
+    {"t": "done", "id": 1, "ok": true, "where": "Pictures\\Visualization Playground"},
+    {"t": "done", "id": 2, "ok": true},
+    {"t": "done", "id": 3, "ok": true, "name": "my-visualizations.vizstudio.json", "text": "{\"format\":\"vizstudio\",\"formatVersion\":1,\"items\":[]}"},
+    {"t": "done", "id": 1, "ok": false, "error": "no-space"},
+    {"t": "screen", "full": true},
+    {"t": "back", "id": 1}
+  ]
+}

@@ -1,5 +1,7 @@
 # Contract: feature frames and the downloadable dataset
 
+> **2026-12-30:** the server is written in C# now, and its settings are in `server/media.config.jsonc`. The analysis is described in [sound-library.md](../../008-csharp-maui/contracts/sound-library.md) and [server-fft.md](../../008-csharp-maui/contracts/server-fft.md); the features below are unchanged.
+
 **Implements**: spec FR-018, FR-019, FR-028, FR-038, Story 6 · **Decisions**: research R1, R12; revision R19, R24 · **Code**: `web-client/src/studio/audio/features.js`, `featureStore.js`
 
 > **Changed 2026-12-29.** Every audio setting is now in `server/media.config.js`. The analysis runs at 22,050 Hz with a window of 512 and a hop of 256: 257 values (1,028 bytes) per spectrum, and 1,024-byte client messages. The frequency step (43 Hz) and the rate (86 spectra a second) are the same as at 44,100 / 1024 / 512, so the features keep their meaning; sounds above 11,025 Hz are no longer analysed. Numbers below that differ describe the earlier sizes.

@@ -1,0 +1,280 @@
+[
+  {
+    "name": "initialize",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"recorder\",\"version\":\"1.0.0\"}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true},\"prompts\":{\"listChanged\":true}},\"serverInfo\":{\"name\":\"brain-harness\",\"version\":\"1.0.0\"}},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "tools/list",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"tools\":[{\"name\":\"add\",\"title\":\"Add numbers\",\"description\":\"Add two numbers together and return the sum.\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\",\"description\":\"First number\"},\"b\":{\"type\":\"number\",\"description\":\"Second number\"}},\"required\":[\"a\",\"b\"]},\"execution\":{\"taskSupport\":\"forbidden\"}},{\"name\":\"get_time\",\"title\":\"Get current time\",\"description\":\"Return the current date and time for an IANA timezone.\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"timezone\":{\"default\":\"UTC\",\"description\":\"IANA timezone, e.g. 'Asia/Dubai' or 'America/New_York'\",\"type\":\"string\"}}},\"execution\":{\"taskSupport\":\"forbidden\"}},{\"name\":\"summarize_text\",\"title\":\"Summarize text\",\"description\":\"Summarize a piece of text using Claude. Useful for long documents or articles.\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"text\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The text to summarize\"},\"style\":{\"default\":\"bullets\",\"description\":\"Output format of the summary\",\"type\":\"string\",\"enum\":[\"bullets\",\"paragraph\",\"one-line\"]}},\"required\":[\"text\"]},\"execution\":{\"taskSupport\":\"forbidden\"}},{\"name\":\"ask_claude\",\"title\":\"Ask Claude\",\"description\":\"Send a free-form question or task to Claude and return its answer.\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"question\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The question or task for Claude\"}},\"required\":[\"question\"]},\"execution\":{\"taskSupport\":\"forbidden\"}}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "prompts/list",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"prompts/list\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"prompts\":[{\"name\":\"summarize\",\"title\":\"Summarize text\",\"description\":\"Ask the model to summarize a piece of text\",\"arguments\":[{\"name\":\"text\",\"description\":\"Text to summarize\",\"required\":true}]}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "resources/list",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/list\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"resources\":[{\"uri\":\"info://server\",\"name\":\"server-info\",\"title\":\"Server info\",\"description\":\"Basic information about this MCP server\",\"mimeType\":\"application/json\"}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "resources/read info://server",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":\"info://server\"}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"contents\":[{\"uri\":\"info://server\",\"mimeType\":\"application/json\",\"text\":\"{\\n  \\\"name\\\": \\\"brain-harness\\\",\\n  \\\"runtime\\\": \\\"v22.23.5\\\",\\n  \\\"uptimeSeconds\\\": 0\\n}\"}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "add 2 + 3",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"add\",\"arguments\":{\"a\":2,\"b\":3}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"5\"}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "add with wrong arguments",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"add\",\"arguments\":{\"a\":\"2\"}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"MCP error -32602: Input validation error: Invalid arguments for tool add: Invalid input: expected number, received string at a\\nInvalid input: expected number, received undefined at b\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "get_time",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"get_time\",\"arguments\":{\"timezone\":\"Asia/Kolkata\"}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Tuesday, December 29, 2026 at 10:47:20 PM GMT+5:30\"}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "an unknown tool",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"nope\",\"arguments\":{}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"MCP error -32602: Tool nope not found\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "summarize with its text",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"prompts/get\",\"params\":{\"name\":\"summarize\",\"arguments\":{\"text\":\"A long article.\"}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"result\":{\"messages\":[{\"role\":\"user\",\"content\":{\"type\":\"text\",\"text\":\"Please summarize the following text in 3 bullet points:\\n\\nA long article.\"}}]},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  },
+  {
+    "name": "summarize without its text",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"prompts/get\",\"params\":{\"name\":\"summarize\",\"arguments\":{}}}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"MCP error -32602: Invalid arguments for prompt summarize: Invalid input: expected string, received undefined at text\"}}\n\n"
+    }
+  },
+  {
+    "name": "an unknown method",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"nope/nope\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-cache, no-transform",
+        "content-type": "text/event-stream"
+      },
+      "body": "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found\"}}\n\n"
+    }
+  },
+  {
+    "name": "broken JSON",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json, text/event-stream",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\","
+    },
+    "response": {
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": "{\"error\":{\"code\":\"internal_error\",\"message\":\"Something went wrong on the server.\"}}"
+    }
+  },
+  {
+    "name": "a wrong Accept",
+    "request": {
+      "method": "POST",
+      "path": "/mcp",
+      "headers": {
+        "accept": "application/json",
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+    },
+    "response": {
+      "status": 406,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"Not Acceptable: Client must accept both application/json and text/event-stream\"},\"id\":null}"
+    }
+  }
+]
