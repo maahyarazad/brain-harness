@@ -39,10 +39,10 @@ function median(numbers) {
  * @param {object} o
  * @param {(state: string, info: object) => void} [o.onState]
  * @param {(drop: object) => void} [o.onDrop] spectra are missing
- * @param {() => number} [o.voiceGate] the voice detector's gate (features.js)
+ * @param {() => number} [o.soundGate] the sound detector's gate (features.js)
  * @param {object} [o.deps] browserAudioDeps(), or fakes
  */
-export function createAudioSession({ kind = "mic", onState = () => {}, onDrop = () => {}, voiceGate, deps = browserAudioDeps() } = {}) {
+export function createAudioSession({ kind = "mic", onState = () => {}, onDrop = () => {}, soundGate, deps = browserAudioDeps() } = {}) {
   const label = "Microphone";
   let state = "idle";
   let info = { label, kind };
@@ -80,7 +80,7 @@ export function createAudioSession({ kind = "mic", onState = () => {}, onDrop = 
       if (!config && c) {
         config = c;
         store ??= createFeatureStore({ sampleRate: c.sampleRate, fftSize: c.fftSize, hopSize: c.hopSize, source: { kind, label } });
-        extract = createFeatureExtractor({ ...c, voiceGate });
+        extract = createFeatureExtractor({ ...c, soundGate });
       }
       if (wanted && config && state !== "playing") setState("playing", { needsGesture: false });
     } else if (s === "paused") {

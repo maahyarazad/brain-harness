@@ -90,8 +90,8 @@ describe("the sliding panel", () => {
     await waitFor(() => expect(isOpen()).toBe(false));
   });
 
-  test.each(["kaleidoscope", "audio-random"])("%s has nothing to set: no button and no panel", async (id) => {
-    render(viewer(CATALOG.find((e) => e.id === id)));
+  test("Random has nothing to set: no button and no panel", async () => {
+    render(viewer(CATALOG.find((e) => e.id === "audio-random")));
     await screen.findByText(/How it works/);
     await waitFor(() => expect(document.querySelector(".canvas-loading")).toBeNull());
     expect(screen.queryByRole("button", { name: "Presets and settings" })).toBeNull();

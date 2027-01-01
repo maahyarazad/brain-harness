@@ -1,4 +1,4 @@
-// The "Audio-reactive dunes" instance (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §8): the voice
+// The "Audio-reactive dunes" instance (specs/006-sync-audio-visual/contracts/audio-dunes-module.md §8): sound
 // moves the dust over a steady landscape. The session, the actions, the messages and the two panels belong to the shared
 // audio controller (audio/audioController.js, research R29), as for the audio-reactive fluid; this file keeps the
 // dunes' own parts: the mapping from feature frames to the drive, the camera, the motes and the renderer. The

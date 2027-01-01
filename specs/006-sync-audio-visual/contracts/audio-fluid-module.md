@@ -1,5 +1,7 @@
 # Contract: the "Audio-reactive fluid" module, the catalog section, and the shell additions
 
+> **Since 2026-12-31** sounds and music count, not only a voice: [sound-detection.md](../../009-sound-kaleidoscope-downloads/contracts/sound-detection.md). What the fluid does with the levels is unchanged; read "voice" below as "sound".
+
 **Implements**: spec FR-013, FR-014, FR-021 to FR-025, FR-029, FR-030 · **Decisions**: research R13–R16, R18; revision R19, R22, R27, R29 · **Code**: `web-client/src/studio/visualizations/audioFluid/`, `visualizations/fluid/gpu.js`, `catalog.js`, `components/Viewer.jsx`, `core/moduleContext.js`
 
 > **Revised 2026-12-12.**

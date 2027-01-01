@@ -10,16 +10,16 @@
 // runs in jsdom tests with fakes.
 import { createAudioSession, browserAudioDeps, audioSupported } from "./audioSession.js";
 import { messageFor } from "./messages.js";
-import { VOICE_GATE_DB } from "./features.js";
+import { SOUND_GATE_DB } from "./features.js";
 import { demoFrame } from "./demo.js";
 import { downloadBlob, fileStamp, slugify } from "../core/exportFile.js";
 import { CONNECTION_NOTE, CONNECTION_TITLE, GESTURE_TEXT } from "../core/wording.js";
 
 export { CONNECTION_NOTE, CONNECTION_TITLE, GESTURE_TEXT };
-export const NO_SOURCE = "off — press Microphone and speak";
+export const NO_SOURCE = "off — press Microphone and play or say something";
 export const SOURCE_TITLE = "Microphone";
 /** One line under each panel's title: what its numbers are. */
-export const SOURCE_NOTE = "What is listening, how late the picture runs, and the voice's levels from 0 to 1.";
+export const SOURCE_NOTE = "What is listening, how late the picture runs, and the sound's levels from 0 to 1.";
 export const NOT_CONNECTED = "not connected";
 export const SKIPPED_NOTE = "Some audio was skipped to keep up; the picture stays in sync.";
 export const NO_DATA_NOTE = "No data yet: use the microphone first.";
@@ -52,7 +52,7 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
   let demoStep = 0;
   let taken = false;
   let lastDropNotice = -Infinity;
-  let voiceGate = VOICE_GATE_DB;
+  let soundGate = SOUND_GATE_DB;
   let destroyed = false;
 
   const active = () => Boolean(session && ACTIVE.has(session.state));
@@ -172,7 +172,7 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
     const mine = (fn) => (...args) => {
       if (created && session === created) fn(...args);
     };
-    created = createSession({ kind, deps, onState: mine(onState), onDrop: mine(onDrop), voiceGate: () => voiceGate });
+    created = createSession({ kind, deps, onState: mine(onState), onDrop: mine(onDrop), soundGate: () => soundGate });
     session = created;
     ctx.requestPlay(); // a source started on purpose: the studio plays, even under reduced motion
     session.start();
@@ -251,9 +251,9 @@ export function createAudioController({ ctx, deps = browserAudioDeps(), createSe
       if (playing) session.play();
       else session.pause();
     },
-    /** The softest voice that counts, in dBFS: for the session that runs, and for later ones. */
-    setVoiceGate(db) {
-      voiceGate = db;
+    /** The softest sound that counts, in dBFS: for the session that runs, and for later ones. */
+    setSoundGate(db) {
+      soundGate = db;
     },
     /** The visualization's Reset: the demonstration starts over. The session is untouched. */
     reset() {

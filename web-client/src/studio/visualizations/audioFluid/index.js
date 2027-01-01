@@ -1,6 +1,7 @@
 // Audio-reactive fluid: the "Sync Audio Visual" section's first visualization (specs/006-sync-audio-visual/
 // contracts/audio-fluid-module.md). The fluid simulation from "Simulation and emergence", driven by the
-// microphone: the browser sends the sound to the server's /fft, gets its spectra back, and the fluid reacts to voice only. Its only setting is the palette.
+// microphone: the browser sends the sound to the server's /fft, gets its spectra back, and the fluid reacts to every
+// sound that stands out from the room's noise. Its only setting is the palette.
 // Listening starts only from an action, never in create().
 import { openGpu } from "../_shared/gpu/index.js";
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS } from "../../core/palettes.js";
@@ -14,12 +15,12 @@ export default {
   id: "audio-fluid",
   name: "Audio-reactive fluid",
   howItWorks:
-    "Press Microphone, allow access, and speak or sing: the fluid moves with your voice. " +
+    "Press Microphone, allow access, and play music, sing or speak: the fluid moves with the sound. " +
     `${SOUND_PATH_RATE} ` +
-    "Only voice moves the fluid: steady noise such as a fan or hum, hiss, and short sounds such as claps and taps are ignored, " +
-    "and when you are quiet nothing is added, so the fluid settles and empties. " +
-    "Low voices make surges of ink rise from the bottom as each word starts, the middle of the voice keeps a swirl turning, " +
-    "and bright 's' and 't' sounds scatter small sparks. The colour of new ink follows how bright the voice is. " +
+    "The room's steady noise, such as a fan, hum or hiss, is ignored (one that starts later, after about ten seconds), " +
+    "and when it is quiet nothing is added, so the fluid settles and empties. " +
+    "Low sounds make surges of ink rise from the bottom as each beat or word starts, middle sounds keep a swirl turning, " +
+    "and bright sounds such as cymbals or an 's' scatter small sparks. The colour of new ink follows how bright the sound is. " +
     "Pause stops listening, you can still stir the fluid with your finger or mouse, and Download data saves what was analysed as a JSON file.",
   animated: true,
   random: false,

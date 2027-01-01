@@ -67,7 +67,7 @@ function floats(text) {
   return new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
 }
 
-/** The highest bass, mid and treble that the panel showed. They are 0 until the studio hears a voice. */
+/** The highest bass, mid and treble that the panel showed. They are 0 until the studio hears a sound over the background. */
 const keepLevels = () => {
   window.levels = { bass: 0, mid: 0, treble: 0 };
   setInterval(() => {
@@ -286,6 +286,10 @@ export async function checkSignal({ page, step }) {
     const recorded = new Float32Array(new Uint8Array(readFileSync(RECORDED)).buffer);
     const count = recorded.length / 257;
     await page.open("/studio/audio-dunes");
+    // The graphics driver may need a second for the first picture. The signal's bright part would be over by then, and
+    // the panel, which is new twice a second, would never show its treble
+    await page.until(() => document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), "the dunes");
+    await sleep(1500);
     await page.run(keepSpectra);
     await page.run(keepLevels);
     await page.click("Microphone");
@@ -307,8 +311,8 @@ export async function checkSignal({ page, step }) {
     return `${count} spectra, the largest difference is ${(worst * 100).toFixed(1)}% of what is allowed`;
   });
 
-  // A steady tone is no voice for the studio, so only this signal, which has a voice in it, moves the levels that drive the pictures
-  await step("the voice in the test signal is heard as a voice", async () => {
+  // A steady tone from the start is background for the studio, so only this signal, which changes, moves the levels that drive the pictures
+  await step("the test signal is heard as sound", async () => {
     await sleep(1000);
     const highest = await page.run(() => window.levels);
     for (const name of ["bass", "mid", "treble"]) expect(highest[name] > 0.2, `${name} reached only ${highest[name]}`);

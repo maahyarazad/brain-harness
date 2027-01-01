@@ -174,7 +174,7 @@ With "All in turn", low, middle and bright sounds each move the picture clearly,
 - **FR-002**: The Kaleidoscope MUST be drawn in code. No part of the video may be shipped or committed.
 - **FR-003**: It MUST follow the video's composition, colours and 9-second cycle, without the video's hard cut.
 - **FR-004**: The Kaleidoscope MUST have no settings and no presets.
-- **FR-005**: Only voice may change it, and silence MUST leave the cycle untouched. *(Was "slightly"; see FR-015.)*
+- **FR-005**: Only voice may change it, and silence MUST leave the cycle untouched. *(Was "slightly"; see FR-015.)* *(Replaced on 2026-12-31 by FR-001 of `specs/009-sound-kaleidoscope-downloads/spec.md`: sounds and music count, not only a voice.)*
 - **FR-006**: Kaleidoscope custom MUST start at the default version's values and offer mirror, pattern, colour and voice settings.
 - **FR-007**: Random MUST change after a random 3 to 5 minutes of playing time, and MUST NOT show the same visualization twice in a row.
 - **FR-008**: Random MUST use each visualization's default settings, offer no settings or presets, and show the current one's name.
@@ -183,7 +183,7 @@ With "All in turn", low, middle and bright sounds each move the picture clearly,
 
 - **FR-011**: The dunes' landscape MUST move at one constant speed. Sound MUST NOT change its speed, height, shape or colour.
 - **FR-012**: The camera MUST keep one height, above the highest possible sand, and the dunes' shape MUST NOT drift.
-- **FR-013**: Only the dust MUST react to the voice: movement by range of sound (FR-016), sparkle (bright sounds) and the left-to-right spectrum. *(Was one lift for all the dust and a puff per syllable.)*
+- **FR-013**: Only the dust MUST react to the voice: movement by range of sound (FR-016), sparkle (bright sounds) and the left-to-right spectrum. *(Was one lift for all the dust and a puff per syllable.)* *(Replaced on 2026-12-31 by FR-001 of `specs/009-sound-kaleidoscope-downloads/spec.md`: sounds and music count, not only a voice.)*
 - **FR-014**: The sky and the terrain MUST stay at or under a luma of 70 of 255 with every palette offered. The dunes MUST offer dark palettes only, with "Dusk" still the default.
 - **FR-015**: The Kaleidoscope MUST answer the voice more strongly, sooner and from a lower level than its first version, as Story 6 measures. Kaleidoscope MUST still have no settings, and Kaleidoscope custom MUST still open as the same picture.
 - **FR-016**: Bass MUST move only the bass grains, which are bigger and placed in the closest sand in view; middle sounds MUST move only grains at a middle distance, and treble only far grains. A grain crossing from one distance to the next MUST change over smoothly, without a jump.
@@ -196,7 +196,7 @@ With "All in turn", low, middle and bright sounds each move the picture clearly,
 - **FR-023**: Each look MUST be drawn with exactly its preset's values. The change MUST be a fade without a jump, and MUST NOT interrupt the microphone, full screen or a recording.
 - **FR-024**: While the looks take turns, only the settings that still act MUST be offered.
 - **FR-025**: Kaleidoscope custom MUST have the setting Sensitivity, from 1 (as before) to 3. "All in turn" MUST use a higher one, with strengths that reach the limits of the picture only at full level.
-- **FR-026**: Above 1, Sensitivity MUST also let softer voices count, down to −55 dBFS instead of −45. The other rules of the voice detector MUST stay, and so MUST its limit for every other visualization.
+- **FR-026**: Above 1, Sensitivity MUST also let softer voices count, down to −55 dBFS instead of −45. The other rules of the voice detector MUST stay, and so MUST its limit for every other visualization. *(Replaced on 2026-12-31 by FR-001 of `specs/009-sound-kaleidoscope-downloads/spec.md`: sounds and music count, not only a voice; the lower limit of −55 dBFS stays.)*
 
 ## Success Criteria
 

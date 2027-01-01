@@ -150,28 +150,28 @@ describe("createMapping", () => {
 });
 
 
-describe("voice only", () => {
-  const VOICE_VALUES = { palette: "magma" }; // the module passes only the palette: every other value is the default
+describe("which sounds count", () => {
+  const SOUND_VALUES = { palette: "magma" }; // the module passes only the palette: every other value is the default
   const loud = (o = {}) => ({ timestamp: 0, spectrum: [], bass: 0.9, mid: 0.9, treble: 0.8, power: 0.9, centroid: 1500, onset: false, ...o });
 
-  test("loud sound that is not voice moves nothing; the same sound as voice does", () => {
+  test("the room's noise, however loud, moves nothing; the same levels as a sound do", () => {
     const m1 = createMapping();
     const rng1 = createRng(2);
-    const notVoice = Array.from({ length: 120 }, (_, i) => m1.step([loud({ voiceActive: false, voiceOnset: false, onset: i % 15 === 0 })], VOICE_VALUES, rng1, opts()));
-    expect(notVoice.flat()).toEqual([]);
+    const noise = Array.from({ length: 120 }, (_, i) => m1.step([loud({ soundActive: false, soundOnset: false, onset: i % 15 === 0 })], SOUND_VALUES, rng1, opts()));
+    expect(noise.flat()).toEqual([]);
     const m2 = createMapping();
     const rng2 = createRng(2);
-    const isVoice = Array.from({ length: 120 }, (_, i) => m2.step([loud({ voiceActive: true, voiceOnset: i % 15 === 0 })], VOICE_VALUES, rng2, opts()));
-    expect(isVoice.flat().length).toBeGreaterThan(0);
+    const sounds = Array.from({ length: 120 }, (_, i) => m2.step([loud({ soundActive: true, soundOnset: i % 15 === 0 })], SOUND_VALUES, rng2, opts()));
+    expect(sounds.flat().length).toBeGreaterThan(0);
   });
 
-  test("surges come from voice onsets (a syllable starting), not from bass onsets", () => {
+  test("surges come from sound onsets (a note or syllable starting), not from bass onsets", () => {
     const m = createMapping();
     const rng = createRng(2);
     const surges = (s) => s.filter((x) => x.radiusScale === SURGE.radiusScale).length;
-    const byBass = m.step([loud({ voiceActive: true, voiceOnset: false, onset: true })], VOICE_VALUES, rng, opts());
-    const byVoice = m.step([loud({ voiceActive: true, voiceOnset: true, onset: false })], VOICE_VALUES, rng, opts());
+    const byBass = m.step([loud({ soundActive: true, soundOnset: false, onset: true })], SOUND_VALUES, rng, opts());
+    const bySound = m.step([loud({ soundActive: true, soundOnset: true, onset: false })], SOUND_VALUES, rng, opts());
     expect(surges(byBass)).toBe(0);
-    expect(surges(byVoice)).toBe(SURGE.count);
+    expect(surges(bySound)).toBe(SURGE.count);
   });
 });

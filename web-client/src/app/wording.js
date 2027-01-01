@@ -11,8 +11,8 @@ const WITH_FFTW = FFTW ? " with FFTW" : "";
 export const SOUND_PATH_RATE = `${SPLITTER} splits the sound into frequencies 86 times a second, on this device. Nothing is sent or stored.`;
 export const SOUND_PATH = `${SPLITTER} splits the sound into frequencies, on this device. Nothing is sent or stored.`;
 
-export const FLUID_SUMMARY = `Speak or sing into your microphone: your voice is analysed on this device${WITH_FFTW} and the fluid moves with it.`;
-export const DUNES_SUMMARY = `Speak or sing into your microphone: your voice, analysed on this device${WITH_FFTW}, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.`;
+export const FLUID_SUMMARY = `Play music, sing or speak: what your microphone hears is analysed on this device${WITH_FFTW}, and the fluid moves with it.`;
+export const DUNES_SUMMARY = `Play music, sing or speak: what your microphone hears, analysed on this device${WITH_FFTW}, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.`;
 
 export const CONNECTION_TITLE = FFTW ? "FFTW on this device" : "Sound analysis on this device";
 export const CONNECTION_NOTE = "Sound analysed by the app, and the spectra the picture received.";

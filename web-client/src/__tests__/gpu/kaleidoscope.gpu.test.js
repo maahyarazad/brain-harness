@@ -42,10 +42,10 @@ const contrast = (canvas) => {
   }
   return hi - lo;
 };
-const loud = { timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, voiceActive: true, voiceOnset: false };
+const loud = { timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, soundActive: true, soundOnset: false };
 
 describe("the picture", () => {
-  test("Kaleidoscope custom opens as exactly the same picture as Kaleidoscope", () => {
+  test("the Kaleidoscope opens as exactly the picture that Random shows", () => {
     const a = open(kaleidoscope, { steps: 20 });
     const b = open(customModule, { steps: 20 });
     expect(pixels(b.canvas)).toEqual(pixels(a.canvas));
@@ -85,7 +85,7 @@ describe("the picture", () => {
     }
   });
 
-  /** The picture 40 steps into a voice at `level` (after `before` steps at 0.9), and the silent one at the same moment. */
+  /** The picture 40 steps into a sound at `level` (after `before` steps at 0.9), and the silent one at the same moment. */
   function speak(module, level, { before = 0, values = {}, only = null } = {}) {
     const quiet = open(module, { values });
     const spoken = open(module, { values });
@@ -101,13 +101,13 @@ describe("the picture", () => {
     return { quiet: quiet.canvas, spoken: spoken.canvas };
   }
 
-  test("a voice changes it at least twice as much as the first version did (specs/007 FR-015)", () => {
+  test("a sound changes it at least twice as much as the first version did (specs/007 FR-015)", () => {
     // The first version's differences, measured the same way (research.md R3).
     const FIRST = { full: 8.02, middling: 3.83 };
     const full = speak(kaleidoscope, 1);
     const middling = speak(kaleidoscope, 0.6, { before: 60 });
     const now = { full: imageDiff(full.quiet, full.spoken), middling: imageDiff(middling.quiet, middling.spoken) };
-    console.log(`[kaleidoscope] voice against silence: full ${now.full.toFixed(2)}, middling ${now.middling.toFixed(2)}`);
+    console.log(`[kaleidoscope] sound against silence: full ${now.full.toFixed(2)}, middling ${now.middling.toFixed(2)}`);
     expect(now.full).toBeGreaterThan(2 * FIRST.full);
     expect(now.middling).toBeGreaterThan(2 * FIRST.middling);
   });
@@ -128,7 +128,7 @@ describe("the picture", () => {
     }
   });
 
-  test.each([1, 3])("at Sensitivity %i, the strongest voice settings brighten it by three tenths at most", (sensitivity) => {
+  test.each([1, 3])("at Sensitivity %i, the strongest sound settings brighten it by three tenths at most", (sensitivity) => {
     const { quiet, spoken } = speak(customModule, 1, { values: { bass: 3, mid: 3, treble: 0, sparks: 0, sensitivity } });
     const mean = (canvas) => pixels(canvas).reduce((s, v, i) => (i % 4 === 3 ? s : s + v), 0);
     const ratio = mean(spoken) / mean(quiet);
@@ -136,11 +136,11 @@ describe("the picture", () => {
     expect(ratio).toBeLessThanOrEqual(1.3);
   });
 
-  test("the Loud voice preset still differs clearly from the default strength", () => {
+  test("the Loud preset still differs clearly from the default strength", () => {
     const usual = speak(customModule, 1);
     const strongest = speak(customModule, 1, { values: { bass: 3, mid: 3, treble: 3 } });
     const diff = imageDiff(usual.spoken, strongest.spoken);
-    console.log(`[kaleidoscope] Loud voice against the default: ${diff.toFixed(2)}`);
+    console.log(`[kaleidoscope] Loud against the default: ${diff.toFixed(2)}`);
     expect(diff).toBeGreaterThan(5);
   });
 

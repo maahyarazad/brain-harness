@@ -1,5 +1,7 @@
 # Contract: the kaleidoscope modules
 
+> **Since 2026-12-31** sounds and music count, not only a voice: [sound-detection.md](../../009-sound-kaleidoscope-downloads/contracts/sound-detection.md). What the kaleidoscope does with the levels is unchanged; read "voice" below as "sound".
+
 1. **Modules**: `kaleidoscope` (no knobs, no presets) and `kaleidoscope-custom` (knobs, presets and Quality). Both offer Microphone (M), Stop (S) and Download data (D). While `inTurn` is on, `kaleidoscope-custom` offers only that setting, the voice settings and Quality.
 2. **Instance**: `createKaleidoscopeInstance()` fills missing settings from `DEFAULTS`, so both versions draw the same pixels at their defaults. `update`, `resize` and `reset` also work while paused; `update` and `resize` redraw at once.
    - **The presets in turn** (`turns.js`, FR-022 to FR-024): `turnsOf(presets, defaults)` lists every preset with a look of its own; a look is the defaults with the preset's values, without the voice settings. `createTurns(list)` counts steps: 1,200 for each look, the first 90 of them its fade. While the setting `inTurn` is on, the instance draws the current look in place of the visitor's settings, each with its own palette and turned angle, and reports `{ nowShowing }`. Switching it on, and `reset()`, start with the first look. It never touches the controller.

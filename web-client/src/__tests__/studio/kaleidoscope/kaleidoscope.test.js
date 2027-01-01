@@ -1,8 +1,8 @@
-// The kaleidoscope without a graphics card (specs/007-kaleidoscope-random): the looks, the voice mapping, the knobs and
+// The kaleidoscope without a graphics card (specs/007-kaleidoscope-random): the looks, the sound mapping, the knobs and
 // the instance over a fake renderer.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { LOOKS, LOOK_FIELDS, lookAt, CYCLE_S } from "../../../studio/visualizations/kaleidoscope/looks.js";
-import { createKaleidoscopeMapping, MAX_VOICE, voiceGateFor } from "../../../studio/visualizations/kaleidoscope/mapping.js";
+import { createKaleidoscopeMapping, MAX_VOICE, soundGateFor } from "../../../studio/visualizations/kaleidoscope/mapping.js";
 import { createKaleidoscopeInstance, DEFAULTS } from "../../../studio/visualizations/kaleidoscope/instance.js";
 import kaleidoscope from "../../../studio/visualizations/kaleidoscope/index.js";
 import custom from "../../../studio/visualizations/kaleidoscope/custom.js";
@@ -10,9 +10,9 @@ import { turnsOf } from "../../../studio/visualizations/kaleidoscope/turns.js";
 import { applyPreset, defaultsOf, validateConfig } from "../../../studio/core/knobs.js";
 import { withQuality } from "../../../studio/core/quality.js";
 import { paletteLut } from "../../../studio/core/palettes.js";
-import { VOICE_GATE_DB } from "../../../studio/audio/features.js";
+import { SOUND_GATE_DB } from "../../../studio/audio/features.js";
 
-const voice = (o = {}) => ({ timestamp: 0, bass: 0.9, mid: 0.9, treble: 0.9, power: 0.9, centroid: 1000, onset: false, voiceActive: true, voiceOnset: false, ...o });
+const sound = (o = {}) => ({ timestamp: 0, bass: 0.9, mid: 0.9, treble: 0.9, power: 0.9, centroid: 1000, onset: false, soundActive: true, soundOnset: false, ...o });
 
 describe("the looks", () => {
   test("are in order, with every number for every look", () => {
@@ -35,18 +35,18 @@ describe("the looks", () => {
   });
 });
 
-describe("the voice", () => {
-  test("silence and sounds that are not voice change nothing", () => {
+describe("sound", () => {
+  test("silence and the room's noise change nothing", () => {
     const m = createKaleidoscopeMapping();
     expect(m.step([])).toEqual({ swell: 0, shift: 0, sparkle: 0 });
-    for (let i = 0; i < 60; i++) m.step([voice({ voiceActive: false })]);
+    for (let i = 0; i < 60; i++) m.step([sound({ soundActive: false })]);
     expect(m.step([])).toEqual({ swell: 0, shift: 0, sparkle: 0 });
   });
 
-  test("each part of the voice moves its own value, which eases back to exactly 0", () => {
+  test("each range of sound moves its own value, which eases back to exactly 0", () => {
     const m = createKaleidoscopeMapping();
     let out;
-    for (let i = 0; i < 60; i++) out = m.step([voice({ mid: 0, treble: 0 })]);
+    for (let i = 0; i < 60; i++) out = m.step([sound({ mid: 0, treble: 0 })]);
     expect(out.swell).toBeGreaterThan(0.5);
     expect(out.shift).toBe(0);
     expect(out.sparkle).toBe(0);
@@ -59,27 +59,27 @@ describe("the voice", () => {
     const early = {};
     let out;
     for (let i = 1; i <= 120; i++) {
-      out = m.step([voice()]);
+      out = m.step([sound()]);
       if (i === 6) Object.assign(early, out);
     }
     for (const key of ["swell", "shift", "sparkle"]) expect(early[key] / out[key], key).toBeGreaterThan(0.6);
   });
 
-  test("soft speech at -48 dBFS counts, and the same level that is not voice does not", () => {
-    const soft = (o) => voice({ bass: 0.2, mid: 0.2, treble: 0.2, power: 0.2, ...o });
+  test("soft speech at -48 dBFS counts, and the same level as room noise does not", () => {
+    const soft = (o) => sound({ bass: 0.2, mid: 0.2, treble: 0.2, power: 0.2, ...o });
     const m = createKaleidoscopeMapping();
     let out;
     for (let i = 0; i < 60; i++) out = m.step([soft()]);
     for (const key of ["swell", "shift", "sparkle"]) expect(out[key], key).toBeGreaterThan(0.05);
     const noise = createKaleidoscopeMapping();
-    for (let i = 0; i < 60; i++) out = noise.step([soft({ voiceActive: false })]);
+    for (let i = 0; i < 60; i++) out = noise.step([soft({ soundActive: false })]);
     expect(out).toEqual({ swell: 0, shift: 0, sparkle: 0 });
   });
 
   test("no value passes MAX_VOICE, whatever the strengths", () => {
     const m = createKaleidoscopeMapping();
     let out;
-    for (let i = 0; i < 120; i++) out = m.step([voice({ bass: 1, mid: 1, treble: 1 })], { bass: 50, mid: 3, treble: 3 });
+    for (let i = 0; i < 120; i++) out = m.step([sound({ bass: 1, mid: 1, treble: 1 })], { bass: 50, mid: 3, treble: 3 });
     for (const v of Object.values(out)) expect(v).toBeLessThanOrEqual(MAX_VOICE);
     expect(out.swell).toBeCloseTo(MAX_VOICE, 3);
   });
@@ -87,14 +87,14 @@ describe("the voice", () => {
   test("a strength of 0 switches a part off", () => {
     const m = createKaleidoscopeMapping();
     let out;
-    for (let i = 0; i < 60; i++) out = m.step([voice()], { bass: 0, mid: 1, treble: 2 });
+    for (let i = 0; i < 60; i++) out = m.step([sound()], { bass: 0, mid: 1, treble: 2 });
     expect(out.swell).toBe(0);
     expect(out.sparkle).toBeGreaterThan(out.shift);
   });
 });
 
 describe("Sensitivity (specs/007 Story 10)", () => {
-  const level = (l) => voice({ bass: l, mid: l, treble: l, power: l });
+  const level = (l) => sound({ bass: l, mid: l, treble: l, power: l });
   const inTurn = applyPreset(custom, "in-turn").values;
   /** Settled at `l`, after a second at 0.9. */
   const settle = (l, settings, before = 60) => {
@@ -133,28 +133,28 @@ describe("Sensitivity (specs/007 Story 10)", () => {
     expect(before.sparkle).toBeLessThanOrEqual((0.8 / 0.5) * 1.02);
   });
 
-  test("a soft voice at −50 dBFS moves it clearly", () => {
+  test("a soft sound at −50 dBFS moves it clearly", () => {
     const out = settle(1 / 6, inTurn, 0);
     for (const key of KEYS) expect(out[key], key).toBeGreaterThan(1);
   });
 
-  test("a range without any sound, and sound that is not voice, stay at exactly 0", () => {
+  test("a range without any sound, and the room's noise, stay at exactly 0", () => {
     const m = createKaleidoscopeMapping();
     let out;
     for (let i = 0; i < 60; i++) out = m.step([{ ...level(0.5), treble: 0 }], { ...inTurn, sensitivity: 3 });
     expect(out.sparkle).toBe(0);
     expect(out.swell).toBeGreaterThan(1);
     const noise = createKaleidoscopeMapping();
-    for (let i = 0; i < 60; i++) out = noise.step([{ ...level(0.9), voiceActive: false }], { ...inTurn, sensitivity: 3 });
+    for (let i = 0; i < 60; i++) out = noise.step([{ ...level(0.9), soundActive: false }], { ...inTurn, sensitivity: 3 });
     expect(out).toEqual({ swell: 0, shift: 0, sparkle: 0 });
   });
 
-  test("the voice detector's gate falls from −45 to −55 dBFS, and no further", () => {
-    expect([1, 1.5, 2, 3].map(voiceGateFor)).toEqual([VOICE_GATE_DB, -50, -55, -55]);
+  test("the sound detector's gate falls from −45 to −55 dBFS, and no further", () => {
+    expect([1, 1.5, 2, 3].map(soundGateFor)).toEqual([SOUND_GATE_DB, -50, -55, -55]);
   });
 });
 
-test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same values", () => {
+test("Random's version has no settings; the Kaleidoscope starts at the same values", () => {
   expect(kaleidoscope.knobs).toEqual([]);
   expect(kaleidoscope.presets).toEqual([]);
   const { quality, ...values } = defaultsOf(withQuality(custom)).values;
@@ -165,7 +165,7 @@ test("Kaleidoscope has no settings; Kaleidoscope custom starts at the same value
 function setup(values = {}, options = {}) {
   const renderer = { render: vi.fn(), resize: vi.fn(), setScale: vi.fn() };
   const queue = [];
-  const controller = { takeFrames: vi.fn(() => ({ frames: queue.splice(0) })), endFrame: vi.fn(), report: vi.fn(), reset: vi.fn(), action: vi.fn(), setPlaying: vi.fn(), destroy: vi.fn(), onSourceChange: vi.fn(() => vi.fn()), setVoiceGate: vi.fn(), ...options.controller };
+  const controller = { takeFrames: vi.fn(() => ({ frames: queue.splice(0) })), endFrame: vi.fn(), report: vi.fn(), reset: vi.fn(), action: vi.fn(), setPlaying: vi.fn(), destroy: vi.fn(), onSourceChange: vi.fn(() => vi.fn()), setSoundGate: vi.fn(), ...options.controller };
   const gpu = { dispose: vi.fn() };
   const ctx = { palette: paletteLut, reportStats: vi.fn() };
   const inst = createKaleidoscopeInstance({ config: { values, seed: 0 }, ctx, renderer, gpu, ...options, controller });
@@ -178,7 +178,7 @@ describe("the instance", () => {
     const b = setup(defaultsOf(withQuality(custom)).values);
     for (let i = 0; i < 90; i++) {
       for (const s of [a, b]) {
-        if (i > 30) s.queue.push(voice());
+        if (i > 30) s.queue.push(sound());
         s.inst.step();
         s.inst.render();
       }
@@ -217,14 +217,14 @@ describe("the instance", () => {
     expect(renderer.setScale).toHaveBeenCalledWith(0.6);
   });
 
-  test("Sensitivity sets the gate of the voice detector, and does without one that cannot be set (Random's)", () => {
+  test("Sensitivity sets the gate of the sound detector, and does without one that cannot be set (Random's)", () => {
     const { inst, controller } = setup();
-    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-45);
+    expect(controller.setSoundGate).toHaveBeenLastCalledWith(-45);
     inst.update({ values: { ...DEFAULTS, sensitivity: 2 }, seed: 0 }, ["sensitivity"]);
-    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-55);
+    expect(controller.setSoundGate).toHaveBeenLastCalledWith(-55);
     inst.update({ values: { ...DEFAULTS, sensitivity: 3 }, seed: 0 }, ["sensitivity"]);
-    expect(controller.setVoiceGate).toHaveBeenLastCalledWith(-55);
-    const shared = setup({ sensitivity: 2 }, { controller: { setVoiceGate: undefined } });
+    expect(controller.setSoundGate).toHaveBeenLastCalledWith(-55);
+    const shared = setup({ sensitivity: 2 }, { controller: { setSoundGate: undefined } });
     expect(() => shared.inst.update({ values: { ...DEFAULTS }, seed: 0 }, ["sensitivity"])).not.toThrow();
   });
 
@@ -266,7 +266,7 @@ describe("the presets in turn", () => {
     expect(old.config.values).toMatchObject({ segments: "6", zoom: 1.1, inTurn: false });
   });
 
-  test("each turn shows exactly what its preset gives, with the visitor's voice settings", () => {
+  test("each turn shows exactly what its preset gives, with the visitor's sound settings", () => {
     const s = inTurn({ bass: 0, mid: 2 });
     run(s.inst, 600);
     for (const { name, look } of turns) {
@@ -275,7 +275,7 @@ describe("the presets in turn", () => {
       const { zoom, detail, warp, sparks, saturation, contrast } = look;
       expect(calls[0], name).toMatchObject({ zoom, detail, warp, sparks, saturation, contrast, segments: Number(look.segments), lut: paletteLut(look.palette) });
       expect(calls[0].opacity ?? 1).toBe(1);
-      s.queue.push(voice());
+      s.queue.push(sound());
       s.inst.step();
       const [swell, shift] = frame(s)[0].voice;
       expect(swell).toBe(0);
@@ -380,7 +380,7 @@ describe("the presets in turn", () => {
     const b = setup({ spin: 10, palette: "fire" }, { turns });
     for (let i = 0; i < 300; i++) {
       for (const s of [a, b]) {
-        if (i > 100) s.queue.push(voice());
+        if (i > 100) s.queue.push(sound());
         s.inst.step();
         s.inst.render();
       }
@@ -392,7 +392,7 @@ describe("the presets in turn", () => {
   test("only the settings that still act are offered", () => {
     const shown = (values) => custom.knobs.filter((k) => !k.when || k.when({ ...DEFAULTS, ...values })).map((k) => k.key);
     expect(shown({})).toEqual(Object.keys(defaultsOf(custom).values));
-    expect(shown({ inTurn: true })).toEqual(custom.knobs.filter((k) => k.key === "inTurn" || k.group === "Voice").map((k) => k.key));
+    expect(shown({ inTurn: true })).toEqual(custom.knobs.filter((k) => k.key === "inTurn" || k.group === "Sound").map((k) => k.key));
   });
 });
 

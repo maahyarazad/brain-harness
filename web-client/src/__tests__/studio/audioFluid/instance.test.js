@@ -9,7 +9,7 @@ import { paletteLut } from "../../../studio/core/palettes.js";
 import { createRng } from "../../../studio/core/rng.js";
 
 const VALUES = { palette: "magma", demo: false };
-const voice = (o = {}) => ({ timestamp: 0, spectrum: [], bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, voice: 0.8, voiceActive: true, voiceOnset: false, ...o });
+const sound = (o = {}) => ({ timestamp: 0, spectrum: [], bass: 0.8, mid: 0.8, treble: 0.5, power: 0.8, centroid: 1000, onset: false, sound: 0.8, soundActive: true, soundOnset: false, ...o });
 
 function setup({ values = {} } = {}) {
   const log = [];
@@ -95,11 +95,11 @@ describe("no source: still and empty", () => {
 });
 
 describe("the microphone", () => {
-  test("voice frames are taken once per animation frame, and their splats go in before the fluid steps", () => {
+  test("sound frames are taken once per animation frame, and their splats go in before the fluid steps", () => {
     const { inst, sessions, fluid, log } = setup();
     inst.action("mic");
     const s = sessions[0];
-    s.queue.push(voice({ voiceOnset: true }));
+    s.queue.push(sound({ soundOnset: true }));
     inst.step();
     inst.step(); // a second step in the same animation frame (speed 2×)
     expect(s.takeDue).toHaveBeenCalledTimes(1);
@@ -113,7 +113,7 @@ describe("the microphone", () => {
   test("frames that are due wait for the next step: a frame with no step (speed below 1×) takes none", () => {
     const { inst, sessions, fluid } = setup();
     inst.action("mic");
-    sessions[0].queue.push(voice({ voiceOnset: true }));
+    sessions[0].queue.push(sound({ soundOnset: true }));
     inst.render();
     inst.render();
     expect(sessions[0].takeDue).not.toHaveBeenCalled();
@@ -122,31 +122,31 @@ describe("the microphone", () => {
     expect(fluid.inject).toHaveBeenCalled();
   });
 
-  test("loud sound that is not voice adds nothing", () => {
+  test("the room's noise, however loud, adds nothing", () => {
     const { inst, sessions, fluid } = setup();
     inst.action("mic");
     for (let i = 0; i < 60; i++) {
-      sessions[0].queue.push(voice({ voiceActive: false, voiceOnset: false, onset: i % 10 === 0, power: 0.95 }));
+      sessions[0].queue.push(sound({ soundActive: false, soundOnset: false, onset: i % 10 === 0, power: 0.95 }));
       frame(inst);
     }
     expect(fluid.inject).not.toHaveBeenCalled();
   });
 
-  test("when the voice stops, nothing more is added within 2 s", () => {
+  test("when the sound stops, nothing more is added within 2 s", () => {
     const { inst, sessions, fluid } = setup();
     inst.action("mic");
     for (let i = 0; i < 60; i++) {
-      sessions[0].queue.push(voice({ voiceOnset: i % 20 === 0 }));
+      sessions[0].queue.push(sound({ soundOnset: i % 20 === 0 }));
       frame(inst);
     }
     expect(fluid.inject).toHaveBeenCalled();
     for (let i = 0; i < 120; i++) {
-      sessions[0].queue.push(voice({ voiceActive: false, power: 0.3, voice: 0.3 }));
+      sessions[0].queue.push(sound({ soundActive: false, power: 0.3, sound: 0.3 }));
       frame(inst);
     }
     fluid.inject.mockClear();
     for (let i = 0; i < 60; i++) {
-      sessions[0].queue.push(voice({ voiceActive: false, power: 0.3, voice: 0.3 }));
+      sessions[0].queue.push(sound({ soundActive: false, power: 0.3, sound: 0.3 }));
       frame(inst);
     }
     expect(fluid.inject).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe("the microphone", () => {
   test("Stop stops the session, and the fluid gets nothing more", () => {
     const { inst, sessions, fluid } = setup();
     inst.action("mic");
-    sessions[0].queue.push(voice({ voiceOnset: true }));
+    sessions[0].queue.push(sound({ soundOnset: true }));
     frame(inst);
     inst.action("stop");
     expect(sessions[0].stop).toHaveBeenCalled();

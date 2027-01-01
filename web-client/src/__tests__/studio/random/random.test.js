@@ -205,7 +205,9 @@ test("keys act on the shared microphone; pointers reach the one showing", () => 
   expect(s.dbg().current.inst.pointer).toHaveBeenCalledWith({ type: "down", x: 5, y: 6, pointerId: 1 });
 });
 
-test("the list holds every Sync Audio Visual visualization except the custom kaleidoscope and Random itself", () => {
+test("the list holds every Sync Audio Visual visualization except Random itself, the kaleidoscope as its own version for Random", () => {
   const section = CATALOG.filter((e) => e.category === "sync-audio-visual").map((e) => e.id);
-  expect(VISUALS.map((v) => v.id)).toEqual(section.filter((id) => !["kaleidoscope-custom", "audio-random"].includes(id)));
+  expect(section).toContain("kaleidoscope-custom");
+  const expected = section.filter((id) => id !== "audio-random").map((id) => (id === "kaleidoscope-custom" ? "kaleidoscope" : id));
+  expect(VISUALS.map((v) => v.id)).toEqual(expected);
 });

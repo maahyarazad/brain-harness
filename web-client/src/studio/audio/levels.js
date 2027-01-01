@@ -1,7 +1,7 @@
-// The level rules both Sync Audio Visual visualizations share (specs/006-sync-audio-visual/contracts/audio-client.md
-// § levels.js, contracts/audio-fluid-module.md §5, research R27): the voice-only rule, the noise gate with
+// The level rules the Sync Audio Visual visualizations share (specs/006-sync-audio-visual/contracts/audio-client.md
+// § levels.js, contracts/audio-fluid-module.md §5, research R27): which frames count as sound, the noise gate with
 // hysteresis, auto or fixed sensitivity, attack and release, and the hold. Taken out of audioFluid/mapping.js on
-// 2026-12-12, unchanged, so the fluid and the dunes follow the voice the same way. Pure: no clock, no randomness.
+// 2026-12-12, unchanged, so all of them follow the sound the same way. Pure: no clock, no randomness.
 
 const DT = 1 / 60;
 /** Below this smoothed level (after scaling) a visualization counts as still. */
@@ -36,10 +36,11 @@ export function centroidPosition(hz) {
 /**
  * Per visualization instance. `step(frames, values)` takes the feature frames due this step (possibly none: the
  * last frame is held for 15 steps) and the knob values (`noiseGate` in dBFS, `sensitivity`, `smoothing`), and
- * returns `{ idle, gateOpen, voiced, onset, held, env }`:
+ * returns `{ idle, gateOpen, sounding, onset, held, env }`:
  *   - `idle`: nothing was held and every envelope was already still, so nothing was updated this step
- *   - `gateOpen`: voice above the noise gate; `voiced`: the held frame is voice (frames without the field count)
- *   - `onset`: a syllable started this step (`voiceOnset`, or `onset` for frames without voice detection)
+ *   - `gateOpen`: a sound above the noise gate; `sounding`: the held frame counts as sound (as do frames without the
+ *     field)
+ *   - `onset`: a note or syllable started this step (`soundOnset`, or `onset` for frames without sound detection)
  *   - `held`: the frame the levels come from, or null
  *   - `env`: the smoothed, sensitivity-adjusted levels `{ bass, mid, treble, power }` (0..1) and `colour`, the
  *     smoothed palette position of the centroid (a copy: later steps do not change it)
@@ -86,23 +87,26 @@ export function createLevels() {
       held = null; // no sound data for a while (paused, stopped): do not keep moving on old levels
     }
     if (!held && env.bass < GATE && env.mid < GATE && env.treble < GATE) {
-      return { idle: true, gateOpen: false, voiced: false, onset: false, held: null, env: { ...env } };
+      return { idle: true, gateOpen: false, sounding: false, onset: false, held: null, env: { ...env } };
     }
-    const level = (key) => (held ? held[key] ?? 0 : 0);
+    // What the sound adds to the room's background. Generated demo frames have no background: theirs are the plain levels.
+    const heard = held?.above ?? held;
+    const level = (key) => heard?.[key] ?? 0;
     // The noise gate: while the total level is under it, everything counts as silence, so the picture settles.
     // It opens at the gate and closes 3 dB below it, so a level hovering there does not flicker.
-    // Voice only: a frame from the feature extractor says whether it is voice (`voiceActive`); anything else
-    // counts as quiet. (Generated demo frames have no such field and count as voice.)
+    // A frame from the feature extractor says whether a sound counts (`soundActive`); the room's background is quiet.
+    // (Generated demo frames have no such field and count as sound.)
     const gate = fixedScale(values.noiseGate ?? DEFAULT_NOISE_GATE_DB);
-    const voiced = Boolean(held) && held.voiceActive !== false;
-    gateOpen = voiced && (gateOpen ? level("power") >= gate - GATE_HYSTERESIS : level("power") >= gate);
-    // A syllable starting (voiceOnset), or a bass onset for frames without voice detection.
-    const onset = gateOpen && frames.some((f) => (f.voiceOnset ?? f.onset) && f.voiceActive !== false);
+    const sounding = Boolean(held) && held.soundActive !== false;
+    gateOpen = sounding && (gateOpen ? level("power") >= gate - GATE_HYSTERESIS : level("power") >= gate);
+    // A note or syllable starting (soundOnset), or a bass onset for frames without sound detection.
+    const onset = gateOpen && frames.some((f) => (f.soundOnset ?? f.onset) && f.soundActive !== false);
     const sensitivity = values.sensitivity ?? "auto";
     const smoothing = values.smoothing ?? 0.5;
     for (const key of LEVELS) env[key] = smooth(env[key], gateOpen ? normalise(key, level(key), sensitivity, gate - GATE_HYSTERESIS) : 0, smoothing);
-    if (held) env.colour = smooth(env.colour, centroidPosition(held.centroid), smoothing);
-    return { idle: false, gateOpen, voiced, onset, held, env: { ...env } };
+    // Without a sound there is no centroid (0): the colour stays, ready for the next one.
+    if (level("centroid") > 0) env.colour = smooth(env.colour, centroidPosition(level("centroid")), smoothing);
+    return { idle: false, gateOpen, sounding, onset, held, env: { ...env } };
   }
 
   return {

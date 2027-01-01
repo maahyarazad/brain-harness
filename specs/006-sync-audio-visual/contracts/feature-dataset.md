@@ -1,5 +1,7 @@
 # Contract: feature frames and the downloadable dataset
 
+> **Since 2026-12-31** sounds and music count, not only a voice: [sound-detection.md](../../009-sound-kaleidoscope-downloads/contracts/sound-detection.md). The fields `voice`, `voiceActive` and `voiceOnset` below are now `sound`, `soundActive` and `soundOnset`, with new rules. Each frame also has `above`, which is not stored. The download's `format` is `sync-audio-visual/features@2`.
+
 > **2026-12-30:** the server is written in C# now, and its settings are in `server/media.config.jsonc`. The analysis is described in [sound-library.md](../../008-csharp-maui/contracts/sound-library.md) and [server-fft.md](../../008-csharp-maui/contracts/server-fft.md); the features below are unchanged.
 
 **Implements**: spec FR-018, FR-019, FR-028, FR-038, Story 6 · **Decisions**: research R1, R12; revision R19, R24 · **Code**: `web-client/src/studio/audio/features.js`, `featureStore.js`

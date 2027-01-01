@@ -104,7 +104,7 @@ export const DARK_DUNE_OPTIONS = [
   { value: "umber", label: "Umber" },
 ];
 
-/** The kaleidoscope's palette, offered first by Kaleidoscope custom only. */
+/** The kaleidoscope's palette, offered first by the Kaleidoscope only. */
 export const EMBER_OPTION = { value: "ember", label: "Ember (original)" };
 
 /** The palettes a palette knob offers: its own `options`, or the shared list. */

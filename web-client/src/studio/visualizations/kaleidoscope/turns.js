@@ -1,4 +1,4 @@
-// The presets of Kaleidoscope custom taking turns (specs/007-kaleidoscope-random spec Story 9): which of them, and when.
+// The presets of the Kaleidoscope taking turns (specs/007-kaleidoscope-random spec Story 9): which of them, and when.
 // Pure: it counts steps, so a pause or a hidden tab does not count, and every run is the same. NO IMPORTS: instance.js,
 // which holds the defaults, imports this file.
 
@@ -6,12 +6,12 @@ const STEPS_PER_S = 60;
 /** How long each look is there, its fade included. */
 export const STAY_S = 20;
 export const FADE_S = 1.5;
-/** The settings that say how the voice acts. They are the visitor's, whichever look is showing. */
+/** The settings that say how sound acts. They are the visitor's, whichever look is showing. */
 export const VOICE_KEYS = ["sensitivity", "bass", "mid", "treble"];
 
 /**
  * The presets that take turns, in the order of the list: every one with a look of its own. A look is the defaults with
- * the preset's values, without the voice settings, so a preset that only changes those ("Loud voice") has none.
+ * the preset's values, without the sound settings, so a preset that only changes those ("Loud") has none.
  * @param {{ id: string, name: string, values: object }[]} presets
  * @param {object} defaults instance.js DEFAULTS
  * @returns {{ id: string, name: string, look: object }[]}

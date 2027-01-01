@@ -6,9 +6,9 @@ export const SOUND_PATH_RATE =
   "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there.";
 export const SOUND_PATH = "The sound is sent to this site's server, where the FFTW library splits it into frequencies; nothing is stored there.";
 
-export const FLUID_SUMMARY = "Speak or sing into your microphone: the server analyses your voice with FFTW and the fluid moves with it.";
+export const FLUID_SUMMARY = "Play music, sing or speak: the server analyses what your microphone hears with FFTW, and the fluid moves with it.";
 export const DUNES_SUMMARY =
-  "Speak or sing into your microphone: your voice, analysed on the server with FFTW, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.";
+  "Play music, sing or speak: what your microphone hears, analysed on the server with FFTW, moves the sand of dark, steadily passing dunes: bass the big grains, treble the fine ones.";
 
 export const CONNECTION_TITLE = "WebSocket /fft (PCM)";
 export const CONNECTION_NOTE = "Audio sent to this site's server for analysis, and the spectra that came back.";

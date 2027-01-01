@@ -1,11 +1,12 @@
 // The stored feature dataset (specs/006-sync-audio-visual/contracts/feature-dataset.md, data-model.md §2.5):
 // every feature frame of one audio session, in the browser, kept column-wise in typed arrays. When it is full
 // (20 minutes at the default settings), the oldest rows are dropped first. toJSON() is the download, in the
-// request's format: sampleRate, fftSize, hopSize, frames[{ timestamp, spectrum, bass, mid, treble, … }].
+// request's format: sampleRate, fftSize, hopSize, frames[{ timestamp, spectrum, bass, mid, treble, … }]. The levels are
+// the measured ones, with the room's background; `soundActive` says which frames counted as sound.
 import { BANDS, SPECTRUM_BANDS, SPECTRUM_MIN_HZ, SPECTRUM_MAX_HZ, FLOOR_DB } from "./features.js";
 
 export const DEFAULT_CAPACITY = 103360; // 20 min × 60 s × 44100 / 512
-const SCALARS = ["timestamp", "bass", "mid", "treble", "power", "centroid", "onset", "voice", "voiceActive"];
+const SCALARS = ["timestamp", "bass", "mid", "treble", "power", "centroid", "onset", "sound", "soundActive"];
 
 const sig4 = (x) => (x === 0 ? 0 : Number(x.toPrecision(4)));
 const round = (x, step) => Math.round(x / step) * step;
@@ -58,8 +59,8 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
     cols.power[slot] = frame.power;
     cols.centroid[slot] = frame.centroid;
     cols.onset[slot] = frame.onset ? 1 : 0;
-    cols.voice[slot] = frame.voice ?? 0;
-    cols.voiceActive[slot] = frame.voiceActive ? 1 : 0;
+    cols.sound[slot] = frame.sound ?? 0;
+    cols.soundActive[slot] = frame.soundActive ? 1 : 0;
     spectrum.set(frame.spectrum.slice(0, SPECTRUM_BANDS), slot * SPECTRUM_BANDS);
   }
 
@@ -74,8 +75,8 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
       power: sig4(cols.power[s]),
       centroid: tidy(round(cols.centroid[s], 0.1), 1),
       onset: cols.onset[s] === 1,
-      voice: sig4(cols.voice[s]),
-      voiceActive: cols.voiceActive[s] === 1,
+      sound: sig4(cols.sound[s]),
+      soundActive: cols.soundActive[s] === 1,
     };
   }
 
@@ -120,7 +121,7 @@ export function createFeatureStore({ sampleRate, fftSize, hopSize, source = { ki
         fftSize,
         hopSize,
         frames,
-        format: "sync-audio-visual/features@1",
+        format: "sync-audio-visual/features@2",
         source,
         startedAt,
         window: "hann",

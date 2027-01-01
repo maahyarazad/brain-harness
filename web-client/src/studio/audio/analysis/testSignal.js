@@ -19,8 +19,8 @@ export const PARITY_SEGMENTS = Object.freeze([
   { from: 8820, to: 13230, kind: "impulse train, one every 441 samples (100 Hz), amplitude 0.5" },
   { from: 13230, to: 17640, kind: "square wave, period 100 samples (441 Hz), amplitude 0.25" },
   { from: 17640, to: 24255, kind: "triangle sweep from 200 Hz to 3 kHz, amplitude 0.3" },
-  // Sets a low noise floor, so the voice detector (FR-021) opens on the next segment: the parity check then has real
-  // voiceActive and voiceOnset frames to compare.
+  // Sets a low noise floor, so the sound detector opens on the next segment: the parity check then has real
+  // soundActive and soundOnset frames to compare.
   { from: 24255, to: 33075, kind: "room tone: the noise floor alone" },
   { from: 33075, to: 44100, kind: "voiced: a 140 Hz pulse train through resonators near 700 Hz and 1.2 kHz" },
 ]);

@@ -1,5 +1,7 @@
 # Contract: the "Audio-reactive dunes" module
 
+> **Since 2026-12-31** sounds and music count, not only a voice: [sound-detection.md](../../009-sound-kaleidoscope-downloads/contracts/sound-detection.md). What the dunes do with the levels is unchanged; read "voice" below as "sound", and `voiced` as `sounding`. `bands` is the spectrum above the background.
+
 **Implements**: spec Story 8, FR-039 to FR-045, SC-014, SC-015 · **Decisions**: research R25, R26, R28, R29 · **Blueprint**: `dunes-glsl-architecture.pdf` at the repository root, cited below as "BP §n" · **Code**: `web-client/src/studio/visualizations/audioDunes/`
 
 Added on 2026-12-12. The blueprint describes a page background that is scroll-driven and sits over CSS layers. This module keeps the blueprint's passes, numbers and checks, and adapts them to the studio's module rules (research R26). The voice drives it, through the same microphone pipeline and voice detector as the audio-reactive fluid.

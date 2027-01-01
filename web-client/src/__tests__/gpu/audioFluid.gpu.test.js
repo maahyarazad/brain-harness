@@ -13,9 +13,9 @@ import { createModuleContext } from "../../studio/core/moduleContext.js";
 const module = audioFluid; // no presets, no sweep, no Quality: the palette is its only setting
 let live = [];
 
-const silent = () => ({ timestamp: 0, spectrum: new Array(32).fill(0), bass: 0, mid: 0, treble: 0, power: 0, centroid: 0, onset: false, voice: 0, voiceActive: false, voiceOnset: false });
-/** A loud voice (the visualization reacts to voice only). */
-const loud = (o = {}) => ({ timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, voice: 1, voiceActive: true, voiceOnset: false, ...o });
+const silent = () => ({ timestamp: 0, spectrum: new Array(32).fill(0), bass: 0, mid: 0, treble: 0, power: 0, centroid: 0, onset: false, sound: 0, soundActive: false, soundOnset: false });
+/** A loud sound. */
+const loud = (o = {}) => ({ timestamp: 0, spectrum: new Array(32).fill(1), bass: 1, mid: 1, treble: 1, power: 1, centroid: 3000, onset: false, sound: 1, soundActive: true, soundOnset: false, ...o });
 
 /** A session stub that hands out whatever frames the test queues. */
 function stubSessionFactory() {
@@ -93,25 +93,25 @@ test("a syllable starting puts ink in the lower half; silence adds none", () => 
   const { frame, dye } = start();
   for (let i = 0; i < 10; i++) frame([silent()]);
   const quiet = totals(dye());
-  frame([loud({ voiceOnset: true, mid: 0, treble: 0 })]);
+  frame([loud({ soundOnset: true, mid: 0, treble: 0 })]);
   const after = totals(dye());
   expect(after.lower).toBeGreaterThan(3 * quiet.lower + 1e-3);
 });
 
-test("after 4 s of silence (no voice) the ink has faded below 20% of its peak", () => {
+test("after 4 s of silence the ink has faded below 20% of its peak", () => {
   const { frame, dye } = start();
   let peak = 0;
   for (let i = 0; i < 60; i++) {
-    frame([loud({ voiceOnset: i % 15 === 0 })]);
+    frame([loud({ soundOnset: i % 15 === 0 })]);
     peak = Math.max(peak, totals(dye()).all);
   }
   for (let i = 0; i < 240; i++) frame([silent()]);
   expect(totals(dye()).all).toBeLessThan(0.2 * peak);
 });
 
-test("a loud voice for 600 steps stays finite", () => {
+test("a loud sound for 600 steps stays finite", () => {
   const { frame, dye } = start();
-  for (let i = 0; i < 600; i++) frame([loud({ voiceOnset: i % 10 === 0 })]);
+  for (let i = 0; i < 600; i++) frame([loud({ soundOnset: i % 10 === 0 })]);
   const { dye: d, velocity } = dye();
   for (const arr of [d, velocity]) expect(arr.findIndex((v) => !Number.isFinite(v))).toBe(-1);
 });
