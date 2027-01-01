@@ -12,6 +12,7 @@ const KNOB_TYPES = ["range", "choice", "toggle", "text", "palette"];
 // so at full defaults the heaviest modules come close to the 5s test timeout on
 // slow CI runners. These lighter values still go through the same code paths.
 const LIGHT_VALUES = {
+  "audio-random": { demo: true }, // the catalog picture: otherwise every visit is a new order
   dla: { particles: 1000 },
   "collatz-coral": { count: 1000 },
 };

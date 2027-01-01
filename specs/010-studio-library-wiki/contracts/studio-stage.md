@@ -7,15 +7,16 @@ Shows one `Viewer` for all visualizations with sound, the strip, and owns the mi
 - Random has no settings, so the canvas has the full width (`.viewer-wide`). With any other one the side column with Presets and Settings is there.
 - The title bar names the visualization, with "How it works", Save, and the sharing tools as today. Random adds what is showing.
 - Only Random starts without an action of the visitor. "Reduce motion" starts it paused.
-- `keepAwake` only after the first Microphone, Play, full screen or pick.
+- `keepAwake` only after the first Microphone, Play, full screen or pick (the viewer's `quiet`).
+- Without network for the first one there is no page to go back to: the error offers "Try again", which loads the page again.
 
 ## 2. `Viewer` changes its visualization in place
 
-Only when the stage asks for it (`inPlace`). The Library mounts a new viewer each time, as today.
+The stage keeps one viewer and gives it an `openKey`: the visualization, the link's settings and the saved record. The Library mounts a new viewer each time, as today (React's `key`).
 
-When `entry`, the link's settings or the saved record change:
+When `openKey` changes:
 
-1. The new module loads, then its `prepare(config)`, while the old picture goes on.
+1. The new module loads, then its `prepare(config, { listening })`, while the old picture goes on.
 2. The old instance is destroyed, a new `<canvas>` takes the place of the old one inside the same `.canvas-wrap`, and the new instance starts.
 3. Notice, message, readouts, speed (1×), the phone's settings panel and the restart flag are as in a new viewer.
 4. Playing or paused stays as it was.
@@ -33,29 +34,29 @@ When `entry`, the link's settings or the saved record change:
   - Opens when the mouse has been in the right 200 px for 150 ms with no button down, when something in it gets the focus, or with its handle.
   - Closes 400 ms after the mouse has left it, with Escape (the focus goes to the canvas), and after a pick when the mouse is not over it.
   - Closed, it takes no pointer events, and its links are still reached with Tab.
-  - The handle is a button of 24 × 64 px at the right edge, "Show the visualizations". It fades with the full-screen button and does not show while the strip is open.
+  - The handle is a button of 24 × 64 px at the right edge, "Show the visualizations". It always shows, a little fainter while the mouse is not over the canvas, and is gone while the strip is open. The full-screen and zoom buttons move aside for the open strip.
 - **Row**: in all other cases, under the canvas, above the playback controls: pictures of 112 × 84 px that scroll sideways. The current one is scrolled into view. Not in full screen.
 - `disabled` while a button or finger is down on the canvas, and while recording. `ShareMenu` reports recording with `onRecordingChange`.
 - With "Reduce motion" it opens without sliding.
 
 ## 4. One microphone: `audio/sharedAudio.js`
 
-`createSharedAudio({ createController })` → `{ attach(ctx, { owner }), detach(ctx), destroy(), active }`.
+`createSharedAudio({ createController })` → `{ attach(ctx), destroy(), active }`.
 
 - It makes the controller at the first `attach`, with a context that passes everything on to the `ctx` attached last: panels, messages, notices, `requestPlay`.
 - `attach` returns what an instance sees as `ctx.audio`: `takeFrames`, `endFrame`, `reset`, `action`, `report`, `onSourceChange`, `setSoundGate`, `setPlaying`, `active`, `session`, and a `destroy` that only detaches.
 - `setSoundGate` goes back to the default when another instance is attached.
-- Random uses the same file for its visualizations, with `owner: false`: they have no say over playing and the gate.
+- Random gives its visualizations `guestAudio(controller, { takeFrames, speaks })` from the same file: the frames it took for all, and no say over playing, the gate and the session's life.
 - `destroy` ends the session: when the stage is unmounted.
 
 ## 5. Random
 
-- `random/visuals.js`: ten `{ id, load, needsSound }`. The kaleidoscope is its version for Random, as today. `random.test.js` fails when the Studio gains a visualization that is missing here.
+- `random/visuals.js`: ten `{ id, load, needsSound, notFirst, paced }`. The kaleidoscope is its version for Random, as today. `random.test.js` fails when the Studio gains a visualization that is missing here.
 - `prepare(config)` loads the first one; for the catalog's picture (`demo`) the four it shows: fluid, Julia set, Kaleidoscope, Boids.
-- The first one is never the fluid, unless a microphone is already listening.
-- After a change the next one is chosen and loaded. At the end of its time Random changes to it; if it is not ready, to another loaded one; if there is none, the same one stays another minute.
+- The first one is never the fluid, unless a microphone is already listening, and never the Kaleidoscope, whose shader takes Windows one to two seconds the first time (`notFirst`).
+- Five seconds after a change the next one is chosen and loaded, and prepares itself: the Kaleidoscope compiles its shader in the background (`gpu.ready`), on its own page too. After a failure it tries again every 15 s. At the end of its time Random changes to it; if it is not ready, to another loaded one; if there is none, the same one stays another minute.
 - When listening ends while one with `needsSound` shows, its time ends 10 s later.
-- A child with `quality` gets a smaller canvas (its `quality.scale`) when pictures are slow (`core/qualityGovernor.js`). Pointer positions are scaled with it.
+- One gets a smaller canvas (its `quality.scale.low`, or 0.6) when pictures are slow (`core/qualityGovernor.js`); the Kaleidoscope does that by itself (`paced`). Pointer positions are scaled with it.
 - `ctx.audio ?? createAudioController(…)`, as the other visualizations.
 
 ## 6. What loads first

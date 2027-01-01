@@ -76,7 +76,7 @@ export default function MyVisualizations({ onOpen, showEmpty = false }) {
   }, []);
   const exportOne = useCallback((r) => exportItems([r]), [exportItems]);
 
-  // On the catalog, nothing saved means no section: the header's "My visualizations" page explains saving and
+  // In the Library, nothing saved means no section: the header's "My visualizations" page explains saving and
   // offers Import.
   if (!items.length && !showEmpty && !message) return null;
 

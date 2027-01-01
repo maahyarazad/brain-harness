@@ -90,8 +90,9 @@ describe("the sliding panel", () => {
     await waitFor(() => expect(isOpen()).toBe(false));
   });
 
-  test("Random has nothing to set: no button and no panel", async () => {
-    render(viewer(CATALOG.find((e) => e.id === "audio-random")));
+  test("one with nothing to set, as Random: no button and no panel", async () => {
+    const random = (await CATALOG.find((e) => e.id === "audio-random").load()).default;
+    render(viewer(makeStub({ module: { knobs: random.knobs, presets: random.presets } }).entry));
     await screen.findByRole("button", { name: "Save" });
     await waitFor(() => expect(document.querySelector(".canvas-loading")).toBeNull());
     expect(screen.queryByRole("button", { name: "Presets and settings" })).toBeNull();

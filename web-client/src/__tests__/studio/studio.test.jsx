@@ -331,6 +331,18 @@ describe("video download", () => {
     expect(screen.getByRole("button", { name: "Record video" })).toBeInTheDocument();
   });
 
+  test("stopped before the encoder gave anything, it says so and saves no empty file", async () => {
+    const names = captureDownloads();
+    const user = await openViz("boids", "Boids");
+    await user.click(screen.getByRole("button", { name: "Record video" }));
+    const recorder = FakeMediaRecorder.instances.at(-1);
+    const { ondataavailable } = recorder;
+    recorder.ondataavailable = () => ondataavailable({ data: new Blob([]) });
+    await user.click(await screen.findByRole("button", { name: /Stop recording/ }));
+    expect(await screen.findByText(/too short for a video/)).toBeInTheDocument();
+    expect(names).toEqual([]);
+  });
+
   test("leaving the visualization while recording cancels without a download", async () => {
     const names = captureDownloads();
     const user = await openViz("boids", "Boids");

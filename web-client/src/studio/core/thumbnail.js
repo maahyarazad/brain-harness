@@ -40,6 +40,7 @@ export async function renderThumbnail(module, { w = THUMB_W, h = THUMB_H } = {})
   const handle = createModuleContext({ seed: cfg.seed, dpr: 1 });
   let inst = null;
   try {
+    await module.prepare?.(cfg);
     inst = module.create(canvas, cfg, handle.ctx);
     await handle.ctx.idle();
     if (module.animated) {

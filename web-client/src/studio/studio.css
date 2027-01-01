@@ -810,6 +810,15 @@ html:has(.studio) body {
   align-items: start;
 }
 
+/* Random has nothing to set: its picture gets the room of the side panels. */
+.viewer-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.viewer-wide .viewer-side {
+  display: none;
+}
+
 .viewer-stage {
   display: flex;
   flex-direction: column;
@@ -972,6 +981,151 @@ html:has(.studio) body {
 .canvas-wrap:-webkit-full-screen .viz-canvas {
   max-width: 100%;
   max-height: 100%;
+}
+
+/* The pictures of all visualizations with sound (PictureStrip.jsx): a strip over the right side of the canvas, or a row
+   under it. Like the buttons on the canvas, the strip is dark in both themes. */
+.strip ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.strip a {
+  display: block;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--canvas);
+  outline: 1px solid rgb(255 255 255 / 0.14);
+  outline-offset: -1px;
+}
+
+.strip span {
+  display: block;
+  padding: 5px 2px 0;
+}
+
+.strip a[aria-current="true"] img {
+  box-shadow: 0 0 0 2px var(--strip-back), 0 0 0 4px var(--accent);
+}
+
+.strip a[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.strip a:focus-visible {
+  outline: none;
+}
+
+.strip a:focus-visible img {
+  outline: 2px solid var(--strip-focus);
+  outline-offset: 2px;
+}
+
+.strip-strip {
+  --strip-back: #14121a;
+  --strip-focus: #fff;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 200px; /* PictureStrip.jsx: STRIP_PX */
+  background: rgb(18 16 22 / 0.84);
+  color: #f2f0f5;
+  backdrop-filter: blur(10px);
+  clip-path: inset(0);
+  transition: clip-path 0.2s ease-out;
+}
+
+.strip-strip ul {
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+}
+
+.strip-strip a:hover img {
+  outline-color: rgb(255 255 255 / 0.6);
+}
+
+/* Cut off rather than moved aside or hidden: its links are still reached with Tab, and that does not scroll the canvas. */
+.strip-closed {
+  clip-path: inset(0 0 0 100%);
+  pointer-events: none;
+}
+
+.strip-still {
+  transition: none;
+}
+
+.strip-handle {
+  position: absolute;
+  top: calc(50% - 32px);
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+  background: rgb(18 16 22 / 0.72);
+  color: #f2f0f5;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+  backdrop-filter: blur(6px);
+}
+
+.canvas-wrap:hover .strip-handle,
+.strip-handle:focus-visible {
+  opacity: 1;
+}
+
+.strip-handle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+/* The canvas's own buttons make room. */
+.canvas-wrap:has(.strip-strip:not(.strip-closed)) :is(.zoom-controls, .fullscreen-btn) {
+  right: 208px;
+}
+
+.strip-row {
+  --strip-back: var(--bg);
+  --strip-focus: var(--accent);
+  position: relative;
+}
+
+.strip-row ul {
+  gap: 10px;
+  padding: 5px 5px 8px;
+  margin: -5px -5px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.strip-row li {
+  flex: none;
+  width: 112px;
 }
 
 /* Playback and the module's own actions in one bar under the picture. */
@@ -1821,6 +1975,10 @@ html:has(.studio) body {
   }
   .sweep-badge {
     animation: none;
+  }
+  .strip,
+  .strip-handle {
+    transition: none;
   }
   .settings-sheet,
   .settings-sheet[data-open="true"] {

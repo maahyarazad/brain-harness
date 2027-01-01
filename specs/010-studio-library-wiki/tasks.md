@@ -153,27 +153,27 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 ### Tests for User Story 4
 
-- [ ] T056 [P] [US4] Write `TESTS/studio/audio/sharedAudio.test.js` by `SPEC/contracts/studio-stage.md` § 4: one session over three instances; panels and messages reach only the one attached last; the gate goes back; a detached one can no longer do anything; `destroy` ends the session.
-- [ ] T057 [P] [US4] Write `TESTS/studio/viewerInPlace.test.jsx` by § 2: the same `.canvas-wrap`, a new `<canvas>`, the old instance destroyed once; notices, speed and readouts as new; playing and paused kept; a second change during loading wins; a failed load keeps the old picture; the focus moves; without `inPlace` a new viewer is mounted.
-- [ ] T058 [P] [US4] Write `TESTS/studio/pictureStrip.test.jsx` by § 3: 150 ms and 400 ms; crossing quickly, a button held down and recording keep it closed; focus, handle and Escape; Ctrl+click is left to the browser; narrow or without a mouse it is a row, also after turning a phone; "Reduce motion".
-- [ ] T059 [P] [US4] Write `TESTS/studio/studioStage.test.jsx` by § 1: `/studio` plays Random, `/studio/<id>` and a saved one with sound open in the stage, the address changes with a pick and Back returns; no cards; no side column for Random; `keepAwake` only after an action; leaving for the Library ends the microphone; a preset and Reset do not.
-- [ ] T060 [US4] Change `TESTS/studio/random/random.test.js` by § 5: ten; the fluid only while listening, and gone 10 s after it ends; the next one is loaded in the background; a failed load; never twice in a row; the canvas of a slow one gets smaller and its pointer fits; `prepare`.
-- [ ] T061 [P] [US4] Write `TESTS/firstPage.test.js`: from the bundle of a production build, the scripts that `/studio` needs before its first picture are at most 350 KB whatever Random starts with, and Library, Wiki and the other visualizations are not among them.
+- [X] T056 [P] [US4] Write `TESTS/studio/audio/sharedAudio.test.js` by `SPEC/contracts/studio-stage.md` § 4: one session over three instances; panels and messages reach only the one attached last; the gate goes back; a detached one can no longer do anything; `destroy` ends the session.
+- [X] T057 [P] [US4] Write `TESTS/studio/viewerInPlace.test.jsx` by § 2: the same `.canvas-wrap`, a new `<canvas>`, the old instance destroyed once; notices, speed and readouts as new; playing and paused kept; a second change during loading wins; a failed load keeps the old picture; the focus moves; without `inPlace` a new viewer is mounted.
+- [X] T058 [P] [US4] Write `TESTS/studio/pictureStrip.test.jsx` by § 3: 150 ms and 400 ms; crossing quickly, a button held down and recording keep it closed; focus, handle and Escape; Ctrl+click is left to the browser; narrow or without a mouse it is a row, also after turning a phone; "Reduce motion".
+- [X] T059 [P] [US4] Write `TESTS/studio/studioStage.test.jsx` by § 1: `/studio` plays Random, `/studio/<id>` and a saved one with sound open in the stage, the address changes with a pick and Back returns; no cards; no side column for Random; `keepAwake` only after an action; leaving for the Library ends the microphone; a preset and Reset do not.
+- [X] T060 [US4] Change `TESTS/studio/random/random.test.js` by § 5: ten; the fluid only while listening, and gone 10 s after it ends; the next one is loaded in the background; a failed load; never twice in a row; the canvas of a slow one gets smaller and its pointer fits; `prepare`.
+- [X] T061 [P] [US4] Write `TESTS/firstPage.test.js`: from the bundle of a production build, the scripts that `/studio` needs before its first picture are at most 350 KB whatever Random starts with, and Library, Wiki and the other visualizations are not among them.
 
 ### Implementation for User Story 4
 
-- [ ] T062 [US4] Write `STUDIO/audio/sharedAudio.js`. Let `VIS/random/instance.js` use it in place of its own `audioFor`. T056 passes.
-- [ ] T063 [US4] In `STUDIO/components/Viewer.jsx` add `inPlace`, `audio` (given to the instance as `ctx.audio`) and waiting for `prepare(config)`. T057 passes, and all other viewer tests unchanged.
-- [ ] T064 [P] [US4] Report recording from `STUDIO/components/ShareMenu.jsx` with `onRecordingChange`.
-- [ ] T065 [P] [US4] Write `STUDIO/components/PictureStrip.jsx`. T058 passes.
-- [ ] T066 [US4] Change `VIS/random/visuals.js`, `index.js` and `instance.js` to the ten of `SPEC/data-model.md` § 5, with `prepare`, loading in the background, `needsSound` and the smaller canvas. Remove the list "not in Random yet". T060 passes.
-- [ ] T067 [US4] Write `STUDIO/pages/StudioStage.jsx` and use it in `STUDIO/StudioPage.jsx` for `/studio`, `/studio/<studio id>` and saved ones with sound, in place of the cards. T059 passes.
-- [ ] T068 [US4] Write the styles in `STUDIO/studio.css`: `.viewer-wide`, the strip over the canvas and in full screen, the handle, the row, for 320, 720, 980 and 1,400 px. The canvas keeps its size when the strip opens.
-- [ ] T069 [US4] Let `web-client/build/bootAssets.js` list what `SPEC/contracts/studio-stage.md` § 6 names, and change `TESTS/bootManifest.test.js`. T061 passes.
-- [ ] T070 [US4] Make Random's picture again (`web-client/public/thumbs/audio-random.webp`: fluid, Julia set, Kaleidoscope, Boids), and correct its summary in `STUDIO/catalog.js` and its page `STUDIO/wiki/audio-random.js`: ten, and the fluid only while it listens.
-- [ ] T071 [US4] In real Chrome, with the test signal as microphone: SC-006 (three picks in full screen, one question, one session), the strip by mouse, keyboard and touch, a recording while the mouse is at the right side contains no strip, turning a phone. Correct what fails, and write what was tried into `SPEC/measurements.md`.
-- [ ] T072 [US4] Measure and write into `SPEC/measurements.md`: pictures a second of all ten inside Random and during their fades (SC-004), and the first page as in T001 (SC-005). Correct what misses its number.
-- [ ] T073 [US4] Run the web tests, the graphics tests and both builds, and try Story 4 of `SPEC/quickstart.md`. Commit.
+- [X] T062 [US4] Write `STUDIO/audio/sharedAudio.js`. Let `VIS/random/instance.js` use it in place of its own `audioFor`. T056 passes.
+- [X] T063 [US4] In `STUDIO/components/Viewer.jsx` add `inPlace`, `audio` (given to the instance as `ctx.audio`) and waiting for `prepare(config)`. T057 passes, and all other viewer tests unchanged.
+- [X] T064 [P] [US4] Report recording from `STUDIO/components/ShareMenu.jsx` with `onRecordingChange`.
+- [X] T065 [P] [US4] Write `STUDIO/components/PictureStrip.jsx`. T058 passes.
+- [X] T066 [US4] Change `VIS/random/visuals.js`, `index.js` and `instance.js` to the ten of `SPEC/data-model.md` § 5, with `prepare`, loading in the background, `needsSound` and the smaller canvas. Remove the list "not in Random yet". T060 passes.
+- [X] T067 [US4] Write `STUDIO/pages/StudioStage.jsx` and use it in `STUDIO/StudioPage.jsx` for `/studio`, `/studio/<studio id>` and saved ones with sound, in place of the cards. T059 passes.
+- [X] T068 [US4] Write the styles in `STUDIO/studio.css`: `.viewer-wide`, the strip over the canvas and in full screen, the handle, the row, for 320, 720, 980 and 1,400 px. The canvas keeps its size when the strip opens.
+- [X] T069 [US4] Let `web-client/build/bootAssets.js` list what `SPEC/contracts/studio-stage.md` § 6 names, and change `TESTS/bootManifest.test.js`. T061 passes.
+- [X] T070 [US4] Make Random's picture again (`web-client/public/thumbs/audio-random.webp`: fluid, Julia set, Kaleidoscope, Boids), and correct its summary in `STUDIO/catalog.js` and its page `STUDIO/wiki/audio-random.js`: ten, and the fluid only while it listens.
+- [X] T071 [US4] In real Chrome, with the test signal as microphone: SC-006 (three picks in full screen, one question, one session), the strip by mouse, keyboard and touch, a recording while the mouse is at the right side contains no strip, turning a phone. Correct what fails, and write what was tried into `SPEC/measurements.md`.
+- [X] T072 [US4] Measure and write into `SPEC/measurements.md`: pictures a second of all ten inside Random and during their fades (SC-004), and the first page as in T001 (SC-005). Correct what misses its number.
+- [X] T073 [US4] Run the web tests, the graphics tests and both builds, and try Story 4 of `SPEC/quickstart.md`. Commit.
 - [ ] T074 [US4] **(user)** Look at the Studio in `npm run dev` and say whether the strip is what the sentence "when user hovers on" meant (`SPEC/spec.md`, A1).
 
 **Checkpoint**: The revamp is complete on the website.

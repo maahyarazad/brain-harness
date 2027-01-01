@@ -28,7 +28,7 @@ const e = (id, name, category, glyph, summary, load, { controls, original } = {}
 
 export const CATALOG = [
   // With sound, in the order of the Studio.
-  e("audio-random", "Random", "sync-audio-visual", "⚄", "The fluid, the dunes and the kaleidoscope take turns, changing at random every 3 to 5 minutes.", () => import("./visualizations/random/index.js"), { controls: "Press Microphone once and play music, sing or speak. It keeps listening when the picture changes." }),
+  e("audio-random", "Random", "sync-audio-visual", "⚄", "The visualizations with sound take turns, changing at random every 3 to 5 minutes.", () => import("./visualizations/random/index.js"), { controls: "Press Microphone once and play music, sing or speak. It keeps listening when the picture changes." }),
   e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", FLUID_SUMMARY, () => import("./visualizations/audioFluid/index.js"), { controls: "Press Microphone and play music, sing or speak. Drag over the picture to stir the fluid." }),
   e("audio-dunes", "Audio-reactive dunes", "sync-audio-visual", "∽", DUNES_SUMMARY, () => import("./visualizations/audioDunes/index.js"), { controls: "Press Microphone and play music, sing or speak." }),
   e("kaleidoscope-custom", "Kaleidoscope", "sync-audio-visual", "❖", "A glowing mirrored pattern that moves with sounds and music, with settings for its mirrors, zoom, spin and colours.", () => import("./visualizations/kaleidoscope/custom.js"), { controls: "Press Microphone and play music, sing or speak." }),

@@ -45,7 +45,7 @@ function CatalogGrid({ entries, categories, lede, query, category, onQuery, onCa
   const { found, counts, matches, sections } = useMemo(() => filterCatalog(entries, categories, query, category), [entries, categories, query, category]);
   const inputRef = useRef(null);
 
-  // "/" anywhere on the catalog (outside a text field) jumps to the search box.
+  // "/" anywhere in the Library (outside a text field) jumps to the search box.
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;

@@ -66,3 +66,42 @@ How much the picture changes with each range alone, against silence (`soundVersi
 | Website, apps' pages and Windows build | succeed, no warnings |
 | `app/checks/windows.mjs` | everything passed: 11 with sound and 24 in the Library opened without an error |
 | First page `/studio`, cards shown | 804 ms, 238 KB of scripts |
+
+## Story 4, one canvas (T071 to T073, 2027-01-01)
+
+Pictures a second inside Random (SC-004): Chrome, Intel UHD graphics, 1,200 × 900, a made-up loud sound, each 4.5 s. The fade is the one into the next row, with both running.
+
+| Visualization | Alone | In the fade | Longest gap in the fade |
+|---|---|---|---|
+| Audio-reactive fluid | 59.8 | 47.5 | 333 ms (the dunes start) |
+| Audio-reactive dunes | 60.0 | 43.3 | 50 ms |
+| Kaleidoscope | 59.4 | 52.7 | 83 ms |
+| Boids | 59.7 | 55.4 | 100 ms |
+| Julia set | 60.0 | 59.3 | 33 ms |
+| Reaction–diffusion | 60.0 | 55.4 | 100 ms |
+| Game of Life | 60.0 | 56.1 | 117 ms |
+| Lorenz attractor | 60.0 | 58.0 | 67 ms |
+| Times-table circle | 60.0 | 60.0 | 17 ms |
+| Phyllotaxis | 60.0 | 59.4 | 33 ms |
+
+The Kaleidoscope's shader, in a browser that has never seen it: **13 s** in which the page stood still, also in version 1.0.1. Its picture function was called five times, and Windows' shader compiler writes out every call. Called in one place it takes 1.3 to 2.2 s, and it is now compiled in the background while the picture before goes on: the longest gap then was 17 ms, and 50 ms at the change. The picture is the same (the default look differs by at most 1 of 255).
+
+First page (SC-005), as in T001, until the first picture of Random:
+
+| | Before | Now |
+|---|---|---|
+| `/studio`, three runs of five | 804 ms (cards, Story 3) | 1,227, 1,433 and 1,438 ms; the slowest load 1,544 ms |
+| Scripts before it | 238 KB | 314 to 323 KB |
+
+Tried in Chrome, with the test sounds as microphone (T071):
+
+- Microphone, full screen, then Boids, Kaleidoscope and Julia set from the strip: still full screen, one question, one connection, and levels from the sound after each pick (SC-006). Leaving for the Library ends the microphone.
+- The strip: crossing quickly and dragging leave it closed, resting opens it, it closes 411 ms after the mouse left, and the canvas keeps its size. Tab, Escape, the handle and Enter work.
+- While recording it stays closed and has no handle, and the video is saved. A phone has the row, also when turned.
+- Found and corrected: the strip stayed open when the mouse, resting there, left in one jump. And a first recording that is stopped within about 1.5 s was saved as an empty file, also in version 1.0.1; now a message says that it was too short.
+
+| What | Result |
+|---|---|
+| Web tests | 2,223 passed (142 files, 55 s) |
+| Graphics tests | 789 in 36 files; one ran out of its 60 s beside the web tests, and passed alone |
+| Website and apps' pages | build without an error |

@@ -34,6 +34,8 @@ export function createKaleidoscopeRenderer(gpu, { width, height }) {
       gpu.useProgram(picture);
       gpu.useProgram(stretch);
     },
+    /** The same without holding up the page; a broken program is an error here too. */
+    compileAhead: () => Promise.all([gpu.ready(picture), gpu.ready(stretch)]),
     /**
      * @param {object} s what to draw: the shader's uniforms without the "u" (see instance.js), and `lut`, the palette.
      *   `opacity` under 1 draws it over the picture that is there, which is how one look fades into another

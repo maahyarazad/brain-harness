@@ -43,8 +43,8 @@ Rules:
 
 | State | Meaning |
 |---|---|
-| `items` | `{ id, load, needsSound }`, ten of them; only the fluid has `needsSound` |
-| `ready` | Modules loaded so far |
+| `items` | `{ id, load, needsSound, notFirst, paced }`, ten of them; only the fluid has `needsSound`, and only the Kaleidoscope `notFirst` and `paced` |
+| loaded | Modules that were loaded and have prepared themselves (`random/loader.js`) |
 | `current`, `leaving` | As today |
 | `next` | The one loading in the background, or ready |
 

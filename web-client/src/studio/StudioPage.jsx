@@ -1,12 +1,12 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNav } from "../Root.jsx";
-import { findEntry, STUDIO } from "./catalog.js";
+import { findEntry } from "./catalog.js";
 import { addressOf, leadOn, parseRoute, savedAddress, sectionOf } from "./core/addresses.js";
 import { follow } from "./core/links.js";
 import { getSaved } from "./core/storage.js";
 import { SAVED_NOT_HERE } from "./core/wording.js";
 import { loadPrefs, savePrefs } from "./core/prefs.js";
-import CatalogCard from "./components/CatalogCard.jsx";
+import StudioStage from "./pages/StudioStage.jsx";
 import Viewer from "./components/Viewer.jsx";
 import Licences from "./components/Licences.jsx";
 import Downloads, { DOWNLOADS_LINK, HAS_DOWNLOADS } from "./components/Downloads.jsx";
@@ -123,7 +123,6 @@ export default function StudioPage({ active }) {
   );
   const openSaved = useCallback((id) => navigate(savedAddress(id)), [navigate]);
   const goLibrary = useCallback(() => navigate(`/library${librarySearch.current}`), [navigate]);
-  const goStudio = useCallback(() => navigate("/studio"), [navigate]);
   const onMotionChange = useCallback((reducedMotion) => setPrefs((p) => ({ ...p, reducedMotion })), []);
   // After saving, go to the saved copy; a record that was saved again is opened again.
   const onSaved = useCallback(
@@ -136,25 +135,25 @@ export default function StudioPage({ active }) {
 
   const section = entry ? sectionOf(entry) : page;
 
+  // What is open: when this changes, the Library mounts a new viewer, and the Studio's one changes what it shows.
+  const h = entry && handoff?.vizId === entry.id && page !== "saved" ? handoff : null;
+  const openKey = record ? `saved:${route.id}:${savedVersion}` : `viz:${entry?.id ?? "audio-random"}:${at.search}:${h?.nonce ?? ""}`;
+  const viewer = {
+    entry,
+    initialConfig: state?.config ?? record?.config ?? h?.config ?? null,
+    sharePayload: record || state?.config ? null : route.payload,
+    saved: record ?? undefined,
+    active,
+    motionPref: prefs.reducedMotion,
+    onOpenViz: openViz,
+    onSaved,
+  };
+
   let body;
-  if (entry) {
-    const h = handoff?.vizId === entry.id && page !== "saved" ? handoff : null;
-    const inLibrary = section === "library";
-    body = (
-      <Viewer
-        key={record ? `saved:${route.id}:${savedVersion}` : `viz:${entry.id}:${at.search}:${h?.nonce ?? ""}`}
-        entry={entry}
-        initialConfig={state?.config ?? record?.config ?? h?.config ?? null}
-        sharePayload={record || state?.config ? null : route.payload}
-        saved={record ?? undefined}
-        active={active}
-        motionPref={prefs.reducedMotion}
-        backTo={inLibrary ? "Library" : "Studio"}
-        onBack={inLibrary ? goLibrary : goStudio}
-        onOpenViz={openViz}
-        onSaved={onSaved}
-      />
-    );
+  if (section === "studio") {
+    body = <StudioStage {...viewer} openKey={openKey} unknown={Boolean(route.id) && !entry} navigate={navigate} />;
+  } else if (entry) {
+    body = <Viewer key={openKey} {...viewer} backTo="Library" onBack={goLibrary} />;
   } else if (page === "saved") {
     body = (
       <div className="studio-notice-block" role="alert">
@@ -175,26 +174,6 @@ export default function StudioPage({ active }) {
         {page === "apps" ? <Downloads /> : <MyVisualizations onOpen={openSaved} showEmpty />}
       </>
     );
-  } else if (page === "studio") {
-    body = (
-      <section className="catalog-section" aria-labelledby="with-sound">
-        {route.id && (
-          <p className="studio-notice" role="status">
-            That visualization doesn't exist. Pick one from the Studio.
-          </p>
-        )}
-        <div className="catalog-section-head">
-          <h2 id="with-sound">Move with sound</h2>
-        </div>
-        <ul className="cards">
-          {STUDIO.map((e) => (
-            <li key={e.id}>
-              <CatalogCard entry={e} onOpen={openViz} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
   } else if (page === "wiki") {
     body = <WikiPage id={route.id} />;
   } else {
@@ -205,7 +184,7 @@ export default function StudioPage({ active }) {
     <div className="studio">
       <StudioHeader current={section} reducedMotion={prefs.reducedMotion} onMotionChange={onMotionChange} navigate={navigate} />
       <main>
-        {entry ? (
+        {entry || section === "studio" ? (
           body
         ) : (
           // Not around a viewer: React would keep it running, hidden, while the next page's file loads.

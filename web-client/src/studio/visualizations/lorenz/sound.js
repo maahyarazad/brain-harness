@@ -30,7 +30,7 @@ export default createSoundVersion({
     { id: "long", name: "Long trails", values: { trail: 12000, palette: "tropical-paradise" } },
     { id: "comet", name: "Comets", values: { trail: 600, palette: "cividis" } },
   ],
-  warmUp: 3000,
+  warmUp: 9000, // by then the two lines have parted, and both wings are full
   thumbnail: { values: { demo: true, trail: 6000 }, steps: 1500 },
   createDrive,
 });

@@ -138,6 +138,7 @@ export async function measureEntry(entry, { device, phase, onlyLevel = null } = 
     const cfg = benchConfig(module, level);
     return module.animated ? measureAnimated(module, cfg, scaleOf(level)) : measureStatic(module, cfg, scaleOf(level));
   };
+  await module.prepare?.(benchConfig(module, levels[0]));
   // The first run of a module pays for compiling its code and starting its workers; throw it away so
   // the first level measured is not charged for it.
   await once(levels.includes("medium") ? "medium" : levels[0]);

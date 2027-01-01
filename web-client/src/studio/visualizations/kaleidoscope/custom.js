@@ -4,7 +4,7 @@
 // visualizations carry it (specs/009-sound-kaleidoscope-downloads, FR-011).
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS, EMBER_OPTION } from "../../core/palettes.js";
 import { SOUND_ACTIONS } from "../../audio/soundDrive.js";
-import { createKaleidoscope } from "./create.js";
+import { createKaleidoscope, prepareKaleidoscope } from "./create.js";
 import { DEFAULTS } from "./instance.js";
 import { turnsOf } from "./turns.js";
 
@@ -63,5 +63,6 @@ export default {
   ],
   presets: PRESETS,
   thumbnail: { presetId: "mandala", steps: 0, quality: 0.6 },
+  prepare: prepareKaleidoscope,
   create: (canvas, config, ctx) => createKaleidoscope(canvas, config, ctx, { turns: TURNS }),
 };

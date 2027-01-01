@@ -14,6 +14,7 @@ export async function runModule(module, config, { steps = 0, w = 160, h = 120 } 
   resetCanvasCalls();
   const canvas = makeCanvas(w, h);
   const handle = createModuleContext({ seed: config.seed, dpr: 1 });
+  await module.prepare?.(config); // as the viewer does
   const inst = module.create(canvas, config, handle.ctx);
   await handle.ctx.idle();
   for (let i = 0; i < steps; i++) {

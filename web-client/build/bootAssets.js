@@ -1,9 +1,9 @@
 // The list of assets the first screen needs, written to dist/boot-assets.json. The server
 // (server/Site/PageBuilder.cs) puts it into every page it sends, so the loading screen
 // (server/public/boot/) can show real progress. Built from the bundle: the entry
-// chunk and its static imports, the studio page chunk, their CSS, the logo, and the pictures
-// of the visualizations with sound from public/. The Library, the other visualizations and
-// the Playground load on demand and are not listed.
+// chunk and its static imports, the studio page chunk, Random, which the Studio opens with, their
+// CSS, the logo, and the pictures of the visualizations with sound from public/. The Library, the
+// Wiki, every visualization that Random shows and the Playground load on demand and are not listed.
 import { statSync } from "node:fs";
 import path from "node:path";
 
@@ -27,7 +27,9 @@ export function collectBootAssets(bundle, { publicFiles = [] } = {}) {
   }
 
   addChunk(entry);
-  addChunk(Object.values(bundle).find((o) => o.type === "chunk" && o.facadeModuleId?.endsWith("StudioPage.jsx")));
+  for (const file of ["/StudioPage.jsx", "/visualizations/random/index.js"]) {
+    addChunk(Object.values(bundle).find((o) => o.type === "chunk" && o.facadeModuleId?.replaceAll("\\", "/").endsWith(file)));
+  }
   for (const f of publicFiles) add(f.url, f.size);
   return [...out.values()];
 }
