@@ -105,3 +105,19 @@ Tried in Chrome, with the test sounds as microphone (T071):
 | Web tests | 2,223 passed (142 files, 55 s) |
 | Graphics tests | 789 in 36 files; one ran out of its 60 s beside the web tests, and passed alone |
 | Website and apps' pages | build without an error |
+
+## Story 5, the apps (T078 and T079, 2027-01-01)
+
+| What | Result |
+|---|---|
+| `app/checks/windows.mjs` | everything passed: 35 visualizations open, three changes in the Studio under one microphone session, a Wiki page in the app's words |
+| `app/checks/video.mjs windows` | everything passed |
+| `app/checks/android.mjs` (emulator, Android 16, network off) | everything passed |
+| `app/checks/windowsPackage.mjs`, `app/checks/installer.mjs` | everything passed; the installer was only unpacked, not installed |
+
+| Package | Bytes | SHA-256 |
+|---|---|---|
+| `VisualizationPlayground-1.1.0-windows-x64.msi` | 96,435,438 | `5a2c841652855d7b525fdbe21add5ec6df1185beb7c95ab63950e93003e92c94` |
+| `VisualizationPlayground-1.1.0-windows-x64.zip` | 121,796,103 | `6ae6266e9833c51defcad78c90ed4591ac6b10e77219f8e94779e2d9544249d0` |
+
+These two are for trying it out (T080). The ones for the website are made again from the merge commit (`docs/app.md` § Releasing), and then have other checksums.

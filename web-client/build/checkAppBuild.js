@@ -13,6 +13,8 @@ export const FORBIDDEN = [
   "your browser",
   "the tab",
   "audio analysis server",
+  "site's server",
+  "the server",
   "/api/chat",
   "get the app",
   "downloads.json",

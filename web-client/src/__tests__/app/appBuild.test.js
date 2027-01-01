@@ -71,6 +71,11 @@ describe("the check", () => {
     expect(checkAppBuild(folder, expected)).toEqual([`assets/b.js contains "${phrase}"`]);
   });
 
+  test("finds them in a page of the Wiki as well, which is loaded on demand", () => {
+    write("assets/boids-12345678.js", "export default { sound: { path: `The sound is analysed on the server.` } };");
+    expect(checkAppBuild(folder, expected)).toEqual([`assets/boids-12345678.js contains "the server"`]);
+  });
+
   test.each(["https://example.com/a", "wss://visualization-playground.space.evil.example", "http://visualization-playground.space"])("finds the address %s", (address) => {
     expect(checkText("a.js", `fetch("${address}")`)).toEqual([`a.js contains the address ${address}`]);
   });

@@ -186,11 +186,11 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 **Independent Test**: installed over the version before, network off, Stories 1 to 4 work.
 
-- [ ] T075 [P] [US5] Set version 1.1.0 and number 3 in `app/Maui/BrainHarness.App.csproj`.
-- [ ] T076 [US5] Add to `app/checks/studio.mjs`: the first page plays Random without network; the 11 pictures; a pick keeps one microphone session; a Wiki page opens and says "on this device"; no "Get the app". Change what waits for cards at `/studio` in `app/checks/android.mjs`, `installer.mjs`, `windowsPackage.mjs` and `video.mjs`.
-- [ ] T077 [P] [US5] Let `web-client/build/checkAppBuild.js` and `TESTS/app/appBuild.test.js` fail when a Wiki page in the apps' build has a text of the website.
-- [ ] T078 [US5] Run `app/checks/windows.mjs` and `app/checks/video.mjs windows`, and the Android check in the emulator, if it is installed here (say so if not).
-- [ ] T079 [US5] Make the packages with `app/pack.ps1 windows`, and run `app/checks/windowsPackage.mjs` and `app/checks/installer.mjs` on them. Write size and checksums into `SPEC/measurements.md`. Commit.
+- [X] T075 [P] [US5] Set version 1.1.0 and number 3 in `app/Maui/BrainHarness.App.csproj`.
+- [X] T076 [US5] Add to `app/checks/studio.mjs`: the first page plays Random without network; the 11 pictures; a pick keeps one microphone session; a Wiki page opens and says "on this device"; no "Get the app". Change what waits for cards at `/studio` in `app/checks/android.mjs`, `installer.mjs`, `windowsPackage.mjs` and `video.mjs`.
+- [X] T077 [P] [US5] Let `web-client/build/checkAppBuild.js` and `TESTS/app/appBuild.test.js` fail when a Wiki page in the apps' build has a text of the website.
+- [X] T078 [US5] Run `app/checks/windows.mjs` and `app/checks/video.mjs windows`, and the Android check in the emulator, if it is installed here (say so if not).
+- [X] T079 [US5] Make the packages with `app/pack.ps1 windows`, and run `app/checks/windowsPackage.mjs` and `app/checks/installer.mjs` on them. Write size and checksums into `SPEC/measurements.md`. Commit.
 - [ ] T080 [US5] **(user)** Install 1.1.0 over the present version and try it with the network off, as in `SPEC/quickstart.md` § Story 5. "My visualizations" must be unchanged.
 
 ---

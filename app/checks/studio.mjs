@@ -119,6 +119,45 @@ export async function checkStudio({ page, seen, step, files }) {
     return `${WITH_SOUND.length} with sound, ${CARDS} in the Library`;
   });
 
+  // No network is needed for any of it: what the page asks for outside the app is counted until the end
+  await step("the Studio plays Random, and its pictures change it under one microphone", async () => {
+    await page.open("/studio");
+    const shows = (name) => page.until((n) => document.querySelector(".viewer-toolbar h2")?.textContent === n && document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), `${name} in the Studio`, undefined, name);
+    await shows("Random");
+    const pictures = await page.run(() => [...document.querySelectorAll(".strip a")].map((a) => ({ href: a.getAttribute("href"), there: a.querySelector("img").complete && a.querySelector("img").naturalWidth > 0 })));
+    expect(pictures.map((p) => p.href).join() === WITH_SOUND.join(), `the pictures lead to ${pictures.map((p) => p.href).join(", ")}`);
+    expect(pictures.every((p) => p.there), "a picture is missing");
+    await page.run(() => {
+      window.place = document.querySelector(".canvas-wrap");
+      window.states = [];
+      window.addEventListener("HybridWebViewMessageReceived", ({ detail }) => {
+        const m = JSON.parse(detail.message);
+        if (m.t === "mic.state") window.states.push(m.state);
+      });
+    });
+    await page.run(keepSpectra);
+    await page.click("Microphone");
+    await page.until(() => window.states.at(-1) === "on" && window.spectra.length > 5, "listening");
+    for (const [id, name] of [["audio-boids", "Boids"], ["audio-julia", "Julia set"], ["audio-random", "Random"]]) {
+      await page.run((href) => document.querySelector(`.strip a[href="${href}"]`).click(), `/studio/${id}`);
+      await shows(name);
+      const heard = await page.run(() => window.spectra.length);
+      await page.until((n) => window.spectra.length > n + 5, `spectra for ${name}`, undefined, heard);
+    }
+    const { states, same, sessions } = await page.run(() => ({ states: window.states.join(), same: document.querySelector(".canvas-wrap") === window.place, sessions: new Set(window.spectra.map((m) => m.session)).size }));
+    expect(states === "on" && sessions === 1, `the microphone was ${states}, in ${sessions} sessions`);
+    expect(same, "the page was built again");
+    return `${pictures.length} pictures, three changes`;
+  });
+
+  await step("the Wiki explains a visualization, in the app's words", async () => {
+    await page.open("/wiki/boids");
+    await page.until(() => document.querySelector(".studio h2")?.textContent === "Boids" && document.querySelector(".wiki-sound"), "the page about Boids");
+    const text = await page.run(() => document.querySelector(".studio").textContent);
+    expect(/on this device/i.test(text), 'it does not say "on this device"');
+    expect(!/server|browser|website/i.test(text), `it says "${/server|browser|website/i.exec(text)?.[0]}"`);
+  });
+
   await step("every visualization opens", async () => {
     const wrong = [];
     for (const path of ids) {

@@ -1,5 +1,5 @@
 // Reads the finished Windows package, unpacks it into another folder and starts it there:
-//   node app/checks/windowsPackage.mjs app/packages/VisualizationPlayground-1.0.1-windows-x64.zip [--without-fftw] [--no-start]
+//   node app/checks/windowsPackage.mjs app/packages/VisualizationPlayground-1.1.0-windows-x64.zip [--without-fftw] [--no-start]
 // The program is a real one: it knows no check mode and would open the microphone, so nothing that listens is pressed.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
