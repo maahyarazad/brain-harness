@@ -1,10 +1,10 @@
 // The list of assets the first screen needs, written to dist/boot-assets.json. The server
 // (server/Site/PageBuilder.cs) puts it into every page it sends, so the loading screen
 // (server/public/boot/) can show real progress. Built from the bundle: the entry
-// chunk and its static imports, the studio page chunk, their CSS, and the logo and catalog
-// pictures from public/. Visualization chunks and the Playground load on demand and are not
-// listed.
-import { readdirSync, statSync } from "node:fs";
+// chunk and its static imports, the studio page chunk, their CSS, the logo, and the pictures
+// of the visualizations with sound from public/. The Library, the other visualizations and
+// the Playground load on demand and are not listed.
+import { statSync } from "node:fs";
 import path from "node:path";
 
 const byteLength = (src) => (typeof src === "string" ? Buffer.byteLength(src) : src.byteLength);
@@ -32,8 +32,8 @@ export function collectBootAssets(bundle, { publicFiles = [] } = {}) {
   return [...out.values()];
 }
 
-/** /logo.png and /thumbs/*.webp from public/, with their sizes. */
-export function listPublicFiles(publicDir) {
+/** /logo.png and the pictures of `ids` from public/, with their sizes. */
+export function listPublicFiles(publicDir, ids) {
   const files = [];
   const add = (url, file) => {
     try {
@@ -43,13 +43,7 @@ export function listPublicFiles(publicDir) {
     }
   };
   add("/logo.png", path.join(publicDir, "logo.png"));
-  try {
-    for (const f of readdirSync(path.join(publicDir, "thumbs")).sort()) {
-      if (f.endsWith(".webp")) add(`/thumbs/${f}`, path.join(publicDir, "thumbs", f));
-    }
-  } catch {
-    /* no thumbs folder */
-  }
+  for (const id of ids) add(`/thumbs/${id}.webp`, path.join(publicDir, "thumbs", `${id}.webp`));
   return files;
 }
 
@@ -63,8 +57,10 @@ export function bootAssets() {
     configResolved(config) {
       publicDir = config.publicDir;
     },
-    generateBundle(_options, bundle) {
-      const list = collectBootAssets(bundle, { publicFiles: listPublicFiles(publicDir) });
+    async generateBundle(_options, bundle) {
+      // Loaded when it runs, not imported, for the reason given in openGraph.js.
+      const { STUDIO } = await import(/* @vite-ignore */ new URL("../src/studio/catalog.js", import.meta.url).href);
+      const list = collectBootAssets(bundle, { publicFiles: listPublicFiles(publicDir, STUDIO.map((e) => e.id)) });
       this.emitFile({ type: "asset", fileName: BOOT_ASSETS_FILE, source: JSON.stringify(list) });
     },
   };

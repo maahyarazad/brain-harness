@@ -1,9 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from "react";
-import { CATALOG, CATEGORIES } from "../catalog.js";
 import { searchCatalog } from "../core/catalogSearch.js";
 import CatalogCard from "./CatalogCard.jsx";
 
-const categoryName = (id) => CATEGORIES.find((c) => c.id === id)?.name ?? "";
 const plural = (n) => `${n} visualization${n === 1 ? "" : "s"}`;
 
 /**
@@ -11,19 +9,19 @@ const plural = (n) => `${n} visualization${n === 1 ? "" : "s"}`;
  * category buttons count these); `matches` are the ones in the chosen category, best first; `sections` group them
  * by category, in the catalog's category order, leaving out empty ones.
  */
-function filterCatalog(query, category) {
-  const found = searchCatalog(CATALOG, CATEGORIES, query);
-  const counts = Object.fromEntries(CATEGORIES.map((c) => [c.id, 0]));
+function filterCatalog(entries, categories, query, category) {
+  const found = searchCatalog(entries, categories, query);
+  const counts = Object.fromEntries(categories.map((c) => [c.id, 0]));
   for (const e of found) counts[e.category] += 1;
   const matches = category ? found.filter((e) => e.category === category) : found;
-  const sections = CATEGORIES.map((c) => ({ category: c, items: matches.filter((e) => e.category === c.id) })).filter((s) => s.items.length);
+  const sections = categories.map((c) => ({ category: c, items: matches.filter((e) => e.category === c.id) })).filter((s) => s.items.length);
   return { found, counts, matches, sections };
 }
 
 /** The line under the search: how many visualizations are shown, and for what. */
-function resultText(query, category, shown) {
+function resultText(query, categoryName, shown) {
   const q = query.trim();
-  const where = category ? ` in ${categoryName(category)}` : "";
+  const where = categoryName ? ` in ${categoryName}` : "";
   if (!q) return `${plural(shown)}${where}`;
   if (!shown) return `No visualizations${where} match “${q}”.`;
   return `${plural(shown)}${where} ${shown === 1 ? "matches" : "match"} “${q}”`;
@@ -41,9 +39,10 @@ function SearchIcon() {
   );
 }
 
-function CatalogGrid({ query, category, onQuery, onCategory, onOpen, notice, children }) {
+/** `entries` and `categories`: what there is to search; `lede`: one line above the search. */
+function CatalogGrid({ entries, categories, lede, query, category, onQuery, onCategory, onOpen, notice, children }) {
   // Only recomputed when the search or the category changes, not on every redraw of the page.
-  const { found, counts, matches, sections } = useMemo(() => filterCatalog(query, category), [query, category]);
+  const { found, counts, matches, sections } = useMemo(() => filterCatalog(entries, categories, query, category), [entries, categories, query, category]);
   const inputRef = useRef(null);
 
   // "/" anywhere on the catalog (outside a text field) jumps to the search box.
@@ -72,7 +71,7 @@ function CatalogGrid({ query, category, onQuery, onCategory, onOpen, notice, chi
       )}
       {children}
       <div className="catalog-filters">
-        <p className="catalog-lede">Live visualizations of numbers, fractals, simulations and sound. Open one to run it and change its settings.</p>
+        <p className="catalog-lede">{lede}</p>
         <div className="search-field">
           <SearchIcon />
           <label htmlFor="catalog-search" className="sr-only">
@@ -114,7 +113,7 @@ function CatalogGrid({ query, category, onQuery, onCategory, onOpen, notice, chi
               {found.length}
             </span>
           </button>
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button
               key={c.id}
               type="button"
@@ -130,7 +129,7 @@ function CatalogGrid({ query, category, onQuery, onCategory, onOpen, notice, chi
           ))}
         </div>
         <p className="catalog-count" role="status">
-          {resultText(query, category, matches.length)}
+          {resultText(query, categories.find((c) => c.id === category)?.name, matches.length)}
         </p>
         {!matches.length && (
           <div className="catalog-empty">

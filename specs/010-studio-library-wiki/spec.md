@@ -159,7 +159,7 @@ The Windows app has all of this without network and is offered as version 1.1.0.
 - **SC-002**: Every visible setting and preset of all 35 visualizations is explained; a test fails when one is missing.
 - **SC-003**: In each of the seven, with 30 s of music, the picture moves in each 5-second part; 2 s after the end it is at its calm values.
 - **SC-004**: Each of the ten runs at 50 pictures a second or more on the user's computer at 1,200 × 900 with sound, and no fade drops below 25.
-- **SC-005**: The first picture of `/studio` appears at most 1 second later than the catalog does today, on the same connection. At most 350 KB of scripts load before it (today 228 KB for the catalog).
+- **SC-005**: The first picture of `/studio` appears at most 1 second later than the catalog does today, on the same connection. At most 350 KB of scripts load before it (today 238 KB for the catalog).
 - **SC-006**: A visitor switches between three visualizations in full screen without a new question for the microphone and without leaving full screen.
 - **SC-007**: All web, graphics, C# and app checks pass.
 

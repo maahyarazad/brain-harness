@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
-import { CARDS, createReport, expect } from "./studio.mjs";
+import { createReport, expect, openLibrary } from "./studio.mjs";
 import { withApp } from "./windowsApp.mjs";
 import { contains, unzip } from "./zip.mjs";
 
@@ -157,8 +157,9 @@ async function tryInstall() {
     if (link && !args.includes("--no-start"))
       await withApp(link.target, "off", async ({ page, seen, startedAfter, ended }) => {
         await step("it starts from there", async () => {
-          await page.until((cards) => document.querySelectorAll("ul.cards a[href^='/studio/']").length === cards, `the catalog with ${CARDS} cards`, {}, CARDS);
-          await page.open("/studio/julia");
+          await page.until(() => document.querySelector(".studio-nav a"), "the first page");
+          await openLibrary(page);
+          await page.open("/library/julia");
           await page.until(() => document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), "the picture");
           expect(!seen.errors.length && !ended(), [...seen.errors, ended()].join("\n        "));
           return `the page answers after ${(startedAfter / 1000).toFixed(1)} s`;

@@ -269,7 +269,7 @@ A visitor (or a developer) wants the analysis itself. After playing a track or l
 
 **Studio: the Sync Audio Visual section**
 
-- **FR-013**: The catalog MUST gain a section named "Sync Audio Visual", listed first among sections and category filters, above "Simulation and emergence".
+- **FR-013**: The catalog MUST gain a section named "Sync Audio Visual", listed first among sections and category filters, above "Simulation and emergence". *(Replaced on 2027-01-01 by FR-012 and FR-018 of `specs/010-studio-library-wiki/spec.md`: the section is the Studio itself.)*
 - **FR-014**: The section MUST contain an audio-reactive fluid (and, since 2026-12-12, the audio-reactive dunes, FR-039), built on the existing fluid simulation (same solver, same stability limits, same graphics requirements and fallback message). It MUST appear in search and get a catalog picture, a summary, a link preview and its own address, like every other visualization.
 - **FR-015**: The visitor MUST be able to start and stop the microphone. It is the only source the visualization offers.
 - **FR-016** *(revised 2026-12-12)*: All audio analysis for the studio MUST run in the visitor's browser (FR-031 to FR-038). The page MUST NOT send audio to the server. *(Was: all analysis by the server's FFTW program, with no analysis in the page.)*

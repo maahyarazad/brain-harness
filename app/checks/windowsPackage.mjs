@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { sleep } from "./devtools.mjs";
-import { CARDS, createReport, expect } from "./studio.mjs";
+import { createReport, expect, openLibrary } from "./studio.mjs";
 import { withApp } from "./windowsApp.mjs";
 import { contains, unzip } from "./zip.mjs";
 
@@ -75,7 +75,8 @@ if (!process.argv.includes("--no-start")) {
     const env = { PATH: `${SYSTEM};${process.env.SystemRoot}`, DOTNET_ROOT: path.join(folder, "none"), DOTNET_MULTILEVEL_LOOKUP: "0" };
     await withApp(path.join(folder, NAME, `${NAME}.exe`), "off", async ({ page, seen, app, startedAfter, ended }) => {
       await step("it starts from another folder", async () => {
-        await page.until((cards) => document.querySelectorAll("ul.cards a[href^='/studio/']").length === cards, `the catalog with ${CARDS} cards`, {}, CARDS);
+        await page.until(() => document.querySelector(".studio-nav a"), "the first page");
+        await openLibrary(page);
         return `the page answers after ${(startedAfter / 1000).toFixed(1)} s`;
       });
 
@@ -89,12 +90,12 @@ if (!process.argv.includes("--no-start")) {
       });
 
       await step("a visualization opens", async () => {
-        await page.open("/studio/julia");
+        await page.open("/library/julia");
         await page.until(() => document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), "the picture");
       });
 
       await step("Licences", async () => {
-        await page.open("/studio");
+        await page.open("/library");
         await page.click("Licences");
         await page.until(() => document.querySelector(".licences summary"), "the licences");
         const titles = await page.run(() => [...document.querySelectorAll(".licences summary")].map((e) => e.textContent));

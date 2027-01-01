@@ -31,6 +31,8 @@ async function open(path, list, { name = NAMES.linux, touchPoints = 0 } = {}) {
   return userEvent.setup();
 }
 const header = () => within(screen.getByRole("navigation", { name: "Studio" })).getAllByRole("link");
+const page = (name) => header().find((a) => a.textContent === name);
+const PAGES = ["Studio", "Library", "My visualizations", "Get the app"];
 const texts = (elements) => elements.map((e) => e.textContent);
 const section = () => screen.getByRole("region", { name: "Get the app" });
 const systems = async () => texts(await within(section()).findAllByRole("heading", { level: 3 }));
@@ -58,7 +60,7 @@ describe("nothing to offer", () => {
     expect(await within(section()).findByText(NOTHING)).toHaveAttribute("role", "status");
     expect(within(section()).queryAllByRole("link")).toEqual([]);
     expect(within(section()).queryByRole("button")).toBeNull();
-    expect(texts(header())).toEqual(["Catalog", "My visualizations", "Get the app"]);
+    expect(texts(header())).toEqual(PAGES);
   });
 
   test.each([
@@ -101,9 +103,9 @@ describe("nothing to offer", () => {
 
 test("the list is asked for once, and only by the section", async () => {
   const user = await open("/studio", EXAMPLE);
-  await user.click(header()[1]);
+  await user.click(page("My visualizations"));
   expect(fetch).not.toHaveBeenCalled();
-  await user.click(header()[2]);
+  await user.click(page("Get the app"));
   expect(await downloads()).toHaveLength(4);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
@@ -114,19 +116,19 @@ test("while the list loads, the section says so", async () => {
 });
 
 describe("the section", () => {
-  test("opens from the header, and leads back to the catalog", async () => {
+  test("opens from the header, and leads back to the Studio", async () => {
     const user = await open("/studio", EXAMPLE);
-    expect(texts(header())).toEqual(["Catalog", "My visualizations", "Get the app"]);
-    expect(header()[2]).toHaveAttribute("href", "/studio?view=apps");
-    await user.click(header()[2]);
+    expect(texts(header())).toEqual(PAGES);
+    expect(page("Get the app")).toHaveAttribute("href", "/studio?view=apps");
+    await user.click(page("Get the app"));
     expect(window.location.pathname + window.location.search).toBe("/studio?view=apps");
     expect(section()).toBeInTheDocument();
-    expect(header().map((a) => a.getAttribute("aria-current"))).toEqual([null, null, "page"]);
-    expect(screen.queryByRole("heading", { name: "Number patterns" })).toBeNull();
+    expect(header().filter((a) => a.getAttribute("aria-current")).map((a) => a.textContent)).toEqual(["Get the app"]);
 
-    await user.click(screen.getByRole("link", { name: "Back to catalog" }));
+    await user.click(screen.getByRole("link", { name: "Back to the Studio" }));
     expect(window.location.pathname + window.location.search).toBe("/studio");
-    expect(screen.getByRole("heading", { name: "Number patterns" })).toBeInTheDocument();
+    expect(page("Studio")).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("region", { name: "Get the app" })).toBeNull();
   });
 
   test("offers every file with its kind, size and address", async () => {
@@ -172,8 +174,7 @@ describe("the section", () => {
   });
 
   test("a visualization keeps the link in the header, unmarked", async () => {
-    await open("/studio/julia", EXAMPLE);
-    expect(header()[2]).toHaveTextContent("Get the app");
-    expect(header()[2]).not.toHaveAttribute("aria-current");
+    await open("/library/julia", EXAMPLE);
+    expect(page("Get the app")).not.toHaveAttribute("aria-current");
   });
 });

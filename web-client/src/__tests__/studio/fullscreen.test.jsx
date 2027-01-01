@@ -79,7 +79,7 @@ afterEach(() => {
 });
 
 async function openViz(id, heading) {
-  window.history.replaceState(null, "", `/studio/${id}`);
+  window.history.replaceState(null, "", `/library/${id}`);
   render(<Root />);
   await screen.findByRole("heading", { name: heading, level: 2 });
   await screen.findByRole("heading", { name: "Settings" });
@@ -158,11 +158,11 @@ test("a refusal shows a notice and leaves the button as it was", async () => {
   expect(screen.getByRole("button", { name: "Full screen" })).toHaveAttribute("aria-pressed", "false");
 });
 
-test("going back to the catalog while in full screen leaves it", async () => {
+test("going back to the Library while in full screen leaves it", async () => {
   const { user } = await openViz("phyllotaxis", "Phyllotaxis");
   await user.click(screen.getByRole("button", { name: "Full screen" }));
   await screen.findByRole("button", { name: "Exit full screen" });
-  await user.click(screen.getByRole("button", { name: "← Catalog" }));
+  await user.click(screen.getByRole("button", { name: "← Library" }));
   expect(api.exit).toHaveBeenCalled();
 });
 

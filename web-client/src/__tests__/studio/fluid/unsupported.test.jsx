@@ -30,7 +30,7 @@ async function open(path) {
   return userEvent.setup();
 }
 
-for (const path of ["/studio/fluid-simulation", "/studio/fluid-simulation?gpu=off"]) {
+for (const path of ["/library/fluid-simulation", "/library/fluid-simulation?gpu=off"]) {
   describe(`opening ${path}`, () => {
     test("shows a plain message, and no controls that could not work", async () => {
       await open(path);
@@ -46,9 +46,9 @@ for (const path of ["/studio/fluid-simulation", "/studio/fluid-simulation?gpu=of
     test("the back control still works, and the other visualizations open and run", async () => {
       const user = await open(path);
       await screen.findByText(UNSUPPORTED_TEXT);
-      await user.click(screen.getByRole("button", { name: /Catalog/ }));
+      await user.click(screen.getByRole("button", { name: /Library/ }));
       await screen.findByRole("heading", { name: "Simulation and emergence" });
-      const life = screen.getAllByRole("link").find((a) => a.getAttribute("href") === "/studio/game-of-life");
+      const life = screen.getAllByRole("link").find((a) => a.getAttribute("href") === "/library/game-of-life");
       await user.click(life);
       await screen.findByRole("heading", { name: "Game of Life", level: 2 });
       expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
@@ -58,9 +58,9 @@ for (const path of ["/studio/fluid-simulation", "/studio/fluid-simulation?gpu=of
 }
 
 test("the message goes away when the visitor leaves the fluid", async () => {
-  const user = await open("/studio/fluid-simulation");
+  const user = await open("/library/fluid-simulation");
   await screen.findByText(UNSUPPORTED_TEXT);
-  await user.click(screen.getByRole("button", { name: /Catalog/ }));
+  await user.click(screen.getByRole("button", { name: /Library/ }));
   await screen.findByRole("heading", { name: "Simulation and emergence" });
   expect(screen.queryByText(UNSUPPORTED_TEXT)).toBeNull();
 });

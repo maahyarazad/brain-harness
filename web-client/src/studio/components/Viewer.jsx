@@ -68,9 +68,9 @@ function canvasSize(container, scale = 1) {
 
 /**
  * Hosts one visualization module: loads it, sizes the canvas, runs its lifecycle,
- * and renders the side panel (presets, knobs, playback, save, share).
+ * and renders the side panel (presets, knobs, playback, save, share). `backTo` names where `onBack` leads.
  */
-export default function Viewer({ entry, initialConfig, sharePayload, saved, active, motionPref, onBack, onOpenViz, onSaved }) {
+export default function Viewer({ entry, initialConfig, sharePayload, saved, active, motionPref, backTo, onBack, onOpenViz, onSaved }) {
   const [module, setModule] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [config, setConfigState] = useState(null);
@@ -696,7 +696,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       <div className="viewer-error" role="alert">
         <p>This visualization couldn't load: {loadError}</p>
         <button type="button" className="btn" onClick={onBack}>
-          Back to catalog
+          Back to the {backTo}
         </button>
       </div>
     );
@@ -722,7 +722,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
     <div className="viewer">
       <div className="viewer-toolbar">
         <button type="button" className="btn btn-quiet back-btn" onClick={onBack}>
-          ← Catalog
+          ← {backTo}
         </button>
         <h2>
           {saved ? saved.name : entry.name}

@@ -36,7 +36,7 @@ async function pressBack(id) {
 }
 
 async function openJulia() {
-  window.history.replaceState(null, "", "/studio/julia");
+  window.history.replaceState(null, "", "/library/julia");
   render(<Root />);
   await screen.findByRole("heading", { name: "Settings" });
   return { user: userEvent.setup(), wrap: document.querySelector(".canvas-wrap") };
@@ -76,7 +76,7 @@ test("leaving the visualization leaves full screen", async () => {
   answerScreen();
   await user.click(screen.getByRole("button", { name: "Full screen" }));
   await screen.findByRole("button", { name: "Exit full screen" });
-  await user.click(screen.getByRole("button", { name: "← Catalog" }));
+  await user.click(screen.getByRole("button", { name: "← Library" }));
   expect(app.of("screen").at(-1)).toEqual({ t: "screen", full: false });
 });
 

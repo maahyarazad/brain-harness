@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-async function openStudio(path = "/studio") {
+async function openStudio(path = "/library") {
   window.history.replaceState(null, "", path);
   render(<Root />);
   const user = userEvent.setup();
@@ -30,45 +30,18 @@ async function openStudio(path = "/studio") {
 }
 
 async function openViz(id, heading) {
-  const user = await openStudio(`/studio/${id}`);
+  const user = await openStudio(`/library/${id}`);
   await screen.findByRole("heading", { name: heading, level: 2 });
   await screen.findByRole("heading", { name: "Settings" });
   return user;
 }
 
-// ---- US1: catalog and viewer ----
-
-test("the catalog lists 28 visualizations in 6 categories", async () => {
-  await openStudio();
-  for (const name of ["Sync Audio Visual", "Number patterns", "Fractals", "Simulation and emergence", "Geometry and dynamics", "Algorithm visualizations"]) {
-    expect(await screen.findByRole("heading", { name })).toBeInTheDocument();
-  }
-  const cards = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/studio/"));
-  expect(cards).toHaveLength(28);
-});
-
-test("Sync Audio Visual is the first section and the first category filter, above Simulation and emergence (specs/006 FR-013)", async () => {
-  await openStudio();
-  await screen.findByRole("heading", { name: "Sync Audio Visual" });
-  const headings = [...document.querySelectorAll(".catalog-section h2")].map((h) => h.textContent);
-  expect(headings[0]).toBe("Sync Audio Visual");
-  expect(headings.indexOf("Sync Audio Visual")).toBeLessThan(headings.indexOf("Simulation and emergence"));
-  // Each category button shows its name, then how many visualizations it holds (not part of its accessible name).
-  const chips = within(screen.getByRole("group", { name: "Category" }))
-    .getAllByRole("button")
-    .map((b) => b.querySelector(".chip-label").textContent);
-  expect(chips.slice(0, 3)).toEqual(["All", "Sync Audio Visual", "Simulation and emergence"]);
-  const section = screen.getByRole("heading", { name: "Sync Audio Visual" }).closest("section");
-  expect(within(section).getByText("Audio-reactive fluid")).toBeInTheDocument();
-  // The fluid, the dunes (specs/006 Story 8), the Kaleidoscope and Random (specs/007, specs/009).
-  const names = [...section.querySelectorAll("a[href^='/studio/']")].map((a) => a.getAttribute("href"));
-  expect(names).toEqual(["/studio/audio-fluid", "/studio/audio-dunes", "/studio/kaleidoscope-custom", "/studio/audio-random"]);
-});
+// ---- US1: search and viewer (the lists: library.test.jsx) ----
 
 test("search filters by name and summary", async () => {
   const user = await openStudio();
   await user.type(await screen.findByPlaceholderText("Search visualizations"), "spiral");
-  const cards = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/studio/"));
+  const cards = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/library/"));
   expect(cards.length).toBeGreaterThan(0);
   cards.forEach((c) => expect(c.textContent.toLowerCase()).toContain("spiral"));
   expect(screen.getByRole("link", { name: /Ulam spiral/ })).toBeInTheDocument();
@@ -80,7 +53,7 @@ test("clicking a card opens the viewer with its explanation", async () => {
   expect(await screen.findByRole("heading", { name: "Phyllotaxis", level: 2 })).toBeInTheDocument();
   expect(screen.getByRole("img", { name: /Phyllotaxis/ })).toBeInTheDocument();
   expect(screen.getByText(/golden angle/)).toBeInTheDocument();
-  expect(window.location.pathname).toBe("/studio/phyllotaxis");
+  expect(window.location.pathname).toBe("/library/phyllotaxis");
 });
 
 test("leaving a visualization destroys its instance", async () => {
@@ -92,7 +65,7 @@ test("leaving a visualization destroys its instance", async () => {
     return { ...inst, destroy: () => (destroy(), inst.destroy()) };
   });
   const user = await openViz("phyllotaxis", "Phyllotaxis");
-  await user.click(screen.getByRole("button", { name: "← Catalog" }));
+  await user.click(screen.getByRole("button", { name: "← Library" }));
   await screen.findByRole("heading", { name: "Fractals" });
   expect(destroy).toHaveBeenCalled();
 });
@@ -206,7 +179,7 @@ test("save, reopen, rename, duplicate and delete", async () => {
   await waitFor(() => expect(screen.getByLabelText("Angle (°) value")).toHaveValue("90"));
   expect(listSaved().items[0].config.values.angle).toBe(90);
 
-  await user.click(screen.getByRole("button", { name: "← Catalog" }));
+  await user.click(screen.getByRole("button", { name: "← Library" }));
   const mine = await screen.findByRole("region", { name: "My visualizations" });
   expect(within(mine).getByRole("button", { name: "Four arms" })).toBeInTheDocument();
 
@@ -247,7 +220,7 @@ test("copy link encodes the settings, and the link restores them", async () => {
   await user.click(screen.getByRole("button", { name: "Copy link" }));
   await waitFor(() => expect(writeText).toHaveBeenCalled());
   const url = new URL(writeText.mock.calls[0][0]);
-  expect(url.pathname).toBe("/studio/phyllotaxis");
+  expect(url.pathname).toBe("/library/phyllotaxis");
   expect(url.searchParams.get("c")).toMatch(/^1\./);
 
   const { unmount } = { unmount: () => document.body.replaceChildren() };
@@ -364,7 +337,7 @@ describe("video download", () => {
     await user.click(screen.getByRole("button", { name: "Record video" }));
     await screen.findByRole("button", { name: /Stop recording/ });
     const recorder = FakeMediaRecorder.instances.at(-1);
-    await user.click(screen.getByRole("button", { name: "← Catalog" }));
+    await user.click(screen.getByRole("button", { name: "← Library" }));
     await screen.findByRole("heading", { name: "Fractals" });
     expect(recorder.state).toBe("inactive");
     expect(names).toHaveLength(0);
@@ -384,7 +357,7 @@ describe("video download", () => {
 // ---- US4 (004): catalog pictures ----
 
 test("every card shows its visualization's picture over its symbol", async () => {
-  await openStudio("/studio");
+  await openStudio("/library");
   await screen.findByRole("heading", { name: "Number patterns" });
   const link = screen.getByRole("link", { name: /Times-table circle/ });
   // The picture is decorative: the link is still named by its text.
@@ -399,11 +372,11 @@ test("every card shows its visualization's picture over its symbol", async () =>
   expect(img).toHaveAttribute("height", "240");
   expect(img).toHaveAttribute("loading", "lazy");
   expect(img).toHaveAttribute("decoding", "async");
-  expect(document.querySelectorAll(".card-thumb img")).toHaveLength(28);
+  expect(document.querySelectorAll(".card-thumb img")).toHaveLength(24);
 });
 
 test("a picture that fails to load leaves the symbol showing", async () => {
-  await openStudio("/studio");
+  await openStudio("/library");
   await screen.findByRole("heading", { name: "Number patterns" });
   const thumb = screen.getByRole("link", { name: /Mandelbrot set/ }).querySelector(".card-thumb");
   fireEvent.error(thumb.querySelector("img"));
@@ -411,10 +384,10 @@ test("a picture that fails to load leaves the symbol showing", async () => {
   expect(thumb.querySelector(".card-glyph")).toBeVisible();
 });
 
-test("the catalog loads no visualization code", async () => {
+test("the Library loads no visualization code", async () => {
   const { CATALOG } = await import("../../studio/catalog.js");
   const spies = CATALOG.map((e) => vi.spyOn(e, "load"));
-  await openStudio("/studio");
+  await openStudio("/library");
   await screen.findByRole("heading", { name: "Number patterns" });
   for (const s of spies) expect(s).not.toHaveBeenCalled();
 });

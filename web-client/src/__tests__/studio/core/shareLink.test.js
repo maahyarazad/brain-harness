@@ -22,7 +22,7 @@ test("a tuned configuration with view and input round-trips", async () => {
   };
   const enc = await encodeConfig(m, cfg);
   const url = buildShareUrl("voronoi", enc.payload, "http://x");
-  expect(url).toMatch(/^http:\/\/x\/studio\/voronoi\?c=1\./);
+  expect(url).toMatch(/^http:\/\/x\/library\/voronoi\?c=1\./);
   expect(url.length).toBeLessThan(2000);
   expect((await decodeConfig(m, enc.payload)).config).toEqual(cfg);
 });

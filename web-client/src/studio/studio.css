@@ -1506,8 +1506,17 @@ html:has(.studio) body {
   .studio-header h1 {
     font-size: 17px;
   }
+  /* Two rows on the narrowest phones, each as wide as the screen. */
+  .studio-nav {
+    flex: 1 1 auto;
+  }
   .studio-nav a {
-    padding: 5px 9px;
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 10px;
     font-size: 13.5px;
   }
   .motion {

@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { addressOf } from "../core/addresses.js";
 
 /**
  * One card in the catalog. Memoized: typing in the search box or switching the category redraws only the
@@ -8,7 +9,7 @@ function CatalogCard({ entry: e, onOpen }) {
   return (
     <a
       className={`card cat-${e.category}`}
-      href={`/studio/${e.id}`}
+      href={addressOf(e)}
       onClick={(ev) => {
         if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
         ev.preventDefault();

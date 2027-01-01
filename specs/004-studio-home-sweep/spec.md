@@ -159,11 +159,11 @@ When someone opens the site, the page the server sends shows a centered Tetris a
 
 **Landing page**
 
-- **FR-001**: The site's root address MUST show the Visualization Studio catalog by replacing the address with /studio, without adding a browser history entry.
+- **FR-001**: The site's root address MUST show the Visualization Studio catalog by replacing the address with /studio, without adding a browser history entry. *(Replaced on 2027-01-01 by FR-018 of `specs/010-studio-library-wiki/spec.md`: the root address shows the Studio's one canvas.)*
 - **FR-002**: The Playground MUST NOT appear anywhere in the studio interface: no navigation link, tab, panel or button leads to it.
 - **FR-003**: The Playground's code and tests MUST stay in the project and keep passing, and the Playground MUST still open, fully working, at the unlinked address /playground.
-- **FR-004**: Every existing studio address (catalog with search or category filters, a visualization, a saved visualization, a share link, "My visualizations") MUST keep working unchanged.
-- **FR-005**: The site's top navigation MUST NOT show a section switcher with a single entry. If only the studio remains, the switcher is removed.
+- **FR-004**: Every existing studio address (catalog with search or category filters, a visualization, a saved visualization, a share link, "My visualizations") MUST keep working unchanged. *(Replaced on 2027-01-01 by FR-003 and FR-004 of `specs/010-studio-library-wiki/spec.md`: old addresses lead to the Library with their settings.)*
+- **FR-005**: The site's top navigation MUST NOT show a section switcher with a single entry. If only the studio remains, the switcher is removed. *(Replaced on 2027-01-01 by FR-005 of `specs/010-studio-library-wiki/spec.md`: there are three sections now.)*
 - **FR-006**: Opening any studio page MUST NOT load or start the Playground (no connection to the MCP server, no request for an API key). The Playground loads only when /playground is opened.
 
 **Back from "My visualizations"**
@@ -174,7 +174,7 @@ When someone opens the site, the page the server sends shows a centered Tetris a
 
 **Animated sweep**
 
-- **FR-010**: Every visualization in the catalog (all 23) MUST offer a preset named "Animated sweep".
+- **FR-010**: Every visualization in the catalog (all 23) MUST offer a preset named "Animated sweep". *(Replaced on 2027-01-01 by FR-017 of `specs/010-studio-library-wiki/spec.md`: only those in the Library; the sound versions move by themselves.)*
 - **FR-011**: Picking "Animated sweep" MUST start an animation that gradually changes one or more of that visualization's settings, chosen per visualization so the change is clearly visible and pleasing (Appendix A lists a starting choice for each).
 - **FR-012**: The sweep MUST be smooth: no visible jump at the ends of the range (it reverses, or it wraps only where the setting is circular), and no blank frame between steps.
 - **FR-013**: The knob panel MUST show the sweep as active, show the swept setting's current value as it changes, and let the user turn the sweep off and change its speed.

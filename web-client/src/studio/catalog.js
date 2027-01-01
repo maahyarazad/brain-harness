@@ -3,9 +3,12 @@ import { withSweep } from "./core/sweep.js";
 import { withQuality } from "./core/quality.js";
 import { DUNES_SUMMARY, FLUID_SUMMARY } from "./core/wording.js";
 
+/** The category that is the Studio. Every other one is part of the Library. */
+export const SOUND_CATEGORY = "sync-audio-visual";
+
 export const CATEGORIES = [
   // First, above "Simulation and emergence" (specs/006-sync-audio-visual FR-013).
-  { id: "sync-audio-visual", name: "Sync Audio Visual" },
+  { id: SOUND_CATEGORY, name: "Sync Audio Visual" },
   { id: "simulation", name: "Simulation and emergence" },
   { id: "number-patterns", name: "Number patterns" },
   { id: "fractals", name: "Fractals" },
@@ -52,8 +55,12 @@ export const CATALOG = [
   e("maze", "Maze generation and pathfinding", "algorithms", "⌗", "Build a maze with DFS, Prim's or Wilson's algorithm, then solve it with A*, Dijkstra or BFS.", () => import("./visualizations/maze/index.js")),
 ];
 
+/** With sound, around the one canvas of /studio, and without, in the Library (core/addresses.js). */
+export const STUDIO = CATALOG.filter((x) => x.category === SOUND_CATEGORY);
+export const LIBRARY = CATALOG.filter((x) => x.category !== SOUND_CATEGORY);
+
 /** Ids of entries that became part of another one. Links, saved visualizations and exported files still carry them. */
-const MOVED = new Map([["kaleidoscope", "kaleidoscope-custom"]]);
+export const MOVED = new Map([["kaleidoscope", "kaleidoscope-custom"]]);
 
 export function findEntry(id) {
   const now = MOVED.get(id) ?? id;

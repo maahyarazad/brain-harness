@@ -1,6 +1,5 @@
-// Site routes (specs/004-studio-home-sweep/contracts/routes.md): the studio is the
-// home page, the Playground is unlinked at /playground, and "My visualizations"
-// has a way back to the catalog.
+// Site routes (specs/004-studio-home-sweep/contracts/routes.md and specs/010-studio-library-wiki/contracts/addresses.md):
+// the studio is the home page, the Playground is unlinked at /playground, and "My visualizations" has a way back.
 import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, beforeEach } from "vitest";
@@ -27,27 +26,32 @@ function openAt(path) {
   return userEvent.setup();
 }
 
-const catalogHeading = () => screen.findByRole("heading", { name: "Number patterns" });
+const libraryHeading = () => screen.findByRole("heading", { name: "Number patterns" });
+/** The Studio's first page, whatever it shows: the header marks it, and the page is there. */
+const studioPage = async () => {
+  const nav = await screen.findByRole("navigation", { name: "Studio" });
+  await waitFor(() => expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("Studio"));
+  return nav;
+};
 
 // ---- US1: the studio is the home page ----
 
-test("the root address shows the catalog at /studio without adding a history entry", async () => {
+test("the root address shows the Studio at /studio without adding a history entry", async () => {
   const before = window.history.length;
-  openAt("/?category=fractals");
-  expect(await screen.findByRole("heading", { name: "Fractals" })).toBeInTheDocument();
+  openAt("/");
+  await studioPage();
   expect(window.location.pathname).toBe("/studio");
-  expect(window.location.search).toBe("?category=fractals");
   expect(window.history.length).toBe(before);
   await waitFor(() => expect(document.title).toBe("Visualization Playground by Maahyar Azad"));
 });
 
-test("an unknown address shows the catalog at /studio", async () => {
+test("an unknown address shows the Studio", async () => {
   openAt("/garbage/path");
-  expect(await catalogHeading()).toBeInTheDocument();
+  await studioPage();
   expect(window.location.pathname).toBe("/studio");
 });
 
-test.each(["/studio", "/studio/phyllotaxis", "/studio?view=mine"])(
+test.each(["/studio", "/library", "/library/phyllotaxis", "/studio?view=mine"])(
   "no link or text for the MCP playground on %s",
   async (path) => {
     openAt(path);
@@ -63,7 +67,7 @@ test.each(["/studio", "/studio/phyllotaxis", "/studio?view=mine"])(
 
 test("studio pages never load the Playground", async () => {
   openAt("/studio");
-  await catalogHeading();
+  await studioPage();
   expect(appLoaded).not.toHaveBeenCalled();
 });
 
@@ -74,14 +78,16 @@ test("/playground still opens the Playground", async () => {
   expect(document.title).toBe("Brain Harness");
 });
 
-test("older studio links still open what they did", async () => {
-  openAt("/studio?category=fractals");
+test.each(["/studio?category=fractals", "/?category=fractals"])("the older address %s shows that category in the Library", async (path) => {
+  const before = window.history.length;
+  openAt(path);
   expect(await screen.findByRole("heading", { name: "Fractals" })).toBeInTheDocument();
-  expect(window.location.search).toBe("?category=fractals");
+  expect(window.location.pathname + window.location.search).toBe("/library?category=fractals");
+  expect(window.history.length).toBe(before);
 });
 
-test("opening /studio/times-table directly shows that visualization", async () => {
-  openAt("/studio/times-table");
+test("opening /library/times-table directly shows that visualization", async () => {
+  openAt("/library/times-table");
   expect(await screen.findByRole("heading", { name: "Times-table circle" })).toBeInTheDocument();
   expect(await screen.findByLabelText("Multiplier m")).toBeInTheDocument();
   await waitFor(() => expect(document.title).toBe("Times-table circle · Visualization Playground"));
@@ -100,28 +106,28 @@ test("a saved visualization link still opens", async () => {
   expect(await screen.findByRole("heading", { name: /My spiral/ })).toBeInTheDocument();
 });
 
-test("an unknown visualization shows the catalog with a message", async () => {
+test("an unknown visualization shows the Studio with a message", async () => {
   openAt("/studio/not-a-thing");
   expect(await screen.findByText(/doesn't exist/)).toBeInTheDocument();
 });
 
 test("browser back returns to the previous studio page", async () => {
-  const user = openAt("/studio");
-  await catalogHeading();
+  const user = openAt("/library");
+  await libraryHeading();
   await user.click(screen.getByRole("link", { name: "My visualizations" }));
   expect(window.location.search).toBe("?view=mine");
   act(() => {
-    window.history.replaceState(null, "", "/studio");
+    window.history.replaceState(null, "", "/library");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  expect(await catalogHeading()).toBeInTheDocument();
+  expect(await libraryHeading()).toBeInTheDocument();
 });
 
 // ---- US2: back from My visualizations ----
 
-const backLink = () => screen.findByRole("link", { name: "Back to catalog" });
+const backLink = () => screen.findByRole("link", { name: "Back to the Studio" });
 
-test("My visualizations has a back link to the catalog, even when empty", async () => {
+test("My visualizations has a back link to the Studio, even when empty", async () => {
   openAt("/studio?view=mine");
   const link = await backLink();
   expect(link).toHaveAttribute("href", "/studio");
@@ -135,11 +141,11 @@ test("the back link is shown with saved items too", async () => {
   expect(screen.getByText("Mine")).toBeInTheDocument();
 });
 
-test("the back link goes to the catalog and pushes a history entry", async () => {
+test("the back link goes to the Studio and pushes a history entry", async () => {
   const user = openAt("/studio?view=mine");
   const before = window.history.length;
   await user.click(await backLink());
-  expect(await catalogHeading()).toBeInTheDocument();
+  await studioPage();
   expect(window.location.pathname).toBe("/studio");
   expect(window.location.search).toBe("");
   expect(window.history.length).toBe(before + 1);
@@ -150,7 +156,7 @@ test("the back link works from the keyboard", async () => {
   const link = await backLink();
   link.focus();
   await user.keyboard("{Enter}");
-  expect(await catalogHeading()).toBeInTheDocument();
+  await studioPage();
 });
 
 test("a modified click on the back link is left to the browser", async () => {

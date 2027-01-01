@@ -25,9 +25,9 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 **Purpose**: A known starting point, and examples of everything that must keep working
 
-- [ ] T001 Before any change, run the web tests, the graphics tests, both builds and `dotnet test --solution BrainHarness.slnx`. In a production build, measure for `/studio` the scripts loaded and the time until the cards show (5 loads, Chrome, 20 Mbit/s and 40 ms). Write all numbers into `SPEC/measurements.md`. Report failures that are there already.
-- [ ] T002 [P] Write `TESTS/helpers/version101.js` with the code of today: for each of the 28 ids, `kaleidoscope` included, an address with and without `?c=` (made by `encodeConfig` with changed settings, as fixed strings), the addresses with `q`, `category`, `view` and `saved`, one saved record for each id, and one exported file.
-- [ ] T003 [P] Mark the replaced requirements, each with "*(Replaced on <date> by FR-… of `specs/010-studio-library-wiki/spec.md`.)*": FR-004 and FR-006 in `specs/003-visualization-studio/spec.md`; FR-001, FR-004, FR-005 and FR-010 in `specs/004-studio-home-sweep/spec.md`; FR-013 in `specs/006-sync-audio-visual/spec.md`; FR-001 and FR-009 in `specs/007-kaleidoscope-random/spec.md`.
+- [X] T001 Before any change, run the web tests, the graphics tests, both builds and `dotnet test --solution BrainHarness.slnx`. In a production build, measure for `/studio` the scripts loaded and the time until the cards show (5 loads, Chrome, 20 Mbit/s and 40 ms). Write all numbers into `SPEC/measurements.md`. Report failures that are there already.
+- [X] T002 [P] Write `TESTS/helpers/version101.js` with the code of today: for each of the 28 ids, `kaleidoscope` included, an address with and without `?c=` (made by `encodeConfig` with changed settings, as fixed strings), the addresses with `q`, `category`, `view` and `saved`, one saved record for each id, and one exported file.
+- [X] T003 [P] Mark the replaced requirements, each with "*(Replaced on <date> by FR-… of `specs/010-studio-library-wiki/spec.md`.)*": FR-004 and FR-006 in `specs/003-visualization-studio/spec.md`; FR-001, FR-004, FR-005 and FR-010 in `specs/004-studio-home-sweep/spec.md`; FR-013 in `specs/006-sync-audio-visual/spec.md`; FR-001 and FR-009 in `specs/007-kaleidoscope-random/spec.md`.
 
 ---
 
@@ -35,8 +35,8 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 **Purpose**: Sections and addresses, which Stories 1, 2 and 4 use
 
-- [ ] T004 Write `TESTS/studio/core/addresses.test.js`: every row of `SPEC/contracts/addresses.md` § 1 and § 2, all addresses of T002, unknown ids, the query kept, `leadOn` applied to its own result changes nothing, and `STUDIO` and `LIBRARY` together are the catalog.
-- [ ] T005 Write `STUDIO/core/addresses.js` with the five functions of `SPEC/contracts/addresses.md` § 3, and add `STUDIO` and `LIBRARY`, derived from the category, to `STUDIO/catalog.js`. T004 passes.
+- [X] T004 Write `TESTS/studio/core/addresses.test.js`: every row of `SPEC/contracts/addresses.md` § 1 and § 2, all addresses of T002, unknown ids, the query kept, `leadOn` applied to its own result changes nothing, and `STUDIO` and `LIBRARY` together are the catalog.
+- [X] T005 Write `STUDIO/core/addresses.js` with the five functions of `SPEC/contracts/addresses.md` § 3, and add `STUDIO` and `LIBRARY`, derived from the category, to `STUDIO/catalog.js`. T004 passes.
 
 **Checkpoint**: Nothing visible has changed.
 
@@ -52,21 +52,21 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 > Write them first, and see them fail.
 
-- [ ] T006 [P] [US1] Write `TESTS/studio/library.test.jsx`: `/library` lists 24 in five categories with counts; search and category write `/library?q=…&category=…`; a card's address is `/library/<id>`; "← Library" goes back with the search kept; the header has Studio, Library, My visualizations and Get the app with `aria-current` (Wiki joins with T019); an unknown id shows the message; `/studio` lists the sound visualizations.
-- [ ] T007 [P] [US1] Write `TESTS/studio/oldAddresses.test.jsx` with T002: each old address opens the right visualization with the right settings, and `history.length` does not grow; saved records open; the exported file imports; "Copy link" makes the new address.
-- [ ] T008 [P] [US1] Change `TESTS/openGraph.test.js`: the files of `SPEC/contracts/addresses.md` § 4 without those of the Wiki; the pages of old addresses carry the new one as `canonical` and `og:url`. Change `TESTS/bootManifest.test.js`: of the pictures, only those of `STUDIO` are listed.
+- [X] T006 [P] [US1] Write `TESTS/studio/library.test.jsx`: `/library` lists 24 in five categories with counts; search and category write `/library?q=…&category=…`; a card's address is `/library/<id>`; "← Library" goes back with the search kept; the header has Studio, Library, My visualizations and Get the app with `aria-current` (Wiki joins with T019); an unknown id shows the message; `/studio` lists the sound visualizations.
+- [X] T007 [P] [US1] Write `TESTS/studio/oldAddresses.test.jsx` with T002: each old address opens the right visualization with the right settings, and `history.length` does not grow; saved records open; the exported file imports; "Copy link" makes the new address.
+- [X] T008 [P] [US1] Change `TESTS/openGraph.test.js`: the files of `SPEC/contracts/addresses.md` § 4 without those of the Wiki; the pages of old addresses carry the new one as `canonical` and `og:url`. Change `TESTS/bootManifest.test.js`: of the pictures, only those of `STUDIO` are listed.
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] In `web-client/src/Root.jsx` let `/library…` and `/wiki…` through to the page, and apply `leadOn` with `replaceState` before the first drawing and after each address change.
-- [ ] T010 [US1] Give `STUDIO/components/CatalogGrid.jsx` the entries and categories as props (the "/" key and the texts stay), and let `STUDIO/components/CatalogCard.jsx` use `addressOf`. Write `STUDIO/pages/LibraryPage.jsx`: the grid with `LIBRARY`, and the viewer with "← Library".
-- [ ] T011 [US1] Make `STUDIO/StudioPage.jsx` the frame: route from `parseRoute`, the header of `SPEC/contracts/addresses.md` § 5, the Library page loaded with `lazy()`, and `/studio` as a grid with `STUDIO` until Story 4. "My visualizations", "Get the app" and "Licences" stay. The header gets its entry Wiki only with T030, so that no link leads nowhere; until then `/wiki` opens the Library.
-- [ ] T012 [US1] Use `addressOf` for every address with an id: `STUDIO/core/shareLink.js` (`buildShareUrl`), `STUDIO/components/Viewer.jsx` (way back, opening another one, for example the Mandelbrot set's Shift+click to the Julia set), `STUDIO/components/MyVisualizations.jsx`. A search for `"/studio/` in `web-client/src` finds nothing outside `addresses.js`, `Root.jsx` and the development pages.
-- [ ] T013 [US1] Style the header, with room for five entries, in `STUDIO/studio.css` for 320, 720 and 1,200 px: nothing scrolls sideways, and each entry is at least 40 px high for a finger.
-- [ ] T014 [P] [US1] In `web-client/build/openGraph.js` write the files of T008, in `web-client/build/bootAssets.js` list only the pictures of `STUDIO`, and correct `APP_DESCRIPTION` in `web-client/src/site.js`.
-- [ ] T015 [US1] Change the existing tests that open Library visualizations under `/studio` or count cards: `TESTS/studio/studio.test.jsx`, `navigation.test.jsx`, `settingsSheet.test.jsx`, `shareMenu.test.jsx`, `fullscreen.test.jsx`, `sweep.ui.test.jsx`, `render/catalog.render.test.jsx`, `core/shareLink.test.js`, `TESTS/app/*.test.jsx`. Change only addresses and counts; anything else that fails is a fault.
-- [ ] T016 [P] [US1] Change the apps' checks to the new addresses: `CARDS` counts the Library, `/library/julia`, Back to `/library`, and one old address that must lead on, in `app/checks/studio.mjs`, `android.mjs`, `installer.mjs`, `windowsPackage.mjs` and `video.mjs`.
-- [ ] T017 [US1] Run the web tests, both builds and `app/checks/windows.mjs`, and try Story 1 of `SPEC/quickstart.md` in a browser, with one link copied from the live website. Commit.
+- [X] T009 [US1] In `web-client/src/Root.jsx` let `/library…` and `/wiki…` through to the page, with the address's hash. `STUDIO/StudioPage.jsx` applies `leadOn`: it shows the new address at once and then replaces the old one, so the Playground does not load the catalog.
+- [X] T010 [US1] Give `STUDIO/components/CatalogGrid.jsx` the entries and categories as props (the "/" key and the texts stay), and let `STUDIO/components/CatalogCard.jsx` use `addressOf`. Write `STUDIO/pages/LibraryPage.jsx`: the grid with `LIBRARY`, and the viewer with "← Library".
+- [X] T011 [US1] Make `STUDIO/StudioPage.jsx` the frame: route from `parseRoute`, the header of `SPEC/contracts/addresses.md` § 5, the Library page loaded with `lazy()`, and `/studio` as a grid with `STUDIO` until Story 4. "My visualizations", "Get the app" and "Licences" stay. The header gets its entry Wiki only with T030, so that no link leads nowhere; until then `/wiki` opens the Library.
+- [X] T012 [US1] Use `addressOf` for every address with an id: `STUDIO/core/shareLink.js` (`buildShareUrl`), `STUDIO/components/Viewer.jsx` (way back, opening another one, for example the Mandelbrot set's Shift+click to the Julia set), `STUDIO/components/MyVisualizations.jsx`. A search for `"/studio/` in `web-client/src` finds nothing outside `addresses.js`, `Root.jsx` and the development pages.
+- [X] T013 [US1] Style the header, with room for five entries, in `STUDIO/studio.css` for 320, 720 and 1,200 px: nothing scrolls sideways, and each entry is at least 40 px high for a finger.
+- [X] T014 [P] [US1] In `web-client/build/openGraph.js` write the files of T008, in `web-client/build/bootAssets.js` list only the pictures of `STUDIO`, and correct `APP_DESCRIPTION` in `web-client/src/site.js`.
+- [X] T015 [US1] Change the existing tests that open Library visualizations under `/studio` or count cards: `TESTS/studio/studio.test.jsx`, `navigation.test.jsx`, `settingsSheet.test.jsx`, `shareMenu.test.jsx`, `fullscreen.test.jsx`, `sweep.ui.test.jsx`, `render/catalog.render.test.jsx`, `core/shareLink.test.js`, `TESTS/app/*.test.jsx`. Change only addresses and counts; anything else that fails is a fault.
+- [X] T016 [P] [US1] Change the apps' checks to the new addresses: `CARDS` counts the Library, `/library/julia`, Back to `/library`, and one old address that must lead on, in `app/checks/studio.mjs`, `android.mjs`, `installer.mjs`, `windowsPackage.mjs` and `video.mjs`.
+- [X] T017 [US1] Run the web tests, both builds and `app/checks/windows.mjs`, and try Story 1 of `SPEC/quickstart.md` in a browser, with one link copied from the live website. Commit.
 
 **Checkpoint**: The Library can be published by itself. Nothing old is broken.
 
