@@ -13,7 +13,6 @@ import SeedKnob from "../../../studio/components/knobs/SeedKnob.jsx";
 import KnobPanel from "../../../studio/components/KnobPanel.jsx";
 import PresetMenu from "../../../studio/components/PresetMenu.jsx";
 import PlaybackBar from "../../../studio/components/PlaybackBar.jsx";
-import HowItWorks from "../../../studio/components/HowItWorks.jsx";
 import ActionBar from "../../../studio/components/ActionBar.jsx";
 import CatalogCard from "../../../studio/components/CatalogCard.jsx";
 import StatsReadout from "../../../studio/components/StatsReadout.jsx";
@@ -37,7 +36,7 @@ const noop = () => {};
 const RANGE = { key: "r", label: "R", type: "range", min: 0, max: 10, step: 1, default: 5 };
 const CHOICE = { key: "c", label: "C", type: "choice", default: "x", options: [{ value: "x", label: "X" }, { value: "y", label: "Y" }] };
 const MODULE = {
-  id: "m", name: "M", howItWorks: "text", animated: true, interactive: false, random: false,
+  id: "m", name: "M", animated: true, interactive: false, random: false,
   knobs: [RANGE, CHOICE], presets: [],
 };
 const EXCHANGE = { id: "e1", kind: "chat", source: "text", input: "hello", toolCalls: [], output: "hi", status: "done", error: null, renderedPrompt: null };
@@ -56,7 +55,6 @@ const CASES = [
   ["KnobPanel", KnobPanel, { module: MODULE, values: { r: 5, c: "x" }, onChange: noop, onReset: noop }],
   ["PresetMenu", PresetMenu, { presets: [{ id: "p", name: "P", values: {} }], activeId: null, onApply: noop }],
   ["PlaybackBar", PlaybackBar, { playing: true, speed: 1, onPlay: noop, onPause: noop, onStep: noop, onSpeed: noop, onReset: noop }],
-  ["HowItWorks", HowItWorks, { text: "how it works" }],
   ["ActionBar", ActionBar, { actions: [{ id: "a", label: "A", title: "a" }], onAction: noop }],
   ["StatsReadout", StatsReadout, { store: STORE }],
   ["CatalogCard", CatalogCard, { entry: CATALOG[0], onOpen: noop }],

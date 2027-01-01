@@ -30,7 +30,7 @@ describe.each(CATALOG.map((e) => [e.id, e]))("%s", (id, entry) => {
   test("has the required fields", () => {
     expect(module.id).toBe(id);
     expect(typeof module.name).toBe("string");
-    expect(module.howItWorks.length).toBeGreaterThan(40);
+    expect(module.howItWorks).toBeUndefined(); // explanations are in the Wiki (studio/wiki/)
     for (const k of ["animated", "random", "interactive"]) expect(typeof module[k]).toBe("boolean");
     expect(typeof module.create).toBe("function");
     expect(Array.isArray(module.presets)).toBe(true);

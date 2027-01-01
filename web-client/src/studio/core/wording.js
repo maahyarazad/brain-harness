@@ -4,7 +4,6 @@
 
 export const SOUND_PATH_RATE =
   "The sound is sent to this site's server, where the FFTW library splits it into frequencies 86 times a second; nothing is stored there.";
-export const SOUND_PATH = "The sound is sent to this site's server, where the FFTW library splits it into frequencies; nothing is stored there.";
 
 export const FLUID_SUMMARY = "Play music, sing or speak: the server analyses what your microphone hears with FFTW, and the fluid moves with it.";
 export const DUNES_SUMMARY =

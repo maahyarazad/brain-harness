@@ -92,7 +92,7 @@ describe("the sliding panel", () => {
 
   test("Random has nothing to set: no button and no panel", async () => {
     render(viewer(CATALOG.find((e) => e.id === "audio-random")));
-    await screen.findByText(/How it works/);
+    await screen.findByRole("button", { name: "Save" });
     await waitFor(() => expect(document.querySelector(".canvas-loading")).toBeNull());
     expect(screen.queryByRole("button", { name: "Presets and settings" })).toBeNull();
     expect(sheet()).toBeNull();

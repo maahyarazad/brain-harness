@@ -8,8 +8,6 @@ export const GOLDEN_ANGLE = 137.50776;
 export default {
   id: "phyllotaxis",
   name: "Phyllotaxis",
-  howItWorks:
-    "Sunflowers place each new seed at a fixed angle from the last one, slightly farther out. At the golden angle, about 137.508°, the seeds pack perfectly and you see interlocking spirals (their counts are Fibonacci numbers). Move the angle by just 0.1° and the pattern breaks into straight arms with gaps between them.",
   animated: false,
   random: false,
   interactive: false,

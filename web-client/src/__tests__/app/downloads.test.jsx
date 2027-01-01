@@ -24,7 +24,7 @@ test.each(["/studio", "/studio?view=mine", "/studio?view=apps", "/studio/julia"]
   window.history.replaceState(null, "", path);
   render(<Root />);
   const header = await screen.findByRole("navigation", { name: "Studio" });
-  expect(within(header).getAllByRole("link").map((a) => a.textContent)).toEqual(["Studio", "Library", "My visualizations"]);
+  expect(within(header).getAllByRole("link").map((a) => a.textContent)).toEqual(["Studio", "Library", "Wiki", "My visualizations"]);
   expect(document.querySelector('a[href*="view=apps"], a[href*="/downloads/"]')).toBeNull();
   expect(screen.queryByText(/get the app|installer|\.apk|\.dmg/i)).toBeNull();
 });

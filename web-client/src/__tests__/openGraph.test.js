@@ -20,9 +20,9 @@ function meta(html, key) {
 
 const sites = (list, section) => list.map((e) => `og/${section}/${e.id}.html`);
 
-test("one page for the site, each section, each visualization and each older address", () => {
+test("one page for the site, each section, each visualization, each explanation and each older address", () => {
   expect(Object.keys(pages).sort()).toEqual(
-    ["index.html", "og/studio.html", "og/library.html", ...sites(STUDIO, "studio"), ...sites(LIBRARY, "library"), ...sites(LIBRARY, "studio"), "og/studio/kaleidoscope.html"].sort()
+    ["index.html", "og/studio.html", "og/library.html", "og/wiki.html", ...sites(CATALOG, "wiki"), ...sites(STUDIO, "studio"), ...sites(LIBRARY, "library"), ...sites(LIBRARY, "studio"), "og/studio/kaleidoscope.html"].sort()
   );
   expect(LIBRARY).toHaveLength(24);
 });
@@ -43,6 +43,16 @@ test("the Library has its own title, text and address", () => {
   expect(meta(html, "og:title")).toBe("Library · Visualization Playground");
   expect(meta(html, "og:description")).toMatch(/^24 /);
   expect(meta(html, "og:url")).toBe(`${BASE}/library`);
+});
+
+test("the Wiki and its pages have titles, texts and pictures of their own", () => {
+  expect(meta(pages["og/wiki.html"], "og:title")).toBe("Wiki · Visualization Playground");
+  expect(meta(pages["og/wiki.html"], "og:url")).toBe(`${BASE}/wiki`);
+  const html = pages["og/wiki/boids.html"];
+  expect(meta(html, "og:title")).toBe("Boids · Wiki · Visualization Playground");
+  expect(meta(html, "og:description")).toMatch(/every setting does\. Separation/);
+  expect(meta(html, "og:url")).toBe(`${BASE}/wiki/boids`);
+  expect(meta(html, "og:image")).toBe(`${BASE}/thumbs/boids.webp`);
 });
 
 test.each(CATALOG.map((e) => [e.id, e]))("%s has its own title, summary and picture, at its address and at the older one", (id, e) => {

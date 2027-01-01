@@ -11,8 +11,6 @@ const rule = (key, label, def) => ({ key, label, type: "range", min: 0, max: 3, 
 export default {
   id: "boids",
   name: "Boids",
-  howItWorks:
-    "Each bird follows three rules using only the birds near it: steer away from birds that are too close (separation), match their direction (alignment), and move toward their average position (cohesion). Nobody leads, yet a flock appears. Change the weights to get schools, swarms or scattered loners. Move the pointer over the canvas to attract the flock, or hold Shift to scare it.",
   animated: true,
   random: true,
   interactive: true,

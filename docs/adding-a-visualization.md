@@ -1,6 +1,6 @@
 # Adding a visualization to the studio
 
-Each visualization in the Visualization Studio (`/studio`) is one folder under
+Each visualization, in the Studio (`/studio`, with sound) or the Library (`/library`), is one folder under
 `web-client/src/studio/visualizations/`. The full contract is in
 [`specs/003-visualization-studio/contracts/visualization-module.md`](../specs/003-visualization-studio/contracts/visualization-module.md);
 this is the short version.
@@ -27,7 +27,6 @@ import { paletteKnob } from "../../core/palettes.js";
 export default {
   id: "spiral",                 // must match the catalog entry; used in URLs and saved data
   name: "Spiral",
-  howItWorks: "One or two plain-language paragraphs shown next to the canvas.",
   animated: false,              // true → also implement step(), render(), reset()
   random: false,                // true → the studio shows a seed box; use cfg.seed / ctx.rng
   interactive: false,           // true → implement pointer(event)
@@ -201,8 +200,17 @@ The full contract is
 ## 3. Add it to the catalog
 
 Add one line to `web-client/src/studio/catalog.js` with the id, name, category, a glyph for the
-card, a one-line summary, and `load: () => import("./visualizations/spiral/index.js")`. Then
+card, a one-line summary, and `load: () => import("./visualizations/spiral/index.js")`. An interactive
+one also needs `{ controls: "…" }`: one line under the picture on how to play with it. Then
 generate its catalog picture (see "Catalog picture" above).
+
+### Explain it in the Wiki
+
+Write `web-client/src/studio/wiki/<id>.js`: the idea, what to look for, what to try, and one text for
+each setting and preset (`wiki/julia.js` is a good example, and `wiki/shared.js` already has the texts
+for the sweep, the quality and the seed). Names, limits and defaults come from the module by
+themselves. `wiki.contract.test.js` names every setting and preset that has no text yet. Nothing
+about how it works goes into the module.
 
 ### In the Windows and Android apps
 

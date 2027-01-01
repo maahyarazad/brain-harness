@@ -1,5 +1,5 @@
 // T1 (specs/005 contracts/render-audit.md): changing one setting redraws that setting's control and
-// nothing else in the panel, the preset menu, the playback bar or the explanation (FR-027, Story 6 scenario 1).
+// nothing else in the panel, the preset menu or the playback bar (FR-027, Story 6 scenario 1).
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, afterEach } from "vitest";
@@ -12,7 +12,6 @@ import PaletteKnob from "../../../studio/components/knobs/PaletteKnob.jsx";
 import KnobPanel from "../../../studio/components/KnobPanel.jsx";
 import PresetMenu from "../../../studio/components/PresetMenu.jsx";
 import PlaybackBar from "../../../studio/components/PlaybackBar.jsx";
-import HowItWorks from "../../../studio/components/HowItWorks.jsx";
 import { installCanvasStub } from "../canvasStub.js";
 import { stubReducedMotion } from "../browserStubs.js";
 import { makeStub } from "../helpers/stubModule.js";
@@ -46,14 +45,13 @@ async function mount() {
   const panel = instrument(KnobPanel);
   const presets = instrument(PresetMenu);
   const playback = instrument(PlaybackBar);
-  const how = instrument(HowItWorks);
-  probes = [range, choice, toggle, text, palette, panel, presets, playback, how];
+  probes = [range, choice, toggle, text, palette, panel, presets, playback];
   const stub = makeStub({ module: { knobs: KNOBS, presets: [{ id: "p1", name: "Preset one", values: { a: 7 } }] } });
   render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} />);
   await screen.findByRole("heading", { name: "Settings" });
   await waitFor(() => expect(stub.calls.created.length).toBeGreaterThan(0));
   probes.forEach((p) => p.reset());
-  return { stub, user: userEvent.setup(), range, choice, toggle, text, palette, panel, presets, playback, how };
+  return { stub, user: userEvent.setup(), range, choice, toggle, text, palette, panel, presets, playback };
 }
 
 test("changing one range setting redraws only that setting", async () => {
@@ -70,7 +68,6 @@ test("changing one range setting redraws only that setting", async () => {
   expect(t.palette.count()).toBe(0);
   expect(t.presets.count()).toBe(0);
   expect(t.playback.count()).toBe(0);
-  expect(t.how.count()).toBe(0);
 });
 
 test("changing a choice, a toggle, a word or a palette redraws only that control", async () => {
@@ -88,7 +85,7 @@ test("changing a choice, a toggle, a word or a palette redraws only that control
   expect(t.toggle.count("flag")).toBeGreaterThan(0);
   expect(t.choice.count()).toBe(0);
   expect(t.range.count()).toBe(0);
-  expect(t.presets.count() + t.playback.count() + t.how.count()).toBe(0);
+  expect(t.presets.count() + t.playback.count()).toBe(0);
 });
 
 test("the panel itself skips when nothing it shows has changed", async () => {

@@ -4,7 +4,6 @@ import { beforeEach, afterEach } from "vitest";
 import Viewer from "../../../studio/components/Viewer.jsx";
 import KnobPanel from "../../../studio/components/KnobPanel.jsx";
 import PlaybackBar from "../../../studio/components/PlaybackBar.jsx";
-import HowItWorks from "../../../studio/components/HowItWorks.jsx";
 import PresetMenu from "../../../studio/components/PresetMenu.jsx";
 import RangeKnob from "../../../studio/components/knobs/RangeKnob.jsx";
 import StatsReadout from "../../../studio/components/StatsReadout.jsx";
@@ -35,10 +34,9 @@ test("60 stats updates while playing redraw only the readout", async () => {
   const readout = instrument(StatsReadout);
   const panel = instrument(KnobPanel);
   const playback = instrument(PlaybackBar);
-  const how = instrument(HowItWorks);
   const presets = instrument(PresetMenu);
   const knobs = instrument(RangeKnob);
-  probes = [readout, panel, playback, how, presets, knobs];
+  probes = [readout, panel, playback, presets, knobs];
   const stub = makeStub();
   render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} />);
   await screen.findByRole("heading", { name: "Settings" });
@@ -58,7 +56,6 @@ test("60 stats updates while playing redraw only the readout", async () => {
   expect(panel.count()).toBe(0);
   expect(knobs.count()).toBe(0);
   expect(playback.count()).toBe(0);
-  expect(how.count()).toBe(0);
   expect(presets.count()).toBe(0);
 });
 

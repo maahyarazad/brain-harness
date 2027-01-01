@@ -11,8 +11,6 @@ const RUN_STEPS = 12000;
 export default {
   id: "langtons-ant",
   name: "Langton's ant",
-  howItWorks:
-    "An ant sits on a grid of colored cells. On each step it looks at its cell's color, turns right (R) or left (L) as the rule says for that color, changes the cell to the next color, and moves forward one cell. With the classic rule RL, the ant makes chaos for about 10,000 steps and then, suddenly, builds a straight diagonal highway forever. Longer rules like RLLR make symmetric patterns.",
   animated: true,
   random: true,
   interactive: false,

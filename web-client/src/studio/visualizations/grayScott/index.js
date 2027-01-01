@@ -13,8 +13,6 @@ const ITERS_PER_STEP = 8;
 export default {
   id: "gray-scott",
   name: "Reaction–diffusion",
-  howItWorks:
-    "Two chemicals, U and V, spread across a surface at different speeds. Wherever they meet, V turns U into more V. U is fed in at the feed rate, and V is removed at the kill rate. That's all, but tiny changes to feed and kill give spots, stripes, mazes, dividing cells and coral. Drag on the picture to add more V.",
   animated: true,
   random: true,
   interactive: true,

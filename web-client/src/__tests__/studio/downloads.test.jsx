@@ -32,7 +32,7 @@ async function open(path, list, { name = NAMES.linux, touchPoints = 0 } = {}) {
 }
 const header = () => within(screen.getByRole("navigation", { name: "Studio" })).getAllByRole("link");
 const page = (name) => header().find((a) => a.textContent === name);
-const PAGES = ["Studio", "Library", "My visualizations", "Get the app"];
+const PAGES = ["Studio", "Library", "Wiki", "My visualizations", "Get the app"];
 const texts = (elements) => elements.map((e) => e.textContent);
 const section = () => screen.getByRole("region", { name: "Get the app" });
 const systems = async () => texts(await within(section()).findAllByRole("heading", { level: 3 }));

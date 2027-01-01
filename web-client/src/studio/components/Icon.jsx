@@ -41,6 +41,13 @@ const PATHS = {
       <circle cx="7.5" cy="13.5" r="2" />
     </>
   ),
+  help: (
+    <>
+      <circle cx="10" cy="10" r="6.8" />
+      <path d="M8 8.1a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3" />
+      <path d="M10 13.6v.1" />
+    </>
+  ),
   record: <circle cx="10" cy="10" r="4.5" fill="currentColor" stroke="none" />,
 };
 

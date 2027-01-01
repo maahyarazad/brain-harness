@@ -78,7 +78,7 @@ test.each([
   openAt(path);
   await screen.findAllByRole("heading", { level: 2 });
   expect(nav().getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual(
-    expect.arrayContaining([["Studio", "/studio"], ["Library", "/library"], ["My visualizations", "/studio?view=mine"], ["Get the app", "/studio?view=apps"]])
+    expect.arrayContaining([["Studio", "/studio"], ["Library", "/library"], ["Wiki", "/wiki"], ["My visualizations", "/studio?view=mine"], ["Get the app", "/studio?view=apps"]])
   );
   expect(current()).toEqual([marked]);
 });

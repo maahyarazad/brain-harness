@@ -4,7 +4,8 @@
 // only see static HTML: they don't run JavaScript. At build time this writes the
 // site-wide tags into dist/index.html, plus one page per address under dist/og/:
 // og/studio.html and og/library.html for the sections, and og/library/<id>.html or
-// og/studio/<id>.html with each visualization's name, summary and picture. The addresses
+// og/studio/<id>.html with each visualization's name, summary and picture, and the same
+// under og/wiki/ for its explanation. The addresses
 // of version 1.0.1 have pages too, which name the new address as the canonical one
 // (specs/010-studio-library-wiki/contracts/addresses.md). The server sends og<address>.html
 // for an address when there is one (server/Site/SiteEndpoints.cs), else the site-wide tags.
@@ -72,10 +73,21 @@ export const libraryTags = (baseUrl, count) =>
     baseUrl,
   });
 
-export function vizTags(entry, pagePath, baseUrl) {
+export const wikiTags = (baseUrl) =>
+  headTags({
+    title: pageTitle("Wiki"),
+    description: "How each visualization works, what to look for, and what every setting does.",
+    pagePath: "/wiki",
+    imagePath: SITE_IMAGE_PATH,
+    imageAlt: "The Julia set, one of the visualizations",
+    baseUrl,
+  });
+
+/** The tags of a visualization, or with `explained` of its page in the Wiki. */
+export function vizTags(entry, pagePath, baseUrl, { explained = false } = {}) {
   return headTags({
-    title: pageTitle(entry.name),
-    description: entry.summary,
+    title: pageTitle(explained ? `${entry.name} · Wiki` : entry.name),
+    description: explained ? `How it works, what to look for, and what every setting does. ${entry.summary}` : entry.summary,
     pagePath,
     imagePath: `/thumbs/${entry.id}.webp`,
     imageAlt: `A sample picture of ${entry.name}`,
@@ -95,14 +107,16 @@ export function withTags(html, tags) {
  * Every page to write: [path under dist, html]. Until version 1.0.1 every visualization was under /studio.
  * `site`: what studio/catalog.js and studio/core/addresses.js export.
  */
-export function openGraphPages(html, { CATALOG, LIBRARY, MOVED, findEntry, addressOf }, baseUrl) {
+export function openGraphPages(html, { CATALOG, LIBRARY, MOVED, findEntry, addressOf, wikiAddressOf }, baseUrl) {
   const page = (address, tags) => [`og${address}.html`, withTags(html, tags)];
   const viz = (e, address = addressOf(e)) => page(address, vizTags(e, addressOf(e), baseUrl));
   return [
     ["index.html", withTags(html, siteTags(baseUrl))],
     page("/studio", siteTags(baseUrl)),
     page("/library", libraryTags(baseUrl, LIBRARY.length)),
+    page("/wiki", wikiTags(baseUrl)),
     ...CATALOG.map((e) => viz(e)),
+    ...CATALOG.filter((e) => !e.original).map((e) => page(wikiAddressOf(e), vizTags(e, wikiAddressOf(e), baseUrl, { explained: true }))),
     ...LIBRARY.map((e) => viz(e, `/studio/${e.id}`)),
     ...[...MOVED].map(([id, now]) => viz(findEntry(now), `/studio/${id}`)),
   ];

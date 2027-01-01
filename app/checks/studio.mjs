@@ -210,7 +210,7 @@ export async function checkStudio({ page, seen, step, files }) {
         links: [...document.querySelectorAll("a[href]")].filter((a) => a.origin !== location.origin || /\/downloads\/|view=apps/.test(a.href)).map((a) => a.href),
         text: /get the app|download (installer|zip|apk|disk image)|sha-256/i.exec(document.body.textContent)?.[0],
       }));
-      expect(header.join() === "Studio,Library,My visualizations", `the header of ${address} has ${header.join(", ")}`);
+      expect(header.join() === "Studio,Library,Wiki,My visualizations", `the header of ${address} has ${header.join(", ")}`);
       expect(!links.length, `${address} links to ${links.join(", ")}`);
       expect(!text, `${address} says "${text}"`);
     }

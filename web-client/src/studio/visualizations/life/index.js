@@ -18,8 +18,6 @@ function validateInput(input) {
 export default {
   id: "game-of-life",
   name: "Game of Life",
-  howItWorks:
-    "Each cell of the grid is alive or dead. At every step, a dead cell with exactly the right number of live neighbors is born, and a live cell survives only with the right number of neighbors; all others die. Conway's rule is B3/S23: born with 3, survives with 2 or 3. Try other rules like HighLife (B36/S23). Click or drag on the grid to draw cells; press C with the grid focused to clear it.",
   animated: true,
   random: true,
   interactive: true,

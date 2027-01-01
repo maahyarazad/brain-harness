@@ -15,8 +15,6 @@ function validateInput(input) {
 export default {
   id: "maze",
   name: "Maze generation and pathfinding",
-  howItWorks:
-    "First a maze is carved out of a grid of walls. Depth-first search digs long winding corridors; Prim's algorithm grows the maze outward like a crystal, giving many short dead ends; Wilson's algorithm uses random walks and makes every possible maze equally likely. Then a solver searches from start (top left) to goal (bottom right): breadth-first search and Dijkstra spread out evenly, while A* uses a distance estimate (the heuristic) to head toward the goal. Click a wall to add or remove it, or drag the start and goal markers.",
   animated: true,
   random: true,
   interactive: true,

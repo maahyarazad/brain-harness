@@ -4,7 +4,7 @@ import { defaultsOf, validateConfig } from "../../../studio/core/knobs.js";
 import { encodeConfig, decodeConfig } from "../../../studio/core/shareLink.js";
 
 const base = (extra = {}) => ({
-  id: "stub", name: "Stub", howItWorks: "x".repeat(50), animated: false, random: false, interactive: false,
+  id: "stub", name: "Stub", animated: false, random: false, interactive: false,
   knobs: [{ key: "n", label: "N", type: "range", min: 1, max: 10, step: 1, default: 5 }],
   presets: [{ id: "p", name: "P", values: { n: 7 } }],
   create() {},

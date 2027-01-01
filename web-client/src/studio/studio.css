@@ -542,7 +542,7 @@ html:has(.studio) body {
   margin: 0 0 14px;
 }
 
-.catalog-section h2 {
+.catalog-section :is(h2, h3) {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
@@ -1004,6 +1004,15 @@ html:has(.studio) body {
 }
 
 /* The status line: a notice when there is one, then the live counters. */
+/* One line on how to play with the picture. */
+.viewer-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .viewer-status {
   display: flex;
   flex-direction: column;
@@ -1114,7 +1123,7 @@ html:has(.studio) body {
   font-size: 13px;
 }
 
-/* ---- Viewer: the side panels (how it works, presets, settings) -------------------- */
+/* ---- Viewer: the side panels (presets, settings) ---------------------------------- */
 
 .viewer-side {
   display: flex;
@@ -1156,50 +1165,6 @@ html:has(.studio) body {
 
 .panel-head h3 {
   margin: 0;
-}
-
-.how summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  list-style: none;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14.5px;
-}
-
-.how summary::-webkit-details-marker {
-  display: none;
-}
-
-/* The disclosure triangle, turned down while open. */
-.how summary::before {
-  content: "";
-  flex: none;
-  width: 0;
-  height: 0;
-  border-block: 4.5px solid transparent;
-  border-inline-start: 6px solid currentColor;
-  transition: transform 0.15s;
-}
-
-.how[open] summary::before {
-  transform: rotate(90deg);
-}
-
-@media (pointer: coarse) {
-  .how summary {
-    min-height: 44px;
-  }
-}
-
-.how p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted);
-  text-wrap: pretty;
 }
 
 .preset-list .chip {
@@ -1487,11 +1452,125 @@ html:has(.studio) body {
   padding-left: 20px;
 }
 
+/* ---- Wiki ------------------------------------------------------------------------- */
+
+.wiki-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.wiki-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* The picture beside the text; it stays in view while the text scrolls. */
+.wiki-body {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 68ch);
+  gap: 24px 40px;
+  align-items: start;
+}
+
+.wiki-figure {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.wiki-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--canvas);
+}
+
+.wiki-text {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.wiki-part + .wiki-part {
+  margin-top: 30px;
+}
+
+/* A link to a part leaves some air above it. */
+.wiki-part {
+  scroll-margin-top: 16px;
+}
+
+.wiki-part h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.wiki-part p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.wiki-part p + p {
+  margin-top: 12px;
+}
+
+.wiki-part ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.wiki-part a {
+  color: var(--accent-ink);
+  text-underline-offset: 3px;
+}
+
+.wiki-list {
+  margin: 0;
+}
+
+.wiki-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-weight: 600;
+}
+
+.wiki-list dd {
+  margin: 2px 0 14px;
+  color: var(--muted);
+}
+
+.wiki-list dd:last-child {
+  margin-bottom: 0;
+}
+
+.wiki-limits {
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 /* ---- Narrower screens --------------------------------------------------------------- */
 
 @media (max-width: 980px) {
-  .viewer-body {
+  .viewer-body,
+  .wiki-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-figure {
+    position: static;
+    max-width: 340px;
   }
 }
 
@@ -1550,7 +1629,7 @@ html:has(.studio) body {
   .catalog-section {
     margin-top: 32px;
   }
-  .catalog-section h2,
+  .catalog-section :is(h2, h3),
   .mine h2 {
     font-size: 18px;
   }
@@ -1561,6 +1640,17 @@ html:has(.studio) body {
   .viewer-toolbar h2 {
     flex: 1 1 0;
     font-size: 19px;
+  }
+  /* Only the question mark: the name of the visualization needs the room. */
+  .studio .wiki-link {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .wiki-link span {
+    position: absolute;
+    clip-path: inset(50%);
   }
   .share {
     order: 5;
@@ -1592,6 +1682,9 @@ html:has(.studio) body {
   }
   .viewer-body {
     gap: 16px;
+  }
+  .wiki-figure {
+    max-width: none;
   }
   /* Presets and Settings slide up from the bottom of the screen. The height leaves the picture (4:3) in view. */
   .studio .sheet-btn {
@@ -1701,7 +1794,6 @@ html:has(.studio) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .how summary::before,
   .card-thumb img,
   .progress-bar,
   .studio .btn,

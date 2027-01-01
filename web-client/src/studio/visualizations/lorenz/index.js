@@ -13,8 +13,6 @@ const num = (key, label, min, max, step, def, extra = {}) => ({ key, label, type
 export default {
   id: "lorenz",
   name: "Lorenz attractor",
-  howItWorks:
-    "Three equations from a simplified weather model, with parameters σ, ρ and β, move a point through 3-D space. The point never settles and never repeats, tracing a butterfly. Two points that start a tiny distance apart follow each other for a while and then go completely different ways: the butterfly effect. Watch the distance between them grow. Drag to rotate the view.",
   animated: true,
   random: false,
   interactive: true,

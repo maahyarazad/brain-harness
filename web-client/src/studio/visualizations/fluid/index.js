@@ -41,13 +41,6 @@ export function createUnsupported(canvas, ctx) {
 export default {
   id: "fluid-simulation",
   name: "Fluid simulation",
-  howItWorks:
-    "This is a fluid with colored ink in it. Drag across the picture to push the fluid and drop ink along the way: a faster drag pushes harder. " +
-    "Each moment, the simulation carries the ink and the motion along with the flow, so swirls form and stretch. " +
-    "Pressure keeps the fluid from piling up or leaving gaps, and the more Pressure iterations it uses, the more evenly spread the fluid stays, at the cost of more work every frame. " +
-    "Curl keeps small swirls alive instead of letting them smooth away. " +
-    "Velocity dissipation slows the motion over time, while density dissipation fades the ink, so low values give long, lingering trails and high values give quick bursts that vanish. " +
-    "Burst adds several splashes at once, Clear empties the picture, and Quality trades detail for speed.",
   animated: true,
   random: true,
   interactive: true,

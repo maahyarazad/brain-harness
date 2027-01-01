@@ -9,19 +9,10 @@ import { createFluidInstance } from "../fluid/gpu.js";
 import { createUnsupported } from "../fluid/index.js";
 import { createAudioController } from "../../audio/audioController.js";
 import { createAudioFluidInstance, withFluidValues } from "./instance.js";
-import { SOUND_PATH_RATE } from "../../core/wording.js";
 
 export default {
   id: "audio-fluid",
   name: "Audio-reactive fluid",
-  howItWorks:
-    "Press Microphone, allow access, and play music, sing or speak: the fluid moves with the sound. " +
-    `${SOUND_PATH_RATE} ` +
-    "The room's steady noise, such as a fan, hum or hiss, is ignored (one that starts later, after about ten seconds), " +
-    "and when it is quiet nothing is added, so the fluid settles and empties. " +
-    "Low sounds make surges of ink rise from the bottom as each beat or word starts, middle sounds keep a swirl turning, " +
-    "and bright sounds such as cymbals or an 's' scatter small sparks. The colour of new ink follows how bright the sound is. " +
-    "Pause stops listening, you can still stir the fluid with your finger or mouse, and Download data saves what was analysed as a JSON file.",
   animated: true,
   random: false,
   interactive: true,

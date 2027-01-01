@@ -16,7 +16,6 @@ export function makeStub(options = {}) {
   const base = {
     id: "stub",
     name: "Stub",
-    howItWorks: "A stub visualization used by the Viewer contract tests.",
     animated: true,
     random: false,
     interactive: true,

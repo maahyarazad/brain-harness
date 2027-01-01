@@ -8,6 +8,9 @@ import { prefersReducedMotion } from "../core/reducedMotion.js";
 import { fullscreenSupported, enterFullscreen, exitFullscreen, isFullscreen, FULLSCREEN_EVENTS } from "../core/fullscreen.js";
 import { keepAwake } from "../core/host.js";
 import { FULLSCREEN_REFUSED } from "../core/wording.js";
+import { wikiAddressOf } from "../core/addresses.js";
+import { follow } from "../core/links.js";
+import { useNav } from "../../Root.jsx";
 import { createSweepDriver, sweptKeys, activeSweptKeys, isSweepKey, sweepOnKey } from "../core/sweep.js";
 import { QUALITY_KEY, effectiveLevel, hasAuto, scaleFor } from "../core/quality.js";
 import { createQualityGovernor } from "../core/qualityGovernor.js";
@@ -21,7 +24,6 @@ import { createStatsStore } from "../core/statsStore.js";
 import SeedKnob from "./knobs/SeedKnob.jsx";
 import PresetMenu from "./PresetMenu.jsx";
 import PlaybackBar from "./PlaybackBar.jsx";
-import HowItWorks from "./HowItWorks.jsx";
 import ShareMenu from "./ShareMenu.jsx";
 import SaveDialog from "./SaveDialog.jsx";
 
@@ -81,6 +83,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const [saveOpen, setSaveOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false); // phones: the panel with Presets and Settings
   const sheetId = useId();
+  const hintId = useId();
+  const { navigate } = useNav();
   const sheetBtnRef = useRef(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
@@ -361,6 +365,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
     const sheetTop = window.innerHeight - (document.getElementById(sheetId)?.offsetHeight ?? 0);
     if (top < 0 || bottom > sheetTop) containerRef.current.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [sheetOpen, sheetId]);
+  // Reading the explanation must not cost the settings: the way back finds them here (Root.jsx, StudioPage.jsx).
+  const keepSettings = () => configRef.current && window.history.replaceState({ config: configRef.current }, "");
   const closeSheet = useCallback(() => {
     setSheetOpen(false);
     sheetBtnRef.current?.focus({ preventScroll: true });
@@ -704,8 +710,6 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
 
   const ready = module && config;
   const zoomSweeping = sweepingKeys.has("view");
-  const interactionHint = module?.interactive ? `${entry.name}. Interactive: see How it works for controls.` : entry.name;
-
   const showPlayback = Boolean(module) && (module.animated || Boolean(config?.values?.sweep));
   const showActions = module?.actions?.length > 0;
   const showSheet = ready && !unsupported && Boolean(module.presets?.length || seedKnob || hasVisibleKnobs(module, config.values));
@@ -729,6 +733,10 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
           {saved && <span className="viewer-sub"> · {entry.name}</span>}
         </h2>
         <span className="spacer" />
+        <a className="btn btn-quiet wiki-link" href={wikiAddressOf(entry)} title="How it works" onClick={follow(navigate, wikiAddressOf(entry), keepSettings)}>
+          <Icon name="help" />
+          <span>How it works</span>
+        </a>
         {ready && !unsupported && (
           <>
             <button type="button" className="btn btn-primary save-btn" onClick={() => setSaveOpen(true)}>
@@ -757,7 +765,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
               className="viz-canvas"
               tabIndex={0}
               role="img"
-              aria-label={interactionHint}
+              aria-label={entry.name}
+              aria-describedby={entry.controls ? hintId : undefined}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={(e) => onPointerEnd("up", e)}
@@ -843,6 +852,11 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
             </div>
           )}
           {!showPlayback && !showActions && sheetButton}
+          {entry.controls && (
+            <p className="viewer-hint" id={hintId}>
+              {entry.controls}
+            </p>
+          )}
           <DetailsReadout store={controlsDetailsStore} />
           <div className="viewer-status">
             {/* Only the notices are announced; the counters change too often to be read out. */}
@@ -855,7 +869,6 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         </div>
 
         <aside className="viewer-side">
-          <HowItWorks text={module?.howItWorks ?? entry.summary} />
           {showSheet && (
             <SettingsSheet id={sheetId} open={sheetOpen} onClose={closeSheet}>
               <PresetMenu presets={module.presets} activeId={config.presetId} onApply={onPreset} />

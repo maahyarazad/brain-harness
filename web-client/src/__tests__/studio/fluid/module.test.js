@@ -83,23 +83,13 @@ describe("presets and the animated sweep (FR-013)", () => {
 });
 
 describe("what the visitor reads and can do", () => {
-  test("the explanation covers each stage and the dissipation idea (FR-012)", () => {
-    const text = module.howItWorks.toLowerCase();
-    for (const phrase of [
-      "velocity dissipation slows the motion over time",
-      "density dissipation fades the ink",
-      "pressure",
-      "pressure iterations",
-      "curl",
-      "burst",
-      "clear",
-      "quality",
-      "carries the ink and the motion",
-      "lingering",
-    ]) {
-      expect(text, phrase).toContain(phrase);
-    }
-    expect(text.split(/\s+/).length).toBeLessThan(220);
+  test("the Wiki covers each stage and the dissipation idea (FR-012)", async () => {
+    const { idea, controls, settings } = (await import("../../../studio/wiki/fluid-simulation.js")).default;
+    expect(idea.join(" ")).toMatch(/the ink and the motion itself are carried along/);
+    expect(idea.join(" ")).toMatch(/pressure, which keeps the fluid from piling up/);
+    expect(controls.join(" ")).toMatch(/Burst.*Clear/);
+    expect(settings.velocityDissipation).toMatch(/motion calms down/);
+    expect(settings.densityDissipation).toMatch(/ink fades/);
   });
 
   test("Burst and Clear are actions that do not take the shell's keys", () => {

@@ -12,7 +12,7 @@ export const THUMBNAILS_PATH = "/studio/__thumbnails";
 const BenchPage = import.meta.env.DEV ? lazy(() => import("./studio/dev/BenchPage.jsx")) : null;
 export const BENCH_PATH = "/studio/__bench";
 
-export const NavContext = createContext({ path: "/", search: "", hash: "", navigate: () => {} });
+export const NavContext = createContext({ path: "/", search: "", hash: "", state: null, navigate: () => {} });
 export const useNav = () => useContext(NavContext);
 
 export const PLAYGROUND_PATH = "/playground";
@@ -33,7 +33,8 @@ function readLocation() {
   const { pathname, search, hash } = window.location;
   const loc = resolve(pathname, search, hash);
   if (loc.path !== pathname) window.history.replaceState(window.history.state, "", loc.path + loc.search);
-  return loc;
+  // What a page left here for the way back (Viewer.jsx: its settings).
+  return { ...loc, state: window.history.state };
 }
 
 /** Top-level shell: the Visualization Playground (the studio), or the MCP playground at /playground. */
@@ -53,7 +54,7 @@ export default function Root() {
     if (address !== window.location.pathname + window.location.search + window.location.hash) {
       window.history[replace ? "replaceState" : "pushState"](null, "", address);
     }
-    setLoc(next);
+    setLoc({ ...next, state: null });
   }, []);
 
   const isPlayground = loc.path === PLAYGROUND_PATH;

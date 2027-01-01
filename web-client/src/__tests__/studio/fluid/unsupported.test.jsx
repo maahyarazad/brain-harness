@@ -40,7 +40,7 @@ for (const path of ["/library/fluid-simulation", "/library/fluid-simulation?gpu=
       expect(screen.queryByRole("group", { name: "Playback" })).toBeNull();
       expect(screen.queryByRole("group", { name: "Actions" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-      expect(screen.getByText(/velocity dissipation slows the motion over time/i)).toBeInTheDocument(); // the explanation stays
+      expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "/wiki/fluid-simulation"); // the explanation stays
     });
 
     test("the back control still works, and the other visualizations open and run", async () => {

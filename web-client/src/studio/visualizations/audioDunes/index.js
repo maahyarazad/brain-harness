@@ -8,7 +8,7 @@ import { createAudioController } from "../../audio/audioController.js";
 import { createDunesRenderer } from "./renderer.js";
 import { createDunesInstance } from "./instance.js";
 import { HORIZON_FRAC, PAL_SKY_TOP, PAL_SKY_HORIZON } from "./config.js";
-import { NO_WEBGL2_DUNES, SOUND_PATH_RATE } from "../../core/wording.js";
+import { NO_WEBGL2_DUNES } from "../../core/wording.js";
 
 export const UNSUPPORTED_TEXT = NO_WEBGL2_DUNES;
 
@@ -61,13 +61,6 @@ export function createDunesUnsupported(canvas, config, ctx) {
 export default {
   id: "audio-dunes",
   name: "Audio-reactive dunes",
-  howItWorks:
-    "Press Microphone, allow access, and play music, sing or speak: the sound moves the dust over the dunes. " +
-    `${SOUND_PATH_RATE} ` +
-    "The room's steady noise, such as a fan, hum or hiss, is ignored (one that starts later, after about ten seconds), and when it is quiet the dust settles. " +
-    "The dunes are a dark, steady background that sound never changes. Low sounds bounce a few big grains close to you, middle sounds the sand at a middle distance, and bright sounds such as cymbals or an 's' the fine sand far away and the glints. " +
-    "The dunes are drawn one screen column at a time from a horizon that hides whatever lies behind a nearer crest, " +
-    "with up to 110,000 grains of dust that never leave the graphics card.",
   animated: true,
   random: false,
   interactive: true,

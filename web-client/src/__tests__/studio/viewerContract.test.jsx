@@ -26,7 +26,6 @@ const ACTIONS = [
 
 async function mount(stub, props = {}) {
   const view = render(<Viewer entry={stub.entry} active motionPref="off" backTo="Library" onBack={() => {}} {...props} />);
-  await screen.findByText("A stub visualization used by the Viewer contract tests.");
   await waitFor(() => expect(stub.calls.created.length).toBeGreaterThan(0));
   const canvas = () => view.container.querySelector("canvas");
   return { ...view, canvas, user: userEvent.setup() };

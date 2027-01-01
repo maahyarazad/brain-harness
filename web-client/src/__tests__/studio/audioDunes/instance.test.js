@@ -307,14 +307,16 @@ describe("the module", () => {
   test("the visitor-facing texts say the sound goes to this site's server, where FFTW analyses it (2026-12-13)", async () => {
     const { CATALOG } = await import("../../../studio/catalog.js");
     const entry = CATALOG.find((e) => e.id === "audio-dunes");
-    for (const text of [dunes.howItWorks, entry.summary]) {
+    const { LISTENING } = await import("../../../studio/wiki/shared.js");
+    const explained = LISTENING.flat().join(" ");
+    for (const text of [explained, entry.summary]) {
       expect(text).toMatch(/server/);
       expect(text).toMatch(/FFTW/);
       // The dust is still drawn on the graphics card; the sound is no longer analysed there.
       expect(text).not.toMatch(/analysed on your graphics card|on your graphics card when it can/);
     }
-    expect(dunes.howItWorks).toMatch(/nothing is stored there/);
-    expect(dunes.howItWorks).not.toMatch(/nothing is sent/);
+    expect(explained).toMatch(/nothing is stored there/);
+    expect(explained).not.toMatch(/nothing is sent/);
   });
 
   test("without WebGL 2 (jsdom), create() gives the unsupported instance: a message, no actions, no audio", () => {

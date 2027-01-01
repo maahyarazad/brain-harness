@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState
 import { useNav } from "../Root.jsx";
 import { findEntry, STUDIO } from "./catalog.js";
 import { addressOf, leadOn, parseRoute, savedAddress, sectionOf } from "./core/addresses.js";
+import { follow } from "./core/links.js";
 import { getSaved } from "./core/storage.js";
 import { SAVED_NOT_HERE } from "./core/wording.js";
 import { loadPrefs, savePrefs } from "./core/prefs.js";
@@ -14,15 +15,14 @@ import "./studio.css";
 
 // Only what the first page needs is in this file's chunk (build/bootAssets.js lists it for the start screen).
 const LibraryPage = lazy(() => import("./pages/LibraryPage.jsx"));
+const WikiPage = lazy(() => import("./pages/WikiPage.jsx"));
 const MyVisualizations = lazy(() => import("./components/MyVisualizations.jsx"));
-
-/** A plain click stays in the page; a click with a modifier (new tab, new window) is left to the browser. */
-const isPlainClick = (e) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
 /** What the header links to. The page with the downloads is only on the website: its texts stay in Downloads.jsx, because this file is in the apps too. */
 const PAGES = [
   { page: "studio", name: "Studio", href: "/studio" },
   { page: "library", name: "Library", href: "/library" },
+  { page: "wiki", name: "Wiki", href: "/wiki" },
   { page: "mine", name: "My visualizations", href: "/studio?view=mine" },
   ...(HAS_DOWNLOADS ? [{ page: "apps", name: DOWNLOADS_LINK, href: "/studio?view=apps" }] : []),
 ];
@@ -32,16 +32,11 @@ const PAGES = [
  * Memoized: it changes only with the present page and the motion preference.
  */
 const StudioHeader = memo(function StudioHeader({ current, reducedMotion, onMotionChange, navigate }) {
-  const go = (to) => (e) => {
-    if (!isPlainClick(e)) return;
-    e.preventDefault();
-    navigate(to);
-  };
   return (
     <header className="studio-header">
       <div className="brand">
         <h1>
-          <a href="/studio" onClick={go("/studio")}>
+          <a href="/studio" onClick={follow(navigate, "/studio")}>
             <img className="app-logo" src={LOGO_PATH} alt="" width={32} height={32} />
             {APP_NAME}
           </a>
@@ -50,7 +45,7 @@ const StudioHeader = memo(function StudioHeader({ current, reducedMotion, onMoti
       </div>
       <nav className="studio-nav" aria-label="Studio">
         {PAGES.map(({ page, name, href }) => (
-          <a key={page} href={href} aria-current={current === page ? "page" : undefined} onClick={go(href)}>
+          <a key={page} href={href} aria-current={current === page ? "page" : undefined} onClick={follow(navigate, href)}>
             {name}
           </a>
         ))}
@@ -80,7 +75,7 @@ function resolveRoute(path, search) {
 }
 
 export default function StudioPage({ active }) {
-  const { path, search, hash, navigate } = useNav();
+  const { path, search, hash, state, navigate } = useNav();
   // An older address shows what it leads to at once, and then gives way to the new one.
   const at = useMemo(() => leadOn(path, search, hash), [path, search, hash]);
   const moved = at.path !== path || at.search !== search || at.hash !== hash;
@@ -98,8 +93,9 @@ export default function StudioPage({ active }) {
 
   useEffect(() => savePrefs(prefs), [prefs]);
 
-  // Tab title: the visualization (or saved version) open, the Library, else the app's name.
-  const titleName = record?.name ?? entry?.name ?? (page === "library" ? "Library" : null);
+  // Tab title: the visualization (or saved version) open, the page of the Wiki, the section, else the app's name.
+  const explained = page === "wiki" && route.id ? findEntry(route.id)?.name : null;
+  const titleName = record?.name ?? entry?.name ?? { library: "Library", wiki: explained ? `${explained} · Wiki` : "Wiki" }[page] ?? null;
   useEffect(() => {
     document.title = pageTitle(titleName);
   }, [titleName]);
@@ -148,8 +144,8 @@ export default function StudioPage({ active }) {
       <Viewer
         key={record ? `saved:${route.id}:${savedVersion}` : `viz:${entry.id}:${at.search}:${h?.nonce ?? ""}`}
         entry={entry}
-        initialConfig={record?.config ?? h?.config ?? null}
-        sharePayload={record ? null : route.payload}
+        initialConfig={state?.config ?? record?.config ?? h?.config ?? null}
+        sharePayload={record || state?.config ? null : route.payload}
         saved={record ?? undefined}
         active={active}
         motionPref={prefs.reducedMotion}
@@ -163,14 +159,7 @@ export default function StudioPage({ active }) {
     body = (
       <div className="studio-notice-block" role="alert">
         <p>{SAVED_NOT_HERE}</p>
-        <a
-          href="/library"
-          onClick={(e) => {
-            if (!isPlainClick(e)) return;
-            e.preventDefault();
-            goLibrary();
-          }}
-        >
+        <a href="/library" onClick={follow(navigate, "/library")}>
           Go to the Library
         </a>
       </div>
@@ -179,16 +168,7 @@ export default function StudioPage({ active }) {
     body = (
       <>
         <div className="viewer-toolbar">
-          <a
-            className="btn btn-quiet back-btn"
-            href="/studio"
-            aria-label="Back to the Studio"
-            onClick={(e) => {
-              if (!isPlainClick(e)) return;
-              e.preventDefault();
-              goStudio();
-            }}
-          >
+          <a className="btn btn-quiet back-btn" href="/studio" aria-label="Back to the Studio" onClick={follow(navigate, "/studio")}>
             ← Studio
           </a>
         </div>
@@ -215,6 +195,8 @@ export default function StudioPage({ active }) {
         </ul>
       </section>
     );
+  } else if (page === "wiki") {
+    body = <WikiPage id={route.id} />;
   } else {
     body = <LibraryPage query={route.query} category={route.category} unknown={Boolean(route.id)} onFilter={onFilter} onOpen={openViz} onOpenSaved={openSaved} />;
   }

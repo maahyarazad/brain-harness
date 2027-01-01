@@ -14,23 +14,25 @@ export default {
     moves: { bass: "…", mid: "…", treble: "…", quiet: "…" },
     settings: {}, presets: {}, // those of the sound version that the original does not have
   },
-  sources: [{ text: "…", href: "https://…" }], // optional, at most 3
+  controls: ["…"],            // every interactive one: how to play with it, in more detail than the entry's one line
 };
 ```
 
 - Plain text. No HTML, no Markdown. Formulas as in the texts of today (z² + c).
-- `wiki/shared.js` has the texts for settings that many have: `palette`, `quality`, `seed`, `sweep`, `sweepSpeed`, `sensitivity`, `bass`, `mid`, `treble`, and the preset `sweep`.
+- `wiki/shared.js` has the texts for settings that many have: `palette`, `quality`, `seed`, `sweep`, `sweepSpeed`, `sensitivity`, `bass`, `mid`, `treble`, and the preset `sweep` (written from the module's `sweep`, so it names the settings that move).
+- `wiki/shared.js` also has the part "Listening", which every page with sound shows.
+- No links to other websites: the apps open nothing outside, and their build check refuses such addresses.
 - Where the sound is analysed comes from `core/wording.js` (`SOUND_PATH`), which the apps replace by their own. No page writes "server" or "device" itself.
 - `wiki/index.js` has `WIKI = [{ id, load }]`, 28 pages in the order of the catalog, the four of the Studio first.
 
 ## 2. The page
 
-Title, picture, "Open in the Library" or "Open in the Studio"; The idea; What to look for; Try this; Controls (interactive ones, from the entry's `controls`); Settings as a list with name, limits, default and text, in the order of the panel; Presets; With sound (`id="sound"`, with its own "Open in the Studio"); Sources.
+Title, picture, "Open in the Library" or "Open in the Studio"; The idea; What to look for; Try this; Controls (interactive ones, from the entry's `controls`); Listening (with sound); Settings as a list with name, limits, default and text, in the order of the panel; Presets; With sound (`id="sound"`, with its own "Open in the Studio").
 
 - Names, limits, defaults and order come from the module, which the page loads without creating an instance. Before it is there, the texts show without them.
 - Each preset and "Try this" stay text. Presets link to the visualization with the preset's settings, made with `encodeConfig`.
 - One `<h2>` for the title, `<h3>` for the parts. The browser's title is "<name> · Wiki · Visualization Playground".
-- In the apps, links in `sources` open in the browser, as links in "Licences" do.
+- The link "How it works" keeps the viewer's settings in the browser's history, so the way back finds them.
 
 ## 3. Tests
 

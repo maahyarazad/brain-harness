@@ -80,28 +80,28 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 ### Tests for User Story 2
 
-- [ ] T018 [P] [US2] Write `TESTS/studio/wiki.contract.test.js` with the tests 1 to 3 of `SPEC/contracts/wiki-page.md` § 3, without the seven sound versions, which come with Story 3.
-- [ ] T019 [P] [US2] Write `TESTS/studio/wikiPage.test.jsx`: the list with 28 pictures; a page with all its parts in the order of § 2; names, limits and defaults equal the module's; a preset's link opens the visualization with its settings; `/wiki/<id>#sound` scrolls to the section; an unknown id; the browser's title; the entry Wiki in the header; test 4 of § 3; the apps' wording through `web-client/src/app/wording.js`.
-- [ ] T020 [P] [US2] Write `TESTS/studio/viewerSide.test.jsx`: Presets and Settings are the first thing in `.viewer-side`; no explanation in the viewer; "How it works" leads to `wikiAddressOf`; interactive ones show their `controls` line, others none; on a phone the settings stay a panel that slides up. In `TESTS/studio/modules.contract.test.js` and `TESTS/studio/helpers/stubModule.js` replace `howItWorks` by: no module has it, and each interactive entry has `controls`.
+- [X] T018 [P] [US2] Write `TESTS/studio/wiki.contract.test.js` with the tests 1 to 3 of `SPEC/contracts/wiki-page.md` § 3, without the seven sound versions, which come with Story 3.
+- [X] T019 [P] [US2] Write `TESTS/studio/wikiPage.test.jsx`: the list with 28 pictures; a page with all its parts in the order of § 2; names, limits and defaults equal the module's; a preset's link opens the visualization with its settings; `/wiki/<id>#sound` scrolls to the section; an unknown id; the browser's title; the entry Wiki in the header; test 4 of § 3; the apps' wording through `web-client/src/app/wording.js`.
+- [X] T020 [P] [US2] Write `TESTS/studio/viewerSide.test.jsx`: Presets and Settings are the first thing in `.viewer-side`; no explanation in the viewer; "How it works" leads to `wikiAddressOf`; interactive ones show their `controls` line, others none; on a phone the settings stay a panel that slides up. In `TESTS/studio/modules.contract.test.js` and `TESTS/studio/helpers/stubModule.js` replace `howItWorks` by: no module has it, and each interactive entry has `controls`.
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Write `STUDIO/wiki/index.js` and `STUDIO/wiki/shared.js` by `SPEC/contracts/wiki-page.md` § 1, and one finished page as the example for the others: `STUDIO/wiki/julia.js`.
+- [X] T021 [US2] Write `STUDIO/wiki/index.js` and `STUDIO/wiki/shared.js` by `SPEC/contracts/wiki-page.md` § 1, and one finished page as the example for the others: `STUDIO/wiki/julia.js`.
 
 > T022 to T027: start from the module's `howItWorks`, its knobs and presets, and its kernel. Check facts against the kernel, not from memory. Short sentences, no formulas without words.
 
-- [ ] T022 [P] [US2] Number patterns: `STUDIO/wiki/collatz-coral.js`, `ulam-spiral.js`, `recaman.js`, `times-table.js`, `pascal-mod.js`.
-- [ ] T023 [P] [US2] Fractals: `STUDIO/wiki/mandelbrot.js`, `chaos-game.js`, `l-system.js`, `barnsley-fern.js`.
-- [ ] T024 [P] [US2] Simulation: `STUDIO/wiki/game-of-life.js`, `elementary-ca.js`, `gray-scott.js`, `boids.js`, `langtons-ant.js`, `dla.js`, `fluid-simulation.js`.
-- [ ] T025 [P] [US2] Geometry and dynamics: `STUDIO/wiki/lorenz.js`, `double-pendulum.js`, `voronoi.js`, `fourier-epicycles.js`, `phyllotaxis.js`.
-- [ ] T026 [P] [US2] Algorithms: `STUDIO/wiki/sorting.js`, `maze.js`.
-- [ ] T027 [P] [US2] With sound: `STUDIO/wiki/audio-fluid.js`, `audio-dunes.js`, `kaleidoscope-custom.js`, `audio-random.js`: what counts as sound (`specs/009-sound-kaleidoscope-downloads/contracts/sound-detection.md`) in plain words, M, S and D, the readouts, and what "Download data" contains.
-- [ ] T028 [US2] Write `STUDIO/pages/WikiPage.jsx` (list and page) by `SPEC/contracts/wiki-page.md` § 2, and its styles in `STUDIO/studio.css`. External links open as those in `STUDIO/components/Licences.jsx`.
-- [ ] T029 [US2] Add `controls` to the 16 interactive entries in `STUDIO/catalog.js`, for example Boids: "Move over the picture to attract the flock. Hold Shift to scare it."
-- [ ] T030 [US2] Load the Wiki page in `STUDIO/StudioPage.jsx` with `lazy()`, and add Wiki to the header. In `STUDIO/components/Viewer.jsx` remove the explanation, put the settings first, add the link "How it works" to the title bar and the `controls` line under the canvas, and change the canvas's `aria-label`. Delete `STUDIO/components/HowItWorks.jsx`.
-- [ ] T031 [US2] Remove `howItWorks` from all 28 modules in `VIS/`, and change the tests that quote it: `TESTS/studio/audioFluid/config.test.js`, `audioDunes/instance.test.js`, `fluid/module.test.js`, `core/quality.test.js`, `render/*.test.jsx`. Check first that every statement of the old texts is in the Wiki.
-- [ ] T032 [P] [US2] Add the Wiki's 29 preview files to `web-client/build/openGraph.js` and `TESTS/openGraph.test.js`, and describe the Wiki file in place of `howItWorks` in `docs/adding-a-visualization.md`.
-- [ ] T033 [US2] Run the web tests and both builds, look at all 28 pages and at viewers at 1,400, 900 and 390 px, try Story 2 of `SPEC/quickstart.md`. Commit.
+- [X] T022 [P] [US2] Number patterns: `STUDIO/wiki/collatz-coral.js`, `ulam-spiral.js`, `recaman.js`, `times-table.js`, `pascal-mod.js`.
+- [X] T023 [P] [US2] Fractals: `STUDIO/wiki/mandelbrot.js`, `chaos-game.js`, `l-system.js`, `barnsley-fern.js`.
+- [X] T024 [P] [US2] Simulation: `STUDIO/wiki/game-of-life.js`, `elementary-ca.js`, `gray-scott.js`, `boids.js`, `langtons-ant.js`, `dla.js`, `fluid-simulation.js`.
+- [X] T025 [P] [US2] Geometry and dynamics: `STUDIO/wiki/lorenz.js`, `double-pendulum.js`, `voronoi.js`, `fourier-epicycles.js`, `phyllotaxis.js`.
+- [X] T026 [P] [US2] Algorithms: `STUDIO/wiki/sorting.js`, `maze.js`.
+- [X] T027 [P] [US2] With sound: `STUDIO/wiki/audio-fluid.js`, `audio-dunes.js`, `kaleidoscope-custom.js`, `audio-random.js`: what counts as sound (`specs/009-sound-kaleidoscope-downloads/contracts/sound-detection.md`) in plain words, M, S and D, the readouts, and what "Download data" contains.
+- [X] T028 [US2] Write `STUDIO/pages/WikiPage.jsx` (list and page) by `SPEC/contracts/wiki-page.md` § 2, and its styles in `STUDIO/studio.css`. No links to other websites: the apps open nothing outside.
+- [X] T029 [US2] Add `controls` to the 16 interactive entries in `STUDIO/catalog.js`, for example Boids: "Move over the picture to attract the flock. Hold Shift to scare it."
+- [X] T030 [US2] Load the Wiki page in `STUDIO/StudioPage.jsx` with `lazy()`, and add Wiki to the header. In `STUDIO/components/Viewer.jsx` remove the explanation, put the settings first, add the link "How it works" to the title bar and the `controls` line under the canvas, and change the canvas's `aria-label`. Delete `STUDIO/components/HowItWorks.jsx`.
+- [X] T031 [US2] Remove `howItWorks` from all 28 modules in `VIS/`, and change the tests that quote it: `TESTS/studio/audioFluid/config.test.js`, `audioDunes/instance.test.js`, `fluid/module.test.js`, `core/quality.test.js`, `render/*.test.jsx`. Check first that every statement of the old texts is in the Wiki.
+- [X] T032 [P] [US2] Add the Wiki's 29 preview files to `web-client/build/openGraph.js` and `TESTS/openGraph.test.js`, and describe the Wiki file in place of `howItWorks` in `docs/adding-a-visualization.md`.
+- [X] T033 [US2] Run the web tests and both builds, look at all 28 pages and at viewers at 1,400, 900 and 390 px, try Story 2 of `SPEC/quickstart.md`. Commit.
 
 **Checkpoint**: Every explanation has one place, and the side column is free for settings.
 

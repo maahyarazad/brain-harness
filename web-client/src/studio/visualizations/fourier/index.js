@@ -18,8 +18,6 @@ function validateInput(input) {
 export default {
   id: "fourier-epicycles",
   name: "Fourier epicycles",
-  howItWorks:
-    "Any closed outline can be rebuilt from circles, each spinning at a whole-number speed, with each circle riding on the edge of the one before. The biggest circles give the rough shape and smaller ones add the detail. Add circles and watch the drawing sharpen. Choose \"Your drawing\" and draw an outline on the canvas to have it redrawn.",
   animated: true,
   random: false,
   interactive: true,

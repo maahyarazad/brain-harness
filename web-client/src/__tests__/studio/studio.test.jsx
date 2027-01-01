@@ -47,12 +47,12 @@ test("search filters by name and summary", async () => {
   expect(screen.getByRole("link", { name: /Ulam spiral/ })).toBeInTheDocument();
 });
 
-test("clicking a card opens the viewer with its explanation", async () => {
+test("clicking a card opens the viewer with a link to its explanation", async () => {
   const user = await openStudio();
   await user.click(await screen.findByRole("link", { name: /Phyllotaxis/ }));
   expect(await screen.findByRole("heading", { name: "Phyllotaxis", level: 2 })).toBeInTheDocument();
   expect(screen.getByRole("img", { name: /Phyllotaxis/ })).toBeInTheDocument();
-  expect(screen.getByText(/golden angle/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "/wiki/phyllotaxis");
   expect(window.location.pathname).toBe("/library/phyllotaxis");
 });
 
