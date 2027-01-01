@@ -122,6 +122,10 @@ public sealed class SiteTests : IAsyncDisposable
         Assert.Equal(["index.html"], SiteEndpoints.PageFiles("/")!);
         Assert.Equal(["og/studio/julia.html", "index.html"], SiteEndpoints.PageFiles("/studio/julia")!);
         Assert.Equal(["og/studio.html", "index.html"], SiteEndpoints.PageFiles("/studio/")!);
+        Assert.Equal(["og/library.html", "index.html"], SiteEndpoints.PageFiles("/library")!);
+        Assert.Equal(["og/library/julia.html", "index.html"], SiteEndpoints.PageFiles("/library/julia")!);
+        Assert.Equal(["og/wiki.html", "index.html"], SiteEndpoints.PageFiles("/wiki")!);
+        Assert.Equal(["og/wiki/boids.html", "index.html"], SiteEndpoints.PageFiles("/wiki/boids")!);
         Assert.All(["/api/chat", "/api", "/health", "/mcp", "/fft", "/a.png", "/a b", "/a//b", "/%2e%2e/x", "/a\n"], path => Assert.Null(SiteEndpoints.PageFiles(path)));
     }
 }

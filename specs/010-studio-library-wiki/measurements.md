@@ -103,7 +103,7 @@ Tried in Chrome, with the test sounds as microphone (T071):
 | What | Result |
 |---|---|
 | Web tests | 2,223 passed (142 files, 55 s) |
-| Graphics tests | 789 in 36 files; one ran out of its 60 s beside the web tests, and passed alone |
+| Graphics tests | 788 of 789 in 36 files; one ran out of its 60 s (see "Everything once more") |
 | Website and apps' pages | build without an error |
 
 ## Story 5, the apps (T078 and T079, 2027-01-01)
@@ -121,3 +121,16 @@ Tried in Chrome, with the test sounds as microphone (T071):
 | `VisualizationPlayground-1.1.0-windows-x64.zip` | 121,796,103 | `6ae6266e9833c51defcad78c90ed4591ac6b10e77219f8e94779e2d9544249d0` |
 
 These two are for trying it out (T080). The ones for the website are made again from the merge commit (`docs/app.md` § Releasing), and then have other checksums.
+
+## Everything once more (T084, 2027-01-01)
+
+| What | Before (T001) | Now |
+|---|---|---|
+| Web tests | 1,649 (119 files, 78 s) | 2,223 passed (142 files, 55 s) |
+| Graphics tests | 754 (33 files, 584 s) | 789 passed (36 files, 572 s) |
+| C# tests | 488 passed, 3 skipped | 492 passed, 3 skipped (no ffmpeg here) |
+| Website and app builds | succeed | succeed, no warnings |
+| `app/checks/windows.mjs` | everything passed | everything passed (22 steps) |
+| `/studio`, slow line, median of 5 | 873 ms until the cards, 238 KB of scripts | 1,438 ms until the first picture, 319 KB of scripts |
+
+Graphics tests that ran out of time: with four pages at a time, one failed in the first whole run and two in the second ("every fractal asks for a restart", and Mandelbrot at 10¹²). It was not the code: alone they take 13.8 s and 12.7 s, and the code from before this feature takes 14.0 s and 12.3 s, also with every processor thread busy. All pages share one software renderer, and the new tests keep it busier: beside them, a picture of 6.5 s took 55 s. The suite now opens two pages at a time.

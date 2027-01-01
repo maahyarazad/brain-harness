@@ -197,10 +197,10 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 ## Phase 8: Polish and release
 
-- [ ] T081 [P] Describe Studio, Library and Wiki in `README.md`, `docs/app.md` and `docs/adding-a-visualization.md`: adding one to the Library, adding a sound version, adding a Wiki page.
-- [ ] T082 [P] Add `/library`, `/library/julia`, `/wiki` and `/wiki/boids` to the page addresses in `tests/Server.Tests/SiteTests.cs` and to the tests of `PageAddresses` in `tests/App.Tests/`. No C# code changes.
-- [ ] T083 Search `web-client/src`, `docs` and `README.md` for what nothing uses any more (styles of `HowItWorks`, `audioFor`, old texts that say "catalog" or "How it works panel"), and remove it.
-- [ ] T084 Run everything once more: web tests, graphics tests, both builds, `dotnet test --solution BrainHarness.slnx`, `app/checks/windows.mjs`. Write the numbers into `SPEC/measurements.md`, compare with T001, and commit.
+- [X] T081 [P] Describe Studio, Library and Wiki in `README.md`, `docs/app.md` and `docs/adding-a-visualization.md`: adding one to the Library, adding a sound version, adding a Wiki page.
+- [X] T082 [P] Add `/library`, `/library/julia`, `/wiki` and `/wiki/boids` to the page addresses in `tests/Server.Tests/SiteTests.cs` and to the tests of `PageAddresses` in `tests/App.Tests/`. No C# code changes.
+- [X] T083 Search `web-client/src`, `docs` and `README.md` for what nothing uses any more (styles of `HowItWorks`, `audioFor`, old texts that say "catalog" or "How it works panel"), and remove it.
+- [X] T084 Run everything once more: web tests, graphics tests, both builds, `dotnet test --solution BrainHarness.slnx`, `app/checks/windows.mjs`. Write the numbers into `SPEC/measurements.md`, compare with T001, and commit.
 - [ ] T085 **(user)** Say yes to pushing the branch `010-studio-library-wiki` and opening the pull request, with the numbers of `SPEC/measurements.md`. Merge it.
 - [ ] T086 **(user)** Say yes to the tag `v1.1.0` on the merge commit. The tag must be public before the packages (FR-028).
 - [ ] T087 **(user)** Say yes to starting the workflow "Deploy web client" from `main`. Then open 5 old links of `TESTS/helpers/version101.js` on the live website: each must lead to the right place.
