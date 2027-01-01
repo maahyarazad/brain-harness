@@ -12,6 +12,7 @@ const KNOB_TYPES = ["range", "choice", "toggle", "text", "palette"];
 // so at full defaults the heaviest modules come close to the 5s test timeout on
 // slow CI runners. These lighter values still go through the same code paths.
 const LIGHT_VALUES = {
+  "audio-random": { demo: true }, // the catalog picture: otherwise every visit is a new order
   dla: { particles: 1000 },
   "collatz-coral": { count: 1000 },
 };
@@ -30,7 +31,7 @@ describe.each(CATALOG.map((e) => [e.id, e]))("%s", (id, entry) => {
   test("has the required fields", () => {
     expect(module.id).toBe(id);
     expect(typeof module.name).toBe("string");
-    expect(module.howItWorks.length).toBeGreaterThan(40);
+    expect(module.howItWorks).toBeUndefined(); // explanations are in the Wiki (studio/wiki/)
     for (const k of ["animated", "random", "interactive"]) expect(typeof module[k]).toBe("boolean");
     expect(typeof module.create).toBe("function");
     expect(Array.isArray(module.presets)).toBe(true);

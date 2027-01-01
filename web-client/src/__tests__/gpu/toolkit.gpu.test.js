@@ -148,6 +148,34 @@ describe("programs and drawing", () => {
     expect(message).toMatch(/\n\s*\d+: /);
   });
 
+  test("a program can be built ahead, without asking for the result before it is there", async () => {
+    const gpu = open();
+    const links = vi.spyOn(gpu.gl, "linkProgram");
+    const asked = vi.spyOn(gpu.gl, "getProgramParameter");
+    const solid = gpu.program("ahead", SOLID);
+    await gpu.ready(solid);
+    const parallel = gpu.gl.getExtension("KHR_parallel_shader_compile");
+    expect(links).toHaveBeenCalledTimes(parallel ? 1 : 0);
+    if (parallel) {
+      const questions = asked.mock.calls.map(([, what]) => what);
+      expect(questions.indexOf(gpu.gl.LINK_STATUS)).toBe(questions.lastIndexOf(parallel.COMPLETION_STATUS_KHR) + 1);
+    }
+    await gpu.ready(solid);
+    const t = gpu.target({ w: 2, h: 2, format: "rgba8" });
+    gpu.draw(solid, { uColor: [1, 0, 0, 1] }, t);
+    expect(px(gpu, t)).toEqual([255, 0, 0, 255]);
+    expect(links).toHaveBeenCalledTimes(1);
+  });
+
+  test("built ahead, a broken program is the same error; and a context given back meanwhile is none", async () => {
+    const gpu = open();
+    if (!gpu.gl.getExtension("KHR_parallel_shader_compile")) return;
+    await expect(gpu.ready(gpu.program("broken-ahead", "void main() { gl_FragColor = nonsense; }"))).rejects.toThrow(/broken-ahead.*fragment.*failed to compile/s);
+    const pending = gpu.ready(gpu.program("never", SOLID));
+    gpu.dispose();
+    await expect(pending).resolves.toBeUndefined();
+  });
+
   test("a program is compiled once per name", () => {
     const gpu = open();
     expect(gpu.program("solid", SOLID)).toBe(gpu.program("solid", SOLID));

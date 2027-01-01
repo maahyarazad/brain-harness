@@ -2,7 +2,17 @@
 
 Brain Harness is an MCP (Model Context Protocol) server built with ASP.NET Core (C#, .NET 11), with a small web **playground** for trying it out at `/playground` (it isn't linked from the site's pages). In the playground you can type or speak a prompt, watch Claude decide which of the server's tools to call, and run any tool or prompt template directly.
 
-The web client's home page is the **Visualization Playground by Maahyar Azad** (`/` opens `/studio`; in the code it's still "the studio"): 28 generative and algorithmic visualizations (Mandelbrot and Julia sets, L-systems, the Game of Life, reaction–diffusion, boids, sorting and maze algorithms, and more). The catalog cards show a sample picture of each one. Each one has knobs to tune it, presets (including an "Animated sweep" that slowly moves a setting so the picture morphs, where you choose which settings it moves), and play/pause controls, and you can view any picture full screen, save your own versions, share them as links, or download them as images or videos. The Mandelbrot and Julia sets zoom with the mouse wheel, a pinch (touch screen or trackpad), or on-screen zoom buttons. A loading screen with a percentage shows while the site loads (the server serves the site and builds that page). It runs in the browser and doesn't need the server, except for the **Sync Audio Visual** section, which lists first. **While its visualizations listen, the microphone's sound is sent to the server** (the `/fft` WebSocket), which analyses it with FFTW and sends the spectra back; the sound is not stored. The audio-reactive fluid and the audio-reactive dunes move with music, singing, speech and other sounds, and ignore the room's steady noise: the fluid simulation swirls, and the dunes glide past, dark and steady, while the sound stirs up their dust ([`specs/006-sync-audio-visual/quickstart.md`](specs/006-sync-audio-visual/quickstart.md)). The section also has a Kaleidoscope with settings for its mirrors, colours and sensitivity, and Random, where the fluid, the dunes and the kaleidoscope take turns every 3 to 5 minutes ([`specs/007-kaleidoscope-random/quickstart.md`](specs/007-kaleidoscope-random/quickstart.md)). See [`specs/003-visualization-studio/quickstart.md`](specs/003-visualization-studio/quickstart.md), [`specs/004-studio-home-sweep/quickstart.md`](specs/004-studio-home-sweep/quickstart.md) and [`docs/adding-a-visualization.md`](docs/adding-a-visualization.md).
+The web client's home page is the **Visualization Playground by Maahyar Azad** (`/` opens `/studio`; in the code it's still "the studio"). It has three sections:
+
+- **Studio** (`/studio`): one canvas for the eleven visualizations that move with sound. It opens with Random, which shows the other ten in turn. Their pictures appear when the mouse rests at the right side of the canvas, or in a row under it on a phone, and a click changes the picture in place: full screen and the microphone go on.
+- **Library** (`/library`): the 24 without sound, among them the Mandelbrot and Julia sets, L-systems, the Game of Life, boids, sorting and maze algorithms.
+- **Wiki** (`/wiki`): how each of them works, with every setting and preset.
+
+Each visualization has settings, presets (in the Library also an "Animated sweep" that slowly moves a setting, so the picture morphs) and play and pause. You can view it full screen, save your own versions, share them as links, or download them as images or videos. The Mandelbrot and Julia sets zoom with the mouse wheel, a pinch (touch screen or trackpad), or on-screen buttons.
+
+Everything runs in the browser and doesn't need the server, except for listening: **while a visualization listens, the microphone's sound is sent to the server** (the `/fft` WebSocket), which analyses it with FFTW and sends the spectra back; the sound is not stored. The visualizations react to music, singing, speech and other sounds, and ignore the room's steady noise.
+
+Their designs are in [`specs/`](specs/): the Studio, the Library and the Wiki in [`010-studio-library-wiki`](specs/010-studio-library-wiki/quickstart.md), the fluid and the dunes in [`006-sync-audio-visual`](specs/006-sync-audio-visual/quickstart.md), the Kaleidoscope and Random in [`007-kaleidoscope-random`](specs/007-kaleidoscope-random/quickstart.md), the older ones in [`003-visualization-studio`](specs/003-visualization-studio/quickstart.md), and the sweep in [`004-studio-home-sweep`](specs/004-studio-home-sweep/quickstart.md). To add one, see [`docs/adding-a-visualization.md`](docs/adding-a-visualization.md).
 
 The studio is also an **app for Windows and Android** that works without a network: it listens to the microphone and analyses the sound on the device, with the same C# code and FFTW as the server ([`docs/app.md`](docs/app.md)).
 
@@ -30,7 +40,7 @@ The longer-term goal is a versatile MCP server that connects to services like Sl
 
 You need the [.NET SDK 11](https://dotnet.microsoft.com/download) (the version in `global.json`), Node.js 22.9+ for the web client, and an Anthropic API key for the chat. Use Chrome or Edge for voice input.
 
-The Sync Audio Visual section also needs FFTW:
+Listening also needs FFTW:
 
 - **Windows**: run `native/fftw/build.ps1 windows` once (needs Visual Studio's C++ tools). Without them, add `-p:UseFftw=false` to the `dotnet` commands: a slower FFT in C# takes its place.
 - **Ubuntu**: `sudo apt-get install -y libfftw3-single3`

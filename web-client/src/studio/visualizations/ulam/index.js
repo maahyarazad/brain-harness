@@ -29,8 +29,6 @@ function layout(cfg, w, h) {
 export default {
   id: "ulam-spiral",
   name: "Ulam spiral",
-  howItWorks:
-    "Write the whole numbers in a spiral, starting from the middle, and mark the primes. The primes line up along diagonals far more than chance would suggest, and nobody has fully explained why. The Sacks spiral puts n at radius √n, so perfect squares line up on one ray. Hover over the picture to see which number is where.",
   animated: false,
   random: false,
   interactive: true,

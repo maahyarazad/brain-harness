@@ -8,8 +8,6 @@ import { createSortingGpu } from "./gpu.js";
 export default {
   id: "sorting",
   name: "Sorting algorithms",
-  howItWorks:
-    "Each bar is a number; its height is its value. A sorting algorithm compares two values at a time (highlighted) and swaps or moves them until everything is in order. Bubble, insertion and selection sort need about n² comparisons; quick, merge and heap sort need about n·log n, which is why they finish so much faster on big arrays. Watch the counters.",
   animated: true,
   random: true,
   interactive: false,

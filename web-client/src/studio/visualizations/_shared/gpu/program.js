@@ -26,6 +26,8 @@ const numbered = (src) =>
     .map((l, i) => `${String(i + 1).padStart(4)}: ${l}`)
     .join("\n");
 
+const ASK_EVERY_MS = 30;
+
 /** Marks a value that draw() should bind as a texture. Set by targets.js. */
 export const IS_TARGET = Symbol("gpu.target");
 
@@ -48,36 +50,37 @@ export function createPrograms(core) {
 
   function compile(type, stage, src, rec) {
     const gl = core.gl;
-    const sh = gl.createShader(type);
+    const shader = gl.createShader(type);
     const full = prefix(stage, rec.glsl) + src;
-    gl.shaderSource(sh, full);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      const log = gl.getShaderInfoLog(sh);
-      gl.deleteShader(sh);
-      throw new Error(`Shader "${rec.name}" (${stage}) failed to compile:\n${log}\n${numbered(full)}`);
-    }
-    return sh;
+    gl.shaderSource(shader, full);
+    gl.compileShader(shader);
+    return { shader, stage, full };
   }
 
-  function build(rec) {
+  /** Hands a program to the browser without asking how it went: every question waits for the answer. */
+  function start(rec) {
     const gl = core.gl;
-    const vs = compile(gl.VERTEX_SHADER, "vertex", rec.vertex, rec);
-    const fs = compile(gl.FRAGMENT_SHADER, "fragment", rec.fragment, rec);
+    const shaders = [compile(gl.VERTEX_SHADER, "vertex", rec.vertex, rec), compile(gl.FRAGMENT_SHADER, "fragment", rec.fragment, rec)];
     const program = gl.createProgram();
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
+    for (const { shader } of shaders) gl.attachShader(program, shader);
     rec.attributes.forEach((a, i) => gl.bindAttribLocation(program, i, a));
     if (rec.transformFeedback) {
       const { varyings, mode = "interleaved" } = rec.transformFeedback;
       gl.transformFeedbackVaryings(program, varyings, mode === "separate" ? gl.SEPARATE_ATTRIBS : gl.INTERLEAVED_ATTRIBS);
     }
     gl.linkProgram(program);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const log = gl.getProgramInfoLog(program);
+    return { program, shaders };
+  }
+
+  function build(rec, { program, shaders } = start(rec)) {
+    const gl = core.gl;
+    const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
+    const broken = linked ? null : shaders.find(({ shader }) => !gl.getShaderParameter(shader, gl.COMPILE_STATUS));
+    const log = linked ? "" : broken ? gl.getShaderInfoLog(broken.shader) : gl.getProgramInfoLog(program);
+    for (const { shader } of shaders) gl.deleteShader(shader);
+    if (!linked) {
       gl.deleteProgram(program);
+      if (broken) throw new Error(`Shader "${rec.name}" (${broken.stage}) failed to compile:\n${log}\n${numbered(broken.full)}`);
       throw new Error(`Shader "${rec.name}" failed to link:\n${log}`);
     }
     // GLSL ES 3.00 has no layout(binding = n): a block's binding point can only be set here, after every link.
@@ -90,6 +93,23 @@ export function createPrograms(core) {
     rec.program = program;
     rec.locations = new Map();
     rec.gen = core.gen;
+  }
+
+  /**
+   * Builds a program in the background, if the browser can tell when it is done; otherwise it is built on first use, as
+   * ever. Resolves when it is ready, also for a context that was lost or given back meanwhile.
+   */
+  async function ready(rec) {
+    const gl = core.gl;
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    if (!parallel || core.lost || core.disposed || (rec.program && rec.gen === core.gen)) return;
+    const { gen } = core;
+    const started = start(rec);
+    for (;;) {
+      await new Promise((r) => setTimeout(r, ASK_EVERY_MS));
+      if (core.lost || core.disposed || gen !== core.gen || (rec.program && rec.gen === gen)) return;
+      if (gl.getProgramParameter(started.program, parallel.COMPLETION_STATUS_KHR)) return build(rec, started);
+    }
   }
 
   /**
@@ -178,5 +198,5 @@ export function createPrograms(core) {
     records.clear();
   }
 
-  return { program, use, setUniforms, useProgram, dispose };
+  return { program, ready, use, setUniforms, useProgram, dispose };
 }

@@ -43,7 +43,7 @@ test("every way to save gives that result", async () => {
 
 test("links have the page's own address, and the clipboard is the browser's", async () => {
   expect(shareOrigin()).toBe(window.location.origin);
-  expect(buildShareUrl("julia", "1.x")).toBe(`${window.location.origin}/studio/julia?c=1.x`);
+  expect(buildShareUrl("julia", "1.x")).toBe(`${window.location.origin}/library/julia?c=1.x`);
   const writeText = vi.fn().mockResolvedValue();
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   await copyText("hello");

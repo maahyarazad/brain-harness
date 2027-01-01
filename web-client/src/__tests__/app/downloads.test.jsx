@@ -24,13 +24,14 @@ test.each(["/studio", "/studio?view=mine", "/studio?view=apps", "/studio/julia"]
   window.history.replaceState(null, "", path);
   render(<Root />);
   const header = await screen.findByRole("navigation", { name: "Studio" });
-  expect(within(header).getAllByRole("link").map((a) => a.textContent)).toEqual(["Catalog", "My visualizations"]);
+  expect(within(header).getAllByRole("link").map((a) => a.textContent)).toEqual(["Studio", "Library", "Wiki", "My visualizations"]);
   expect(document.querySelector('a[href*="view=apps"], a[href*="/downloads/"]')).toBeNull();
   expect(screen.queryByText(/get the app|installer|\.apk|\.dmg/i)).toBeNull();
 });
 
-test("the section's address shows the catalog", async () => {
+test("the section's address shows the Studio", async () => {
   window.history.replaceState(null, "", "/studio?view=apps");
   render(<Root />);
-  expect(await screen.findByRole("heading", { name: "Number patterns" })).toBeInTheDocument();
+  const header = await screen.findByRole("navigation", { name: "Studio" });
+  expect(within(header).getByRole("link", { name: "Studio" })).toHaveAttribute("aria-current", "page");
 });

@@ -15,6 +15,9 @@ export default defineConfig({
     // when the whole project runs (they take about 15 s alone). A test that is really stuck still fails, just later.
     testTimeout: 180000,
     hookTimeout: 180000,
+    // All pages share the browser's one software renderer. With four of them, a picture of 7 s took 55 s and tests ran out
+    // of time; with two the whole project takes as long and every test has room (572 s against 543 s, 2027-01-01).
+    maxWorkers: 2,
     browser: {
       enabled: true,
       headless: true,

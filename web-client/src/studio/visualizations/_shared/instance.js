@@ -98,5 +98,9 @@ export function fitAspect(cw, ch, aspect) {
   return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
 }
 
+/** Points from 0 to 1 in the picture as the cells [x, y] of a w × h grid; those outside are left out. */
+export const cellsOf = (points, w, h) =>
+  points.filter(({ x, y }) => x >= 0 && y >= 0 && x < 1 && y < 1).map(({ x, y }) => [Math.floor(x * w), Math.floor(y * h)]);
+
 export const BG = "#0f0f12";
 export const BG_RGB = [15, 15, 18];

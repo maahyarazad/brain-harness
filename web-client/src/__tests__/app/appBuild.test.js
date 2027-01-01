@@ -32,8 +32,8 @@ describe("the page", () => {
 
 test("the catalog and the fonts that must be there", () => {
   const { ids, fonts } = expectedFiles();
-  expect(ids).toHaveLength(28);
-  expect(new Set(ids).size).toBe(28);
+  expect(ids).toHaveLength(35);
+  expect(new Set(ids).size).toBe(35);
   expect(fonts).toBeGreaterThan(0);
 });
 
@@ -69,6 +69,11 @@ describe("the check", () => {
   test.each(FORBIDDEN)("finds %s in any capitalisation", (phrase) => {
     write("assets/b.js", `"x ${phrase.toUpperCase()}."`);
     expect(checkAppBuild(folder, expected)).toEqual([`assets/b.js contains "${phrase}"`]);
+  });
+
+  test("finds them in a page of the Wiki as well, which is loaded on demand", () => {
+    write("assets/boids-12345678.js", "export default { sound: { path: `The sound is analysed on the server.` } };");
+    expect(checkAppBuild(folder, expected)).toEqual([`assets/boids-12345678.js contains "the server"`]);
   });
 
   test.each(["https://example.com/a", "wss://visualization-playground.space.evil.example", "http://visualization-playground.space"])("finds the address %s", (address) => {

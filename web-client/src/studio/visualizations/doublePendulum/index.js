@@ -11,8 +11,6 @@ const num = (key, label, min, max, step, def, extra = {}) => ({ key, label, type
 export default {
   id: "double-pendulum",
   name: "Double pendulum",
-  howItWorks:
-    "A pendulum hangs from the end of another pendulum. Each one alone swings in a simple, predictable way; joined together they become chaotic, and the slightest change in the starting angles leads to a completely different path. The trail follows the lower bob. Drag either bob to set its starting angle.",
   animated: true,
   random: false,
   interactive: true,

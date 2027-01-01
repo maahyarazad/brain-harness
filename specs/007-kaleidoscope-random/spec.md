@@ -170,7 +170,7 @@ With "All in turn", low, middle and bright sounds each move the picture clearly,
 
 ## Requirements
 
-- **FR-001**: Sync Audio Visual MUST list Kaleidoscope, Kaleidoscope custom and Random after the fluid and the dunes.
+- **FR-001**: Sync Audio Visual MUST list Kaleidoscope, Kaleidoscope custom and Random after the fluid and the dunes. *(Replaced on 2027-01-01 by FR-012 and FR-020 of `specs/010-studio-library-wiki/spec.md`: the Studio has eleven.)*
 - **FR-002**: The Kaleidoscope MUST be drawn in code. No part of the video may be shipped or committed.
 - **FR-003**: It MUST follow the video's composition, colours and 9-second cycle, without the video's hard cut.
 - **FR-004**: The Kaleidoscope MUST have no settings and no presets.
@@ -178,7 +178,7 @@ With "All in turn", low, middle and bright sounds each move the picture clearly,
 - **FR-006**: Kaleidoscope custom MUST start at the default version's values and offer mirror, pattern, colour and voice settings.
 - **FR-007**: Random MUST change after a random 3 to 5 minutes of playing time, and MUST NOT show the same visualization twice in a row.
 - **FR-008**: Random MUST use each visualization's default settings, offer no settings or presets, and show the current one's name.
-- **FR-009**: Random MUST choose from the fluid, the dunes and the Kaleidoscope. A test MUST fail when the section gains a visualization that Random does not know.
+- **FR-009**: Random MUST choose from the fluid, the dunes and the Kaleidoscope. A test MUST fail when the section gains a visualization that Random does not know. *(Replaced on 2027-01-01 by FR-019 of `specs/010-studio-library-wiki/spec.md`: it chooses from ten.)*
 - **FR-010**: One microphone session, full screen and recording MUST survive a change.
 
 - **FR-011**: The dunes' landscape MUST move at one constant speed. Sound MUST NOT change its speed, height, shape or colour.

@@ -11,8 +11,9 @@ installCanvasStub();
 beforeEach(() => localStorage.clear());
 
 // As in modules.contract.test.js: kernels run on the main thread in tests, so the
-// heaviest modules use lighter values to stay well inside the 5 s test timeout.
-const LIGHT_VALUES = { dla: { particles: 1000 }, "collatz-coral": { count: 1000 } };
+// heaviest modules use lighter values to stay well inside the 5 s test timeout. Random shows
+// its catalog picture: otherwise every visit is a new order, by design.
+const LIGHT_VALUES = { "audio-random": { demo: true }, dla: { particles: 1000 }, "collatz-coral": { count: 1000 } };
 
 /** Random valid values, limited to the lower part of each range so the test stays fast. */
 function tunedValues(module, rng) {

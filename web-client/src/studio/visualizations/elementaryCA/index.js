@@ -8,8 +8,6 @@ import { createElementaryGpu } from "./gpu.js";
 export default {
   id: "elementary-ca",
   name: "Elementary cellular automaton",
-  howItWorks:
-    "A single row of cells, each on or off. The next row is worked out cell by cell from the cell and its two neighbors: 8 possible patterns, each mapped to on or off. Those 8 answers, read as a binary number, are the rule number from 0 to 255. Rule 30 looks random, Rule 90 draws the Sierpiński triangle, and Rule 110 can compute anything a computer can. Rows scroll upward as new ones are added.",
   animated: true,
   random: true,
   interactive: false,

@@ -1,6 +1,6 @@
 # The Windows and Android apps
 
-The Visualization Playground as an app for each system. Both work without a network: the sound of the microphone is analysed on the device, with the same C# code and the same FFTW library as on the server. How they are made inside is in [`specs/008-csharp-maui/`](../specs/008-csharp-maui/).
+The Visualization Playground as an app for each system. Both work without a network: the sound of the microphone is analysed on the device, with the same C# code and the same FFTW library as on the server. The app shows the same Studio, Library and Wiki as the website, from the same source: what is different in it, such as where the sound is analysed, is in `web-client/src/app/`. How they are made inside is in [`specs/008-csharp-maui/`](../specs/008-csharp-maui/).
 
 | Folder | What is in it |
 |---|---|
@@ -53,9 +53,9 @@ The scripts replace the microphone by a generated tone and use a folder of their
 ## Make the packages
 
 ```text
-app/pack.ps1 windows                        app/packages/VisualizationPlayground-1.0.1-windows-x64.msi, the installer, and .zip
+app/pack.ps1 windows                        app/packages/VisualizationPlayground-1.1.0-windows-x64.msi, the installer, and .zip
 app/pack.ps1 windows -TryInstall            the same, and tries the installer on this computer
-app/pack.ps1 android                        app/packages/VisualizationPlayground-1.0.1.apk, signed with your key
+app/pack.ps1 android                        app/packages/VisualizationPlayground-1.1.0.apk, signed with your key
 app/pack.ps1 android -TestKey               the same without your key, only for tests
 ```
 
@@ -95,7 +95,7 @@ In `app/Maui/BrainHarness.App.csproj`:
 
 | Setting | For | Rule |
 |---|---|---|
-| `ApplicationDisplayVersion` | what people see, `1.0.1`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
+| `ApplicationDisplayVersion` | what people see, `1.1.0`, and the Windows installer | three numbers, at most `255.255.65535`. The installer replaces the same or an older version, and refuses to go back to an older one |
 | `ApplicationVersion` | Android | **a whole number that must grow with every version you give to a phone** |
 
 After an update of .NET, MAUI or another library, run `node app/licences.mjs`. It writes `app/licences.txt` and `app/licence.fftw.txt` again; `app/pack.ps1` stops when one of them no longer fits.
@@ -119,7 +119,7 @@ Windows 10 may lack the WebView2 Runtime. The app then says where to get it.
 
 For Android 7.0 or later, with a 64-bit ARM processor (almost every phone since 2017).
 
-**By cable:** turn on **USB debugging** in the phone's developer options, then `adb install -r app/packages/VisualizationPlayground-1.0.1.apk`. `adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+**By cable:** turn on **USB debugging** in the phone's developer options, then `adb install -r app/packages/VisualizationPlayground-1.1.0.apk`. `adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
 
 **Without a cable:** copy the APK to the phone and open it. Android asks whether this source may install apps; allow it for this once.
 
@@ -150,7 +150,7 @@ The website offers the files in one folder of your server, `/var/www/brain-harne
 4. Run the printed `ssh` and `scp` commands in the project's folder, in their order, with your key's file in place of `<your-key.pem>`. **From now on everyone can download the files.** The list comes after the packages, so that the website never names a file that isn't there.
 5. `node app/release.mjs --check` downloads every file from the live website and compares it.
 
-Before step 4, the source of exactly this version must be on GitHub, because the page leads there: commit everything, make the packages from that commit, then `git tag v1.0.1` and `git push origin v1.0.1` with the version's number.
+Before step 4, the source of exactly this version must be on GitHub, because the page leads there: commit everything, make the packages from that commit, then `git tag v1.1.0` and `git push origin v1.1.0` with the version's number.
 
 A system without a new package keeps its old one, so the Mac's file can follow later with the same steps.
 
@@ -161,7 +161,7 @@ A system without a new package keeps its old one, so the Mac's file can follow l
 ```bash
 cd /var/www/brain-harness/downloads
 echo '[]' > downloads.json        # everything; for a single file, take its entry out with: nano downloads.json
-rm VisualizationPlayground-1.0.1-windows-x64.msi
+rm VisualizationPlayground-1.1.0-windows-x64.msi
 ```
 
 **Old versions** stay on the server when a new one takes their place in the list. Remove them there with `rm`, a day later, so that nobody's download breaks off. `ls -lh` shows them, and `df -h /` the free space.

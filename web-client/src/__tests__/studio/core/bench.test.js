@@ -1,4 +1,28 @@
-import { summarize, toMarkdownRow, TABLE_HEADER, MAX_CALL_MS } from "../../../studio/core/bench.js";
+import { CATALOG } from "../../../studio/catalog.js";
+import { benchConfig, summarize, toMarkdownRow, TABLE_HEADER, MAX_CALL_MS } from "../../../studio/core/bench.js";
+
+describe("benchConfig", () => {
+  const moduleOf = async (id) => (await CATALOG.find((e) => e.id === id).load()).default;
+
+  test("what has a demonstration sound is measured with it: all that listen, except the Kaleidoscope, which costs the same in silence", async () => {
+    const without = [];
+    for (const entry of CATALOG.filter((e) => e.category === "sync-audio-visual")) {
+      const module = await moduleOf(entry.id);
+      if (!benchConfig(module).values.demo) without.push(entry.id);
+    }
+    expect(without).toEqual(["kaleidoscope-custom"]);
+  });
+
+  test("the others have their defaults, and the quality asked for", async () => {
+    const module = await moduleOf("boids");
+    const defaults = Object.fromEntries(module.knobs.map((k) => [k.key, k.default]));
+    expect(benchConfig(module).values).toEqual(defaults);
+    const level = module.knobs.find((k) => k.key === "quality") ? "low" : null;
+    expect(benchConfig(module, level).values).toEqual(level ? { ...defaults, quality: level } : defaults);
+    const fractal = await moduleOf("mandelbrot");
+    expect(benchConfig(fractal, "high").values.quality).toBe("high");
+  });
+});
 
 describe("summarize", () => {
   test("mean, 95th percentile and fps of a run of frame times", () => {

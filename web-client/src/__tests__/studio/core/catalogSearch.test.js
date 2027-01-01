@@ -26,12 +26,12 @@ describe("searchCatalog", () => {
     expect(ids("reaction diffusion")).toContain("gray-scott");
     expect(ids("reaction-diffusion")).toContain("gray-scott");
     expect(ids("lsystem")).toContain("l-system");
-    expect(ids("gameoflife")).toEqual(["game-of-life"]);
+    expect(ids("gameoflife").sort()).toEqual(["audio-game-of-life", "game-of-life"]);
     expect(ids("sierpinski")).toContain("pascal-mod");
   });
 
   test("every word must be found", () => {
-    expect(ids("game life")).toEqual(["game-of-life"]);
+    expect(ids("game life").sort()).toEqual(["audio-game-of-life", "game-of-life"]);
     expect(ids("game zebra")).toEqual([]);
   });
 

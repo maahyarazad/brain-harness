@@ -270,6 +270,7 @@ function createGpu(canvas, gl, caps, { ctx, onUnrecovered, unrecoveredMs }) {
     caps,
     ctx,
     program: programs.program,
+    ready: programs.ready,
     target: targets.target,
     pair: targets.pair,
     buffer: targets.buffer,

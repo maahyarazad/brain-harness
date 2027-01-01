@@ -3,10 +3,6 @@ import { afterEach, describe, expect, test } from "vitest";
 import kaleidoscope from "../../studio/visualizations/kaleidoscope/index.js";
 import custom from "../../studio/visualizations/kaleidoscope/custom.js";
 import { withQuality } from "../../studio/core/quality.js";
-import { createRandomInstance, FADE_MS } from "../../studio/visualizations/random/instance.js";
-import { VISUALS } from "../../studio/visualizations/random/visuals.js";
-import { createModuleContext } from "../../studio/core/moduleContext.js";
-import { createRng } from "../../studio/core/rng.js";
 import { configFor, imageDiff, lose, makeCanvas, restore, runGpu, runProcessor } from "./gpuHarness.js";
 
 const customModule = withQuality(custom);
@@ -218,37 +214,4 @@ describe("the presets in turn (specs/007 Story 9)", () => {
     const original = open(customModule, { steps: 1292 });
     expect(imageDiff(original.canvas, canvas)).toBeGreaterThan(5);
   });
-});
-
-test("Random shows and changes the real visualizations, fading, with one graphics context left afterwards", () => {
-  let t = 0;
-  const canvas = makeCanvas(160, 120);
-  const handle = createModuleContext({ seed: 0, dpr: 1 });
-  const controller = {
-    active: true, session: null,
-    takeFrames: () => ({ frames: [loud], demo: false }),
-    endFrame() {}, report() {}, reset() {}, action() {}, setPlaying() {}, destroy() {}, onSourceChange: () => () => {},
-  };
-  const inst = createRandomInstance({ canvas, config: { values: {}, seed: 0 }, ctx: handle.ctx, controller, visuals: VISUALS, rng: createRng(3), now: () => t, minStay: 2000, maxStay: 3000 });
-  live.push({ inst, handle });
-  const frame = (ms) => {
-    t += ms;
-    inst.step();
-    inst.render();
-  };
-  frame(0);
-  const seen = new Set();
-  for (let n = 0; n < 12 && seen.size < 3; n++) {
-    for (let i = 0; i < 10; i++) frame(16);
-    const showing = inst.__debug.current;
-    seen.add(showing.module.id);
-    expect(contrast(canvas), showing.module.id).toBeGreaterThan(20);
-    while (inst.__debug.current === showing) frame(1000);
-    expect(inst.__debug.leaving).toBe(showing);
-    for (let ms = 0; ms <= FADE_MS; ms += 1000) frame(1000);
-    expect(inst.__debug.leaving).toBeNull();
-    // It gave its graphics context back.
-    expect(showing.canvas.getContext("webgl2").isContextLost()).toBe(true);
-  }
-  expect([...seen].sort()).toEqual(["audio-dunes", "audio-fluid", "kaleidoscope"]);
 });

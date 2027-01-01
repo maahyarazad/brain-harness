@@ -238,10 +238,11 @@ vec3 shade(vec2 uv) {
 
 void main() {
   px = 1.7586 / (uRes.y * uZoom) * 0.75;
-  vec3 c = shade(vUv);
-  if (uSamples > 1.5) {
-    vec2 o = 0.25 / uRes;
-    c = 0.25 * (shade(vUv + vec2(o.x, o.y)) + shade(vUv + vec2(-o.x, o.y)) + shade(vUv + vec2(o.x, -o.y)) + shade(vUv - o));
-  }
-  outColor = vec4(c, uOpacity);                         // under 1 while one look fades over another
+  // One sample, or the mean of four. shade() is written here once, in a loop: Windows' shader compiler writes out every
+  // call in full, and took 14 seconds for five of them, in which the page stood still (specs/010-studio-library-wiki).
+  int n = uSamples > 1.5 ? 4 : 1;
+  vec2 o = n > 1 ? 0.25 / uRes : vec2(0.0);
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < n; i++) c += shade(vUv + o * vec2((i & 1) == 0 ? 1.0 : -1.0, i < 2 ? 1.0 : -1.0));
+  outColor = vec4(c / float(n), uOpacity);              // under 1 while one look fades over another
 }

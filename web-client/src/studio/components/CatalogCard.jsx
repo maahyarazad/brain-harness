@@ -1,14 +1,15 @@
 import { memo } from "react";
+import { addressOf } from "../core/addresses.js";
 
 /**
- * One card in the catalog. Memoized: typing in the search box or switching the category redraws only the
+ * One card in the catalog; `href`: where it leads, if not to the visualization. Memoized: typing in the search box or switching the category redraws only the
  * cards whose visibility changed, as long as `entry` and `onOpen` keep their identity (specs/005 FR-027).
  */
-function CatalogCard({ entry: e, onOpen }) {
+function CatalogCard({ entry: e, href = addressOf(e), onOpen }) {
   return (
     <a
       className={`card cat-${e.category}`}
-      href={`/studio/${e.id}`}
+      href={href}
       onClick={(ev) => {
         if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
         ev.preventDefault();

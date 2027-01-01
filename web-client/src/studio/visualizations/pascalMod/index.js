@@ -6,8 +6,6 @@ import { paletteKnob } from "../../core/palettes.js";
 export default {
   id: "pascal-mod",
   name: "Pascal's triangle mod n",
-  howItWorks:
-    "Each number in Pascal's triangle is the sum of the two above it. Instead of the numbers, color each entry by its remainder when divided by n. Remainder 0 is left dark. With n = 2 the Sierpiński triangle appears; prime n give similar self-similar triangles, and other n mix several patterns.",
   animated: false,
   random: false,
   interactive: false,

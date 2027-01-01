@@ -1,5 +1,6 @@
 // The steps of the check, the same for Windows and Android (specs/008-csharp-maui/quickstart.md). The scripts for the two
 // systems start the app in its check mode, with BH_TONE and BH_FILES, and give the steps a page and the app's folder.
+import { LINKS_101 } from "../../web-client/src/__tests__/helpers/version101.js";
 import { readFileSync } from "node:fs";
 import { connect, sleep, until } from "./devtools.mjs";
 
@@ -7,8 +8,12 @@ const RECORDED = new URL("../../tests/Server.Tests/Recorded/fft-512.f32", import
 
 export const TONE = 1000; // Hz, for BH_TONE in the first part
 
-/** How many visualizations the studio has: one line e("id", …) each. */
-export const CARDS = [...readFileSync(new URL("../../web-client/src/studio/catalog.js", import.meta.url), "utf8").matchAll(/\be\("[a-z0-9-]+"/g)].length;
+/** Every visualization of catalog.js, one line e("id", …) each, read as text: the file needs Vite. */
+const ENTRIES = [...readFileSync(new URL("../../web-client/src/studio/catalog.js", import.meta.url), "utf8").matchAll(/\be\("([a-z0-9-]+)", "[^"]*", "([a-z-]+)"/g)].map(([, id, category]) => ({ id, sound: category === "sync-audio-visual" }));
+/** The addresses of the visualizations with sound, which the Studio shows. */
+export const WITH_SOUND = ENTRIES.filter((e) => e.sound).map((e) => `/studio/${e.id}`);
+/** How many cards the Library has: one for each visualization without sound. */
+export const CARDS = ENTRIES.length - WITH_SOUND.length;
 
 /** Collects the results and prints each at once. */
 export function createReport() {
@@ -51,7 +56,14 @@ export function watch(page) {
   return seen;
 }
 
-const card = () => [...document.querySelectorAll("ul.cards a[href^='/studio/']")].map((a) => a.getAttribute("href"));
+const card = () => [...document.querySelectorAll("ul.cards a[href^='/library/']")].map((a) => a.getAttribute("href"));
+
+/** Opens the Library and waits for all of its cards. → their addresses */
+export async function openLibrary(page) {
+  await page.open("/library");
+  await page.until((cards) => document.querySelectorAll("ul.cards a[href^='/library/']").length === cards, `the Library with ${CARDS} cards`, {}, CARDS);
+  return page.run(card);
+}
 
 /** Keeps the spectra as they arrive from the app, beside the page's own code. */
 function keepSpectra() {
@@ -96,14 +108,54 @@ export async function checkStudio({ page, seen, step, files }) {
   let ids = [];
 
   await step("the studio starts", async () => {
-    ids = await page.until(() => (document.querySelectorAll("ul.cards a[href^='/studio/']").length ? true : null), "the catalog").then(() => page.run(card));
-    expect(CARDS > 0 && ids.length === CARDS, `${ids.length} cards instead of ${CARDS}`);
+    await page.until(() => document.querySelector(".studio-nav [aria-current]")?.textContent === "Studio", "the first page");
+    expect(CARDS > 0 && WITH_SOUND.length > 0, "catalog.js could not be read");
+    ids = [...WITH_SOUND, ...(await openLibrary(page))];
     const fonts = await page.run(async () => {
       await document.fonts.ready;
       return [...document.fonts].filter((f) => f.status === "loaded").length;
     });
     expect(fonts > 0, "no font was loaded");
-    return `${CARDS} cards`;
+    return `${WITH_SOUND.length} with sound, ${CARDS} in the Library`;
+  });
+
+  // No network is needed for any of it: what the page asks for outside the app is counted until the end
+  await step("the Studio plays Random, and its pictures change it under one microphone", async () => {
+    await page.open("/studio");
+    const shows = (name) => page.until((n) => document.querySelector(".viewer-toolbar h2")?.textContent === n && document.querySelector(".canvas-wrap canvas")?.width > 0 && !document.querySelector(".canvas-loading"), `${name} in the Studio`, undefined, name);
+    await shows("Random");
+    const pictures = await page.run(() => [...document.querySelectorAll(".strip a")].map((a) => ({ href: a.getAttribute("href"), there: a.querySelector("img").complete && a.querySelector("img").naturalWidth > 0 })));
+    expect(pictures.map((p) => p.href).join() === WITH_SOUND.join(), `the pictures lead to ${pictures.map((p) => p.href).join(", ")}`);
+    expect(pictures.every((p) => p.there), "a picture is missing");
+    await page.run(() => {
+      window.place = document.querySelector(".canvas-wrap");
+      window.states = [];
+      window.addEventListener("HybridWebViewMessageReceived", ({ detail }) => {
+        const m = JSON.parse(detail.message);
+        if (m.t === "mic.state") window.states.push(m.state);
+      });
+    });
+    await page.run(keepSpectra);
+    await page.click("Microphone");
+    await page.until(() => window.states.at(-1) === "on" && window.spectra.length > 5, "listening");
+    for (const [id, name] of [["audio-boids", "Boids"], ["audio-julia", "Julia set"], ["audio-random", "Random"]]) {
+      await page.run((href) => document.querySelector(`.strip a[href="${href}"]`).click(), `/studio/${id}`);
+      await shows(name);
+      const heard = await page.run(() => window.spectra.length);
+      await page.until((n) => window.spectra.length > n + 5, `spectra for ${name}`, undefined, heard);
+    }
+    const { states, same, sessions } = await page.run(() => ({ states: window.states.join(), same: document.querySelector(".canvas-wrap") === window.place, sessions: new Set(window.spectra.map((m) => m.session)).size }));
+    expect(states === "on" && sessions === 1, `the microphone was ${states}, in ${sessions} sessions`);
+    expect(same, "the page was built again");
+    return `${pictures.length} pictures, three changes`;
+  });
+
+  await step("the Wiki explains a visualization, in the app's words", async () => {
+    await page.open("/wiki/boids");
+    await page.until(() => document.querySelector(".studio h2")?.textContent === "Boids" && document.querySelector(".wiki-sound"), "the page about Boids");
+    const text = await page.run(() => document.querySelector(".studio").textContent);
+    expect(/on this device/i.test(text), 'it does not say "on this device"');
+    expect(!/server|browser|website/i.test(text), `it says "${/server|browser|website/i.exec(text)?.[0]}"`);
   });
 
   await step("every visualization opens", async () => {
@@ -161,8 +213,13 @@ export async function checkStudio({ page, seen, step, files }) {
     expect((await page.run(() => window.spectra.length)) === before, "spectra still arrive");
   });
 
+  await step("an address of version 1.0.1 leads to the Library", async () => {
+    await page.open(`/studio/julia?c=${LINKS_101.find((link) => link.id === "julia").payload}`);
+    await page.until(() => location.pathname === "/library/julia" && location.search.startsWith("?c=1.") && document.querySelector(".canvas-wrap canvas")?.width > 0, "the Julia set in the Library");
+  });
+
   await step("Download image", async () => {
-    await page.open("/studio/julia");
+    await page.open("/library/julia");
     await sleep(1000);
     const { name, bytes } = await newFile(() => page.click("Download image"), /\.png$/);
     expect(bytes.subarray(1, 4).toString() === "PNG" && bytes.length > 10000, `${bytes.length} bytes, not a picture`);
@@ -183,7 +240,7 @@ export async function checkStudio({ page, seen, step, files }) {
 
   // Only the website offers the apps (tasks.md T157, T173). The last address is the website's section
   await step("no downloads in the app", async () => {
-    const pages = ["/studio", "/studio?view=mine", "/studio/julia", "/studio?view=apps"];
+    const pages = ["/studio", "/library", "/studio?view=mine", "/library/julia", "/studio?view=apps"];
     for (const address of pages) {
       await page.open(address);
       await page.until(() => document.querySelector(".studio-nav a"), `the header of ${address}`);
@@ -192,20 +249,20 @@ export async function checkStudio({ page, seen, step, files }) {
         links: [...document.querySelectorAll("a[href]")].filter((a) => a.origin !== location.origin || /\/downloads\/|view=apps/.test(a.href)).map((a) => a.href),
         text: /get the app|download (installer|zip|apk|disk image)|sha-256/i.exec(document.body.textContent)?.[0],
       }));
-      expect(header.join() === "Catalog,My visualizations", `the header of ${address} has ${header.join(", ")}`);
+      expect(header.join() === "Studio,Library,Wiki,My visualizations", `the header of ${address} has ${header.join(", ")}`);
       expect(!links.length, `${address} links to ${links.join(", ")}`);
       expect(!text, `${address} says "${text}"`);
     }
-    await page.until((cards) => document.querySelectorAll("ul.cards a").length === cards, "the catalog in place of the downloads", {}, CARDS);
+    await page.until(() => document.querySelector(".studio-nav [aria-current]")?.textContent === "Studio", "the Studio in place of the downloads");
     return `${pages.length} pages without a link or a text of them`;
   });
 
   await step("Copy link", async () => {
-    await page.open("/studio/julia");
+    await page.open("/library/julia");
     await page.click("Copy link");
     await page.until(() => /Link copied/.test(document.body.innerText), 'the message "Link copied"');
     const link = String(await files.read("clipboard.txt"));
-    expect(link.startsWith("https://visualization-playground.space/studio/julia?c=1."), link);
+    expect(link.startsWith("https://visualization-playground.space/library/julia?c=1."), link);
     return link;
   });
 
@@ -272,7 +329,7 @@ export async function checkCrash({ page: old, port, step }) {
   await step("a page whose program crashed is opened again", async () => {
     old.send("Page.crash").catch(() => {}); // never answers
     const page = await connect(port, { after: old });
-    await page.until((cards) => document.querySelectorAll("ul.cards a").length === cards, "the catalog", {}, CARDS);
+    await page.until(() => document.querySelector(".studio-nav a"), "the first page");
     await page.open("/studio/audio-dunes");
     await page.click("Microphone");
     await page.until(() => [...document.querySelectorAll("dd")].some((dd) => dd.textContent.trim() === "open"), "listening");

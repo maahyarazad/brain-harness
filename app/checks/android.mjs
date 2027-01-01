@@ -3,17 +3,16 @@
 // The network is off meanwhile. Which emulator, and what happens to it: emulator.mjs.
 import { connect, sleep, until } from "./devtools.mjs";
 import { ID, PLACE, adb, findApk, inFront, longestStandstill, press, shared, shell, start, withEmulator } from "./emulator.mjs";
-import { TONE, checkCrash, checkHiding, checkSignal, checkStudio, createReport, expect } from "./studio.mjs";
+import { TONE, checkCrash, checkHiding, checkSignal, checkStudio, createReport, expect, openLibrary } from "./studio.mjs";
 
 const FOLDER = `/sdcard/Android/data/${ID}/files/check`; // the app's own, for BH_FILES
 
 async function checkBack({ page, step }) {
   const path = () => page.run(() => location.pathname);
   await step("Back closes full screen, a dialog and the settings panel, then goes back, then leaves", async () => {
-    await page.open("/studio");
-    await page.until(() => document.querySelector("a[href='/studio/julia']"), "the catalog");
-    await page.run(() => document.querySelector("a[href='/studio/julia']").click());
-    await page.until(() => location.pathname === "/studio/julia" && document.querySelector(".canvas-wrap canvas"), "the Julia set");
+    await openLibrary(page);
+    await page.run(() => document.querySelector("a[href='/library/julia']").click());
+    await page.until(() => location.pathname === "/library/julia" && document.querySelector(".canvas-wrap canvas"), "the Julia set");
     await sleep(500);
 
     await page.click("Full screen");
@@ -32,10 +31,10 @@ async function checkBack({ page, step }) {
     await page.until(() => document.querySelector('.settings-sheet[data-open="true"]'), "the settings panel");
     press("BACK");
     await page.until(() => !document.querySelector('.settings-sheet[data-open="true"]'), "the end of the settings panel");
-    expect((await path()) === "/studio/julia", "it went back too early");
+    expect((await path()) === "/library/julia", "it went back too early");
 
     press("BACK");
-    await page.until(() => location.pathname === "/studio", "the catalog");
+    await page.until(() => location.pathname === "/library", "the Library");
     expect(inFront(), "the app left too early");
   });
 }
@@ -49,7 +48,7 @@ async function checkSharedFolders({ page, step }) {
       await until(() => shared(kind).filter((f) => !f.pending).length > before, `a file after "${button}"`, { every: 300 });
       await page.until((place) => document.body.innerText.includes(`/${place}`), 'the message "Saved to …"', undefined, PLACE);
     };
-    await page.open("/studio/julia");
+    await page.open("/library/julia");
     await sleep(1000);
     await save("Download image", "images/media");
     await save("Export settings", "downloads");

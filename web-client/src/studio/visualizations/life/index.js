@@ -1,5 +1,5 @@
 import { parseRule, lifeStep, randomGrid, aliveCells, GLIDER_GUN } from "./kernel.js";
-import { gridImage, fitAspect, BG, BG_RGB } from "../_shared/instance.js";
+import { gridImage, fitAspect, cellsOf, BG, BG_RGB } from "../_shared/instance.js";
 import { clear } from "../_shared/draw.js";
 import { paletteKnob } from "../../core/palettes.js";
 import { openGpu } from "../_shared/gpu/index.js";
@@ -18,8 +18,6 @@ function validateInput(input) {
 export default {
   id: "game-of-life",
   name: "Game of Life",
-  howItWorks:
-    "Each cell of the grid is alive or dead. At every step, a dead cell with exactly the right number of live neighbors is born, and a live cell survives only with the right number of neighbors; all others die. Conway's rule is B3/S23: born with 3, survives with 2 or 3. Try other rules like HighLife (B36/S23). Click or drag on the grid to draw cells; press C with the grid focused to clear it.",
   animated: true,
   random: true,
   interactive: true,
@@ -132,6 +130,10 @@ function createProcessor(canvas, config, ctx) {
         render();
       },
       resize: render,
+      /** Makes the cells at these points (0 to 1) live: the sound version's. They are not part of the settings. */
+      inject(points) {
+        for (const [x, y] of cellsOf(points, W, H)) grid[y * W + x] = 1;
+      },
       destroy() {},
       pointer(ev) {
         if (ev.type === "down" && ev.button === 0) {
@@ -157,5 +159,6 @@ function createProcessor(canvas, config, ctx) {
           return true;
         }
       },
+      ...(import.meta.env.MODE !== "production" ? { __readState: () => grid } : {}),
     };
 }

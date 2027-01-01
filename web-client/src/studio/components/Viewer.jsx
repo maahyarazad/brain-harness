@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { validateConfig, defaultsOf, applyPreset, describeReplaced } from "../core/knobs.js";
 import { createModuleContext } from "../core/moduleContext.js";
 import { createLoop } from "../core/loop.js";
@@ -8,6 +8,9 @@ import { prefersReducedMotion } from "../core/reducedMotion.js";
 import { fullscreenSupported, enterFullscreen, exitFullscreen, isFullscreen, FULLSCREEN_EVENTS } from "../core/fullscreen.js";
 import { keepAwake } from "../core/host.js";
 import { FULLSCREEN_REFUSED } from "../core/wording.js";
+import { wikiAddressOf } from "../core/addresses.js";
+import { follow } from "../core/links.js";
+import { useNav } from "../../Root.jsx";
 import { createSweepDriver, sweptKeys, activeSweptKeys, isSweepKey, sweepOnKey } from "../core/sweep.js";
 import { QUALITY_KEY, effectiveLevel, hasAuto, scaleFor } from "../core/quality.js";
 import { createQualityGovernor } from "../core/qualityGovernor.js";
@@ -21,7 +24,7 @@ import { createStatsStore } from "../core/statsStore.js";
 import SeedKnob from "./knobs/SeedKnob.jsx";
 import PresetMenu from "./PresetMenu.jsx";
 import PlaybackBar from "./PlaybackBar.jsx";
-import HowItWorks from "./HowItWorks.jsx";
+import PictureStrip, { useStripMode } from "./PictureStrip.jsx";
 import ShareMenu from "./ShareMenu.jsx";
 import SaveDialog from "./SaveDialog.jsx";
 
@@ -68,9 +71,18 @@ function canvasSize(container, scale = 1) {
 
 /**
  * Hosts one visualization module: loads it, sizes the canvas, runs its lifecycle,
- * and renders the side panel (presets, knobs, playback, save, share).
+ * and renders the side panel (presets, knobs, playback, save, share). `backTo` names where `onBack` leads; without them
+ * there is no way back to show.
+ *
+ * The Studio has one viewer for all its visualizations (specs/010-studio-library-wiki/contracts/studio-stage.md §2):
+ * `openKey` says what is open, and when it changes, the visualization changes in place. The old one goes on until the new
+ * one is ready; full screen and the microphone (`audio`, from sharedAudio.js) go on. The Library mounts a new viewer
+ * each time instead. `pictures` are the entries to choose from beside the canvas, with `onPick`. `quiet`: it starts by
+ * itself, so the screen is only kept on once the visitor has done something.
  */
-export default function Viewer({ entry, initialConfig, sharePayload, saved, active, motionPref, onBack, onOpenViz, onSaved }) {
+export default function Viewer({ entry: wantedEntry, saved: wantedSaved, openKey, initialConfig, sharePayload, active, motionPref, backTo, onBack, onOpenViz, onSaved, audio, pictures, onPick, quiet = false }) {
+  const [shown, setShown] = useState(null); // { entry, saved, key } of what runs; the wanted ones until something does
+  const { entry, saved } = shown ?? { entry: wantedEntry, saved: wantedSaved };
   const [module, setModule] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [config, setConfigState] = useState(null);
@@ -81,6 +93,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const [saveOpen, setSaveOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false); // phones: the panel with Presets and Settings
   const sheetId = useId();
+  const hintId = useId();
+  const { navigate } = useNav();
   const sheetBtnRef = useRef(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
@@ -89,6 +103,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const [canvasEpoch, setCanvasEpoch] = useState(0);
   const [message, setMessage] = useState(null);
   const [unsupported, setUnsupported] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [acted, setActed] = useState(!quiet);
 
   // Per-frame counters live outside React state: a running animation redraws only the readout, not the
   // viewer and every knob (specs/005 research R8).
@@ -99,6 +115,10 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   const detailsStore = useMemo(() => createStatsStore(), []);
 
   const canvasRef = useRef(null);
+  const hadFocusRef = useRef(false); // the canvas that is being replaced had the keyboard
+  const keepPlayingRef = useRef(null); // true or false: how the visualization before this one was; null: nothing was
+  const audioRef = useRef(audio);
+  audioRef.current = audio;
   const forceProcessorRef = useRef(false); // once a restart asked for it, this viewer stays on the processor path
   const governorRef = useRef(null); // Auto quality, animated modules only
   const createInstanceRef = useRef(null);
@@ -120,30 +140,55 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
     setConfigState(c);
   }, []);
 
-  // 1. Load the module and work out the starting configuration.
+  /** Mounts a new <canvas>; the instance starts on it once it is there. */
+  const freshCanvas = useCallback(() => {
+    hadFocusRef.current = Boolean(canvasRef.current) && document.activeElement === canvasRef.current;
+    setCanvasEpoch((n) => n + 1);
+  }, []);
+
+  // 1. Load the module and work out the starting configuration. What ran until now goes on meanwhile.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const m = (await entry.load()).default;
+        const m = (await wantedEntry.load()).default;
         let r;
         if (sharePayload) r = await decodeConfig(m, sharePayload);
         else if (initialConfig) r = validateConfig(m, { ...defaultsOf(m), ...initialConfig, values: { ...defaultsOf(m).values, ...(initialConfig.values ?? {}) } });
         else r = { config: defaultsOf(m), replaced: [] };
+        if (!cancelled) await m.prepare?.(r.config, { listening: audioRef.current?.active ?? false });
         if (cancelled) return;
+        if (instRef.current) {
+          // In place of another one: as in a new viewer, except that it goes on playing, or stays paused.
+          keepPlayingRef.current = loopRef.current?.isPlaying() ?? null;
+          forceProcessorRef.current = false;
+          speedRef.current = 1;
+          setSpeed(1);
+          setSaveOpen(false);
+          setActed(true);
+          pendingKeys.current.clear();
+          pointers.current.clear();
+          pinchDist.current = null;
+          freshCanvas();
+        }
         configRef.current = r.config;
         setConfigState(r.config);
         setNotice(r.error ?? describeReplaced(r.replaced));
+        setLoadError(null);
+        setShown({ entry: wantedEntry, saved: wantedSaved, key: openKey });
         setModule(m);
       } catch (err) {
-        if (!cancelled) setLoadError(String(err?.message ?? err));
+        if (cancelled) return;
+        const why = String(err?.message ?? err);
+        if (instRef.current) setNotice(`${wantedEntry.name} couldn't load: ${why}`);
+        else setLoadError(why);
       }
     })();
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entry]);
+  }, [openKey ?? wantedEntry]);
 
   const teardown = useCallback(() => {
     loopRef.current?.destroy();
@@ -245,10 +290,11 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         onMessage: setMessage,
         onRestart: ({ forceProcessor } = {}) => {
           if (forceProcessor) forceProcessorRef.current = true;
-          setCanvasEpoch((n) => n + 1);
+          freshCanvas();
         },
         // A deliberate start (an audio source) plays a paused loop, even under "reduce motion: start paused".
         onPlayRequest: () => {
+          setActed(true);
           const loop = loopRef.current;
           if (!loop || loop.isPlaying()) return;
           loop.play();
@@ -260,6 +306,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         onOpen: (vizId, partial) => onOpenViz?.(vizId, partial),
       });
       handleRef.current = handle;
+      if (audioRef.current) handle.ctx.audio = audioRef.current.attach(handle.ctx);
       try {
         instRef.current = m.create(canvas, cfg, handle.ctx);
       } catch (err) {
@@ -305,26 +352,26 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         });
         loopRef.current.setSpeed(speedRef.current);
         const moving = m.animated || cfg.values.sweep;
-        if (moving && activeRef.current && !prefersReducedMotion(motionRef.current)) loopRef.current.play();
+        const play = keepPlayingRef.current ?? !prefersReducedMotion(motionRef.current);
+        keepPlayingRef.current = null;
+        if (moving && activeRef.current && play) loopRef.current.play();
         else setPlaying(false);
       }
     },
-    [module, teardown, onProgress, onOpenViz, setConfig, startGovernor, statsStore, controlsDetailsStore, detailsStore]
+    [module, teardown, onProgress, onOpenViz, setConfig, startGovernor, freshCanvas, statsStore, controlsDetailsStore, detailsStore]
   );
   createInstanceRef.current = createInstance;
 
-  useEffect(() => {
-    if (module && configRef.current) createInstance(configRef.current);
+  // When the module changes, or React has mounted a new <canvas> (for another visualization, a preset, or because a module
+  // asked for one); other changes of the settings go through update(). Before the browser paints, so that the empty new
+  // canvas is never seen.
+  useLayoutEffect(() => {
+    if (!module || !configRef.current) return undefined;
+    createInstanceRef.current(configRef.current);
+    if (hadFocusRef.current) canvasRef.current?.focus({ preventScroll: true });
+    hadFocusRef.current = false;
     return teardown;
-    // Only when the module itself changes; later config changes go through update().
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [module]);
-
-  // A module asked for a fresh canvas (ctx.requestRestart): React has mounted a new <canvas> by now,
-  // so create the instance again, with the same settings, on it.
-  useEffect(() => {
-    if (canvasEpoch > 0 && configRef.current) createInstanceRef.current(configRef.current);
-  }, [canvasEpoch]);
+  }, [module, canvasEpoch, teardown]);
 
   // 3. Resize: keep settings, just tell the instance.
   useEffect(() => {
@@ -354,13 +401,15 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   }, [module]);
 
   // Phones: each visualization starts with the panel closed. Opening it brings the picture into view above it.
-  useEffect(() => setSheetOpen(false), [entry.id]);
+  useEffect(() => setSheetOpen(false), [shown]);
   useEffect(() => {
     if (!sheetOpen) return;
     const { top, bottom } = containerRef.current.getBoundingClientRect();
     const sheetTop = window.innerHeight - (document.getElementById(sheetId)?.offsetHeight ?? 0);
     if (top < 0 || bottom > sheetTop) containerRef.current.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [sheetOpen, sheetId]);
+  // Reading the explanation must not cost the settings: the way back finds them here (Root.jsx, StudioPage.jsx).
+  const keepSettings = () => configRef.current && window.history.replaceState({ config: configRef.current }, "");
   const closeSheet = useCallback(() => {
     setSheetOpen(false);
     sheetBtnRef.current?.focus({ preventScroll: true });
@@ -373,8 +422,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
 
   // The app keeps the screen on while a picture moves (host.js; nothing on the website).
   useEffect(() => {
-    keepAwake(playing);
-  }, [playing]);
+    keepAwake(playing && acted);
+  }, [playing, acted]);
   useEffect(() => () => void keepAwake(false), []);
 
   // 5. Full screen: follow the browser (Esc leaves it without telling us), and leave it when this viewer goes away.
@@ -401,6 +450,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       setNotice(FULLSCREEN_REFUSED);
       return;
     }
+    setActed(true);
     setSheetOpen(false);
     // The canvas keeps the keyboard, so Space (play/pause) and the module's own keys keep working.
     canvasRef.current?.focus({ preventScroll: true });
@@ -470,12 +520,12 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       // it is destroyed, so the same canvas cannot start another GPU instance. Mount a fresh one: the
       // epoch effect creates the instance on it, with this configuration (specs/005 research R2).
       if (instRef.current?.path === "gpu") {
-        setCanvasEpoch((n) => n + 1);
+        freshCanvas();
         return;
       }
       createInstance(next);
     },
-    [setConfig, createInstance]
+    [setConfig, createInstance, freshCanvas]
   );
 
   const onReset = useCallback(() => restartWith(defaultsOf(module)), [module, restartWith]);
@@ -495,6 +545,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   );
 
   const onAction = useCallback((id) => {
+    setActed(true);
     instRef.current?.action?.(id);
     loopRef.current?.wake();
   }, []);
@@ -510,6 +561,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   // The visitor's own Play and Pause also reach the module (setPlaying), so a module with sound can follow
   // them (specs/006 contracts/audio-fluid-module.md §7). The loop's own pause for a hidden tab does not.
   const onPlay = useCallback(() => {
+    setActed(true);
     loopRef.current?.play();
     instRef.current?.setPlaying?.(true);
   }, []);
@@ -664,7 +716,7 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
       canvas.removeEventListener("gestureend", onGestureEnd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [module]);
+  }, [module, canvasEpoch]);
 
   function zoomButton(key) {
     send("key", null, { key });
@@ -691,12 +743,15 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
     }
   }
 
+  const stripMode = useStripMode(containerRef, !loadError);
+
   if (loadError) {
     return (
       <div className="viewer-error" role="alert">
         <p>This visualization couldn't load: {loadError}</p>
-        <button type="button" className="btn" onClick={onBack}>
-          Back to catalog
+        {/* The Studio has no page to go back to. Loading everything again helps after a new version was put on the server. */}
+        <button type="button" className="btn" onClick={onBack ?? (() => window.location.reload())}>
+          {onBack ? `Back to the ${backTo}` : "Try again"}
         </button>
       </div>
     );
@@ -704,11 +759,13 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
 
   const ready = module && config;
   const zoomSweeping = sweepingKeys.has("view");
-  const interactionHint = module?.interactive ? `${entry.name}. Interactive: see How it works for controls.` : entry.name;
-
   const showPlayback = Boolean(module) && (module.animated || Boolean(config?.values?.sweep));
   const showActions = module?.actions?.length > 0;
   const showSheet = ready && !unsupported && Boolean(module.presets?.length || seedKnob || hasVisibleKnobs(module, config.values));
+
+  const strip = pictures && (
+    <PictureStrip entries={pictures} currentId={entry.id} mode={stripMode} areaRef={containerRef} onPick={onPick} disabled={recording} still={prefersReducedMotion(motionPref)} />
+  );
 
   // Shown on phones only (studio.css): as the last row of the control bar, or alone when there is no bar.
   const sheetButton = showSheet && (
@@ -721,20 +778,27 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
   return (
     <div className="viewer">
       <div className="viewer-toolbar">
-        <button type="button" className="btn btn-quiet back-btn" onClick={onBack}>
-          ← Catalog
-        </button>
+        {onBack && (
+          <button type="button" className="btn btn-quiet back-btn" onClick={onBack}>
+            ← {backTo}
+          </button>
+        )}
         <h2>
           {saved ? saved.name : entry.name}
           {saved && <span className="viewer-sub"> · {entry.name}</span>}
         </h2>
         <span className="spacer" />
+        <a className="btn btn-quiet wiki-link" href={wikiAddressOf(entry)} title="How it works" onClick={follow(navigate, wikiAddressOf(entry), keepSettings)}>
+          <Icon name="help" />
+          <span>How it works</span>
+        </a>
         {ready && !unsupported && (
           <>
             <button type="button" className="btn btn-primary save-btn" onClick={() => setSaveOpen(true)}>
               Save
             </button>
             <ShareMenu
+              key={shown.key}
               module={module}
               config={config}
               canvasRef={canvasRef}
@@ -743,12 +807,13 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
               active={active}
               recordable={module.animated || module.interactive || Boolean(config.values.sweep)}
               onRecordStart={onRecordStart}
+              onRecordingChange={setRecording}
             />
           </>
         )}
       </div>
 
-      <div className="viewer-body">
+      <div className={`viewer-body${pictures && ready && !showSheet ? " viewer-wide" : ""}`}>
         <div className="viewer-stage">
           <div className="canvas-wrap" ref={containerRef}>
             <canvas
@@ -757,7 +822,8 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
               className="viz-canvas"
               tabIndex={0}
               role="img"
-              aria-label={interactionHint}
+              aria-label={entry.name}
+              aria-describedby={entry.controls ? hintId : undefined}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={(e) => onPointerEnd("up", e)}
@@ -823,7 +889,9 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
                 <div className="progress-bar" style={{ width: `${Math.round(computing * 100)}%` }} />
               </div>
             )}
+            {stripMode === "strip" && strip}
           </div>
+          {stripMode === "row" && strip}
           {/* The controls under the picture: playback, then the module's own actions (Microphone, Burst…), in one bar. */}
           {ready && !unsupported && (showPlayback || showActions) && (
             <div className="control-bar">
@@ -843,6 +911,11 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
             </div>
           )}
           {!showPlayback && !showActions && sheetButton}
+          {entry.controls && (
+            <p className="viewer-hint" id={hintId}>
+              {entry.controls}
+            </p>
+          )}
           <DetailsReadout store={controlsDetailsStore} />
           <div className="viewer-status">
             {/* Only the notices are announced; the counters change too often to be read out. */}
@@ -855,7 +928,6 @@ export default function Viewer({ entry, initialConfig, sharePayload, saved, acti
         </div>
 
         <aside className="viewer-side">
-          <HowItWorks text={module?.howItWorks ?? entry.summary} />
           {showSheet && (
             <SettingsSheet id={sheetId} open={sheetOpen} onClose={closeSheet}>
               <PresetMenu presets={module.presets} activeId={config.presetId} onApply={onPreset} />

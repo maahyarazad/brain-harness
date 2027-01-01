@@ -542,7 +542,7 @@ html:has(.studio) body {
   margin: 0 0 14px;
 }
 
-.catalog-section h2 {
+.catalog-section :is(h2, h3) {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
@@ -810,6 +810,15 @@ html:has(.studio) body {
   align-items: start;
 }
 
+/* Random has nothing to set: its picture gets the room of the side panels. */
+.viewer-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.viewer-wide .viewer-side {
+  display: none;
+}
+
 .viewer-stage {
   display: flex;
   flex-direction: column;
@@ -974,6 +983,151 @@ html:has(.studio) body {
   max-height: 100%;
 }
 
+/* The pictures of all visualizations with sound (PictureStrip.jsx): a strip over the right side of the canvas, or a row
+   under it. Like the buttons on the canvas, the strip is dark in both themes. */
+.strip ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.strip a {
+  display: block;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--canvas);
+  outline: 1px solid rgb(255 255 255 / 0.14);
+  outline-offset: -1px;
+}
+
+.strip span {
+  display: block;
+  padding: 5px 2px 0;
+}
+
+.strip a[aria-current="true"] img {
+  box-shadow: 0 0 0 2px var(--strip-back), 0 0 0 4px var(--accent);
+}
+
+.strip a[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.strip a:focus-visible {
+  outline: none;
+}
+
+.strip a:focus-visible img {
+  outline: 2px solid var(--strip-focus);
+  outline-offset: 2px;
+}
+
+.strip-strip {
+  --strip-back: #14121a;
+  --strip-focus: #fff;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 200px; /* PictureStrip.jsx: STRIP_PX */
+  background: rgb(18 16 22 / 0.84);
+  color: #f2f0f5;
+  backdrop-filter: blur(10px);
+  clip-path: inset(0);
+  transition: clip-path 0.2s ease-out;
+}
+
+.strip-strip ul {
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+}
+
+.strip-strip a:hover img {
+  outline-color: rgb(255 255 255 / 0.6);
+}
+
+/* Cut off rather than moved aside or hidden: its links are still reached with Tab, and that does not scroll the canvas. */
+.strip-closed {
+  clip-path: inset(0 0 0 100%);
+  pointer-events: none;
+}
+
+.strip-still {
+  transition: none;
+}
+
+.strip-handle {
+  position: absolute;
+  top: calc(50% - 32px);
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-right: 0;
+  border-radius: 9px 0 0 9px;
+  background: rgb(18 16 22 / 0.72);
+  color: #f2f0f5;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+  backdrop-filter: blur(6px);
+}
+
+.canvas-wrap:hover .strip-handle,
+.strip-handle:focus-visible {
+  opacity: 1;
+}
+
+.strip-handle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+/* The canvas's own buttons make room. */
+.canvas-wrap:has(.strip-strip:not(.strip-closed)) :is(.zoom-controls, .fullscreen-btn) {
+  right: 208px;
+}
+
+.strip-row {
+  --strip-back: var(--bg);
+  --strip-focus: var(--accent);
+  position: relative;
+}
+
+.strip-row ul {
+  gap: 10px;
+  padding: 5px 5px 8px;
+  margin: -5px -5px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.strip-row li {
+  flex: none;
+  width: 112px;
+}
+
 /* Playback and the module's own actions in one bar under the picture. */
 .control-bar {
   display: flex;
@@ -1004,6 +1158,15 @@ html:has(.studio) body {
 }
 
 /* The status line: a notice when there is one, then the live counters. */
+/* One line on how to play with the picture. */
+.viewer-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .viewer-status {
   display: flex;
   flex-direction: column;
@@ -1114,7 +1277,7 @@ html:has(.studio) body {
   font-size: 13px;
 }
 
-/* ---- Viewer: the side panels (how it works, presets, settings) -------------------- */
+/* ---- Viewer: the side panels (presets, settings) ---------------------------------- */
 
 .viewer-side {
   display: flex;
@@ -1156,50 +1319,6 @@ html:has(.studio) body {
 
 .panel-head h3 {
   margin: 0;
-}
-
-.how summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  list-style: none;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14.5px;
-}
-
-.how summary::-webkit-details-marker {
-  display: none;
-}
-
-/* The disclosure triangle, turned down while open. */
-.how summary::before {
-  content: "";
-  flex: none;
-  width: 0;
-  height: 0;
-  border-block: 4.5px solid transparent;
-  border-inline-start: 6px solid currentColor;
-  transition: transform 0.15s;
-}
-
-.how[open] summary::before {
-  transform: rotate(90deg);
-}
-
-@media (pointer: coarse) {
-  .how summary {
-    min-height: 44px;
-  }
-}
-
-.how p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted);
-  text-wrap: pretty;
 }
 
 .preset-list .chip {
@@ -1487,11 +1606,140 @@ html:has(.studio) body {
   padding-left: 20px;
 }
 
+/* ---- Wiki ------------------------------------------------------------------------- */
+
+.wiki-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.wiki-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* The picture beside the text; it stays in view while the text scrolls. */
+.wiki-body {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 68ch);
+  gap: 24px 40px;
+  align-items: start;
+}
+
+.wiki-figure {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.wiki-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--canvas);
+}
+
+.wiki-text {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.wiki-part + .wiki-part {
+  margin-top: 30px;
+}
+
+/* A link to a part leaves some air above it. */
+.wiki-part {
+  scroll-margin-top: 16px;
+}
+
+.wiki-part h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.wiki-part h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The sound version's part: its picture beside its text, where there is room. */
+.wiki-sound .wiki-figure {
+  position: static;
+  margin: 14px 0;
+}
+.wiki-sound .wiki-part {
+  margin-top: 24px;
+}
+
+.wiki-part p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.wiki-part p + p {
+  margin-top: 12px;
+}
+
+.wiki-part ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.wiki-part a {
+  color: var(--accent-ink);
+  text-underline-offset: 3px;
+}
+
+.wiki-list {
+  margin: 0;
+}
+
+.wiki-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-weight: 600;
+}
+
+.wiki-list dd {
+  margin: 2px 0 14px;
+  color: var(--muted);
+}
+
+.wiki-list dd:last-child {
+  margin-bottom: 0;
+}
+
+.wiki-limits {
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 /* ---- Narrower screens --------------------------------------------------------------- */
 
 @media (max-width: 980px) {
-  .viewer-body {
+  .viewer-body,
+  .wiki-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-figure {
+    position: static;
+    max-width: 340px;
   }
 }
 
@@ -1506,8 +1754,17 @@ html:has(.studio) body {
   .studio-header h1 {
     font-size: 17px;
   }
+  /* Two rows on the narrowest phones, each as wide as the screen. */
+  .studio-nav {
+    flex: 1 1 auto;
+  }
   .studio-nav a {
-    padding: 5px 9px;
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 10px;
     font-size: 13.5px;
   }
   .motion {
@@ -1541,7 +1798,7 @@ html:has(.studio) body {
   .catalog-section {
     margin-top: 32px;
   }
-  .catalog-section h2,
+  .catalog-section :is(h2, h3),
   .mine h2 {
     font-size: 18px;
   }
@@ -1552,6 +1809,17 @@ html:has(.studio) body {
   .viewer-toolbar h2 {
     flex: 1 1 0;
     font-size: 19px;
+  }
+  /* Only the question mark: the name of the visualization needs the room. */
+  .studio .wiki-link {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .wiki-link span {
+    position: absolute;
+    clip-path: inset(50%);
   }
   .share {
     order: 5;
@@ -1583,6 +1851,9 @@ html:has(.studio) body {
   }
   .viewer-body {
     gap: 16px;
+  }
+  .wiki-figure {
+    max-width: none;
   }
   /* Presets and Settings slide up from the bottom of the screen. The height leaves the picture (4:3) in view. */
   .studio .sheet-btn {
@@ -1692,7 +1963,6 @@ html:has(.studio) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .how summary::before,
   .card-thumb img,
   .progress-bar,
   .studio .btn,
@@ -1705,6 +1975,10 @@ html:has(.studio) body {
   }
   .sweep-badge {
     animation: none;
+  }
+  .strip,
+  .strip-handle {
+    transition: none;
   }
   .settings-sheet,
   .settings-sheet[data-open="true"] {

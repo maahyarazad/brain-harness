@@ -5,6 +5,7 @@
 import { createKaleidoscopeMapping, soundGateFor } from "./mapping.js";
 import { lookAt, CYCLE_S } from "./looks.js";
 import { createTurns } from "./turns.js";
+import { actionForKey } from "../../audio/soundDrive.js";
 import { createQualityGovernor } from "../../core/qualityGovernor.js";
 
 const STEPS_PER_S = 60;
@@ -12,7 +13,6 @@ const TAU = 2 * Math.PI;
 const READOUT_EVERY = 30; // renders between readouts: about twice a second at 60 fps
 const CLOCK_WRAP_S = 3600; // the embers' clock starts over once an hour, so it keeps its precision
 const SLOW_SCALE = 0.6;
-const KEYS = { m: "mic", s: "stop", d: "download" };
 
 /** What Random shows. The Kaleidoscope's knobs start here, so it opens as the same picture. */
 export const DEFAULTS = Object.freeze({
@@ -174,7 +174,7 @@ export function createKaleidoscopeInstance({ config, ctx, renderer, controller, 
     setPlaying: (playing) => controller.setPlaying(playing),
     /** M, S and D run the actions; nothing else. */
     pointer(ev) {
-      const id = ev?.type === "key" ? KEYS[String(ev.key ?? "").toLowerCase()] : null;
+      const id = actionForKey(ev);
       if (!id) return false;
       controller.action(id);
       return true;

@@ -1,6 +1,6 @@
 # Adding a visualization to the studio
 
-Each visualization in the Visualization Studio (`/studio`) is one folder under
+Each visualization, in the Studio (`/studio`, with sound) or the Library (`/library`), is one folder under
 `web-client/src/studio/visualizations/`. The full contract is in
 [`specs/003-visualization-studio/contracts/visualization-module.md`](../specs/003-visualization-studio/contracts/visualization-module.md);
 this is the short version.
@@ -27,7 +27,6 @@ import { paletteKnob } from "../../core/palettes.js";
 export default {
   id: "spiral",                 // must match the catalog entry; used in URLs and saved data
   name: "Spiral",
-  howItWorks: "One or two plain-language paragraphs shown next to the canvas.",
   animated: false,              // true → also implement step(), render(), reset()
   random: false,                // true → the studio shows a seed box; use cfg.seed / ctx.rng
   interactive: false,           // true → implement pointer(event)
@@ -193,16 +192,47 @@ The full contract is
   (`import COMMON from "./shaders/common.glsl?raw"`). Put every number in one `config.js` and
   generate the GLSL `const` declarations from it (the dunes' `glslConstants()`). The shaders, the
   JavaScript and the CPU reference the tests compare against then share one source.
-- **Audio modules** (the fluid and the dunes) have no settings except the palette, and no presets,
-  so they have no Animated sweep. `sweep.contract.test.js` lists them in `NO_SWEEP`; add a new audio
-  module there. Take the microphone with `ctx.audio ?? createAudioController({ ctx })`, and add the module
-  to `visualizations/random/visuals.js` so Random can show it (a test fails until you do).
+- **Compiling ahead**: a shader that takes long the first time (Windows' compiler writes out every call and many
+  loops in full) can be built in the background: export `prepare()` from the module, and await `gpu.ready(program)` in
+  it on a context of its own (`visualizations/kaleidoscope/create.js`). The viewer waits for `prepare(config)` before
+  `create()`, while the old picture goes on. Call the expensive part of a shader in one place only.
+- **Audio modules** have no Animated sweep: the sound moves them. `sweep.contract.test.js` lists them in `NO_SWEEP`.
+  Add a new one there, unless it is a sound version of another (below): those are in it by themselves. Take the
+  microphone with `ctx.audio ?? createAudioController({ ctx })`, and add the module to
+  `visualizations/random/visuals.js` so Random can show it (a test fails until you do).
 
 ## 3. Add it to the catalog
 
+The category decides where it appears: `sync-audio-visual` in the Studio, every other one in the Library.
+
 Add one line to `web-client/src/studio/catalog.js` with the id, name, category, a glyph for the
-card, a one-line summary, and `load: () => import("./visualizations/spiral/index.js")`. Then
+card, a one-line summary, and `load: () => import("./visualizations/spiral/index.js")`. An interactive
+one also needs `{ controls: "…" }`: one line under the picture on how to play with it. Then
 generate its catalog picture (see "Catalog picture" above).
+
+### A version that moves with sound
+
+Seven visualizations of the Library have one, and the original stays as it is. It is a small file beside the
+original, `visualizations/<folder>/sound.js`, made with `createSoundVersion` (`visualizations/soundVersion/create.js`):
+
+- `base`: the original's module; `keep`: its settings that stay the visitor's.
+- `createDrive()`: a function without a canvas that gets what is heard (`bass`, `mid`, `treble`, and `beat` and `ping`
+  for sudden low and bright sounds) and answers with values, a view, events or cells for the original. Low, middle and
+  bright sounds move one part each, and in silence the picture goes on calmly.
+- `moves`: the three parts in words, for the settings' names.
+
+Then it needs, besides the steps below for every visualization: a line in `catalog.js` with the category
+`sync-audio-visual` and the original's id (`original`), a line in `visualizations/random/visuals.js`, and a `sound`
+section on the original's page in the Wiki. The tests name what is missing. The whole contract is
+[`contracts/sound-version.md`](../specs/010-studio-library-wiki/contracts/sound-version.md).
+
+### Explain it in the Wiki
+
+Write `web-client/src/studio/wiki/<id>.js`: the idea, what to look for, what to try, and one text for
+each setting and preset (`wiki/julia.js` is a good example, and `wiki/shared.js` already has the texts
+for the sweep, the quality and the seed). Names, limits and defaults come from the module by
+themselves. `wiki.contract.test.js` names every setting and preset that has no text yet. Nothing
+about how it works goes into the module.
 
 ### In the Windows and Android apps
 

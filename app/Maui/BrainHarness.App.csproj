@@ -21,8 +21,8 @@
     <ApplicationTitle>Visualization Playground</ApplicationTitle>
     <ApplicationId>space.visualizationplayground.studio</ApplicationId>
     <!-- The version people see, and Android's number, which must grow with every release -->
-    <ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>3</ApplicationVersion>
 
     <!-- The check mode (CheckMode.cs) and the web view's debugging port. -p:Checks=true puts them into a Release build,
          only to run app/checks/ on a trimmed app. Never give that one to people -->

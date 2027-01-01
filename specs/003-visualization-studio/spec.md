@@ -159,9 +159,9 @@ While a user zooms or pans the Mandelbrot or Julia set, the whole canvas always 
 
 **Catalog and navigation**
 
-- **FR-004**: The studio MUST list every visualization in the catalog below, grouped by category, with a name, a thumbnail, and a one-line description of the rule.
+- **FR-004**: The studio MUST list every visualization in the catalog below, grouped by category, with a name, a thumbnail, and a one-line description of the rule. *(Replaced on 2027-01-01 by FR-001 and FR-018 of `specs/010-studio-library-wiki/spec.md`: the Library lists those without sound, the Studio shows those with sound around one canvas.)*
 - **FR-005**: Users MUST be able to search or filter the catalog by name and category.
-- **FR-006**: Each visualization MUST show a short "How it works" explanation of its rule next to the canvas.
+- **FR-006**: Each visualization MUST show a short "How it works" explanation of its rule next to the canvas. *(Replaced on 2027-01-01 by FR-007 to FR-009 of `specs/010-studio-library-wiki/spec.md`: the explanations are in the Wiki.)*
 
 **Knobs and playback**
 

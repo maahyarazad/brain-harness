@@ -9,6 +9,8 @@
 //  - work per frame: the time spent in step() + render() (and a GPU sync when the instance
 //    offers one). This is what the 20% quality gate (FR-020) compares.
 
+import { defaultsOf, validateConfig } from "./knobs.js";
+
 /** The longest single step/render/update/resize call a module may make (module contract, FR-025). */
 export const MAX_CALL_MS = 50;
 
@@ -26,6 +28,18 @@ export function summarize(frameMs) {
   const meanMs = v.reduce((s, x) => s + x, 0) / v.length;
   const p95Ms = v[Math.min(v.length - 1, Math.ceil(v.length * 0.95) - 1)];
   return { frames: v.length, meanMs, p95Ms, fps: meanMs > 0 ? 1000 / meanMs : null };
+}
+
+/**
+ * The settings to measure a module with: its defaults at a quality level, and with sound if it listens. In silence most of
+ * what moves with the sound stands still, and would cost next to nothing.
+ */
+export function benchConfig(module, level) {
+  const base = defaultsOf(module);
+  const values = { ...base.values };
+  if (level) values.quality = level;
+  if (module.knobs.some((k) => k.key === "demo")) values.demo = true;
+  return validateConfig(module, { ...base, values }).config;
 }
 
 const fmt = (x, digits = 1) => (x === null || x === undefined || !Number.isFinite(x) ? NOT_MEASURED : x.toFixed(digits));

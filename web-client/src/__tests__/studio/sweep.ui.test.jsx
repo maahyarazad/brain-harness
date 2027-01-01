@@ -42,7 +42,7 @@ function frames(n) {
 }
 
 async function openViz(id, heading) {
-  window.history.replaceState(null, "", `/studio/${id}`);
+  window.history.replaceState(null, "", `/library/${id}`);
   render(<Root />);
   await screen.findByRole("heading", { name: heading, level: 2 });
   await screen.findByRole("heading", { name: "Settings" });

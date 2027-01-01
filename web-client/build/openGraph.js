@@ -3,13 +3,12 @@
 // The app is a single-page app, so link previews (Slack, X, iMessage, LinkedIn…)
 // only see static HTML: they don't run JavaScript. At build time this writes the
 // site-wide tags into dist/index.html, plus one page per address under dist/og/:
-// og/studio.html for the catalog and og/studio/<id>.html with each visualization's
-// name, summary and catalog picture. nginx serves them for /studio and
-// /studio/<id> (`try_files $uri /og$uri.html $uri/ /index.html`, see
-// deploy/nginx-brain-harness.conf), so shared links get a matching preview with no
-// server code. Without that rule every page falls back to the site-wide tags.
-// They live under og/ (not studio/) so dist/ has no studio/ folder: nginx would
-// otherwise answer /studio with a redirect to /studio/.
+// og/studio.html and og/library.html for the sections, and og/library/<id>.html or
+// og/studio/<id>.html with each visualization's name, summary and picture, and the same
+// under og/wiki/ for its explanation. The addresses
+// of version 1.0.1 have pages too, which name the new address as the canonical one
+// (specs/010-studio-library-wiki/contracts/addresses.md). The server sends og<address>.html
+// for an address when there is one (server/Site/SiteEndpoints.cs), else the site-wide tags.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { APP_NAME, APP_TITLE, APP_DESCRIPTION, AUTHOR, LOGO_PATH, SITE_IMAGE_PATH, pageTitle } from "../src/site.js";
@@ -64,11 +63,32 @@ export const siteTags = (baseUrl) =>
     baseUrl,
   });
 
-export function vizTags(entry, baseUrl) {
+export const libraryTags = (baseUrl, count) =>
+  headTags({
+    title: pageTitle("Library"),
+    description: `${count} live visualizations of numbers, fractals, simulations and algorithms. Search them, run them, and change their settings.`,
+    pagePath: "/library",
+    imagePath: SITE_IMAGE_PATH,
+    imageAlt: "The Julia set, one of the visualizations",
+    baseUrl,
+  });
+
+export const wikiTags = (baseUrl) =>
+  headTags({
+    title: pageTitle("Wiki"),
+    description: "How each visualization works, what to look for, and what every setting does.",
+    pagePath: "/wiki",
+    imagePath: SITE_IMAGE_PATH,
+    imageAlt: "The Julia set, one of the visualizations",
+    baseUrl,
+  });
+
+/** The tags of a visualization, or with `explained` of its page in the Wiki. */
+export function vizTags(entry, pagePath, baseUrl, { explained = false } = {}) {
   return headTags({
-    title: pageTitle(entry.name),
-    description: entry.summary,
-    pagePath: `/studio/${entry.id}`,
+    title: pageTitle(explained ? `${entry.name} · Wiki` : entry.name),
+    description: explained ? `How it works, what to look for, and what every setting does. ${entry.summary}` : entry.summary,
+    pagePath,
     imagePath: `/thumbs/${entry.id}.webp`,
     imageAlt: `A sample picture of ${entry.name}`,
     baseUrl,
@@ -83,12 +103,22 @@ export function withTags(html, tags) {
   return html.slice(0, a + START.length) + "\n    " + tags + "\n    " + html.slice(b);
 }
 
-/** Every page to write: [path under dist, html]. */
-export function openGraphPages(html, catalog, baseUrl) {
+/**
+ * Every page to write: [path under dist, html]. Until version 1.0.1 every visualization was under /studio.
+ * `site`: what studio/catalog.js and studio/core/addresses.js export.
+ */
+export function openGraphPages(html, { CATALOG, LIBRARY, MOVED, findEntry, addressOf, wikiAddressOf }, baseUrl) {
+  const page = (address, tags) => [`og${address}.html`, withTags(html, tags)];
+  const viz = (e, address = addressOf(e)) => page(address, vizTags(e, addressOf(e), baseUrl));
   return [
     ["index.html", withTags(html, siteTags(baseUrl))],
-    ["og/studio.html", withTags(html, siteTags(baseUrl))],
-    ...catalog.map((e) => [`og/studio/${e.id}.html`, withTags(html, vizTags(e, baseUrl))]),
+    page("/studio", siteTags(baseUrl)),
+    page("/library", libraryTags(baseUrl, LIBRARY.length)),
+    page("/wiki", wikiTags(baseUrl)),
+    ...CATALOG.map((e) => viz(e)),
+    ...CATALOG.filter((e) => !e.original).map((e) => page(wikiAddressOf(e), vizTags(e, wikiAddressOf(e), baseUrl, { explained: true }))),
+    ...LIBRARY.map((e) => viz(e, `/studio/${e.id}`)),
+    ...[...MOVED].map(([id, now]) => viz(findEntry(now), `/studio/${id}`)),
   ];
 }
 
@@ -118,10 +148,10 @@ export function openGraph() {
       }
       // Resolved at run time: a literal path here would make the bundling of vite.config.js follow the catalog into
       // every visualization, and the dunes' shaders are imported with Vite's ?raw suffix, which only Vite can load.
-      const catalogUrl = new URL("../src/studio/catalog.js", import.meta.url).href;
-      const { CATALOG } = await import(/* @vite-ignore */ catalogUrl);
+      const load = (file) => import(/* @vite-ignore */ new URL(file, import.meta.url).href);
+      const site = { ...(await load("../src/studio/catalog.js")), ...(await load("../src/studio/core/addresses.js")) };
       if (!baseUrl()) this.warn("PUBLIC_URL is not set: Open Graph URLs are relative, so link previews may not show the picture.");
-      for (const [file, page] of openGraphPages(html, CATALOG, baseUrl())) {
+      for (const [file, page] of openGraphPages(html, site, baseUrl())) {
         const out = path.join(outDir, file);
         await mkdir(path.dirname(out), { recursive: true });
         await writeFile(out, page);

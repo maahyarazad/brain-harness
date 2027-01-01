@@ -28,25 +28,25 @@ afterEach(() => probe?.restore());
 
 async function openCatalog() {
   probe = instrument(CatalogCard, { keyOf: (p) => p.entry.id });
-  window.history.replaceState(null, "", "/studio");
+  window.history.replaceState(null, "", "/library");
   render(<Root />);
   await screen.findByRole("heading", { name: "Number patterns" });
   probe.reset();
   return userEvent.setup();
 }
-const visible = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/studio/") && !a.getAttribute("href").includes("saved/"));
+const visible = () => screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/library/"));
 
 test("typing in the search box does not redraw the cards that stay visible", async () => {
   const user = await openCatalog();
   const box = screen.getByPlaceholderText("Search visualizations");
   const before = visible().length;
   await user.type(box, "m"); // many cards match "m"
-  const afterM = visible().map((a) => a.getAttribute("href").replace("/studio/", ""));
+  const afterM = visible().map((a) => a.getAttribute("href").replace("/library/", ""));
   expect(afterM.length).toBeLessThan(before);
   expect(afterM.length).toBeGreaterThan(3);
   probe.reset();
   await user.type(box, "a"); // "ma": a few of those leave, the rest stay
-  const afterMa = visible().map((a) => a.getAttribute("href").replace("/studio/", ""));
+  const afterMa = visible().map((a) => a.getAttribute("href").replace("/library/", ""));
   const stayed = afterMa.filter((id) => afterM.includes(id));
   expect(stayed.length).toBeGreaterThan(0);
   for (const id of stayed) expect(probe.count(id), `${id} stayed visible`).toBe(0);

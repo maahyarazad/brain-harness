@@ -3,11 +3,14 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { openGraphPages, escapeHtml, withTags } from "../../build/openGraph.js";
-import { CATALOG } from "../studio/catalog.js";
+import * as catalog from "../studio/catalog.js";
+import * as addresses from "../studio/core/addresses.js";
 
 const INDEX = readFileSync(fileURLToPath(new URL("../../index.html", import.meta.url)), "utf8");
 const BASE = "http://example.test";
-const pages = Object.fromEntries(openGraphPages(INDEX, CATALOG, BASE));
+const site = { ...catalog, ...addresses };
+const { CATALOG, LIBRARY, STUDIO, addressOf } = site;
+const pages = Object.fromEntries(openGraphPages(INDEX, site, BASE));
 
 /** The content of <meta property|name="key">. */
 function meta(html, key) {
@@ -15,9 +18,13 @@ function meta(html, key) {
   return m?.[1];
 }
 
-test("one page for the site, the catalog and each of the 28 visualizations", () => {
-  expect(Object.keys(pages)).toEqual(["index.html", "og/studio.html", ...CATALOG.map((e) => `og/studio/${e.id}.html`)]);
-  expect(CATALOG).toHaveLength(28);
+const sites = (list, section) => list.map((e) => `og/${section}/${e.id}.html`);
+
+test("one page for the site, each section, each visualization, each explanation and each older address", () => {
+  expect(Object.keys(pages).sort()).toEqual(
+    ["index.html", "og/studio.html", "og/library.html", "og/wiki.html", ...sites(CATALOG.filter((e) => !e.original), "wiki"), ...sites(STUDIO, "studio"), ...sites(LIBRARY, "library"), ...sites(LIBRARY, "studio"), "og/studio/kaleidoscope.html"].sort()
+  );
+  expect(LIBRARY).toHaveLength(24);
 });
 
 test("the site page names the app and uses the Julia set picture", () => {
@@ -31,16 +38,41 @@ test("the site page names the app and uses the Julia set picture", () => {
   expect(html).toContain('<link rel="icon" type="image/png" href="/logo.png" />');
 });
 
-test.each(CATALOG.map((e) => [e.id, e]))("%s has its own title, summary and picture", (id, e) => {
-  const html = pages[`og/studio/${id}.html`];
-  expect(meta(html, "og:title")).toBe(escapeHtml(`${e.name} · Visualization Playground`));
-  expect(meta(html, "og:description")).toBe(escapeHtml(e.summary));
-  expect(meta(html, "og:image")).toBe(`${BASE}/thumbs/${id}.webp`);
-  expect(meta(html, "twitter:image")).toBe(`${BASE}/thumbs/${id}.webp`);
-  expect(meta(html, "og:url")).toBe(`${BASE}/studio/${id}`);
-  // Exactly one title, and the rest of the page (scripts, root) untouched.
-  expect(html.match(/<title>/g)).toHaveLength(1);
-  expect(html).toContain('<div id="root"></div>');
+test("the Library has its own title, text and address", () => {
+  const html = pages["og/library.html"];
+  expect(meta(html, "og:title")).toBe("Library · Visualization Playground");
+  expect(meta(html, "og:description")).toMatch(/^24 /);
+  expect(meta(html, "og:url")).toBe(`${BASE}/library`);
+});
+
+test("the Wiki and its pages have titles, texts and pictures of their own", () => {
+  expect(meta(pages["og/wiki.html"], "og:title")).toBe("Wiki · Visualization Playground");
+  expect(meta(pages["og/wiki.html"], "og:url")).toBe(`${BASE}/wiki`);
+  const html = pages["og/wiki/boids.html"];
+  expect(meta(html, "og:title")).toBe("Boids · Wiki · Visualization Playground");
+  expect(meta(html, "og:description")).toMatch(/every setting does\. Separation/);
+  expect(meta(html, "og:url")).toBe(`${BASE}/wiki/boids`);
+  expect(meta(html, "og:image")).toBe(`${BASE}/thumbs/boids.webp`);
+});
+
+test.each(CATALOG.map((e) => [e.id, e]))("%s has its own title, summary and picture, at its address and at the older one", (id, e) => {
+  const own = pages[`og${addressOf(e)}.html`];
+  for (const html of [own, pages[`og/studio/${id}.html`]]) {
+    expect(meta(html, "og:title")).toBe(escapeHtml(`${e.name} · Visualization Playground`));
+    expect(meta(html, "og:description")).toBe(escapeHtml(e.summary));
+    expect(meta(html, "og:image")).toBe(`${BASE}/thumbs/${id}.webp`);
+    expect(meta(html, "twitter:image")).toBe(`${BASE}/thumbs/${id}.webp`);
+    // Both name the address of today, so that search engines keep one of them.
+    expect(meta(html, "og:url")).toBe(BASE + addressOf(e));
+    expect(html).toContain(`<link rel="canonical" href="${BASE}${addressOf(e)}" />`);
+    // Exactly one title, and the rest of the page (scripts, root) untouched.
+    expect(html.match(/<title>/g)).toHaveLength(1);
+    expect(html).toContain('<div id="root"></div>');
+  }
+});
+
+test("the older kaleidoscope's page is the Kaleidoscope's", () => {
+  expect(pages["og/studio/kaleidoscope.html"]).toBe(pages["og/studio/kaleidoscope-custom.html"]);
 });
 
 test("text is escaped", () => {
@@ -48,7 +80,7 @@ test("text is escaped", () => {
 });
 
 test("without a public URL the links are relative", () => {
-  const [, html] = openGraphPages(INDEX, CATALOG, "")[2];
+  const html = Object.fromEntries(openGraphPages(INDEX, site, ""))["og/library/julia.html"];
   expect(meta(html, "og:image")).toMatch(/^\/thumbs\//);
   expect(html).not.toContain('rel="canonical"');
 });

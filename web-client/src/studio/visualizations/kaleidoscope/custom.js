@@ -3,10 +3,10 @@
 // Random shows (index.js). Its id is from the time when there was another entry without settings: links and saved
 // visualizations carry it (specs/009-sound-kaleidoscope-downloads, FR-011).
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS, EMBER_OPTION } from "../../core/palettes.js";
-import { ACTIONS, createKaleidoscope } from "./create.js";
+import { SOUND_ACTIONS } from "../../audio/soundDrive.js";
+import { createKaleidoscope, prepareKaleidoscope } from "./create.js";
 import { DEFAULTS } from "./instance.js";
 import { turnsOf } from "./turns.js";
-import { SOUND_PATH } from "../../core/wording.js";
 
 const range = (key, label, min, max, step, group, extra = {}) => ({ key, label, type: "range", min, max, step, default: DEFAULTS[key], group, ...extra });
 
@@ -29,21 +29,11 @@ const TURNS = turnsOf(PRESETS, DEFAULTS);
 export default {
   id: "kaleidoscope-custom",
   name: "Kaleidoscope",
-  howItWorks:
-    "A glowing kaleidoscope that turns through a nine-second cycle: a dark diamond, leaf sprigs, blossoms and rosettes in burnt orange and deep red. " +
-    "The graphics card draws one small cell and mirrors fold the whole screen into it, which is how a real kaleidoscope works. " +
-    "Mirror segments sets how many times the picture repeats around the centre; Zoom, Rotation and Spin move the mirrors; " +
-    "Warp bends the pattern inside them and Detail makes its fine lines denser. " +
-    "Press Microphone, and play music, sing or speak, to change the picture too: low sounds swell the centre, middle sounds shift the pattern, " +
-    "and bright sounds add sparks. When it is quiet, the picture eases back to its own cycle. " +
-    "Sensitivity makes soft sounds count for more, and the other three Sound settings say how strongly each of them acts; 0 switches one off. " +
-    "The preset All in turn shows the other presets one after the other, 20 seconds each, and hears soft sounds best. Choose it before you press Microphone. " +
-    SOUND_PATH,
   animated: true,
   random: false,
   interactive: true,
   stepsPerFrame: 1,
-  actions: ACTIONS,
+  actions: SOUND_ACTIONS,
   quality: { scale: { low: 0.6, medium: 1, high: 1 }, levers: { low: { samples: 1 }, medium: { samples: 1 }, high: { samples: 4 } } },
   knobs: [
     { key: "inTurn", label: "Change between the presets", type: "toggle", default: DEFAULTS.inTurn },
@@ -73,5 +63,6 @@ export default {
   ],
   presets: PRESETS,
   thumbnail: { presetId: "mandala", steps: 0, quality: 0.6 },
+  prepare: prepareKaleidoscope,
   create: (canvas, config, ctx) => createKaleidoscope(canvas, config, ctx, { turns: TURNS }),
 };

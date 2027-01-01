@@ -25,8 +25,7 @@ const ACTIONS = [
 ];
 
 async function mount(stub, props = {}) {
-  const view = render(<Viewer entry={stub.entry} active motionPref="off" onBack={() => {}} {...props} />);
-  await screen.findByText("A stub visualization used by the Viewer contract tests.");
+  const view = render(<Viewer entry={stub.entry} active motionPref="off" backTo="Library" onBack={() => {}} {...props} />);
   await waitFor(() => expect(stub.calls.created.length).toBeGreaterThan(0));
   const canvas = () => view.container.querySelector("canvas");
   return { ...view, canvas, user: userEvent.setup() };
@@ -133,7 +132,7 @@ describe("messages over the canvas", () => {
     await screen.findByText("Needs graphics acceleration.");
     expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
     expect(screen.queryByRole("group", { name: "Playback" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: /Catalog/ }));
+    await user.click(screen.getByRole("button", { name: /Library/ }));
     expect(onBack).toHaveBeenCalled();
   });
 });

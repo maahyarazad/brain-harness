@@ -6,6 +6,8 @@ import { RECORD_HIDDEN } from "../core/wording.js";
 import { canRecordVideo, startRecording, videoFilename } from "../core/videoRecorder.js";
 import Icon from "./Icon.jsx";
 
+/** The first time, a browser's video encoder needs a second or two before it gives anything. */
+const TOO_SHORT = "That was too short for a video. Let it record for a few seconds.";
 const MAX_SECONDS = 60;
 
 function formatElapsed(s) {
@@ -15,14 +17,22 @@ function formatElapsed(s) {
 /**
  * recordable: the visualization changes over time (animated or interactive).
  * onRecordStart: called when recording starts (the viewer starts playback).
+ * onRecordingChange: called with true while it records, and with false afterwards, also when this menu goes away.
  * active: false while the studio is hidden; an active recording is then cancelled.
  */
-function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false, onRecordStart, active = true }) {
+function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false, onRecordStart, onRecordingChange, active = true }) {
   const [message, setMessage] = useState(null);
   const [fallbackUrl, setFallbackUrl] = useState(null);
   const [elapsed, setElapsed] = useState(null); // null when not recording
   const [canRecord, setCanRecord] = useState(false);
   const recording = useRef(null);
+
+  const isRecording = elapsed !== null;
+  useEffect(() => {
+    if (!isRecording) return undefined;
+    onRecordingChange?.(true);
+    return () => onRecordingChange?.(false);
+  }, [isRecording, onRecordingChange]);
 
   // The canvas exists after the first render, so check support then.
   useEffect(() => {
@@ -60,6 +70,7 @@ function ShareMenu({ module, config, canvasRef, vizId, name, recordable = false,
   /** Saves a video. The app tells how far it is, in steps of 10% so that screen readers can keep up. */
   function save(result, before = "") {
     if (!result) return null;
+    if (!result.blob.size) return { message: TOO_SHORT };
     const onProgress = (fraction) => setMessage(`${before}Saving… ${Math.floor(fraction * 10) * 10}%`);
     return downloadBlob(result.blob, videoFilename(vizId, result.ext), { onProgress });
   }

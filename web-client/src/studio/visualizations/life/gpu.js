@@ -2,7 +2,7 @@
 // instance must produce exactly the same grid, step for step, for the same settings and seed (FR-035).
 import { parseRule, randomGrid, aliveCells } from "./kernel.js";
 import { STEP, DISPLAY, CLEAR, FILL } from "./shaders.js";
-import { fitAspect, BG_RGB } from "../_shared/instance.js";
+import { fitAspect, cellsOf, BG_RGB } from "../_shared/instance.js";
 import { createRng } from "../../core/rng.js";
 
 const ALIVE_INDEX = 200; // the palette entry a live cell uses, as in the processor path
@@ -140,6 +140,11 @@ export function createLifeGpu(canvas, gpu, config, ctx, { MAX_CELLS }) {
       render();
     },
     resize: render,
+    /** As on the processor path. */
+    inject(points) {
+      if (gpu.isLost()) return;
+      for (const [x, y] of cellsOf(points, W, H)) writeCell({ x, y }, 1);
+    },
     destroy() {
       gpu.dispose();
     },

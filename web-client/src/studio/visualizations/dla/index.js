@@ -13,8 +13,6 @@ const QUALITY = { levers: { low: { particles: 0.25 }, medium: { particles: 1 }, 
 export default {
   id: "dla",
   name: "Diffusion-limited aggregation",
-  howItWorks:
-    "Particles wander at random, one at a time. When a particle touches the growing cluster it may stick, with a chance set by the stickiness. Tips of the cluster catch wanderers before they can reach the gaps, so branches grow branches: frost, lightning and coral shapes. Low stickiness lets particles slip deeper and makes denser clusters. Colors show the order in which particles arrived.",
   animated: false,
   random: true,
   interactive: false,

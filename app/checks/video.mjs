@@ -239,8 +239,8 @@ async function checkVideo({ page, step, files, minute, quick }) {
     const before = await files.list();
     await page.click("Record video");
     await page.until(() => document.querySelector(".recording")?.textContent.includes("0:02"), "2 seconds", WAIT);
-    await page.click("← Catalog");
-    await page.until(() => location.pathname === "/studio", "the catalog");
+    await page.run(() => document.querySelector(".studio-nav a[href='/library']").click());
+    await page.until(() => location.pathname === "/library", "the Library");
     await sleep(2000);
     expect(String(await files.list()) === String(before), "there is a file");
   });

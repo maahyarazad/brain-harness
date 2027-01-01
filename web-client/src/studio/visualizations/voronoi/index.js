@@ -25,8 +25,6 @@ function hashColor(i) {
 export default {
   id: "voronoi",
   name: "Voronoi and Delaunay",
-  howItWorks:
-    "Scatter seed points. Each Voronoi cell is the area closer to its seed than to any other, which splits the plane into a stained-glass pattern. Joining seeds whose cells touch gives the Delaunay triangulation. With the Manhattan metric (distance along streets on a grid), cell walls turn into straight and diagonal lines. Relaxation moves each seed to the middle of its cell, making cells more even. Click to add points, drag to move them, right-click to remove.",
   animated: false,
   random: true,
   interactive: true,

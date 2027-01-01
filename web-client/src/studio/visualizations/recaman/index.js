@@ -8,8 +8,6 @@ import { createRecamanGpu } from "./gpu.js";
 export default {
   id: "recaman",
   name: "Recamán's sequence",
-  howItWorks:
-    "Start at 0. On step n, go back n if that lands on a positive number you haven't visited; otherwise go forward n. Each jump is drawn as an arc between the two numbers, alternating above and below the line, which gives the look of nested rainbows.",
   animated: true,
   random: false,
   interactive: false,

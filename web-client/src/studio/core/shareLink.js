@@ -1,6 +1,8 @@
-// Share links: /studio/<vizId>?c=1.<base64url(deflate-raw(JSON diff))> (contracts/persistence-formats.md §1).
+// Share links: <the visualization's address>?c=1.<base64url(deflate-raw(JSON diff))> (contracts/persistence-formats.md §1).
 import { validateConfig, defaultValues } from "./knobs.js";
 import { shareOrigin } from "./host.js";
+import { addressOf } from "./addresses.js";
+import { findEntry } from "../catalog.js";
 
 const VERSION = "1";
 export const CAPS = { outline: 512, points: 500, cells: 4000, toggled: 1000 };
@@ -80,5 +82,5 @@ export async function decodeConfig(module, payload) {
 }
 
 export function buildShareUrl(vizId, payload, origin = shareOrigin()) {
-  return `${origin}/studio/${vizId}?c=${payload}`;
+  return origin + addressOf(findEntry(vizId) ?? { id: vizId }, { payload });
 }

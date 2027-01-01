@@ -11,8 +11,6 @@ const weight = (key, label, def) => ({ key, label, type: "range", min: 0, max: 1
 export default {
   id: "barnsley-fern",
   name: "Barnsley fern",
-  howItWorks:
-    "Four simple transformations each shrink, tilt and move the plane a little. Start at a point, pick one transformation at random (each with its own weight), apply it, plot the result, and repeat. Transform 1 draws the stem, 2 makes each frond a smaller copy of the whole leaf, and 3 and 4 add the left and right leaflets. Change the weights to grow different ferns.",
   animated: false,
   random: true,
   interactive: false,

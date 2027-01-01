@@ -63,8 +63,6 @@ function* draw(g, cfg, ctx, { w, h }) {
 export default {
   id: "collatz-coral",
   name: "Collatz coral",
-  howItWorks:
-    "Take any number. If it is even, halve it; if odd, triple it and add 1. Every number tried so far reaches 1. Here each number's path is drawn backwards from 1: a short line per step, bending one way for even numbers and the other way for odd ones. Numbers share the end of their paths, so the drawings merge into a branching coral.",
   animated: false,
   random: false,
   interactive: false,

@@ -4,7 +4,7 @@ export const APP_NAME = "Visualization Playground";
 export const AUTHOR = "Maahyar Azad";
 export const APP_TITLE = `${APP_NAME} by ${AUTHOR}`;
 export const APP_DESCRIPTION =
-  "23 generative and algorithmic visualizations in your browser: the Mandelbrot and Julia sets, L-systems, the Game of Life, reaction–diffusion, flocking boids, sorting and maze algorithms. Tune them, animate them, save and share them.";
+  "Pictures that move with your music, and a library of live visualizations in your browser: the Mandelbrot and Julia sets, L-systems, the Game of Life, reaction–diffusion, flocking boids, sorting and maze algorithms. Tune them, save and share them.";
 /** Square logo made from the Julia set's catalog picture. */
 export const LOGO_PATH = "/logo.png";
 /** The default preview picture for links to the site. */

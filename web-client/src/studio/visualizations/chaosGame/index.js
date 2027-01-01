@@ -9,8 +9,6 @@ import { createChaosGameGpu } from "./gpu.js";
 export default {
   id: "chaos-game",
   name: "Chaos game",
-  howItWorks:
-    "Mark the corners of a polygon. Start anywhere, pick a corner at random, and jump a fixed fraction of the way toward it. Plot the point and repeat thousands of times. With 3 corners and a ratio of ½ the Sierpiński triangle appears. Rules about which corner may be picked next, or adding the center as a target, give carpets, snowflakes and stars.",
   animated: false,
   random: true,
   interactive: false,

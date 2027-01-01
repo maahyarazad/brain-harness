@@ -3,7 +3,7 @@
 // because float arithmetic on a graphics card can differ in the last digits).
 import { seedFields } from "./kernel.js";
 import { STEP, DISPLAY, FILL } from "./shaders.js";
-import { fitAspect, BG_RGB } from "../_shared/instance.js";
+import { fitAspect, cellsOf, BG_RGB } from "../_shared/instance.js";
 import { createRng } from "../../core/rng.js";
 
 const NOTICE = "The graphics card was reset, so the picture restarted.";
@@ -113,6 +113,10 @@ export function createGrayScottGpu(canvas, gpu, config, ctx, { ITERS_PER_STEP })
       render();
     },
     resize: render,
+    /** As on the processor path. */
+    inject(points) {
+      paints.push(...cellsOf(points, W, H));
+    },
     destroy() {
       gpu.dispose();
     },

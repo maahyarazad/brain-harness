@@ -8,8 +8,6 @@ import { createTimesTableGpu } from "./gpu.js";
 export default {
   id: "times-table",
   name: "Times-table circle",
-  howItWorks:
-    "Put N points evenly around a circle and number them 0 to N−1. Connect each point k to point k × m, wrapping around past N. With m = 2 the lines outline a cardioid, with m = 3 a nephroid, and other values give flowers. Turn on \"Animate m\" to watch the shapes morph into each other.",
   animated: true,
   random: false,
   interactive: false,

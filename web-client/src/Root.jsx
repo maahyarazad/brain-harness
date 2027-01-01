@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-// Both sections are loaded on demand: studio pages never load the Playground
+// Both are loaded on demand: studio pages never load the Playground
 // (and so never contact the MCP server), and /playground never loads the studio.
 const App = lazy(() => import("./App.jsx"));
 const StudioPage = lazy(() => import("./studio/StudioPage.jsx"));
@@ -12,27 +12,29 @@ export const THUMBNAILS_PATH = "/studio/__thumbnails";
 const BenchPage = import.meta.env.DEV ? lazy(() => import("./studio/dev/BenchPage.jsx")) : null;
 export const BENCH_PATH = "/studio/__bench";
 
-export const NavContext = createContext({ path: "/", search: "", navigate: () => {} });
+export const NavContext = createContext({ path: "/", search: "", hash: "", state: null, navigate: () => {} });
 export const useNav = () => useContext(NavContext);
 
 export const PLAYGROUND_PATH = "/playground";
-const isStudioPath = (p) => p === "/studio" || p.startsWith("/studio/");
+/** The site's three sections. StudioPage shows all of them, and leads older addresses on (studio/core/addresses.js). */
+const isSectionPath = (p) => /^\/(studio|library|wiki)(\/|$)/.test(p);
 
 /**
  * Where a location really goes. The studio is the home page: "/" and any
  * unknown path become /studio (keeping the query). The Playground is kept but
  * unlinked; it only opens at /playground.
  */
-function resolve(path, search) {
-  if (path === PLAYGROUND_PATH || isStudioPath(path)) return { path, search };
-  return { path: "/studio", search };
+function resolve(path, search, hash) {
+  if (path === PLAYGROUND_PATH || isSectionPath(path)) return { path, search, hash };
+  return { path: "/studio", search, hash: "" };
 }
 
 function readLocation() {
-  const { pathname, search } = window.location;
-  const loc = resolve(pathname, search);
+  const { pathname, search, hash } = window.location;
+  const loc = resolve(pathname, search, hash);
   if (loc.path !== pathname) window.history.replaceState(window.history.state, "", loc.path + loc.search);
-  return loc;
+  // What a page left here for the way back (Viewer.jsx: its settings).
+  return { ...loc, state: window.history.state };
 }
 
 /** Top-level shell: the Visualization Playground (the studio), or the MCP playground at /playground. */
@@ -47,12 +49,12 @@ export default function Root() {
 
   const navigate = useCallback((to, { replace = false } = {}) => {
     const url = new URL(to, window.location.origin);
-    const { path, search } = resolve(url.pathname, url.search);
-    const next = path + search;
-    if (next !== window.location.pathname + window.location.search) {
-      window.history[replace ? "replaceState" : "pushState"](null, "", next);
+    const next = resolve(url.pathname, url.search, url.hash);
+    const address = next.path + next.search + next.hash;
+    if (address !== window.location.pathname + window.location.search + window.location.hash) {
+      window.history[replace ? "replaceState" : "pushState"](null, "", address);
     }
-    setLoc({ path, search });
+    setLoc({ ...next, state: null });
   }, []);
 
   const isPlayground = loc.path === PLAYGROUND_PATH;

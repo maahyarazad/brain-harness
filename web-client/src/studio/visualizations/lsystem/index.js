@@ -10,8 +10,6 @@ const LIMIT = 2_000_000;
 export default {
   id: "l-system",
   name: "L-system",
-  howItWorks:
-    "Start with a short string (the axiom) and rewrite every letter using the rules, again and again. Then read the result as instructions for a turtle with a pen: F and G draw a line forward, f moves without drawing, + and − turn by the angle, [ remembers the position and ] returns to it. Other letters only guide the rewriting. Simple rules give Koch curves, dragon curves and realistic plants.",
   animated: false,
   random: false,
   interactive: false,
