@@ -87,16 +87,16 @@ describe.each([[390, 844], [360, 640]])("on a phone, %i × %i", (w, h) => {
   });
 });
 
-test.each([721, 1280])("at %i px wide nothing has moved: no button, no bar, and the panels sit in the page", async (w) => {
+test.each([721, 1280])("at %i px wide there is no button and no bar, and the panels sit beside the picture from the top", async (w) => {
   await mount(w, 800);
   expect(getComputedStyle($(".sheet-btn")).display).toBe("none");
   expect(getComputedStyle($(".sheet-head")).display).toBe("none");
   const side = box(".viewer-side");
-  const [how, presets, settings] = [...host.querySelectorAll(".viewer-side .how, .viewer-side .panel:not(.how)")].map((e) => e.getBoundingClientRect());
+  const [presets, settings] = [...host.querySelectorAll(".viewer-side .panel")].map((e) => e.getBoundingClientRect());
   for (const r of [presets, settings]) {
     expect(r.left).toBeCloseTo(side.left, 0);
     expect(r.width).toBeCloseTo(side.width, 0);
   }
-  expect(presets.top - how.bottom).toBeCloseTo(12, 0);
+  expect(presets.top).toBeCloseTo(side.top, 0);
   expect(settings.top - presets.bottom).toBeCloseTo(12, 0);
 });
