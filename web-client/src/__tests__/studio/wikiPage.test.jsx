@@ -56,7 +56,7 @@ test("a card opens its page, and the way back is the list", async () => {
 test("a page has all its parts in order, and shows each setting as the panel does", async () => {
   openAt("/wiki/julia");
   await part("Presets");
-  expect([...document.querySelectorAll(".wiki-page h3")].map((h) => h.textContent)).toEqual(["The idea", "What to look for", "Try this", "Controls", "Settings", "Presets"]);
+  expect([...document.querySelectorAll(".wiki-page h3")].map((h) => h.textContent)).toEqual(["The idea", "What to look for", "Try this", "Controls", "Settings", "Presets", "With sound"]);
   expect(screen.getByRole("link", { name: "Open in the Library" })).toHaveAttribute("href", "/library/julia");
   const module = await moduleOf("julia");
   const settings = await part("Settings");
@@ -82,6 +82,30 @@ test("one with sound opens in the Studio and says how it listens", async () => {
   expect(listening).toHaveTextContent("The sound is sent to this site's server");
   expect(listening).toHaveTextContent("Download data");
   expect(screen.getByRole("link", { name: "Open in the Studio" })).toHaveAttribute("href", "/studio/audio-fluid");
+});
+
+test("the seven have a part for their sound version, with its picture, settings and presets", async () => {
+  openAt("/wiki/boids");
+  const sound = await part("With sound");
+  expect(sound.id).toBe("sound");
+  expect(within(sound).getByRole("link", { name: "Open in the Studio" })).toHaveAttribute("href", "/studio/audio-boids");
+  expect(within(sound).getByRole("img")).toHaveAttribute("src", "/thumbs/audio-boids.webp");
+  const settings = (await within(sound).findByRole("heading", { name: "Settings", level: 4 })).closest("section");
+  const names = [...settings.querySelectorAll(".wiki-name")].map((n) => n.textContent);
+  const module = await moduleOf("audio-boids");
+  expect(names).toEqual([...module.knobs.filter((k) => !k.hidden).map((k) => k.label), "Random seed"]);
+  expect([...sound.querySelectorAll("dt")].slice(0, 4).map((dt) => dt.textContent)).toEqual(["Low sounds", "Middle sounds", "Bright sounds", "Silence"]);
+  const loud = await within(sound).findByRole("link", { name: "Loud" });
+  await waitFor(() => expect(loud.getAttribute("href")).toMatch(/^\/studio\/audio-boids\?c=1\./));
+  expect(within(sound).getByRole("heading", { name: "Listening", level: 4 })).toBeInTheDocument();
+  expect(document.querySelectorAll("#settings, #sound-settings, #listening")).toHaveLength(3);
+});
+
+test("the older address of a sound version's page leads to that part", async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  openAt("/wiki/audio-boids");
+  await part("With sound");
+  expect(address()).toBe("/wiki/boids#sound");
 });
 
 test("a preset leads to the visualization with the preset's settings", async () => {

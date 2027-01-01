@@ -3,6 +3,9 @@ import { paletteKnob } from "../../core/palettes.js";
 
 const DEFAULT_VIEW = { cx: 0, cy: 0, zoom: 1 };
 
+/** `options` for createEscapeInstance: the version that sound moves (sound.js) is `live`. */
+export const createJulia = (canvas, config, ctx, options) => createEscapeInstance(canvas, config, ctx, { getC: (v) => [v.cRe, v.cIm], span: 3.2, ...options });
+
 export default {
   id: "julia",
   name: "Julia set",
@@ -38,6 +41,6 @@ export default {
   // Quality (specs/005 contracts/quality.md): Low is at least 20% cheaper than High, measured: 61% on the real GPU (18 vs 46 ms). See specs/005-.../measurements.md.
   quality: { scale: { low: 0.5, medium: 1, high: 1 } },
   create(canvas, config, ctx) {
-    return createEscapeInstance(canvas, config, ctx, { getC: (v) => [v.cRe, v.cIm], span: 3.2 });
+    return createJulia(canvas, config, ctx);
   },
 };

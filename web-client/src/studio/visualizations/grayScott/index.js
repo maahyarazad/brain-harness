@@ -1,6 +1,6 @@
 import { seedFields, grayScottSteps } from "./kernel.js";
 import { registerKernel } from "../../core/workerPool.js";
-import { gridImage, fitAspect, BG } from "../_shared/instance.js";
+import { gridImage, fitAspect, cellsOf, BG } from "../_shared/instance.js";
 import { clear } from "../_shared/draw.js";
 import { paletteKnob } from "../../core/palettes.js";
 import { openGpu } from "../_shared/gpu/index.js";
@@ -156,6 +156,10 @@ function createProcessor(canvas, config, ctx) {
         render();
       },
       resize: render,
+      /** Adds a spot at each of these points (0 to 1), as large as the pointer's: the sound version's. */
+      inject(points) {
+        paints.push(...cellsOf(points, W, H));
+      },
       destroy() {
         inFlight?.cancel();
       },
@@ -167,5 +171,13 @@ function createProcessor(canvas, config, ctx) {
           render();
         }
       },
+      ...(import.meta.env.MODE !== "production"
+        ? {
+            __readState() {
+              if (!inFlight) applyPaints();
+              return { u, v, w: W, h: H, iterations };
+            },
+          }
+        : {}),
     };
 }

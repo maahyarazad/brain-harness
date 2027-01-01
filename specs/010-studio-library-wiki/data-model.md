@@ -31,13 +31,13 @@ Rules:
 | Part | Rule |
 |---|---|
 | Settings "Sound" | `sensitivity` 1 to 3, default 1; `bass`, `mid`, `treble` 0 to 3, default 1. Same keys and limits as the Kaleidoscope |
-| Settings of the original | Only those that sound does not move, with the original's keys, limits and labels |
+| Settings of the original | Only those that sound does not move, with the original's keys and labels. Defaults may differ, palettes offer the bright ones too, and Phyllotaxis has narrower limits (50 to 1,500 seeds) |
 | Presets | At least two of the original's looks, and "Loud" (`bass`, `mid`, `treble` at 3) |
 | Saved record | Like any other: `vizId` is the `audio-…` id |
 
 ## 4. Levels for one step (`audio/soundDrive.js`)
 
-`{ bass, mid, treble }`, each 0 to 3: the smoothed levels after Sensitivity and strength, exactly as the Kaleidoscope has them today; `power` 0 to 1; `onset` true on the step where a beat or syllable starts; `sounding`. All are 0 or false in silence.
+`{ bass, mid, treble }`, each 0 to 3: the smoothed levels after Sensitivity and strength, exactly as the Kaleidoscope has them today; `beat` and `ping`, each 0 to 3: how strong a low or a bright sound is that starts in this very step, else 0. All are 0 in silence.
 
 ## 5. Random
 

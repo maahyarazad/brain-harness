@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { CATALOG } from "../../studio/catalog.js";
 import { wikiAddressOf } from "../../studio/core/addresses.js";
 import { WIKI } from "../../studio/wiki/index.js";
-import { presetsOf, settingsOf, SHARED } from "../../studio/wiki/shared.js";
+import { MOVES, presetsOf, settingsOf, SHARED, withSound } from "../../studio/wiki/shared.js";
 
 const FOLDER = path.resolve("src/studio/wiki");
 const PAGES = CATALOG.filter((e) => !e.original);
@@ -49,12 +49,39 @@ describe.each(PAGES.map((e) => [e.id, e]))("%s", (id, entry) => {
   });
 });
 
+describe.each(CATALOG.filter((e) => e.original).map((e) => [e.id, e]))("%s, on the page of its original", (_, entry) => {
+  const load = async () => [(await entry.load()).default, await WIKI.find((w) => w.id === entry.original).load()];
+
+  test("says what music does to it, in every range and in silence", async () => {
+    const [module, page] = await load();
+    expect([1, 2]).toContain(page.sound.idea.length);
+    expect(Object.keys(page.sound.moves)).toEqual(MOVES.map(([key]) => key));
+    for (const text of Object.values(page.sound.moves)) expect(text.length).toBeGreaterThan(20);
+    expect(entry.controls).toMatch(/Press Microphone/);
+    expect(module.name).toBe(entry.name);
+  });
+
+  test("every setting and preset has a text, and no text is left over", async () => {
+    const [module, page] = await load();
+    const texts = withSound(page);
+    for (const { name, text } of [...settingsOf(module, texts), ...presetsOf(module, texts)]) expect(`${name}: ${(text ?? "").length >= 20}`).toBe(`${name}: true`);
+    expect(settingsOf(module, texts).map((s) => s.key)).toEqual(expect.arrayContaining(Object.keys(page.sound.settings ?? {})));
+    expect(module.presets.map((p) => p.id)).toEqual(expect.arrayContaining(Object.keys(page.sound.presets ?? {})));
+  });
+});
+
+test("only the seven pages have a part about sound", async () => {
+  const pages = await Promise.all(WIKI.map(async (w) => [w.id, await w.load()]));
+  expect(pages.filter(([, p]) => p.sound).map(([id]) => id).sort()).toEqual(CATALOG.flatMap((e) => e.original ?? []).sort());
+});
+
 test("every shared text is used by several pages", async () => {
   const used = { settings: new Map(), presets: new Map() };
   const count = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
-  for (const e of PAGES) {
+  for (const e of CATALOG) {
     const module = (await e.load()).default;
-    const page = await WIKI.find((w) => w.id === e.id).load();
+    const own = await WIKI.find((w) => w.id === (e.original ?? e.id)).load();
+    const page = e.original ? withSound(own) : own;
     for (const { key } of settingsOf(module, page)) if (!page.settings?.[key]) count(used.settings, key);
     for (const { id } of presetsOf(module, page)) if (!page.presets?.[id]) count(used.presets, id);
   }

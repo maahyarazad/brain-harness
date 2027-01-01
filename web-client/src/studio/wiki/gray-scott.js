@@ -26,4 +26,20 @@ export default {
     holes: "A bright surface with dark holes that keep their distance.",
     waves: "Restless waves that run through each other and never settle.",
   },
+  sound: {
+    idea: [
+      "The recipe is the same, but the two rates never stand still: they wander through the narrow strip of values where patterns live, and music pulls them along it. A pattern takes its time to follow, so what you see is also what you heard a few seconds ago.",
+    ],
+    moves: {
+      bass: "Each beat drops one to three new spots of V, somewhere in the picture. Loud beats drop more.",
+      mid: "The two rates move towards those of the preset “Maze stripes”, so a long tune draws lines.",
+      treble: "Single specks fall, up to twenty a second. Most are swallowed at once; some begin to grow.",
+      quiet: "The rates wander, there and back in two minutes, and one spot falls every 20 seconds, so that the surface never goes empty.",
+    },
+    presets: {
+      coral: "The usual surface of 256 × 192.",
+      large: "A coarser surface: larger shapes that fill the picture sooner.",
+      fine: "The finest surface, with room for the most detail. It fills slowly.",
+    },
+  },
 };

@@ -24,4 +24,20 @@ export default {
     flower: "The 34 times table with 300 points: a rosette full of petals.",
     sweep: "Starts at m = 2 and lets m grow slowly, so the shapes turn into each other.",
   },
+  sound: {
+    idea: [
+      "The multiplier m is never at rest. It grows all the time, and music decides how fast. The curves open, swirl and close into flowers whenever m comes past a whole number. When it has grown by N, every line is back where it began, and the way starts again.",
+    ],
+    moves: {
+      bass: "Each beat pushes m on by up to 0.3, in a fifth of a second.",
+      mid: "m grows up to twelve times as fast as in silence.",
+      treble: "The lines become more solid, from faint threads to bright light.",
+      quiet: "m grows by 0.1 a second, so a new flower closes every ten seconds.",
+    },
+    presets: {
+      classic: "The usual number of points.",
+      fine: "So many lines that they blend into surfaces.",
+      coarse: "So few lines that you can follow each one.",
+    },
+  },
 };

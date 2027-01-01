@@ -4,7 +4,7 @@ import { gpuMode, probeGpu } from "../_shared/gpu/index.js";
 import { createUnsupported } from "../fluid/index.js";
 import { createAudioController } from "../../audio/audioController.js";
 import { createRng, randomSeed } from "../../core/rng.js";
-import { ACTIONS } from "../kaleidoscope/create.js";
+import { SOUND_ACTIONS } from "../../audio/soundDrive.js";
 import { createRandomInstance } from "./instance.js";
 import { VISUALS } from "./visuals.js";
 
@@ -16,7 +16,7 @@ export default {
   interactive: true,
   multiTouch: true,
   stepsPerFrame: 1,
-  actions: ACTIONS,
+  actions: SOUND_ACTIONS,
   knobs: [{ key: "demo", label: "Demonstration", type: "toggle", default: false, hidden: true }], // catalog picture only
   presets: [],
   thumbnail: { values: { demo: true }, steps: 180 },

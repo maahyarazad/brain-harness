@@ -1,5 +1,5 @@
 import { parseRule, lifeStep, randomGrid, aliveCells, GLIDER_GUN } from "./kernel.js";
-import { gridImage, fitAspect, BG, BG_RGB } from "../_shared/instance.js";
+import { gridImage, fitAspect, cellsOf, BG, BG_RGB } from "../_shared/instance.js";
 import { clear } from "../_shared/draw.js";
 import { paletteKnob } from "../../core/palettes.js";
 import { openGpu } from "../_shared/gpu/index.js";
@@ -130,6 +130,10 @@ function createProcessor(canvas, config, ctx) {
         render();
       },
       resize: render,
+      /** Makes the cells at these points (0 to 1) live: the sound version's. They are not part of the settings. */
+      inject(points) {
+        for (const [x, y] of cellsOf(points, W, H)) grid[y * W + x] = 1;
+      },
       destroy() {},
       pointer(ev) {
         if (ev.type === "down" && ev.button === 0) {
@@ -155,5 +159,6 @@ function createProcessor(canvas, config, ctx) {
           return true;
         }
       },
+      ...(import.meta.env.MODE !== "production" ? { __readState: () => grid } : {}),
     };
 }

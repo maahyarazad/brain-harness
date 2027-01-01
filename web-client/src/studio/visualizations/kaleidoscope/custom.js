@@ -3,7 +3,8 @@
 // Random shows (index.js). Its id is from the time when there was another entry without settings: links and saved
 // visualizations carry it (specs/009-sound-kaleidoscope-downloads, FR-011).
 import { paletteKnob, PALETTE_OPTIONS, VIVID_PALETTE_OPTIONS, EMBER_OPTION } from "../../core/palettes.js";
-import { ACTIONS, createKaleidoscope } from "./create.js";
+import { SOUND_ACTIONS } from "../../audio/soundDrive.js";
+import { createKaleidoscope } from "./create.js";
 import { DEFAULTS } from "./instance.js";
 import { turnsOf } from "./turns.js";
 
@@ -32,7 +33,7 @@ export default {
   random: false,
   interactive: true,
   stepsPerFrame: 1,
-  actions: ACTIONS,
+  actions: SOUND_ACTIONS,
   quality: { scale: { low: 0.6, medium: 1, high: 1 }, levers: { low: { samples: 1 }, medium: { samples: 1 }, high: { samples: 4 } } },
   knobs: [
     { key: "inTurn", label: "Change between the presets", type: "toggle", default: DEFAULTS.inTurn },

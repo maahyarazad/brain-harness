@@ -6,17 +6,21 @@
 // 2. A quarter-resolution pass computes the whole view and replaces it in one draw.
 // 3. Once the view has been still for SETTLE_MS, a full-resolution pass is
 //    assembled off-screen and swapped in with one draw.
+// With `live`, for the version that sound moves, each change is drawn within its frame instead (drawLive).
 //
 // The passes and pictures come from one of two back ends with the same shape (runPass, keep, show, destroy): the
 // graphics card's (escapeGpu.js: perturbation in GLSL; specs/006-sync-audio-visual/contracts/fractals-webgl2.md §1)
 // when WebGL 2 is there, otherwise the processor's (escapeCpu.js: the kernel in the worker pool), exactly as before.
 import { createEscapeCpu } from "./escapeCpu.js";
 import { createEscapeGpu } from "./escapeGpu.js";
+import { createPace } from "./pace.js";
 import { openGpu } from "../_shared/gpu/index.js";
 
 export const MAX_ZOOM = 1e13;
 export const SETTLE_MS = 150;
 export const PREVIEW_FACTOR = 4;
+/** A live picture that takes longer than this was not ready for the next frame. */
+const LATE_MS = 14;
 
 export function validateView(view, defaults) {
   const replaced = [];
@@ -30,8 +34,11 @@ export function validateView(view, defaults) {
   return { value: out, replaced };
 }
 
-/** Creates an escape-time instance. getC(values) returns null (Mandelbrot) or [re, im] (Julia). */
-export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onShiftClick }) {
+/**
+ * Creates an escape-time instance. getC(values) returns null (Mandelbrot) or [re, im] (Julia). `live`: the settings change
+ * with every frame, so each change is drawn within its frame, if there is a graphics card.
+ */
+export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onShiftClick, live = false }) {
   let cfg = config;
   let view = { ...config.view };
   let drag = null;
@@ -71,6 +78,7 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
         },
       })
     : createEscapeCpu(canvas, ctx, { values });
+  const pace = live && gpu ? createPace() : null;
 
   function geometry() {
     const { width: w, height: h } = canvas;
@@ -90,23 +98,49 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
   /**
    * Computes the whole current view at 1/factor resolution. Resolves with a picture record, or rejects if cancelled.
    */
-  function runPass(factor, onChunk) {
+  const runPass = (factor, onChunk) => backend.runPass(passGeometry(factor), onChunk);
+
+  function passGeometry(factor) {
     const cur = geometry();
     const { iterations, smooth } = cfg.values;
-    return backend.runPass(
-      {
-        x0: cur.x0,
-        y0: cur.y0,
-        dx: cur.dx * factor,
-        pw: Math.ceil(cur.w / factor),
-        ph: Math.ceil(cur.h / factor),
-        maxIter: iterations,
-        smooth,
-        juliaC: getC(cfg.values),
-        full: factor === 1,
-      },
-      onChunk
-    );
+    return {
+      x0: cur.x0,
+      y0: cur.y0,
+      dx: cur.dx * factor,
+      pw: Math.ceil(cur.w / factor),
+      ph: Math.ceil(cur.h / factor),
+      maxIter: iterations,
+      smooth,
+      juliaC: getC(cfg.values),
+      full: factor === 1,
+    };
+  }
+
+  /** Whether the card has finished the last live picture, and can take the next. */
+  function isFree() {
+    const ms = backend.working();
+    if (ms > LATE_MS) pace.late();
+    return ms === 0;
+  }
+
+  /**
+   * With `live`: the present settings and view, whole, in one draw. A card that is too slow for that gets fewer samples.
+   * When nothing follows (the sound pauses), the sharp picture comes after SETTLE_MS as it does for the others.
+   */
+  function drawLive() {
+    version++;
+    cancelFull();
+    previewWanted = false;
+    if (frame !== null) caf(frame);
+    frame = null;
+    if (isFree()) {
+      pace.good();
+      const { factor } = pace;
+      const pic = backend.drawNow(passGeometry(factor));
+      if (pic) accept(pic, version, factor === 1);
+    }
+    drawPreview();
+    if (!(best?.full && best.version === version)) settle();
   }
 
   /** Makes `pic` (computed for version v) the screen source if nothing newer is shown. */
@@ -179,11 +213,21 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
 
   /** A view change from a continuous input (pinch, wheel, drag, keys, buttons). */
   function viewChanged() {
+    if (pace) {
+      drawLive();
+      reportZoom();
+      return;
+    }
     version++;
     cancelFull();
     drawPreview();
     reportZoom();
     schedulePreview();
+    settle();
+  }
+
+  /** The sharp picture, once nothing has changed for a moment. */
+  function settle() {
     settleTimer = setTimeout(() => {
       settleTimer = null;
       if (!destroyed) startFull();
@@ -277,11 +321,14 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
         atLimit = view.zoom >= MAX_ZOOM;
       }
       // The old picture stays on screen until the new settings' preview replaces it.
-      if (meta?.sweep && best) sweepStep();
+      if (meta?.sweep && pace) drawLive();
+      else if (meta?.sweep && best) sweepStep();
       else renderNow();
     },
     /** True until the sharp picture for the current settings is on screen. */
     isBusy: () => Boolean(previewTasks || fullTasks || settleTimer !== null || frame !== null),
+    /** Whether a change would be drawn now: with `live` that is long before the sharp picture is there. */
+    ...(pace ? { isFree } : {}),
     resize: renderNow,
     destroy() {
       destroyed = true;
@@ -349,6 +396,6 @@ export function createEscapeInstance(canvas, config, ctx, { getC, span = 3, onSh
         return true;
       }
     },
-    __debug: gpu ? { gpu, stats: backend.debug.stats } : undefined,
+    __debug: gpu ? { gpu, stats: backend.debug.stats, pace } : undefined,
   };
 }

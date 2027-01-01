@@ -1511,6 +1511,21 @@ html:has(.studio) body {
   letter-spacing: -0.01em;
 }
 
+.wiki-part h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The sound version's part: its picture beside its text, where there is room. */
+.wiki-sound .wiki-figure {
+  position: static;
+  margin: 14px 0;
+}
+.wiki-sound .wiki-part {
+  margin-top: 24px;
+}
+
 .wiki-part p {
   margin: 0;
   text-wrap: pretty;

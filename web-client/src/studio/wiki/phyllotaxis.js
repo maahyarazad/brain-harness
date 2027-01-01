@@ -23,4 +23,24 @@ export default {
     rational: "A quarter of a circle: every fourth point lies in the same direction.",
     mirror: "The same angle measured the other way around. The picture is its mirror image.",
   },
+  sound: {
+    idea: [
+      "The same flower, drawn anew for every picture, always as large as the picture allows. Music changes the two things that matter most: the size of the seeds and the angle between them.",
+      "The change of the angle is at most a quarter of a degree. That is enough, because it adds up from seed to seed: the thousandth seed moves by more than half a circle.",
+    ],
+    moves: {
+      bass: "The dots swell, up to 1.6 times as large, until they almost touch.",
+      mid: "The angle moves away from the golden one. The spirals wind up, break into arms, and close again when the tune stops.",
+      treble: "The outer third of the seeds lights up, most of all at the very edge.",
+      quiet: "The angle sways around 137.508°, by less than a twentieth of a degree, in 40 seconds.",
+    },
+    settings: {
+      spacing: "How much room each seed has compared with its size. A larger one leaves more gaps.",
+    },
+    presets: {
+      sunflower: "900 seeds in the colors of fire.",
+      daisy: "A few large dots, which show the swelling best.",
+      galaxy: "As many seeds as there can be, small and far apart.",
+    },
+  },
 };

@@ -27,11 +27,11 @@ export default {
 
 ## 2. The page
 
-Title, picture, "Open in the Library" or "Open in the Studio"; The idea; What to look for; Try this; Controls (interactive ones, from the entry's `controls`); Listening (with sound); Settings as a list with name, limits, default and text, in the order of the panel; Presets; With sound (`id="sound"`, with its own "Open in the Studio").
+Title, picture, "Open in the Library" or "Open in the Studio"; The idea; What to look for; Try this; Controls (interactive ones, from the entry's `controls`); Listening (with sound); Settings as a list with name, limits, default and text, in the order of the panel; Presets; With sound (`id="sound"`, only the seven), with parts of its own in the same order: picture and "Open in the Studio", what it is, low, middle and bright sounds and silence, Settings, Presets, Listening.
 
 - Names, limits, defaults and order come from the module, which the page loads without creating an instance. Before it is there, the texts show without them.
 - Each preset and "Try this" stay text. Presets link to the visualization with the preset's settings, made with `encodeConfig`.
-- One `<h2>` for the title, `<h3>` for the parts. The browser's title is "<name> · Wiki · Visualization Playground".
+- One `<h2>` for the title, `<h3>` for the parts, `<h4>` inside "With sound". The browser's title is "<name> · Wiki · Visualization Playground".
 - The link "How it works" keeps the viewer's settings in the browser's history, so the way back finds them.
 
 ## 3. Tests

@@ -62,8 +62,9 @@ const isPicture = (e) => e.op === "drawImage" || e.op === "putImageData";
 
 // The audio-reactive fluid and dunes have no settings but the palette and no presets at all, so no Animated sweep:
 // the user asked for exactly that (specs/006-sync-audio-visual). The fluid's config.test.js and the dunes'
-// instance.test.js check that they have none.
-const NO_SWEEP = new Set(["audio-fluid", "audio-dunes", "kaleidoscope-custom", "audio-random"]);
+// instance.test.js check that they have none. In the sound versions of the older ones the sound moves the settings; the
+// originals keep their sweep.
+const NO_SWEEP = new Set(["audio-fluid", "audio-dunes", "kaleidoscope-custom", "audio-random", ...CATALOG.filter((e) => e.original).map((e) => e.id)]);
 
 describe.each(CATALOG.filter((e) => !NO_SWEEP.has(e.id)).map((e) => [e.id, e]))("%s", (id, entry) => {
   let module;

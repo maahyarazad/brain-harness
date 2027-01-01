@@ -3,6 +3,7 @@
 // carry on when the visualization changes. Each one gets its default settings and stays for 3 to 5 minutes of playing time.
 import { createModuleContext } from "../../core/moduleContext.js";
 import { defaultsOf } from "../../core/knobs.js";
+import { actionForKey } from "../../audio/soundDrive.js";
 
 export const MIN_STAY_MS = 3 * 60 * 1000;
 export const MAX_STAY_MS = 5 * 60 * 1000;
@@ -11,7 +12,6 @@ export const FADE_MS = 1500;
 const MAX_FRAME_MS = 1000;
 /** Slower than this per frame (about 25 fps), two visualizations at once would stutter: change without a fade. */
 const SLOW_FRAME_MS = 40;
-const KEYS = { m: "mic", s: "stop", d: "download" };
 const NO_FRAMES = { frames: [], demo: false };
 
 /**
@@ -274,7 +274,7 @@ export function createRandomInstance({ canvas, config, ctx, controller, visuals,
     },
     pointer(ev) {
       if (ev?.type === "key") {
-        const id = KEYS[String(ev.key ?? "").toLowerCase()];
+        const id = actionForKey(ev);
         if (!id) return false;
         controller.action(id);
         return true;

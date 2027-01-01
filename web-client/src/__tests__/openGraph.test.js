@@ -22,7 +22,7 @@ const sites = (list, section) => list.map((e) => `og/${section}/${e.id}.html`);
 
 test("one page for the site, each section, each visualization, each explanation and each older address", () => {
   expect(Object.keys(pages).sort()).toEqual(
-    ["index.html", "og/studio.html", "og/library.html", "og/wiki.html", ...sites(CATALOG, "wiki"), ...sites(STUDIO, "studio"), ...sites(LIBRARY, "library"), ...sites(LIBRARY, "studio"), "og/studio/kaleidoscope.html"].sort()
+    ["index.html", "og/studio.html", "og/library.html", "og/wiki.html", ...sites(CATALOG.filter((e) => !e.original), "wiki"), ...sites(STUDIO, "studio"), ...sites(LIBRARY, "library"), ...sites(LIBRARY, "studio"), "og/studio/kaleidoscope.html"].sort()
   );
   expect(LIBRARY).toHaveLength(24);
 });

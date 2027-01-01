@@ -1,15 +1,15 @@
 // The Wiki (specs/010-studio-library-wiki, Story 2, contracts/wiki-page.md): a list of everything that is explained, and
 // a page for each. Texts come from ../wiki/, names, limits and defaults from the visualization's module.
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useNav } from "../../Root.jsx";
-import { CATEGORIES, findEntry, SOUND_CATEGORY } from "../catalog.js";
+import { CATALOG, CATEGORIES, findEntry, SOUND_CATEGORY } from "../catalog.js";
 import CatalogCard from "../components/CatalogCard.jsx";
 import { addressOf, sectionOf, wikiAddressOf } from "../core/addresses.js";
 import { applyPreset, defaultsOf } from "../core/knobs.js";
 import { follow } from "../core/links.js";
 import { encodeConfig } from "../core/shareLink.js";
 import { WIKI } from "../wiki/index.js";
-import { KEYS, LISTENING, presetsOf, settingsOf } from "../wiki/shared.js";
+import { KEYS, LISTENING, MOVES, presetsOf, settingsOf, withSound } from "../wiki/shared.js";
 
 const SECTION_NAME = { studio: "Studio", library: "Library" };
 
@@ -58,40 +58,51 @@ async function presetAddress(entry, module, id) {
   return addressOf(entry, r.ok ? r : {});
 }
 
-function Explanation({ page: { entry, load } }) {
-  const { hash, navigate } = useNav();
-  const [text, setText] = useState(null);
-  const [module, setModule] = useState(null);
-  const [links, setLinks] = useState({}); // preset id → address
-  const [failed, setFailed] = useState(false);
-
+/** The module of an entry and the addresses of its presets, as soon as they are there. No instance is created. */
+function useVisualization(entry) {
+  const [found, setFound] = useState({ module: null, links: {} });
   useEffect(() => {
+    if (!entry) return undefined;
     let current = true;
-    load().then((t) => current && setText(t), () => current && setFailed(true));
-    // Only for the names, limits and defaults: no instance is created. Without it the texts still show.
     entry.load().then(
-      async ({ default: m }) => {
-        if (!current) return;
-        setModule(m);
-        const made = await Promise.all(m.presets.map(async (p) => [p.id, await presetAddress(entry, m, p.id)]));
-        if (current) setLinks(Object.fromEntries(made));
+      async ({ default: module }) => {
+        if (current) setFound({ module, links: {} });
+        const links = await Promise.all(module.presets.map(async (p) => [p.id, await presetAddress(entry, module, p.id)]));
+        if (current) setFound({ module, links: Object.fromEntries(links) });
       },
-      () => {}
+      () => {} // without it the texts still show
     );
     return () => {
       current = false;
     };
-  }, [entry, load]);
+  }, [entry]);
+  return found;
+}
 
-  // An address with a part ("#settings") shows that part as soon as everything above it is there.
-  const ready = Boolean(text && module);
+function Explanation({ page: { entry, load } }) {
+  const { hash, navigate } = useNav();
+  const [text, setText] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const soundEntry = CATALOG.find((e) => e.original === entry.id);
+  const own = useVisualization(entry);
+  const withMusic = useVisualization(soundEntry);
+
+  useEffect(() => {
+    let current = true;
+    load().then((t) => current && setText(t), () => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [load]);
+
+  // An address with a part ("#sound") shows that part as soon as everything above it is there.
+  const ready = Boolean(text && own.module);
   useEffect(() => {
     if (ready && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [ready, hash]);
 
-  const sound = entry.category === SOUND_CATEGORY;
-  const settings = ready ? settingsOf(module, text) : [];
-  const presets = ready ? presetsOf(module, text) : [];
+  const { module } = own;
+  const listens = entry.category === SOUND_CATEGORY;
   return (
     <article className="wiki-page">
       <div className="viewer-toolbar">
@@ -101,12 +112,7 @@ function Explanation({ page: { entry, load } }) {
         <h2>{entry.name}</h2>
       </div>
       <div className="wiki-body">
-        <figure className="wiki-figure">
-          <img src={`/thumbs/${entry.id}.webp`} alt={`A sample picture of ${entry.name}`} width={320} height={240} />
-          <a className="btn btn-primary" href={addressOf(entry)} onClick={follow(navigate, addressOf(entry))}>
-            Open in the {SECTION_NAME[sectionOf(entry)]}
-          </a>
-        </figure>
+        <Picture entry={entry} />
         <div className="wiki-text">
           {failed && (
             <p className="studio-notice" role="alert">
@@ -138,38 +144,17 @@ function Explanation({ page: { entry, load } }) {
                   </ul>
                 </Part>
               )}
-              {sound && (
-                <Part id="listening" title="Listening">
-                  <dl className="wiki-list">
-                    {LISTENING.map(([what, t]) => (
-                      <Term key={what} name={what} text={t} />
-                    ))}
-                  </dl>
-                </Part>
-              )}
-              {settings.length > 0 && (
-                <Part id="settings" title="Settings">
-                  <dl className="wiki-list">
-                    {settings.map((s) => (
-                      <Term key={s.key} name={s.name} detail={s.limits} text={s.text} />
-                    ))}
-                  </dl>
-                </Part>
-              )}
-              {presets.length > 0 && (
-                <Part id="presets" title="Presets">
-                  <dl className="wiki-list">
-                    {presets.map((p) => {
-                      const to = links[p.id] ?? addressOf(entry);
-                      const name = (
-                        <a href={to} onClick={follow(navigate, to)}>
-                          {p.name}
-                        </a>
-                      );
-                      return <Term key={p.id} name={name} text={p.text} />;
-                    })}
-                  </dl>
-                </Part>
+              {listens && <Listening />}
+              <Settings entry={entry} text={text} {...own} />
+              {soundEntry && text.sound && (
+                <section id="sound" className="wiki-part wiki-sound">
+                  <h3>With sound</h3>
+                  <Paragraphs texts={text.sound.idea} />
+                  <Picture entry={soundEntry} />
+                  <List terms={MOVES.map(([key, name]) => ({ key, name, text: text.sound.moves[key] }))} />
+                  <Settings entry={soundEntry} text={withSound(text)} {...withMusic} Title="h4" prefix="sound-" />
+                  <Listening Title="h4" />
+                </section>
               )}
             </>
           )}
@@ -179,10 +164,61 @@ function Explanation({ page: { entry, load } }) {
   );
 }
 
-function Part({ id, title, children }) {
+function Picture({ entry }) {
+  const { navigate } = useNav();
+  const to = addressOf(entry);
+  const section = sectionOf(entry);
+  return (
+    <figure className="wiki-figure">
+      <img src={`/thumbs/${entry.id}.webp`} alt={`A sample picture of ${entry.name}${entry.original ? " with sound" : ""}`} width={320} height={240} loading="lazy" />
+      <a className="btn btn-primary" href={to} onClick={follow(navigate, to)}>
+        Open in the {SECTION_NAME[section]}
+      </a>
+    </figure>
+  );
+}
+
+/** Every setting and preset of a visualization, once its module is there. */
+function Settings({ entry, module, links, text, Title, prefix = "" }) {
+  const { navigate } = useNav();
+  const settings = module ? settingsOf(module, text) : [];
+  const presets = module ? presetsOf(module, text) : [];
+  return (
+    <>
+      {settings.length > 0 && (
+        <Part id={`${prefix}settings`} title="Settings" Title={Title}>
+          <List terms={settings} />
+        </Part>
+      )}
+      {presets.length > 0 && (
+        <Part id={`${prefix}presets`} title="Presets" Title={Title}>
+          <List
+            terms={presets.map((p) => {
+              const to = links[p.id] ?? addressOf(entry);
+              const name = (
+                <a href={to} onClick={follow(navigate, to)}>
+                  {p.name}
+                </a>
+              );
+              return { key: p.id, name, text: p.text };
+            })}
+          />
+        </Part>
+      )}
+    </>
+  );
+}
+
+const Listening = ({ Title }) => (
+  <Part id="listening" title="Listening" Title={Title}>
+    <List terms={LISTENING.map(([name, text]) => ({ key: name, name, text }))} />
+  </Part>
+);
+
+function Part({ id, title, children, Title = "h3" }) {
   return (
     <section id={id} className="wiki-part">
-      <h3>{title}</h3>
+      <Title>{title}</Title>
       {children}
     </section>
   );
@@ -190,14 +226,16 @@ function Part({ id, title, children }) {
 
 const Paragraphs = ({ texts }) => texts.map((t) => <p key={t}>{t}</p>);
 
-function Term({ name, detail, text }) {
-  return (
-    <>
-      <dt>
-        <span className="wiki-name">{name}</span>
-        {detail && <span className="wiki-limits">{detail}</span>}
-      </dt>
-      <dd>{text}</dd>
-    </>
-  );
-}
+const List = ({ terms }) => (
+  <dl className="wiki-list">
+    {terms.map(({ key, name, limits, text }) => (
+      <Fragment key={key}>
+        <dt>
+          <span className="wiki-name">{name}</span>
+          {limits && <span className="wiki-limits">{limits}</span>}
+        </dt>
+        <dd>{text}</dd>
+      </Fragment>
+    ))}
+  </dl>
+);

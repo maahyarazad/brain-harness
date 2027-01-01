@@ -115,30 +115,30 @@ description: "Tasks for the one-canvas Studio, the Library and the Wiki"
 
 ### Tests for User Story 3
 
-- [ ] T034 [P] [US3] Write `TESTS/studio/audio/soundDrive.test.js`: the levels equal those of the Kaleidoscope of today for the same frames and strengths (numbers written down before the change); silence gives 0; `onset` is true for one step.
-- [ ] T035 [P] [US3] Write `TESTS/studio/soundVersion/create.test.js` with an original that writes down its calls: one `update` or one `render` a picture; `rate` 0.25, 3 and more than 6; waiting while `isBusy`; pointer and keys passed on, M, S and D; `unsupported` passed on; `ctx.audio` used when given; the hidden `demo` setting plays the levels of `STUDIO/audio/demo.js`; `reset` leaves the microphone alone; `destroy` ends both.
-- [ ] T036 [P] [US3] Write the tests of `inject` in `TESTS/studio/soundVersion/inject.test.js` (processor) and `TESTS/gpu/inject.gpu.test.js` (both paths give the same cells; the chemical within the tolerance of `similar.grayScott`): cells become alive, the settings stay the same, nothing is read back, points outside 0 to 1 are ignored.
-- [ ] T037 [US3] Write one test file for each of the seven in `TESTS/studio/soundVersion/`: `phyllotaxis.test.js`, `grayScott.test.js`, `life.test.js`, `boids.test.js`, `timesTable.test.js`, `julia.test.js`, `lorenz.test.js`, with the 7 points of `SPEC/contracts/sound-version.md` § 4. For Boids also: the pointer attracts and Shift scares with and without sound, and beats do not take the pointer's place.
+- [X] T034 [P] [US3] Write `TESTS/studio/audio/soundDrive.test.js`: the levels equal those of the Kaleidoscope of today for the same frames and strengths (numbers written down before the change); silence gives 0; `beat` and `ping` are above 0 for one step only.
+- [X] T035 [P] [US3] Write `TESTS/studio/soundVersion/create.test.js` with an original that writes down its calls: one `update` or one `render` a picture; `rate` 0.25, 3 and more than 6; waiting while `isBusy`; pointer and keys passed on, M, S and D; `unsupported` passed on; `ctx.audio` used when given; the hidden `demo` setting plays the levels of `STUDIO/audio/demo.js`; `reset` leaves the microphone alone; `destroy` ends both.
+- [X] T036 [P] [US3] Write the tests of `inject` in `TESTS/studio/soundVersion/inject.test.js` (processor) and `TESTS/gpu/inject.gpu.test.js` (both paths give the same cells; the chemical within the tolerance of `similar.grayScott`): cells become alive, the settings stay the same, nothing is read back, points outside 0 to 1 are ignored.
+- [X] T037 [US3] Write one test file for each of the seven in `TESTS/studio/soundVersion/`: `phyllotaxis.test.js`, `grayScott.test.js`, `life.test.js`, `boids.test.js`, `timesTable.test.js`, `julia.test.js`, `lorenz.test.js`, with the 7 points of `SPEC/contracts/sound-version.md` § 4. For Boids also: the pointer attracts and Shift scares with and without sound, and beats do not take the pointer's place.
 
 ### Implementation for User Story 3
 
-- [ ] T038 [US3] Write `STUDIO/audio/soundDrive.js` out of `VIS/kaleidoscope/mapping.js` and `instance.js`, which then use it. T034 and the tests in `TESTS/studio/kaleidoscope/` pass unchanged.
-- [ ] T039 [US3] Write `VIS/soundVersion/create.js` by `SPEC/contracts/sound-version.md` § 1. T035 passes.
-- [ ] T040 [P] [US3] Add `inject(points)` to both paths of `VIS/life/` (`index.js`, `gpu.js`) and of `VIS/grayScott/` (`index.js`, `gpu.js`). T036 and all tests of the two originals pass.
-- [ ] T041 [P] [US3] Write `VIS/phyllotaxis/sound.js`, with its own drawing from `phyllotaxisPoints`.
-- [ ] T042 [P] [US3] Write `VIS/grayScott/sound.js`.
-- [ ] T043 [P] [US3] Write `VIS/life/sound.js`.
-- [ ] T044 [P] [US3] Write `VIS/boids/sound.js`, with the pointer's rules of `SPEC/contracts/sound-version.md` § 3.
-- [ ] T045 [P] [US3] Write `VIS/timesTable/sound.js`.
-- [ ] T046 [P] [US3] Write `VIS/julia/sound.js`, with `quality` of the original.
-- [ ] T047 [P] [US3] Write `VIS/lorenz/sound.js`.
-- [ ] T048 [US3] Add the seven entries with `original` and `controls` to `STUDIO/catalog.js`, in the order of `SPEC/data-model.md` § 1. Change the lists and counts in `TESTS/app/appBuild.test.js`, `TESTS/openGraph.test.js`, `TESTS/studio/studio.test.jsx`, `thumbnailFiles.test.js`, `sweep.contract.test.js` (`NO_SWEEP`) and `quality.catalog.test.js`. In `TESTS/studio/random/random.test.js` name the seven as "not in Random yet"; T066 removes that list.
-- [ ] T049 [US3] Write the section `sound` into the seven pages in `STUDIO/wiki/` (`phyllotaxis.js`, `gray-scott.js`, `game-of-life.js`, `boids.js`, `times-table.js`, `julia.js`, `lorenz.js`), and let `TESTS/studio/wiki.contract.test.js` cover all 35.
-- [ ] T050 [US3] Make the seven pictures in `web-client/public/thumbs/` at `/studio/__thumbnails`, with the hidden `demo` setting, so that they look different from the originals. `TESTS/studio/thumbnailFiles.test.js` passes.
-- [ ] T051 [US3] Write `TESTS/gpu/soundVersions.gpu.test.js`: for each of the seven the picture changes in silence and more with each range alone; a lost graphics context comes back; the processor path works for those that have one. Run all graphics tests: those of the originals pass unchanged.
-- [ ] T052 [US3] Let `STUDIO/dev/BenchPage.jsx` measure with sound: it switches the hidden `demo` setting on for every module that has one. Today it measures the fluid and the dunes in silence. Extend `TESTS/studio/core/bench.test.js` for it.
-- [ ] T053 [US3] Measure the seven on this computer's graphics card, at 1,200 × 900 and 1,920 × 1,080, with sound, 20 s each, and write the numbers into `SPEC/measurements.md`. Below 50 pictures a second: make it draw less (Julia set smaller, fewer seeds), and measure again. Story 4 does not start before.
-- [ ] T054 [US3] Run the web tests and both builds, and try Story 3 of `SPEC/quickstart.md` with the test signal. Commit.
+- [X] T038 [US3] Write `STUDIO/audio/soundDrive.js` out of `VIS/kaleidoscope/mapping.js` and `instance.js`, which then use it. T034 and the tests in `TESTS/studio/kaleidoscope/` pass unchanged.
+- [X] T039 [US3] Write `VIS/soundVersion/create.js` by `SPEC/contracts/sound-version.md` § 1. T035 passes.
+- [X] T040 [P] [US3] Add `inject(points)` to both paths of `VIS/life/` (`index.js`, `gpu.js`) and of `VIS/grayScott/` (`index.js`, `gpu.js`). T036 and all tests of the two originals pass.
+- [X] T041 [P] [US3] Write `VIS/phyllotaxis/sound.js`, with its own drawing from `phyllotaxisPoints`.
+- [X] T042 [P] [US3] Write `VIS/grayScott/sound.js`.
+- [X] T043 [P] [US3] Write `VIS/life/sound.js`.
+- [X] T044 [P] [US3] Write `VIS/boids/sound.js`, with the pointer's rules of `SPEC/contracts/sound-version.md` § 3.
+- [X] T045 [P] [US3] Write `VIS/timesTable/sound.js`.
+- [X] T046 [P] [US3] Write `VIS/julia/sound.js`, with `quality` of the original.
+- [X] T047 [P] [US3] Write `VIS/lorenz/sound.js`.
+- [X] T048 [US3] Add the seven entries with `original` and `controls` to `STUDIO/catalog.js`, in the order of `SPEC/data-model.md` § 1. Change the lists and counts in `TESTS/app/appBuild.test.js`, `TESTS/openGraph.test.js`, `TESTS/studio/studio.test.jsx`, `thumbnailFiles.test.js`, `sweep.contract.test.js` (`NO_SWEEP`) and `quality.catalog.test.js`. In `TESTS/studio/random/random.test.js` name the seven as "not in Random yet"; T066 removes that list.
+- [X] T049 [US3] Write the section `sound` into the seven pages in `STUDIO/wiki/` (`phyllotaxis.js`, `gray-scott.js`, `game-of-life.js`, `boids.js`, `times-table.js`, `julia.js`, `lorenz.js`), and let `TESTS/studio/wiki.contract.test.js` cover all 35.
+- [X] T050 [US3] Make the seven pictures in `web-client/public/thumbs/` at `/studio/__thumbnails`, with the hidden `demo` setting, so that they look different from the originals. `TESTS/studio/thumbnailFiles.test.js` passes.
+- [X] T051 [US3] Write `TESTS/gpu/soundVersions.gpu.test.js`: for each of the seven the picture changes in silence and more with each range alone; a lost graphics context comes back; the processor path works for those that have one. Run all graphics tests: those of the originals pass unchanged.
+- [X] T052 [US3] Let `STUDIO/dev/BenchPage.jsx` measure with sound: it switches the hidden `demo` setting on for every module that has one. Today it measures the fluid and the dunes in silence. Extend `TESTS/studio/core/bench.test.js` for it.
+- [X] T053 [US3] Measure the seven on this computer's graphics card, at 1,200 × 900 and 1,920 × 1,080, with sound, 20 s each, and write the numbers into `SPEC/measurements.md`. Below 50 pictures a second: make it draw less (Julia set smaller, fewer seeds), and measure again. Story 4 does not start before.
+- [X] T054 [US3] Run the web tests and both builds, and try Story 3 of `SPEC/quickstart.md` with the test signal. Commit.
 - [ ] T055 [US3] **(user)** Try the seven with music and the microphone, and Boids with Shift, in `npm run dev`, as in `SPEC/quickstart.md` § Story 3. Say which moves too much or too little. Story 4 does not wait for it.
 
 **Checkpoint**: 11 visualizations with sound, as cards at `/studio`.

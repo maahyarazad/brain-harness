@@ -19,8 +19,15 @@ export const SHARED = {
     quality: "How finely the picture is drawn. Low draws half as many pixels in each direction, which is faster on slow computers and phones. Medium and High draw all of them.",
     sweep,
     sweepSpeed: "How fast the sweep goes. At 2 it takes half the time.",
+    sensitivity: "How soft a sound may be to show. Higher values also make middling sounds count for more, which helps with quiet music or a microphone far away.",
+    bass: "How strongly the low sounds act. 0 switches them off.",
+    mid: "How strongly the middle sounds act. 0 switches them off.",
+    treble: "How strongly the bright sounds act. 0 switches them off.",
   },
-  presets: { sweep },
+  presets: {
+    sweep,
+    loud: "All three ranges of sound at their strongest.",
+  },
 };
 
 const SEED = {
@@ -57,6 +64,17 @@ export function settingsOf(module, page) {
 
 /** Every preset: [{ id, name, text }]. */
 export const presetsOf = (module, page) => module.presets.map(({ id, name }) => ({ id, name, text: textOf(page, "presets", id, module) }));
+
+/** A page's texts for the sound version of its visualization: its own first, then those of the original. */
+export const withSound = ({ settings, presets, sound }) => ({ settings: { ...settings, ...sound.settings }, presets: { ...presets, ...sound.presets } });
+
+/** The names of `sound.moves` on a page, in their order. */
+export const MOVES = [
+  ["bass", "Low sounds"],
+  ["mid", "Middle sounds"],
+  ["treble", "Bright sounds"],
+  ["quiet", "Silence"],
+];
 
 /** Keys that work in every moving picture. */
 export const KEYS = "With the picture selected, Space plays and pauses, the full stop (.) goes one step further, and R starts again.";

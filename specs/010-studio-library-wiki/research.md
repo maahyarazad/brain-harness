@@ -46,7 +46,7 @@ Read in the code on 2027-01-01, at commit 687a770.
 
 ## R6: Boids
 
-**Decision**: There is room for one attractor. While the visitor's pointer is on the canvas, it is the visitor's, and beats show as bursts of speed. Without a pointer, a beat scares the flock from a random place for 0.3 s.
+**Decision**: There is room for one attractor. While the visitor's pointer is on the canvas, it is the visitor's, and beats show as bursts of speed. Without a pointer, a beat scares the flock for about 0.3 s, from some place at the edge: in the first try the places were anywhere, and a steady beat kept all birds in the corners.
 
 **Rationale**: The shader takes one point (`uAttractor`). The user asked to keep playing with the flock, so the visitor comes first. The adapter sends the same events the viewer sends, so Shift works as before.
 

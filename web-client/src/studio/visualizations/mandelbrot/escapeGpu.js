@@ -47,12 +47,14 @@ export function createEscapeGpu(canvas, gpu, ctx, { values, hooks }) {
   const kinds = {
     low: { shown: picture(), spare: picture(), orbit: null },
     full: { shown: picture(), spare: picture(), orbit: null },
+    live: { shown: picture(), spare: picture(), orbit: null }, // drawNow's
   };
   const queue = []; // passes with bands left to send, previews first
   let inflight = null; // { pass, rows, cost, fence, frames }
   let tick = null;
   let budget = START_BUDGET;
-  const stats = { passes: 0, bands: 0, largestBand: 0 };
+  let now = null; // { fence, sent }: drawNow's last picture, until the card has finished it
+  const stats = { passes: 0, bands: 0, largestBand: 0, live: 0 };
 
   function orbitTexture(kind, a, b) {
     const n = Math.max(a.length, b.length) / 2;
@@ -71,6 +73,37 @@ export function createEscapeGpu(canvas, gpu, ctx, { values, hooks }) {
     else gpu.resize(k.orbit, ORBIT_COLUMNS, rows);
     gpu.upload(k.orbit, data);
     return k.orbit;
+  }
+
+  /** Everything a pass draws with, and the picture texture it draws into. */
+  function prepare(kind, { x0, y0, dx, pw, ph, maxIter, smooth, juliaC }) {
+    const ref = chooseReference({ x0, y0, dx, pw, ph, maxIter, juliaC });
+    const a = juliaC ? referenceOrbit(ref.re, ref.im, juliaC[0], juliaC[1], maxIter) : referenceOrbit(0, 0, ref.re, ref.im, maxIter);
+    const b = juliaC ? referenceOrbit(0, 0, juliaC[0], juliaC[1], maxIter) : a;
+    const target = kinds[kind].spare;
+    if (target.w !== pw || target.h !== ph) gpu.resize(target, pw, ph);
+    return {
+      target,
+      uniforms: {
+        uOrbit: orbitTexture(kind, a, b),
+        uLengthA: { int: a.length / 2 },
+        uLengthB: { int: b.length / 2 },
+        uJulia: { int: juliaC ? 1 : 0 },
+        uRef: [ref.col, ref.row],
+        uDx: dx,
+        uRefPoint: [ref.re, ref.im],
+        uRows: { int: ph },
+        uMaxIter: { int: maxIter },
+        uSmooth: { int: smooth ? 1 : 0 },
+        uPalette: gpu.paletteTexture(ctx.palette(values().palette)),
+        uBackground: background,
+      },
+    };
+  }
+
+  function forget() {
+    if (now && !gpu.isLost()) gl.deleteSync(now.fence);
+    now = null;
   }
 
   function schedule() {
@@ -120,6 +153,7 @@ export function createEscapeGpu(canvas, gpu, ctx, { values, hooks }) {
   }
 
   function cancelAll() {
+    forget();
     for (const pass of queue.splice(0)) {
       pass.cancelled = true;
       pass.reject(aborted());
@@ -151,30 +185,8 @@ export function createEscapeGpu(canvas, gpu, ctx, { values, hooks }) {
         return { promise, cancel: () => {} };
       }
       const kind = geom.full ? "full" : "low";
-      const { x0, y0, dx, pw, ph, maxIter, smooth, juliaC } = geom;
-      const ref = chooseReference({ x0, y0, dx, pw, ph, maxIter, juliaC });
-      const a = juliaC ? referenceOrbit(ref.re, ref.im, juliaC[0], juliaC[1], maxIter) : referenceOrbit(0, 0, ref.re, ref.im, maxIter);
-      const b = juliaC ? referenceOrbit(0, 0, juliaC[0], juliaC[1], maxIter) : a;
-      const target = kinds[kind].spare;
-      if (target.w !== pw || target.h !== ph) gpu.resize(target, pw, ph);
-      const pass = {
-        kind, x0, y0, dx, pw, ph, maxIter, target, onChunk, resolve, reject,
-        sent: 0, done: 0, cancelled: false,
-        uniforms: {
-          uOrbit: orbitTexture(kind, a, b),
-          uLengthA: { int: a.length / 2 },
-          uLengthB: { int: b.length / 2 },
-          uJulia: { int: juliaC ? 1 : 0 },
-          uRef: [ref.col, ref.row],
-          uDx: dx,
-          uRefPoint: [ref.re, ref.im],
-          uRows: { int: ph },
-          uMaxIter: { int: maxIter },
-          uSmooth: { int: smooth ? 1 : 0 },
-          uPalette: gpu.paletteTexture(ctx.palette(values().palette)),
-          uBackground: background,
-        },
-      };
+      const { x0, y0, dx, pw, ph, maxIter } = geom;
+      const pass = { kind, x0, y0, dx, pw, ph, maxIter, onChunk, resolve, reject, sent: 0, done: 0, cancelled: false, ...prepare(kind, geom) };
       if (kind === "low") queue.unshift(pass);
       else queue.push(pass);
       stats.passes++;
@@ -189,6 +201,29 @@ export function createEscapeGpu(canvas, gpu, ctx, { values, hooks }) {
           reject(aborted());
         },
       };
+    },
+
+    /**
+     * Computes a whole pass in one draw, without waiting for it: for a picture that changes with every frame, and only
+     * as large as the card can draw in time (pace.js). Null while the context is lost.
+     */
+    drawNow(geom) {
+      if (gpu.isLost()) return null;
+      forget();
+      const { target, uniforms } = prepare("live", geom);
+      gpu.draw(escape, uniforms, target);
+      now = { fence: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), sent: performance.now() };
+      gl.flush();
+      stats.live++;
+      return { target, kind: "live", x0: geom.x0, y0: geom.y0, dx: geom.dx, pw: geom.pw, ph: geom.ph };
+    },
+
+    /** How long the card has been working on drawNow's picture, in ms; 0 when it has finished. */
+    working() {
+      if (!now || gpu.isLost()) return 0;
+      if (gl.getSyncParameter(now.fence, gl.SYNC_STATUS) !== gl.SIGNALED) return Math.max(1, performance.now() - now.sent);
+      forget();
+      return 0;
     },
 
     /** Keeps a finished picture as a screen source; the one it replaces takes the next pass of its kind. */

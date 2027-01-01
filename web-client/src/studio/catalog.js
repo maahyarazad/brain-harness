@@ -20,16 +20,26 @@ export const CATEGORIES = [
 // declare what Low, Medium and High mean for them, the Quality knob (core/quality.js), so the
 // viewer, file import and share links all validate against the same knob list.
 // `controls`: one line on how to play with an interactive one, shown under its picture. The Wiki (wiki/) says more.
-const e = (id, name, category, glyph, summary, load, { controls } = {}) => ({
-  id, name, category, glyph, summary, controls,
+// `original`: for a sound version (visualizations/soundVersion/), the entry it is made from, whose Wiki page explains it.
+const e = (id, name, category, glyph, summary, load, { controls, original } = {}) => ({
+  id, name, category, glyph, summary, controls, original,
   load: () => load().then((mod) => ({ ...mod, default: withQuality(withSweep(mod.default)) })),
 });
 
 export const CATALOG = [
+  // With sound, in the order of the Studio.
+  e("audio-random", "Random", "sync-audio-visual", "⚄", "The fluid, the dunes and the kaleidoscope take turns, changing at random every 3 to 5 minutes.", () => import("./visualizations/random/index.js"), { controls: "Press Microphone once and play music, sing or speak. It keeps listening when the picture changes." }),
   e("audio-fluid", "Audio-reactive fluid", "sync-audio-visual", "♫", FLUID_SUMMARY, () => import("./visualizations/audioFluid/index.js"), { controls: "Press Microphone and play music, sing or speak. Drag over the picture to stir the fluid." }),
   e("audio-dunes", "Audio-reactive dunes", "sync-audio-visual", "∽", DUNES_SUMMARY, () => import("./visualizations/audioDunes/index.js"), { controls: "Press Microphone and play music, sing or speak." }),
   e("kaleidoscope-custom", "Kaleidoscope", "sync-audio-visual", "❖", "A glowing mirrored pattern that moves with sounds and music, with settings for its mirrors, zoom, spin and colours.", () => import("./visualizations/kaleidoscope/custom.js"), { controls: "Press Microphone and play music, sing or speak." }),
-  e("audio-random", "Random", "sync-audio-visual", "⚄", "The fluid, the dunes and the kaleidoscope take turns, changing at random every 3 to 5 minutes.", () => import("./visualizations/random/index.js"), { controls: "Press Microphone once and play music, sing or speak. It keeps listening when the picture changes." }),
+  // The seven sound versions. The originals are in the Library, unchanged.
+  e("audio-boids", "Boids", "sync-audio-visual", "➤", "A flock that lives with the music: beats scare it, a tune draws it together, bright sounds make it faster. Your pointer leads it.", () => import("./visualizations/boids/sound.js"), { original: "boids", controls: "Move over the picture to attract the flock, hold Shift to scare it. Press Microphone and play music." }),
+  e("audio-julia", "Julia set", "sync-audio-visual", "❋", "A fractal on a journey through its shapes. Low sounds fill them out, a tune speeds them up, bright sounds make them tremble.", () => import("./visualizations/julia/sound.js"), { original: "julia", controls: "Press Microphone and play music, sing or speak. Drag to move, scroll or pinch to zoom." }),
+  e("audio-gray-scott", "Reaction–diffusion", "sync-audio-visual", "◍", "Two chemicals grow patterns to music. Beats drop new spots, a tune draws stripes, bright sounds sprinkle specks.", () => import("./visualizations/grayScott/sound.js"), { original: "gray-scott", controls: "Press Microphone and play music, sing or speak. Drag over the picture to add more yourself." }),
+  e("audio-game-of-life", "Game of Life", "sync-audio-visual", "▣", "Life at the speed of the music. Beats add cells, bright sounds send gliders, and a tune makes the generations run.", () => import("./visualizations/life/sound.js"), { original: "game-of-life", controls: "Press Microphone and play music, sing or speak. Click or drag to draw cells, press C to clear the grid." }),
+  e("audio-lorenz", "Lorenz attractor", "sync-audio-visual", "∞", "The butterfly of chaos. It widens its wings with low sounds, turns with the tune, and runs faster with bright sounds.", () => import("./visualizations/lorenz/sound.js"), { original: "lorenz", controls: "Press Microphone and play music, sing or speak. Drag to turn the shape." }),
+  e("audio-times-table", "Times-table circle", "sync-audio-visual", "◎", "A times table that grows with the tune, jumps ahead on every beat, and lights up with bright sounds.", () => import("./visualizations/timesTable/sound.js"), { original: "times-table", controls: "Press Microphone and play music, sing or speak." }),
+  e("audio-phyllotaxis", "Phyllotaxis", "sync-audio-visual", "✿", "A sunflower that hears. Its dots swell with low sounds, its spirals turn with the tune, and its edge lights up with bright sounds.", () => import("./visualizations/phyllotaxis/sound.js"), { original: "phyllotaxis", controls: "Press Microphone and play music, sing or speak." }),
   e("collatz-coral", "Collatz coral", "number-patterns", "⟲", "Trace each number's Collatz path back from 1, bending one way on even steps and the other on odd steps.", () => import("./visualizations/collatz/index.js")),
   e("ulam-spiral", "Ulam spiral", "number-patterns", "▦", "Write the integers in a spiral and mark the primes. Unexplained diagonal lines appear.", () => import("./visualizations/ulam/index.js"), { controls: "Move over the picture to see which number is there." }),
   e("recaman", "Recamán's sequence", "number-patterns", "◠", "Go back n if you can, otherwise forward n. Drawn as arcs it looks like nested rainbows.", () => import("./visualizations/recaman/index.js")),

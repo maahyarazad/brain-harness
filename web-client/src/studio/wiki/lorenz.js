@@ -27,4 +27,19 @@ export default {
     periodic: "Strong heating: larger, faster loops around both sides.",
     settles: "Weak heating: the point spirals into one side and stays there.",
   },
+  sound: {
+    idea: [
+      "The two points go on circling by Lorenz's equations, and music changes these on the way: ρ stands for how strongly the air is heated from below, and the bass heats it. The picture opens with a part of the path already drawn.",
+    ],
+    moves: {
+      bass: "ρ rises from 28 up to 45. The wings spread and move upwards, and the loops get wilder.",
+      mid: "The whole shape turns up to eight times as fast.",
+      treble: "Both points run up to twice as fast and draw more of the shape.",
+      quiet: "The classic butterfly, turning once in 50 seconds.",
+    },
+    presets: {
+      long: "Paths that stay for a long time, so the whole shape is always there.",
+      comet: "Two short tails that chase each other.",
+    },
+  },
 };

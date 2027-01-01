@@ -5,6 +5,7 @@
 // - Animated modules: a real requestAnimationFrame loop for WARMUP + FRAMES frames. The frame
 //   time is the gap between animation frames (what a visitor sees); the longest single
 //   step/render/create call is timed on its own (the 50 ms rule, FR-025).
+// - Modules that listen are measured with their demonstration sound.
 // - Static modules: time from create() until no kernel, progressive task or redraw is pending.
 //
 // Keep this tab visible while it runs: browsers throttle animation frames in background tabs.
@@ -12,9 +13,8 @@
 // `window.__bench` exposes the same thing to automation.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CATALOG } from "../catalog.js";
-import { defaultsOf, validateConfig } from "../core/knobs.js";
 import { createModuleContext } from "../core/moduleContext.js";
-import { summarize, toMarkdownRow, TABLE_HEADER } from "../core/bench.js";
+import { benchConfig, summarize, toMarkdownRow, TABLE_HEADER } from "../core/bench.js";
 import "../studio.css";
 
 const W = 960; // a typical studio canvas, in device pixels
@@ -133,14 +133,9 @@ function medianRun(runs, figure) {
 export async function measureEntry(entry, { device, phase, onlyLevel = null } = {}) {
   const module = (await entry.load()).default;
   const levels = levelsOf(module);
-  const configFor = (level) => {
-    const base = defaultsOf(module);
-    const values = level ? { ...base.values, quality: level } : base.values;
-    return validateConfig(module, { ...base, values }).config;
-  };
   const scaleOf = (level) => (level && module.quality?.scale?.[level]) || 1;
   const once = (level) => {
-    const cfg = configFor(level);
+    const cfg = benchConfig(module, level);
     return module.animated ? measureAnimated(module, cfg, scaleOf(level)) : measureStatic(module, cfg, scaleOf(level));
   };
   // The first run of a module pays for compiling its code and starting its workers; throw it away so

@@ -26,4 +26,20 @@ export default {
     swarm: "Much cohesion, hardly any alignment and high speed: a buzzing ball.",
     loners: "Only separation. Every bird wants to be alone.",
   },
+  sound: {
+    idea: [
+      "The same three rules, and music changes how strongly the birds follow them. You can play along: your pointer attracts the flock and scares it with Shift, whether the microphone is on or off.",
+      "The flock can only watch one point. While your pointer is over the picture, that is you, and beats make the birds faster instead of scaring them.",
+    ],
+    moves: {
+      bass: "Each beat scares the flock from some place at the edge, for about a third of a second. With your pointer over the picture, a beat is a burst of speed.",
+      mid: "Alignment and cohesion rise, so the birds fly closer together and turn as one.",
+      treble: "They fly faster, up to 1.8 times.",
+      quiet: "The flock as it always flies.",
+    },
+    presets: {
+      school: "More birds that see farther and come closer: dense groups, like fish.",
+      loners: "Strong separation. The birds keep their distance, until a tune brings them together.",
+    },
+  },
 };

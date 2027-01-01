@@ -117,5 +117,6 @@ function createProcessor(canvas, config, ctx) {
           pointer = null;
         }
       },
+      ...(import.meta.env.MODE !== "production" ? { __readState: () => flock } : {}),
     };
 }

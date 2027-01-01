@@ -31,3 +31,38 @@ Windows 11, Intel processor with 12 threads, NVIDIA GeForce GTX 1650 Ti. Web tes
 | First page `/studio`, cards shown | 701 ms, 235 KB of scripts |
 | One page of the Wiki | its own file of texts, and a script of 10 KB that all pages share |
 | Pages at 1,400, 900, 390 and 320 px | nothing scrolls sideways |
+
+## Story 3, seven with sound (2027-01-01)
+
+Pictures a second (T053), each for 20 s with the demonstration sound at Medium quality, in Chrome with a screen of 60 pictures a second. Chrome used the slower of the two graphics cards here, the Intel UHD Graphics built into the processor. "Work" is the time for one picture until the card has finished it; there are 16.7 ms for it.
+
+| Visualization | 1,200 × 900 | Work (mean, 95%) | 1,920 × 1,080 | Work (mean, 95%) |
+|---|---|---|---|---|
+| Boids | 60.0 | 5.8, 7.1 ms | 60.0 | 6.4, 7.8 ms |
+| Reaction–diffusion | 60.0 | 5.8, 7.9 ms | 60.0 | 7.5, 9.0 ms |
+| Game of Life | 59.9 | 4.5, 6.3 ms | 60.0 | 5.3, 7.2 ms |
+| Lorenz attractor | 60.0 | 4.9, 6.4 ms | 60.0 | 5.4, 6.8 ms |
+| Times-table circle | 60.0 | 5.1, 6.6 ms | 60.0 | 5.5, 7.0 ms |
+| Phyllotaxis (processor) | 60.0 | 2.0, 3.0 ms | 60.0 | 2.2, 3.0 ms |
+| Julia set, as the original draws | **24.4** | | **16.1** | |
+| Julia set, each picture in one draw (8 s) | 59.0 | samples of 1.25 pixels | 59.3 | samples of 1.6 pixels |
+
+How much the picture changes with each range alone, against silence (`soundVersions.gpu.test.js`, mean difference of a color from 0 to 255 over the last second of 3 s):
+
+| | Silence moves it by | Low | Middle | Bright |
+|---|---|---|---|---|
+| Boids | 25.9 | 23.4 | 23.1 | 24.6 |
+| Julia set | 4.6 | 16.6 | 7.9 | 1.2 |
+| Reaction–diffusion | 90.1 | 34.5 | 62.4 | 77.4 |
+| Game of Life | 57.2 | 14.4 | 41.4 | 3.9 |
+| Lorenz attractor | 4.6 | 1.7 | 7.6 | 0.6 |
+| Times-table circle | 12.8 | 14.2 | 14.4 | 7.2 |
+| Phyllotaxis | 22.1 | 7.5 | 22.5 | 2.5 |
+
+| What | Result |
+|---|---|
+| Web tests | 2,133 passed (137 files, 58 s) |
+| Graphics tests | 785 in 35 files; 6 failed in the complete run and passed after their correction (a debugging hook on the processor versions, and a test that waited for the Julia set's sharp picture) |
+| Website, apps' pages and Windows build | succeed, no warnings |
+| `app/checks/windows.mjs` | everything passed: 11 with sound and 24 in the Library opened without an error |
+| First page `/studio`, cards shown | 804 ms, 238 KB of scripts |

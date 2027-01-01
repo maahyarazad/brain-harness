@@ -208,6 +208,8 @@ test("keys act on the shared microphone; pointers reach the one showing", () => 
 test("the list holds every Sync Audio Visual visualization except Random itself, the kaleidoscope as its own version for Random", () => {
   const section = CATALOG.filter((e) => e.category === "sync-audio-visual").map((e) => e.id);
   expect(section).toContain("kaleidoscope-custom");
-  const expected = section.filter((id) => id !== "audio-random").map((id) => (id === "kaleidoscope-custom" ? "kaleidoscope" : id));
+  // Not in Random yet: specs/010-studio-library-wiki, Story 4.
+  const later = CATALOG.filter((e) => e.original).map((e) => e.id);
+  const expected = section.filter((id) => id !== "audio-random" && !later.includes(id)).map((id) => (id === "kaleidoscope-custom" ? "kaleidoscope" : id));
   expect(VISUALS.map((v) => v.id)).toEqual(expected);
 });

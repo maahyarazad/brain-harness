@@ -32,8 +32,8 @@ describe("the page", () => {
 
 test("the catalog and the fonts that must be there", () => {
   const { ids, fonts } = expectedFiles();
-  expect(ids).toHaveLength(28);
-  expect(new Set(ids).size).toBe(28);
+  expect(ids).toHaveLength(35);
+  expect(new Set(ids).size).toBe(35);
   expect(fonts).toBeGreaterThan(0);
 });
 

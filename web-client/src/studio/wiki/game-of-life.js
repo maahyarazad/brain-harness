@@ -25,4 +25,18 @@ export default {
     daynight: "Living and dead cells follow the same rule, so islands in either of them behave alike.",
     gun: "Bill Gosper's glider gun from 1970. It sends out a new glider every 30 steps, forever.",
   },
+  sound: {
+    idea: [
+      "The rule stays what it is; music decides when something new happens and how fast time passes. Without new cells, any grid calms down sooner or later. With music it never does.",
+    ],
+    moves: {
+      bass: "Each beat puts three to six groups of five cells on the grid. They are R-pentominoes: left alone, such a tiny shape needs more than a thousand generations to calm down.",
+      mid: "Time runs faster, up to 30 generations a second.",
+      treble: "A bright sound that starts sends out a glider, a louder one two of them.",
+      quiet: "Six generations a second, and a new group every ten seconds.",
+    },
+    presets: {
+      large: "Fewer, larger cells, so that each one can be seen.",
+    },
+  },
 };

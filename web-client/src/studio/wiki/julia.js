@@ -24,4 +24,21 @@ export default {
     sanmarco: "With c = −0.75, round shapes touch in a row, like a cathedral and its reflection in water.",
     siegel: "Inside the round regions points neither run away nor settle: they circle forever without coming back to the same place.",
   },
+  sound: {
+    idea: [
+      "Here c travels. It goes once around the heart of the Mandelbrot set, just outside its edge, where the most detailed Julia sets are. Every place on the way has a picture of its own. Music bends the way and hurries c along.",
+      "Dragging and zooming work as in the original, so you can go deep into one corner and let the music change it there.",
+    ],
+    moves: {
+      bass: "c moves inwards over the edge. The fine arms close up into one full shape, and open again after the beat.",
+      mid: "c travels up to four times as fast.",
+      treble: "c trembles by a few thousandths. That is enough to shake the fine arms.",
+      quiet: "Once around in two minutes.",
+    },
+    presets: {
+      glow: "The colors of the original, blended.",
+      ice: "Blue and yellow, which color-blind people can tell apart too.",
+      bands: "One band for each number of repetitions, in the colors of dusk.",
+    },
+  },
 };
